@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "5.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T19:34"
 ---
 
 ## Goal
@@ -44,6 +42,9 @@ The picker only chooses: the start is the same code as hug team run ROLE. Runnin
 - 2026-12-25T19:24 session pig:01a2af71-74b9-7765-b592-19a7652d3592 by sheep from pig:hug-base-engineer-975b6a9b
 - 2026-12-25T19:34 session pig:01a2af87-636d-70d3-b458-851e83a3cc2a by sheep from pig:hug-base-engineer-975b6a9b
 
+## Reviews
+- 2026-12-25T19:36 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+
 ## Notes
 
 Crab 23:12Z, tried live: hug team run foreman already refuses while Crab runs in jcode ('the board's coordinator crab is live already ... session crab in /Users/jhf/Projects/hug (jcode)'), so use that same lookup (msg LiveSessionsOf) in the picker. Two gaps: hug team ls says 'foreman 0 live' at that same moment, and hug msg who leaves crab out of its list. hug team ls must show the coordinator too.
@@ -64,3 +65,14 @@ sheep: ready for review at dd880a910 (branch ygjs8g, pushed). Gap 1 (team ls cou
 - 2026-12-25T19:34 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T19:34 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:34 review 1 acknowledged by crab
+- 2026-12-25T19:36 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  CHANGES at dd880a910. The picker is right in shape, gap 1 is closed, and a new name really has nothing queued (I tried it). Six points:
+  1. The running lines must come from piginbox.BoardRows, as the team heading's do. doingOf reads the first row and knows only "waiting": a member whose task is asked, in review or landing shows no wait, and one with several doing tasks may show the wrong one. Test: a member with one task in review and one active shows the active; with only the first, "in review by crab".
+  2. Queued says "nothing is queued" for every failure. Only exit 4 (nothing-matches) means that; any other exit is an error and the line says that hug could not look. Test both.
+  3. The coordinator's line shows the raw "session crab in /Users/... (jcode)". Show name, foreman, "in jcode".
+  4. Say which model starts, for the role under the cursor: --model, else the role's own, else pig's default, named from pig's settings. Jorgen's default is deepseek-v4-pro, and he would start a foreman on it without knowing. One line under the roles: "model: NAME (pig's default; --model NAME changes it)". If pig's default cannot be read, say "pig's default".
+  5. One wording for a running foreman, as asked before: foremanName's refusal and the picker's line name the session and the next step from one function. Its test runs hug team run foreman for the pig case too, not only jcode.
+  6. Enter, live: your own tmux server, --pig a small script that writes its arguments to a file and ends. Show the file in the note.
+  Your question: leave it. hug team run foreman --name OTHER is a trial by design and is not refused.
+  A red test first for 1, 2 and 5 this time.
