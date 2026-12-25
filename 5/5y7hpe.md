@@ -10,7 +10,11 @@ rank: "zzzzzzzzzzw"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-stage: "ready"
+stage: "design"
+design_question: "May I move your memories to one file each now? I took this question back earlier because separate files made every prompt slower. That is fixed in v2612.0.49, which is installed. With 30,000 test memories a prompt now takes 0.46 s with separate files and 0.44 s with today's single file; a further speed-up is on its way for both. The gain: agents no longer wait for each other when they save a memory.\nThe move took a bit over two minutes on a copy of yours, and every indexed piece was the same afterwards. Agents can keep working. memories.json stays as a dated backup and can be written back.\nAnswer yes, or a time that suits you better."
+design_for: "jhf"
+design_since: "2026-12-25T07:56"
+design_asked_by: "crab"
 ---
 
 ## Goal
@@ -35,6 +39,10 @@ Run: hug mem store --migrate --yes, then hug mem store --check. Release v2612.0.
 - 2026-12-25T01:16 question 1 by crab to jhf (check 1):
   May I move your memories to one file each now? A copy took 136 s, and every one of the 50,441 indexed pieces was the same afterwards. Agents keep working and use the old file until the switch. memories.json stays as a dated backup and can be written back. Answer yes, or a time.
   withdrawn 2026-12-25T06:20 (todo/design -> todo/ready)
+- 2026-12-25T07:56 question 2 by crab to jhf (check 1):
+  May I move your memories to one file each now? I took this question back earlier because separate files made every prompt slower. That is fixed in v2612.0.49, which is installed. With 30,000 test memories a prompt now takes 0.46 s with separate files and 0.44 s with today's single file; a further speed-up is on its way for both. The gain: agents no longer wait for each other when they save a memory.
+  The move took a bit over two minutes on a copy of yours, and every indexed piece was the same afterwards. Agents can keep working. memories.json stays as a dated backup and can be written back.
+  Answer yes, or a time that suits you better.
 
 ## Notes
 
@@ -43,3 +51,4 @@ crab 2026-12-25 10:20Z: question to Jørgen withdrawn by crab, not answered. Pan
 ## History
 - 2026-12-25T01:16 todo -> todo/design (ask)
 - 2026-12-25T06:20 todo/design -> todo/ready (resume); was design_asked_by: crab; design_for: jhf; design_question: May I move your memories to one file each now? A copy took 136 s, and every one of the 50,441 indexed pieces was the same afterwards. Agents keep working and use the old file until the switch. memories.json stays as a dated backup and can be written back. Answer yes, or a time.; design_since: 2026-12-25T01:16
+- 2026-12-25T07:56 todo/ready -> todo/design (ask)
