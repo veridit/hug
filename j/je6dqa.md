@@ -137,6 +137,8 @@ hug land (crab): step: local green c12a2c58a638f7b90648ba061a5f3d821ff2b970 extr
 hug land (crab): step: cancelled CI run 51696246854 on c12a2c58a638f7b90648ba061a5f3d821ff2b970 (a local check red)
 hug land (crab): not landed: batch je6dqa, 7q13bz, takvrv: the macOS tests failed on this Mac (jhf-macbook-pro.local): scripts/ci-local-macos: exit status 1: --- FAIL: TestPigRecallOncePerUserMessage (3.52s); CI run 51696246854 cancelled; main unchanged
 fix: fix the failure on the branch of je6dqa 7q13bz takvrv, push it, then hug land je6dqa 7q13bz takvrv   (the macOS log: /Users/jhf/Projects/hug/.git/hug-land/macos-c12a2c58a638.log)
+hug land (crab): not landed: the APPROVE on je6dqa names f679a676fb1c7d6a9f304092d69b607debb6eefa, but the tip of origin/je6dqa is c5686595fd027a42fff6004a6c546a4b9f19b8eb: the branch changed after the approval
+fix: hug task review je6dqa --by NAME
 ## History
 - 2026-12-24T19:07 todo -> doing/active (take)
 - 2026-12-24T19:57 doing/active -> doing/review (review)
