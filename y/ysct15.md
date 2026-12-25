@@ -55,6 +55,7 @@ hug land (crab): not landed: batch ysct15, b5xz4c: the macOS tests failed on thi
 fix: fix the failure on the branch of ysct15 b5xz4c, push it, then hug land ysct15 b5xz4c   (the macOS log: /Users/jhf/Library/Caches/hug/6b126eabb904a6c9/hug-land/macos-a073ac73765a.log)
 hug land (crab): step: replayed 07d1d23495911863b5a60d62f3c3cbd332a93002 as 3e3cc7c096790d9c888c42339902db945df22d5b onto origin/main 8230a5bea25a443c20d56ef36f6fa069cf195ace
 hug land (crab): step: pushed 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 to ci/ysct15-b5xz4c-hx6xj7-8svjjp-69gmye-ka2ctn-land
+hug land (crab): step: CI run 51760258364 on 0eabe83d59a0bcfcc84bf86a2543291b0db5e790
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:39 doing/active -> doing/review (review: panda ticked the last own check)
