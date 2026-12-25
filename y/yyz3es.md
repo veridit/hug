@@ -55,3 +55,4 @@ check 3: TestLandRefusedBatchSendsOneMessage red 6786daff4 (3 messages); green: 
 - 2026-12-25T00:23 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
 - 2026-12-25T00:43 doing/active -> doing/review (review)
 - 2026-12-25T00:43 panda read the answer: hug task review yyz3es
+- 2026-12-25T00:43 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
