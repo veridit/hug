@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T01:32"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T01:56"
 ---
 
 ## Goal
@@ -67,3 +65,6 @@ shipped in v2612.0.44 (74f7428)
 - 2026-12-25T01:56 sheep read the answer: hug task review 9xy2pf
 - 2026-12-25T01:56 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T02:04 outcome 1 acknowledged by crab
+- 2026-12-25T02:10 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f. Landed and released in v2612.0.44.
