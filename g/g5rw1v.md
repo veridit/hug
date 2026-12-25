@@ -70,3 +70,4 @@ fix: fix the defect on the branch of g5rw1v s2fzxz exj7gq 9qktw9 tzchep, push it
 - 2026-12-24T23:44 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 09235d79753b58605357494030d32fb55fcdecf1. The old tip with the clock comparison removed from one test; internal/repocheck and the download tests pass.
+- 2026-12-24T23:44 answer 2 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
