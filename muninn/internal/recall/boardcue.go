@@ -362,7 +362,7 @@ func (c candidate) key() string { return c.kind + ":" + c.id }
 // once are the kinds said once per RepeatEvery, never held back by the
 // hourly rate: someone waits on them (an answer, a request, an outcome),
 // or another role's step is due (erv680: a review, ship it).
-var once = map[string]bool{"instructions": true, "answer": true, "request": true, "answered": true, "review": true, "ship": true}
+var once = map[string]bool{"answer": true, "request": true, "answered": true, "review": true, "ship": true}
 
 // RepeatEvery limits the same line about the same task per session: an
 // ignored line said again every hour is noise (held-out replay: one seid
