@@ -171,3 +171,4 @@ SQL looked at, NOT built (no timing: load average 221, idle 2%, so nothing measu
 - 2026-12-25T09:29 doing/landing -> doing/waiting (wait)
 - 2026-12-25T09:29 panda read the answer: hug task wait bkeg94 "the land, then the 40 runs"
 - 2026-12-25T09:29 outcome 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T09:29 outcome 4 acknowledged by crab
