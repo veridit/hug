@@ -14,6 +14,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
 done_at: "2026-12-25T05:36"
+done_release: "v2612.0.47"
 ---
 
 ## Goal
@@ -53,6 +54,7 @@ landed 7d94119 on main 2026-12-25: pretest: a screen-test skip decided on the FA
 landed 4085382 on main 2026-12-25: Land hx6xj7 on main (hx6xj7)
 hug land (crab): on main 4085382371a7c4b21e848e208a73dec6717cb9b8 (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (unanswered, 2026-12-25, panda)
+shipped in v2612.0.47 (61598d8)
 ## History
 - 2026-12-25T03:46 todo -> doing/active (take)
 - 2026-12-25T03:55 doing/active -> doing/review (review: panda ticked the last own check)

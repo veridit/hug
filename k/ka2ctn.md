@@ -1,7 +1,7 @@
 ---
 id: ka2ctn
 title: "Screen tests send Escape and a key at once, read as Alt+key on a busy Mac"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["crab"]
@@ -9,13 +9,12 @@ labels: ["land"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T04:41"
-doing_with: "z64afg"
-stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-25T05:36"
+done_release: "v2612.0.47"
 ---
 
 ## Goal
@@ -51,6 +50,7 @@ landed 54dbaab on main 2026-12-25: Screen tests: wait for the screen after Escap
 landed 3eea52c on main 2026-12-25: Screen tests: every Escape goes through escape(), which waits for a settled…
 landed 0eabe83 on main 2026-12-25: Land ka2ctn on main (ka2ctn)
 hug land (crab): on main 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.47 (54dbaab)
 ## History
 - 2026-12-25T04:41 todo -> doing/active (take with z64afg)
 - 2026-12-25T04:45 doing/active -> doing/review (review)
@@ -66,3 +66,4 @@ hug land (crab): on main 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 (CI RUN 517602
   APPROVE 3eea52cc1a9194f78eee4378386c31205ff33a9a. Read, not run: grep over the commit finds no Escape send left outside escape() (50 call sites, none raw); only huginn/internal/tui/tmux changed since 54dbaab69; go vet and gofmt clean on it. escape() waits for a settled before-screen, sends, then needs a settled screen different from before and free of the gone strings, so my crumb case (tmux_refresh:145) and the spinner case are covered. Limit: a spinner can still make a screen differ if the caller passes no gone and the Escape changes nothing else; every site where Escape closes a prompt over an unchanged header should name a gone string. I did not run the package.
 - 2026-12-25T05:03 answer 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T05:03 answer 2 acknowledged by crab
+- 2026-12-25T05:36 doing/active -> done (done, by release v2612.0.47: every check holds); was doing_since: 2026-12-25T04:41; doing_with: z64afg

@@ -1,7 +1,7 @@
 ---
 id: b5xz4c
 title: "A running hug team run takes over the newly installed hug between sessions"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-doing_since: "2026-12-25T03:17"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T05:36"
+done_release: "v2612.0.47"
 ---
 
 ## Goal
@@ -60,6 +60,7 @@ landed 53b3e03 on main 2026-12-25: hug team tests never take over the hug on the
 landed bae416b on main 2026-12-25: Takeover: hug version has a 10 s limit; a hug that is no release is never…
 landed 6d67af2 on main 2026-12-25: Land b5xz4c on main (b5xz4c)
 hug land (crab): on main 6d67af2ada8b276f61af7730beeb29ddda7f9cd4 (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.0.47 (038d7eb)
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:57 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -77,3 +78,4 @@ hug land (crab): on main 6d67af2ada8b276f61af7730beeb29ddda7f9cd4 (CI RUN 517602
   > review by crab
   APPROVE bae416bcf0a380836f1c60ee810c0836bc8c5660
 - 2026-12-25T04:05 answer 2 delivered to sheep (01a2ac0f-e08d-7584-869b-37c6e6d2fd55): hug's PiG extension, pid 65366
+- 2026-12-25T05:36 doing/active -> done (done, by release v2612.0.47: every check holds); was doing_since: 2026-12-25T03:17

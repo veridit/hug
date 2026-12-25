@@ -11,14 +11,17 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T03:17"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-waiting_on: "the next release"
-waiting_since: "2026-12-25T05:35"
+asked_check: "4"
+asked_what: "@jhf: link dependency 74ct finds hd74ct, and ? shows help"
+asked_for: "jhf"
+asked_since: "2026-12-25T05:36"
+asked_by: "crab"
 ---
 
 ## Goal
@@ -40,6 +43,10 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
 - [x] ? in the palette opens help; F1 still works (test)
 - [x] '74ct' offers hd74ct; a prefix match is listed first (test)
 - [ ] @jhf: link dependency 74ct finds hd74ct, and ? shows help
+
+## Questions
+- 2026-12-25T05:36 question 1 by crab to jhf (check 4):
+  @jhf: link dependency 74ct finds hd74ct, and ? shows help
 
 ## Notes
 
@@ -64,6 +71,7 @@ hug land (crab): on main 3e3cc7c096790d9c888c42339902db945df22d5b (CI RUN 517602
 landed 9b8eff7 on main 2026-12-25: Palette: focused item's actions first, goldens, changelog (ysct15, ggy459)
 landed 07d1d23 on main 2026-12-25: Palette: one help hint, no-choices line uses helpKey, epics found by any part of…
 landed 3e3cc7c on main 2026-12-25: Land ysct15 on main (ysct15)
+shipped in v2612.0.47 (9b8eff7)
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:39 doing/active -> doing/review (review: panda ticked the last own check)
@@ -82,3 +90,4 @@ landed 3e3cc7c on main 2026-12-25: Land ysct15 on main (ysct15)
   APPROVE 07d1d23495911863b5a60d62f3c3cbd332a93002. Branch ysct15.
 - 2026-12-25T03:45 answer 2 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
 - 2026-12-25T05:35 doing/active -> doing/waiting (wait)
+- 2026-12-25T05:36 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T05:35
