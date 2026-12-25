@@ -1,7 +1,7 @@
 ---
 id: fy8hh9
 title: "Team role texts name Jørgen as every project's owner"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
+doing_since: "2026-12-25T12:24"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -31,3 +38,7 @@ origin/main 50d316917: huginn/internal/team/texts/common.md lines 1 (twice, and 
 - [ ] Test: a shipped role text or help text with a person's name from hug's own board fails
 
 ## Notes
+
+
+## History
+- 2026-12-25T12:24 todo -> doing/active (take)
