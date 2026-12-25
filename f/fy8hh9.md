@@ -4,11 +4,12 @@ title: "Team role texts name Jørgen as every project's owner"
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
+parent: "ezjqqz"
 ---
 
 ## Goal
