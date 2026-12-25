@@ -49,6 +49,7 @@ fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
 landed 4dca443 on main 2026-12-24: Red tests: stale size after a compaction, strike withdraws its question, clean…
 landed 9ae1f0c on main 2026-12-24: Fix: stale size after a compaction, strike withdraws its question, clean reload…
 landed b94adc3 on main 2026-12-24: 5cmkj5: a parked name is not given back when another live session holds it
+On main aaf6ccf43f0a37b306adbc3cd9ea970f4af4fe00 with e4wde3 (CI run 51721937463, 18/18).
 ## History
 - 2026-12-24T22:25 todo -> doing/active (take with e4wde3)
 - 2026-12-24T23:13 doing/active -> doing/review (review: panda ticked the last own check)
