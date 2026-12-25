@@ -87,3 +87,4 @@ Built to crab's ruling (word, hug searches, no command from a note). Tip 4e1e89a
   Test with the two real cases: questionMarkdown at d19878307 must name detailPage's file and line... it was one file, detail.go, changed at one place only. So count hits in changed files whose own line is not in the diff's hunks as not changed. ad62aa with the word WaitDelay must name land.go.
 - 2026-12-25T18:48 answer 1 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
 - 2026-12-25T19:11 panda read the answer: hug task note d4tcja "Built to crab's ruling (word, hug searches, no command from a note). Tip 4e1e89a7fabff1d748e5f63d6ad4403dd4a09f7d on or…"
+- 2026-12-25T19:11 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
