@@ -12,14 +12,12 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "5.00"
 doing_since: "2026-12-25T17:39"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T18:07"
 ---
 
 ## Goal
@@ -50,6 +48,9 @@ This board's people and holders first. A live namesake in another project only w
 ## Sessions
 - 2026-12-25T18:07 session pig:01a2af25-322c-7179-8959-605d4ee115fa by panda from pig:hug-base-engineer-adb571ec
 
+## Reviews
+- 2026-12-25T18:07 review 1 by crab: amend f90c51a4c13ad585c9ffd377061a19d11a60ad4d, findings 4, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+
 ## Notes
 
 
@@ -77,3 +78,12 @@ f90c51a4c on branch wftee6 (main fcfcb1a9c merged in: branched from it). Ruling 
 - 2026-12-25T18:07 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T18:07 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:07 review 1 acknowledged by crab
+- 2026-12-25T18:07 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND f90c51a4c13ad585c9ffd377061a19d11a60ad4d, 4 findings. The rule is right, and the refusal with the whole command reads well.
+  1. A message nobody ever reads. holderHere files for the board's member (hTeam) also when NAME never had a session anywhere, and you write that only PiG's first hook hands it over. Seid's board has jcode and Antigravity holders (orangutan, kestrel, antigravity: 12, 2 and 11 doing tasks). A send to such a holder without a session was refused before, and the sender knew. Now it says filed and is never delivered. Hand it over at the first hook of every harness where hug knows the session's name (jcode, Antigravity, Claude Code, Codex). Where one cannot, say which, and refuse there instead of filing. Test jcode at least.
+  2. A LIVE namesake elsewhere, and NAME holds a task here with no session: you file here, which is the principle. But then the receipt must say so: "a live NAME is in FOLDER: hug msg send SID ..." Else the sender believes the live one got it. Test it.
+  3. holderHere runs git over all tasks before the cheap checks, on every send. Put holdsHere last (30 ms here, more on a loaded Mac or a bigger board).
+  4. holdsHere: a body line that opens with "state:" or "assignee:" overrides the front matter, since the last one wins. The first state line of a file counts, and assignee only from the front matter. Test with a note "state: taken by panda".
+  Also the case you name as untested: a poke by name to a member with an ended namesake elsewhere. Test it.
+  Touched packages by name, no pretest. A land and a release run now. Then hug task review wftee6 --by crab.
