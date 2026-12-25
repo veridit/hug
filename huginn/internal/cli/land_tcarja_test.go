@@ -168,6 +168,8 @@ type landTree struct {
 	err        error
 }
 
+// landTreeFor is the one place a test of the package writes landTrees, under
+// its mutex: not a seam.
 func landTreeFor(t *testing.T, pretest, proj, root string) {
 	t.Helper()
 	landTrees.Lock()

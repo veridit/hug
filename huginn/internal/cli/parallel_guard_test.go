@@ -17,13 +17,13 @@ import (
 // does not grow back.
 //
 // A seam is a process-wide variable or setting a test changes and puts back:
-// t.Setenv, t.Chdir, os.Setenv, os.Unsetenv, os.Chdir, and assignments to the
-// variables in seamVars. A serial test runs while no parallel one does, so
-// changing a seam is safe there and nowhere else.
-var seamVars = map[string]bool{
-	"task.Now": true, "cond.LoadAverage": true, "cond.MemoFor": true, "memoryShares": true,
-	"os.Stdout": true, "os.Stderr": true, "os.Stdin": true,
-}
+// t.Setenv, t.Chdir, os.Setenv, os.Unsetenv, os.Chdir, an assignment to a
+// variable of an imported package (task.Now, gitbranch.BeforeRebase, whatever
+// the name), and an assignment to a package-level variable of cli itself that
+// no local variable shadows. The guard finds them itself; nobody keeps a list.
+// A serial test runs while no parallel one does, so changing a seam is safe
+// there and nowhere else. A helper that writes shared state under its own lock
+// (landTreeFor, boardWithTasks) has "not a seam" in its doc comment.
 
 func TestEveryTestIsParallelOrUsesASeam(t *testing.T) {
 	t.Parallel()
@@ -38,13 +38,40 @@ func TestEveryTestIsParallelOrUsesASeam(t *testing.T) {
 	funcs := map[string]*fn{}
 	var tests []string
 	fset := token.NewFileSet()
+	// The package-level variables of cli, from every file.
+	pkgVars := map[string]bool{}
+	files := map[string]*ast.File{}
 	for _, e := range entries {
-		if !strings.HasSuffix(e.Name(), "_test.go") {
+		if !strings.HasSuffix(e.Name(), ".go") {
 			continue
 		}
-		f, err := parser.ParseFile(fset, e.Name(), nil, 0)
+		f, err := parser.ParseFile(fset, e.Name(), nil, parser.ParseComments)
 		if err != nil {
 			t.Fatal(err)
+		}
+		files[e.Name()] = f
+		for _, d := range f.Decls {
+			if gd, ok := d.(*ast.GenDecl); ok && gd.Tok == token.VAR {
+				for _, sp := range gd.Specs {
+					for _, n := range sp.(*ast.ValueSpec).Names {
+						pkgVars[n.Name] = true
+					}
+				}
+			}
+		}
+	}
+	for name, f := range files {
+		if !strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		imports := map[string]bool{}
+		for _, im := range f.Imports {
+			p := strings.Trim(im.Path.Value, `"`)
+			n := p[strings.LastIndex(p, "/")+1:]
+			if im.Name != nil {
+				n = im.Name.Name
+			}
+			imports[n] = true
 		}
 		for _, d := range f.Decls {
 			fd, ok := d.(*ast.FuncDecl)
@@ -52,6 +79,49 @@ func TestEveryTestIsParallelOrUsesASeam(t *testing.T) {
 				continue
 			}
 			x := &fn{calls: map[string]bool{}}
+			// A helper that writes shared state under its own lock says so in
+			// its doc comment ("not a seam"): its writes are not scanned.
+			notSeam := fd.Doc != nil && strings.Contains(fd.Doc.Text(), "not a seam")
+			// Names this function declares itself: they shadow the package's.
+			local := map[string]bool{}
+			declare := func(fl *ast.FieldList) {
+				if fl != nil {
+					for _, f := range fl.List {
+						for _, n := range f.Names {
+							local[n.Name] = true
+						}
+					}
+				}
+			}
+			declare(fd.Type.Params)
+			declare(fd.Type.Results)
+			declare(fd.Recv)
+			ast.Inspect(fd.Body, func(n ast.Node) bool {
+				switch n := n.(type) {
+				case *ast.FuncLit:
+					declare(n.Type.Params)
+					declare(n.Type.Results)
+				case *ast.ValueSpec:
+					for _, id := range n.Names {
+						local[id.Name] = true
+					}
+				case *ast.RangeStmt:
+					for _, e := range []ast.Expr{n.Key, n.Value} {
+						if id, ok := e.(*ast.Ident); ok {
+							local[id.Name] = true
+						}
+					}
+				case *ast.AssignStmt:
+					if n.Tok == token.DEFINE {
+						for _, l := range n.Lhs {
+							if id, ok := l.(*ast.Ident); ok {
+								local[id.Name] = true
+							}
+						}
+					}
+				}
+				return true
+			})
 			ast.Inspect(fd.Body, func(n ast.Node) bool {
 				switch n := n.(type) {
 				case *ast.CallExpr:
@@ -68,16 +138,32 @@ func TestEveryTestIsParallelOrUsesASeam(t *testing.T) {
 						}
 					}
 				case *ast.AssignStmt:
+					if n.Tok == token.DEFINE || notSeam {
+						break
+					}
 					for _, l := range n.Lhs {
-						switch l := l.(type) {
-						case *ast.Ident:
-							if seamVars[l.Name] {
-								x.seam = true
+						// The variable an assignment writes: the root of a.b.c[i].
+						root := l
+					walk:
+						for {
+							switch r := root.(type) {
+							case *ast.SelectorExpr:
+								if id, ok := r.X.(*ast.Ident); ok && imports[id.Name] && !local[id.Name] {
+									x.seam = true // pkg.Name = ..., whatever the name
+								}
+								root = r.X
+							case *ast.IndexExpr:
+								root = r.X
+							case *ast.StarExpr:
+								root = r.X
+							case *ast.ParenExpr:
+								root = r.X
+							default:
+								break walk
 							}
-						case *ast.SelectorExpr:
-							if id, ok := l.X.(*ast.Ident); ok && seamVars[id.Name+"."+l.Sel.Name] {
-								x.seam = true
-							}
+						}
+						if id, ok := root.(*ast.Ident); ok && pkgVars[id.Name] && !local[id.Name] {
+							x.seam = true // a package-level variable of cli
 						}
 					}
 				}
@@ -108,7 +194,7 @@ func TestEveryTestIsParallelOrUsesASeam(t *testing.T) {
 	for _, name := range tests {
 		x := funcs[name]
 		if !x.parallel && !x.seam {
-			t.Errorf("%s is not parallel and touches no process-wide seam\nfix: make t.Parallel() the first line of %s (a seam is t.Setenv, t.Chdir, os.Setenv, or an assignment to one of seamVars in parallel_guard_test.go)", name, name)
+			t.Errorf("%s is not parallel and touches no process-wide seam\nfix: make t.Parallel() the first line of %s (a seam is t.Setenv, t.Chdir, os.Setenv, or an assignment to an imported package's variable or to a package-level variable of cli)", name, name)
 		}
 		if x.parallel && x.seam {
 			t.Errorf("%s calls t.Parallel and also changes a process-wide seam: the Go testing package panics on t.Setenv, and the others race\nfix: drop t.Parallel() from %s", name, name)

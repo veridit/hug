@@ -43,6 +43,7 @@ var (
 	repoTemplateErr  error
 )
 
+// buildRepoTemplate runs once under repoTemplateOnce: not a seam.
 func buildRepoTemplate() {
 	repoTemplateDir, repoTemplateErr = os.MkdirTemp("", "hug-cli-template")
 	if repoTemplateErr != nil {
@@ -172,7 +173,7 @@ func boardWithTasks(t *testing.T, news ...[]string) (*App, []string) {
 		}
 		return a, ids
 	}
-	key := fmt.Sprint(news)
+	key := fmt.Sprintf("%q", news)
 	v, _ := boardTpls.LoadOrStore(key, &boardTpl{})
 	tpl := v.(*boardTpl)
 	tpl.once.Do(func() {

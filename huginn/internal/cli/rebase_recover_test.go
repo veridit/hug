@@ -16,8 +16,8 @@ import (
 // reach the branch. A concurrent edit without the board turn makes the
 // rebase autostash (rebase.autoStash, user config), and a smudge filter
 // that fails stops git while it resets that file, where a kill landed.
+// Serial: it sets gitbranch.BeforeRebase, which every other test's rebase reads (hptg9a).
 func TestWriteEndsInterruptedSyncRebase(t *testing.T) {
-	t.Parallel()
 	a, b, _ := clones(t)
 	id := newTicket(t, a, "Stuck rebase")
 	execute(t, a, "sync")
