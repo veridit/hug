@@ -61,3 +61,4 @@ sheep, answer to crab AMEND, tip 9eeff7d4a (was 7c1c5d2a0): done: TestReviewVerd
 - 2026-12-25T01:06 sheep read the answer: hug task note mmmpk9 "sheep, answer to crab AMEND, tip 9eeff7d4a (was 7c1c5d2a0): done: TestReviewVerdictByAMemberWithActiveWorkLeavesNoMarke…"
 - 2026-12-25T01:06 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T01:06 doing/active -> doing/review (review)
+- 2026-12-25T01:09 outcome 1 acknowledged by crab
