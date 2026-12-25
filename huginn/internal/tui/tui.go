@@ -325,6 +325,7 @@ type model struct {
 	slot                   *slotGap // where the open task stood in its pane before it left it (24403z)
 	movedTo                string   // "<ID> moved to <SECTION>", the last write's note, which a receipt follows (24403z)
 	grab                   grabState
+	cgrab                  checkGrab // an acceptance check grabbed on the task page (sz4vk6)
 	find                   findState // / in a task or a file: matches in its text (4s3g5q)
 	filter                 task.Filter
 	input                  textinput.Model
@@ -1698,6 +1699,10 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.message = ""
 				return m, nil
 			}
+			if m.cgrab.active && !m.help {
+				m.cancelCheckGrab()
+				return m, nil
+			}
 			if m.grab.active && !m.help {
 				m.cancelGrab()
 				return m, nil
@@ -1715,6 +1720,10 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.back()
 			return m, nil
+		}
+		// The same for a check grabbed on the task page (sz4vk6).
+		if m.cgrab.active && !m.help {
+			return m.updateCheckGrab(k)
 		}
 		// While a task is grabbed, keys move it; nothing else runs (3xcesq).
 		if m.grab.active && !m.help {
@@ -1970,10 +1979,14 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					return m, m.openFile()
 				}
 			case "m":
-				// m renames the file marked in Files (65kjn8); elsewhere in
-				// a task it does nothing.
+				// m renames the file marked in Files (65kjn8) and grabs the
+				// check marked > in the checks (sz4vk6); elsewhere in a task
+				// it does nothing.
 				if m.detailPane == focusFiles {
 					return m, m.startRename()
+				}
+				if m.detailPane == focusAcceptance {
+					m.startCheckGrab()
 				}
 			case "o":
 				// o opens a picture marked in Files in the viewer, as in

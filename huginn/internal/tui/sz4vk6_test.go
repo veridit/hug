@@ -45,7 +45,7 @@ func order(m model) string {
 func checkRows(m model) []string {
 	var out []string
 	for _, l := range strings.Split(ansi.Strip(m.detailText(alphaTask(m))), "\n") {
-		if i := strings.Index(l, ". "); i > 0 && i <= 8 && strings.ContainsAny(l[:i], "0123456789") && strings.ContainsAny(l[:i], "☐☑☒") {
+		if i := strings.Index(l, ". "); i > 0 && i <= 16 && strings.ContainsAny(l[:i], "0123456789") && strings.ContainsAny(l[:i], "☐☑☒") {
 			out = append(out, strings.TrimSpace(l[i-1:]))
 		}
 	}
@@ -113,19 +113,20 @@ func TestAnOpenQuestionFollowsItsGrabbedCheck(t *testing.T) {
 	if _, err := m.store.Take(id, "tester"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := m.store.Ask(id, task.Question{What: "Is it right?", For: "jhf", Check: 2}, "tester"); err != nil {
+	if _, err := m.store.Ask(id, task.Question{What: "Is it right?", For: "tester", Check: 2}, "tester"); err != nil {
 		t.Fatal(err)
 	}
 	m.refresh(alphaTask(m).Path)
 	m = press(m, "j", "m", "j") // second check down to place 3, on screen
 	var line string
-	for _, l := range strings.Split(ansi.Strip(m.detailText(alphaTask(m))), "\n") {
-		if strings.Contains(l, "Is it right?") {
-			line = l
+	lines := strings.Split(ansi.Strip(m.detailText(alphaTask(m))), "\n")
+	for i, l := range lines {
+		if strings.Contains(l, "second check") && i+1 < len(lines) {
+			line = lines[i+1] // the question is under the check it is about
 		}
 	}
-	if rows := checkRows(m); len(rows) < 3 || !strings.Contains(rows[2], "second check") || line == "" {
-		t.Fatalf("grabbed page: %q, question line %q", rows, line)
+	if rows := checkRows(m); len(rows) < 3 || !strings.Contains(rows[2], "second check") || !strings.Contains(line, "Is it right?") {
+		t.Fatalf("grabbed page: %q, the line under the grabbed check %q", rows, line)
 	}
 	m = press(m, "enter")
 	for _, q := range task.OpenQuestions(alphaTask(m)) {
@@ -171,8 +172,14 @@ func TestAGrabbedThreeLineCheckStaysInViewAtTheBottom(t *testing.T) {
 	m, _, _ := checksModel(t, long, "fifth check", "sixth check", "seventh check", "eighth check")
 	m.width, m.height = 80, 14
 	m.resize()
-	m = press(m, "m")
-	for i := 0; i < 6; i++ {
+	for i := 0; i < 8 && m.acceptance < 2; i++ {
+		m = press(m, "j") // a short pane scrolls before it steps
+	}
+	m = press(m, "m") // the long one is the third check
+	if s, e, ok := m.markedBlock(); !ok || e-s != 2 {
+		t.Fatalf("setup: the grabbed check is not three lines: %d-%d %v", s, e, ok)
+	}
+	for i := 0; i < 5; i++ {
 		m = press(m, "j")
 		s, e, ok := m.markedBlock()
 		if !ok {
