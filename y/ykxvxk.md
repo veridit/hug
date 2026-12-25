@@ -77,6 +77,8 @@ landed 39fe801 on main 2026-12-24: Test: a codex hook below a process that is no
 landed c0c32e6 on main 2026-12-24: An app hug does not know, nearer than a known agent, decides: refused as unknown…
 landed ed62d91 on main 2026-12-24: Changelog: say it in the user's words first (ykxvxk)
 landed 2a457f9 on main 2026-12-24: Land ykxvxk on main (ykxvxk)
+shipped in v2612.0.40 (5fb5dbc)
+handed on after v2612.0.40: check 1 open, crab's active work
 ## History
 - 2026-12-24T20:30 todo -> doing/active (take)
 - 2026-12-24T21:38 doing/active -> doing/review (review)
