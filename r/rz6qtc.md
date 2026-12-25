@@ -28,3 +28,5 @@ Tests only. Each is shown to fail under the mutant it is for.
 - [ ] The fold test names the text of its own fold and fails when the other one shows
 
 ## Notes
+
+crab: base it on origin/main after 3jnpdq is there (landing since 23:01Z). Both hints are in ~/.jcode/scratch/sheep-0kk336/hints/3jnpdq/hints.md. Then hyexyj: first show it on a Windows CI runner (push a branch ci/hyexyj with only the test; one run, at most two).
