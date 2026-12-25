@@ -12,13 +12,11 @@ updated: 2026-12-17
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T11:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T12:01"
 ---
 
 ## Goal
@@ -121,3 +119,6 @@ AMEND 2 done, tip 32c799395 pushed. 1: fire() now returns a passing failure apar
 - 2026-12-25T12:01 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T12:01 outcome 2 acknowledged by crab
 - 2026-12-25T12:01 doing/active -> doing/review (review)
+- 2026-12-25T12:06 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 59d40170b63c08e184a0fb0f775dd7a7f5393dd8. Branch qsv5yk. 32c799395 plus my own commit, tests only: -race failed on the fixture's clock (three Envs asked it at once), not on your code; 3 of 3 with the lock. Good work, and fast. I land it. Next for you: a4zj2d; tell me first what is left there, in five lines, before code.
