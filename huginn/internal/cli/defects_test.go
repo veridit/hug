@@ -182,12 +182,20 @@ func TestDefectsGitProcessesDoNotGrowWithTheBoard(t *testing.T) {
 		a := boardApp(t)
 		id := newTicket(t, a, "Held")
 		execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
+		var others []string
 		for i := 0; i < extraTasks; i++ {
-			newTicket(t, a, "Other "+strconv.Itoa(i))
+			others = append(others, newTicket(t, a, "Other "+strconv.Itoa(i)))
 		}
 		defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "row\t" + id + "\n"})
 		n := 0
-		defectGitTrace = func([]string) { n++ }
+		defectGitTrace = func(args []string) {
+			n++
+			for _, o := range others { // only the listed tasks are asked about
+				if strings.Contains(strings.Join(args, " "), o) {
+					t.Errorf("git was asked about %s, which no row names: %v", o, args)
+				}
+			}
+		}
 		defer func() { defectGitTrace = nil }()
 		if _, out := runText(a, "defects"); !strings.Contains(out, id+"  1 row") {
 			t.Fatalf("defects:\n%s", out)
