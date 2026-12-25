@@ -216,6 +216,17 @@ func Unname(agentDir string, pid int) {
 
 func parkedDir(agentDir string) string { return filepath.Join(agentDir, "hug", "parked") }
 
+// heldByAnother says whether a live run that is not p (another session, or
+// another pig's run of it) carries name under agentDir.
+func heldByAnother(agentDir, name string, p Presence) bool {
+	for _, h := range Named([]string{agentDir}, name) {
+		if !h.ExtensionGone && h.PID != p.PID && (h.Session != p.Session || h.PPID != p.PPID) {
+			return true
+		}
+	}
+	return false
+}
+
 // restoreNames gives run p the parked names of its own session in its own
 // pig, and drops the parked names of pigs that are gone.
 func restoreNames(agentDir string, p Presence) {
@@ -243,6 +254,13 @@ func restoreNames(agentDir string, p Presence) {
 			continue
 		}
 		os.Remove(f)
+		// Another live session may hold the name by now (after a /new and a
+		// much later /resume, or an extension that was down for hours): then
+		// the name stays with it and the parked one is dropped, or both would
+		// get its messages.
+		if heldByAnother(agentDir, old.Name, p) {
+			continue
+		}
 		q := p
 		q.Name = old.Name
 		Register(agentDir, q)

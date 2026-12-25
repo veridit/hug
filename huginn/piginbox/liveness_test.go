@@ -417,6 +417,35 @@ func TestCleanReloadKeepsTheSessionsName(t *testing.T) {
 			t.Fatalf("a pig with another start got the name: %v", ents)
 		}
 	})
+	t.Run("another live session holds the name", func(t *testing.T) {
+		dir, procs, _, _ := setup(t)
+		// Much later another pig's session took the name kite.
+		const otherPig, otherRunner = 4800010, 4800011
+		procs[otherPig] = Proc{PPID: 1, Start: "other pig"}
+		procs[otherRunner] = Proc{PPID: otherPig, Start: "other"}
+		other := Presence{PID: otherRunner, PPID: otherPig, Session: "s9", Cwd: "/repo", PigStart: "other pig", RunnerStart: "other", Started: time.Now(), Dir: dir}
+		if _, err := RegisterRun(dir, other); err != nil {
+			t.Fatal(err)
+		}
+		if err := Name(other, "", "kite"); err != nil {
+			t.Fatal(err)
+		}
+		reload(dir, procs, "s1", "pig")
+		ns := Named([]string{dir}, "kite")
+		if len(ns) != 1 || ns[0].Session != "s9" {
+			t.Fatalf("two sessions would get kite's messages: Named(kite) = %+v; want only s9", ns)
+		}
+		if ents, _ := os.ReadDir(parkedDir(dir)); len(ents) != 0 {
+			t.Fatalf("the parked name was kept for later: %v", ents)
+		}
+	})
+	t.Run("the name is held only by this session's earlier run", func(t *testing.T) {
+		dir, procs, _, _ := setup(t)
+		reload(dir, procs, "s1", "pig")
+		if ns := Named([]string{dir}, "kite"); len(ns) != 1 || ns[0].Session != "s1" {
+			t.Fatalf("Named(kite) = %+v; want s1's new run", ns)
+		}
+	})
 	t.Run("a session unknown at load, known a moment later", func(t *testing.T) {
 		dir, procs, _, _ := setup(t)
 		reload(dir, procs, "", "pig")
