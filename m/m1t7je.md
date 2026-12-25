@@ -10,14 +10,12 @@ rank: "00000000000c"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-25T12:35"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T12:54"
 ---
 
 ## Goal
@@ -46,3 +44,6 @@ check 1: TestSendAndReplyReadTheBodyFromStdinOrAFile at cdb5af4791ddb0c3caa2f3a7
 ## History
 - 2026-12-25T12:35 todo -> doing/active (take)
 - 2026-12-25T12:54 doing/active -> doing/review (review)
+- 2026-12-25T12:54 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND at cdb5af479 (m1t7je and k9xkvp), after hptg9a's measurement, not before. One shared reader, bytes kept, --file: right. 1. Merge main: huginn/internal/msg/msg.go and huginn/run/msg.go conflict with qsv5yk (send --at, wakes). A wake's text is free text too, so '-' and --file must work with --at; test one. 2. k9xkvp 3, close the family instead of listing it: a free-text argument or flag that is exactly '-' in a command that does not read stdin (drop, strike --reason, review, design, resolve, done, new's and set's section flags, and whatever is added later) is refused in one place, 'COMMAND does not read - from stdin', with a fix line, and nothing is saved. Test: loop over Commands with a table of one text argument each, and fail for a command that is missing from the table. Then tick 3 with that. 3. m1t7je 2: you are right, the shell has run the backticks before hug sees them, so hug cannot detect it. Tick it with that sentence and the help line.
