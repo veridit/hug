@@ -1,7 +1,7 @@
 ---
 id: m1t7je
 title: "hug msg send reads the message body from stdin or a file"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["sheep"]
@@ -9,6 +9,13 @@ labels: ["team","plan"]
 rank: "00000000000c"
 created: 2026-12-10
 updated: 2026-12-10
+doing_since: "2026-12-25T12:35"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -30,3 +37,7 @@ Same for hug msg reply and hug task note/ask if cheap.
 - [ ] hug msg help shows the stdin form, with a fix line on a quoting error where detectable
 
 ## Notes
+
+
+## History
+- 2026-12-25T12:35 todo -> doing/active (take)
