@@ -1,7 +1,7 @@
 ---
 id: 49ckmt
 title: "hug team reads the board's hug.toml, not one in the project root"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -10,16 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
-doing_since: "2026-12-25T14:35"
-doing_with: "z64afg"
-stage: "waiting"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-waiting_on: "lands with 6v5d64"
-waiting_since: "2026-12-25T15:11"
-waiting_asked_by: "crab"
+done_at: "2026-12-25T16:09"
+done_release: "v2612.0.53"
 ---
 
 ## Goal
@@ -59,6 +55,7 @@ hug land (crab): step: local green dd03a6505a2ce73035dfc587248dcb3b3ced6e4d maco
 landed 574338b on main 2026-12-25: hug team reads the board's own hug.toml, not one in the project's root (49ckmt)
 landed 9842dc4 on main 2026-12-25: Land crab-teamtoml on main (49ckmt)
 hug land (crab): on main 9842dc455bb2560e15991d9d15ef93a00c955c34 (CI RUN 51836956225, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 10 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2612.0.53 (574338b)
 ## History
 - 2026-12-25T14:35 todo -> doing/active (take with z64afg)
 - 2026-12-25T14:36 doing/active -> doing/review (review)
@@ -69,3 +66,4 @@ hug land (crab): on main 9842dc455bb2560e15991d9d15ef93a00c955c34 (CI RUN 518369
 - 2026-12-25T14:43 answer 1 acknowledged by crab
 - 2026-12-25T15:11 crab read the answer: hug task check 49ckmt 2 "The trial project's foreman, started with the fixed binary and the one command, is magpie (it was lion on v2612.0.52)"
 - 2026-12-25T15:11 doing/landing -> doing/waiting (wait)
+- 2026-12-25T16:09 doing/waiting -> done (done, by release v2612.0.53: every check holds); was doing_since: 2026-12-25T14:35; doing_with: z64afg; waiting_asked_by: crab; waiting_on: lands with 6v5d64; waiting_since: 2026-12-25T15:11

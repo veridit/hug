@@ -1,21 +1,21 @@
 ---
 id: m1t7je
 title: "hug msg send reads the message body from stdin or a file"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["sheep"]
-labels: ["team","plan"]
+labels: ["team"]
 rank: "00000000000c"
 created: 2026-12-10
 updated: 2026-12-10
-doing_since: "2026-12-25T12:35"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T16:09"
+done_release: "v2612.0.53"
 ---
 
 ## Goal
@@ -60,6 +60,7 @@ hug land (crab): on main 09aaf2648544de2ce83534a21ab79f123fb2aceb (CI RUN 518369
 landed cdb5af4 on main 2026-12-25: note ID - and wait ID - read stdin; hug msg send/reply read '-' and --file; one…
 landed bafad6b on main 2026-12-25: m1t7je, k9xkvp: merge main; --at takes - and --file; a bare - is refused in…
 landed 09aaf26 on main 2026-12-25: Land m1t7je on main (m1t7je)
+shipped in v2612.0.53 (cdb5af4)
 ## History
 - 2026-12-25T12:35 todo -> doing/active (take)
 - 2026-12-25T12:54 doing/active -> doing/review (review)
@@ -81,3 +82,4 @@ landed 09aaf26 on main 2026-12-25: Land m1t7je on main (m1t7je)
   > review by crab
   APPROVE ec7255cb7222e857b8dc60171d7a8fdad78e0377. Branch m1t7je, with k9xkvp.
 - 2026-12-25T14:24 answer 2 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
+- 2026-12-25T16:09 doing/active -> done (done, by release v2612.0.53: every check holds); was doing_since: 2026-12-25T12:35

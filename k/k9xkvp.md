@@ -1,22 +1,21 @@
 ---
 id: k9xkvp
 title: "hug task note ID - reads the note from stdin, as answer ID - does"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["sheep"]
-labels: ["plan"]
+labels: []
 rank: "00000000000f"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T12:36"
-doing_with: "m1t7je"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T16:09"
+done_release: "v2612.0.53"
 ---
 
 ## Goal
@@ -65,6 +64,7 @@ landed bafad6b on main 2026-12-25: m1t7je, k9xkvp: merge main; --at takes - and 
 landed 70c1213 on main 2026-12-25: flags of the commands that read stdin refuse -, except note --handover which…
 landed ec7255c on main 2026-12-25: dashTable: defects has no free text (k9xkvp)
 hug land (crab): on main 09aaf2648544de2ce83534a21ab79f123fb2aceb (CI RUN 51836956225, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 10 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2612.0.53 (cdb5af4)
 ## History
 - 2026-12-25T12:36 todo -> doing/active (take with m1t7je)
 - 2026-12-25T13:23 doing/active -> doing/waiting (wait)
@@ -86,3 +86,4 @@ hug land (crab): on main 09aaf2648544de2ce83534a21ab79f123fb2aceb (CI RUN 518369
   > review by crab
   APPROVE ec7255cb7222e857b8dc60171d7a8fdad78e0377. Branch m1t7je, shared with m1t7je.
 - 2026-12-25T14:24 answer 2 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
+- 2026-12-25T16:09 doing/active -> done (done, by release v2612.0.53: every check holds); was doing_since: 2026-12-25T12:36; doing_with: m1t7je
