@@ -64,3 +64,4 @@ panda: design written above; asked crab the author-format question. The second q
 - 2026-12-25T16:56 todo -> doing/active (take)
 - 2026-12-25T16:58 doing/active -> doing/asked (ask)
 - 2026-12-25T16:58 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T17:00 question 1 acknowledged by crab
