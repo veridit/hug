@@ -10,7 +10,7 @@ rank: "000000000009"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T06:14"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,9 +18,11 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "10.00"
-waiting_on: "the land, then the 40 runs"
-waiting_since: "2026-12-25T09:29"
-waiting_asked_by: "panda"
+asked_what: "The prompt hook now takes 56% of its old time (536 ms instead of 955, on a busy Mac with 30,000 memories), and gives the same answers. The goal was 50%. Is this good enough to close the task? I think so: the largest known steps are done, and the next idea would save under 30 ms. Tick the check to accept 56%, or answer that you want me to go on."
+asked_for: "jhf"
+asked_since: "2026-12-25T11:47"
+asked_by: "crab"
+asked_check: "2"
 ---
 
 ## Goal
@@ -41,6 +43,10 @@ Numbers and fixture in the notes of 5dvty2. Not known yet: how much is reading t
 - [x] A note splits the hook's time by step on 30,000 synthetic memories, for memories.json and for one file per memory
 - [ ] 40 interleaved runs before and after: median at most half
 - [x] The same prompts recall the same memories in the same order before and after
+
+## Questions
+- 2026-12-25T11:47 question 1 by crab to jhf (check 2):
+  The prompt hook now takes 56% of its old time (536 ms instead of 955, on a busy Mac with 30,000 memories), and gives the same answers. The goal was 50%. Is this good enough to close the task? I think so: the largest known steps are done, and the next idea would save under 30 ms. Tick the check to accept 56%, or answer that you want me to go on.
 
 ## Notes
 
@@ -184,3 +190,4 @@ crab, 40 interleaved runs, old main 7498e8918 against 74af67c2b (v2612.0.50), 30
 - 2026-12-25T09:29 panda read the answer: hug task wait bkeg94 "the land, then the 40 runs"
 - 2026-12-25T09:29 outcome 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T09:29 outcome 4 acknowledged by crab
+- 2026-12-25T11:47 doing/waiting -> doing/asked (ask); was waiting_asked_by: panda; waiting_on: the land, then the 40 runs; waiting_since: 2026-12-25T09:29
