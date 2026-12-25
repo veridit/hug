@@ -52,3 +52,20 @@ func TestReviewPokesAreThreeThenTheCoordinatorIsTold(t *testing.T) {
 		t.Fatalf("a fourth poke: %q capped %v", got, capped)
 	}
 }
+
+func TestPokeDiffIsAgainstMainFromTheRowsCommit(t *testing.T) {
+	t.Parallel()
+	tip := "0123456789abcdef0123456789abcdef01234567"
+	got, _ := (&Poker{}).Poke(coverRow("none", tip), "h1", "")
+	if !strings.Contains(got, "git diff origin/main..."+tip) || strings.Contains(got, "origin/abc123") {
+		t.Errorf("poke diff:\n%s", got)
+	}
+}
+
+func TestPokeLeavesTheDiffOutWithoutACommit(t *testing.T) {
+	t.Parallel()
+	got, _ := (&Poker{}).Poke(coverRow("none", ""), "h1", "")
+	if strings.Contains(got, "git diff") || !strings.Contains(got, "hug task show abc123") {
+		t.Errorf("poke of work with no commit:\n%s", got)
+	}
+}

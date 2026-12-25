@@ -7,7 +7,7 @@ func TestNotReviewed(t *testing.T) {
 	rec := func(by, ctx string) []ReviewRecord {
 		return []ReviewRecord{{N: 1, At: "2026-12-25T10:00", By: by, Verdict: "approve", SHA: "c1c1c1c", Findings: "0", Model: "m", Session: "pig:r", Context: ctx}}
 	}
-	base := Task{ID: "t", State: "done", Assignee: []string{"panda"}}
+	base := Task{ID: "t", State: "done", Assignee: []string{"panda"}, Sessions: []WorkSession{{At: "2026-12-25T09:00", Session: "pig:w1", By: "panda"}}}
 	with := func(f func(*Task)) Task { x := base; f(&x); return x }
 	cases := []struct {
 		name string
@@ -15,6 +15,7 @@ func TestNotReviewed(t *testing.T) {
 		want bool
 	}{
 		{"done, no review", base, true},
+		{"done, worked before sessions were recorded: hug cannot know", with(func(x *Task) { x.Sessions = nil }), false},
 		{"done, a separate approval", with(func(x *Task) { x.Reviews = rec("sheep", "separate") }), false},
 		{"done, the author's own approval", with(func(x *Task) { x.Reviews = rec("panda", "separate") }), true},
 		{"done, an approval from the same context", with(func(x *Task) { x.Reviews = rec("sheep", "same") }), true},

@@ -57,3 +57,91 @@ func TestWaitsOnReadsStampsAsLocalTime(t *testing.T) {
 		t.Errorf("WaitsOn says %s in local time, the task's own review_since is another:\n%s", got, file)
 	}
 }
+
+// 33yvtg: the foreman is not poked about its doing tasks, so its own
+// finished work is listed with what waits on it.
+func TestWaitsOnNamesTheForemansOwnFinishedTaskOnce(t *testing.T) {
+	t.Parallel()
+	a := boardApp(t)
+	git(t, a.Cwd, "branch", "own")
+	tip := git(t, a.Cwd, "rev-parse", "own")
+	id := newTicket(t, a, "Own work")
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "foxy", "--branch", "own")
+	count := func() []WaitOn {
+		ws, err := a.WaitsOn(context.Background(), "foxy")
+		if err != nil {
+			t.Fatal(err)
+		}
+		var own []WaitOn
+		for _, w := range ws {
+			if w.Kind == "own review" {
+				own = append(own, w)
+			}
+		}
+		return own
+	}
+	if n := len(count()); n != 0 {
+		t.Fatalf("a task with an open check is listed: %d", n)
+	}
+	execute(t, a, "check", id, "1", "evidence")
+	own := count()
+	if len(own) != 1 || own[0].ID != id || !strings.Contains(own[0].Command, "hug task review "+id+" --by NAME") || !strings.Contains(own[0].Command, "git diff origin/main..."+tip) {
+		t.Fatalf("own review waits: %+v", own)
+	}
+	// Covered by a review of another name: silent.
+	execute(t, a, "review", id, "--by", "sheep", "--as", "foxy")
+	if n := len(count()); n != 0 {
+		t.Fatalf("a task in review is listed: %d", n)
+	}
+	execute(t, a, "answer", id, "APPROVE "+tip, "--as", "sheep")
+	if n := len(count()); n != 0 {
+		t.Fatalf("a covered task is listed: %d", n)
+	}
+}
+
+func TestWaitsOnDoesNotNameAParkedOwnTask(t *testing.T) {
+	t.Parallel()
+	a := boardApp(t)
+	id := newTicket(t, a, "Own parked work")
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "foxy")
+	execute(t, a, "check", id, "1", "evidence")
+	execute(t, a, "wait", id, "CI run 9", "--as", "foxy")
+	ws, _ := a.WaitsOn(context.Background(), "foxy")
+	for _, w := range ws {
+		if w.Kind == "own review" {
+			t.Fatalf("a waiting task is listed: %+v", w)
+		}
+	}
+}
+
+func TestWaitsOnIsSilentForAnOwnTaskASeparateReviewCovers(t *testing.T) {
+	t.Parallel()
+	ag := &fakeAgents{caller: &Agent{Harness: "pig", ID: "w1", Name: "panda"}}
+	a, id := agentBoard(t, ag)
+	git(t, a.Cwd, "branch", "work")
+	tip := git(t, a.Cwd, "rev-parse", "work")
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "panda", "--branch", "work")
+	execute(t, a, "check", id, "1")
+	own := func() int {
+		ws, err := a.WaitsOn(context.Background(), "panda")
+		if err != nil {
+			t.Fatal(err)
+		}
+		n := 0
+		for _, w := range ws {
+			if w.Kind == "own review" {
+				n++
+			}
+		}
+		return n
+	}
+	if own() != 1 {
+		t.Fatalf("an unreviewed own task is not listed once")
+	}
+	ag.caller = &Agent{Harness: "pig", ID: "r2", Name: "sheep"}
+	execute(t, a, "review", id, "--by", "sheep")
+	execute(t, a, "answer", id, "APPROVE "+tip, "--as", "sheep")
+	if n := own(); n != 0 {
+		t.Fatalf("a task a separate review covers is listed: %d", n)
+	}
+}

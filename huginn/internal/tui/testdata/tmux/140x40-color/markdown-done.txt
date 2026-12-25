@@ -1,5 +1,5 @@
 HUG · repo · list › state:!done · now RECENTLY CLOSED
-[done]  [feature]  [medium]  unassigned  not reviewed
+[done]  [feature]  [medium]  unassigned
 created 2026-11-01 · updated 2026-11-19 · render-compiler-lang-task · #terminal #compiler
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 000003▸  Render compiler-lang task detail without storage markers

@@ -227,9 +227,18 @@ func reviewReason(r pokeRow) string {
 	case "covered":
 		return "a review by another session covers the last commit" + at + ".\nfix: hug task done " + r.ID
 	case "older":
-		return "all your checks are ticked and a commit" + at + " is newer than the last review.\nfix: hug task review " + r.ID + " --by NAME (the reviewer; hug task coordinator names the board's); it reads hug task show " + r.ID + " and git diff origin/main...origin/" + r.ID
+		return "all your checks are ticked and a commit" + at + " is newer than the last review.\nfix: hug task review " + r.ID + " --by NAME (the reviewer; hug task coordinator names the board's); it reads hug task show " + r.ID + diffOf(r.ReviewTip)
 	}
-	return "all your checks are ticked and no review covers it" + at + ".\nfix: hug task review " + r.ID + " --by NAME (the reviewer; hug task coordinator names the board's); it reads hug task show " + r.ID + " and git diff origin/main...origin/" + r.ID
+	return "all your checks are ticked and no review covers it" + at + ".\nfix: hug task review " + r.ID + " --by NAME (the reviewer; hug task coordinator names the board's); it reads hug task show " + r.ID + diffOf(r.ReviewTip)
+}
+
+// diffOf names the diff the reviewer reads: the commit the row has against
+// main; none when the work has no commit of its own.
+func diffOf(tip string) string {
+	if tip == "" {
+		return ""
+	}
+	return " and git diff origin/main..." + tip
 }
 
 // TaskHead is the head that says whether the member committed: the tip of

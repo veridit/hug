@@ -9,9 +9,11 @@ const (
 
 // NotReviewed is true for a finished task with no counting review of any
 // commit (33yvtg): its page and hug task ls say "not reviewed". It reads the
-// task only, no git; done is never refused for it.
+// task only, no git; done is never refused for it. A task with no Sessions
+// line was worked before hug recorded reviews and sessions, so hug cannot know
+// and says nothing.
 func NotReviewed(t Task) bool {
-	if t.State != "done" {
+	if t.State != "done" || len(t.Sessions) == 0 {
 		return false
 	}
 	_, ok := Counting(t, "", nil, "")
@@ -28,4 +30,10 @@ func Coverage(t Task, tip string, contains func(ancestor, descendant string) boo
 		return CoverOlder, r
 	}
 	return CoverNone, ReviewRecord{}
+}
+
+// AllOwnTicked says every check of t that who does is settled: none is
+// open but another party's (a mark, a person's), and t has checks.
+func AllOwnTicked(t Task, people []Person, who string) bool {
+	return len(t.Acceptance) > 0 && onlyOthersOpen(t, people, who, "")
 }

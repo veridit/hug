@@ -62,7 +62,7 @@ waits on NOTED_ and zzzzzz first
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                                              
 == two stacked at 80
 HUG · list › state:!done › MAIN__                                               
-[done]  [feature]  assigned:kestrel · m  not reviewed                           
+[done]  [feature]  assigned:kestrel · m                                         
 created ########## · updated ########## · dep                                   
 ────────────────────────────────────────────────────────────────────────────────
 DEP___   Dep                                                                    
@@ -93,7 +93,7 @@ DEPENDENCIES
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
 == two stacked at 140
 HUG · list › state:!done › MAIN__                                                                                                           
-[done]  [feature]  assigned:kestrel · m  not reviewed                                                                                       
+[done]  [feature]  assigned:kestrel · m                                                                                                     
 created ########## · updated ########## · dep                                                                                               
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 DEP___   Dep                                                                                                                                

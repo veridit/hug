@@ -17,15 +17,21 @@ func coverFields(row Reply, dir string, t task.Task) {
 	if done, total := t.Progress(); total == 0 || done < total {
 		return
 	}
-	tip := branchTip(dir, t.Branch)
-	cover, _ := task.Coverage(t, tip, func(ancestor, descendant string) bool {
-		_, err := gitbranch.Ask(dir, "merge-base", "--is-ancestor", ancestor, descendant)
-		return err == nil
-	}, "")
+	cover, tip := coverOf(dir, t)
 	row["review_cover"] = cover
 	if tip != "" {
 		row["review_tip"] = tip
 	}
+}
+
+// coverOf is what t's reviews cover of its last commit, and that commit.
+func coverOf(dir string, t task.Task) (cover, tip string) {
+	tip = branchTip(dir, t.Branch)
+	cover, _ = task.Coverage(t, tip, func(ancestor, descendant string) bool {
+		_, err := gitbranch.Ask(dir, "merge-base", "--is-ancestor", ancestor, descendant)
+		return err == nil
+	}, "")
+	return cover, tip
 }
 
 // branchTip is the last commit of the branch a task was taken on: the one
