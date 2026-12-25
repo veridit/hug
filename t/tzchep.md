@@ -11,11 +11,13 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:21"
 doing_with: "h98fb0"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-24T23:26"
 ---
 
 ## Goal
@@ -45,3 +47,4 @@ check 1: cause: capped pass left vector missing, later embed never offered the u
 sheep: crab ruled (2616dk): no repair command; item 2 struck (a rebuild heals the lists, 57 of 50441, no new ones). The test red at 5b8b4575b/1a12adc83 is TestNeighborsFullListsMatchBruteForceUnderChurn (neighbors/knn_test.go, 250 memories, capped passes, 8 seeds): on branch tzchep at add506cea (rebased on origin/main de9b47cb3, pushed), go test -run TestNeighborsFullListsMatchBruteForceUnderChurn -count=1 prints 'ok ... 7.582s'. Test-only; no changelog. Scratch worktrees removed. Asking review to land.
 ## History
 - 2026-12-24T23:21 todo -> doing/active (take with h98fb0)
+- 2026-12-24T23:26 doing/active -> doing/review (review)
