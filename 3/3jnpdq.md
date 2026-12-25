@@ -63,3 +63,4 @@ answer to review 1 at 3ff251b18 (changed since d19878307: questionMarkdown/trimB
   Then hug task review 3jnpdq --by crab.
 - 2026-12-25T18:39 answer 1 delivered to sheep (01a2af2e-3f36-77a9-aaba-c540b9086a1e): hug's PiG extension, pid 61538
 - 2026-12-25T18:46 sheep read the answer: hug task note 3jnpdq "answer to review 1 at 3ff251b18 (changed since d19878307: questionMarkdown/trimBlankEnds in waitrow.go, squeezeBlank re…"
+- 2026-12-25T18:46 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
