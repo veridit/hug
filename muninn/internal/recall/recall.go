@@ -5,6 +5,7 @@ package recall
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -207,10 +208,14 @@ func (e *Engine) Recall(ctx context.Context, r Request) (Response, error) {
 		if i > 0 && e.RelativeFloor > 0 && res.Total < e.RelativeFloor*results[0].Total {
 			break // results are sorted by total
 		}
+		kind, gone := e.sourceKind(res.Unit.SourceID)
+		if gone {
+			continue
+		}
 		if r.Session != "" && e.injected(r.Session, res.Unit.ContentHash) {
 			continue
 		}
-		hits = append(hits, Hit{SID: res.Unit.SID, UnitID: res.Unit.ID, Key: res.Unit.Key, Source: e.sourceKind(res.Unit.SourceID), Text: res.Unit.Body, Kind: res.Unit.Kind,
+		hits = append(hits, Hit{SID: res.Unit.SID, UnitID: res.Unit.ID, Key: res.Unit.Key, Source: kind, Text: res.Unit.Body, Kind: res.Unit.Kind,
 			Scope: res.Unit.Scope, Score: res.Total, Why: res.Explain(), Updated: res.Unit.Updated})
 		if r.Session != "" {
 			e.record(r.Session, res.Unit.ID, res.Unit.ContentHash, r.Harness)
@@ -253,10 +258,17 @@ func (e *Engine) Recall(ctx context.Context, r Request) (Response, error) {
 	return resp, nil
 }
 
-func (e *Engine) sourceKind(id int64) string {
-	var k string
-	e.DB.QueryRow(`SELECT kind FROM sources WHERE id=?`, id).Scan(&k)
-	return k
+// sourceKind is the kind of a source and whether it is a memory file that is
+// gone: a pass does not stat every memory file (bkeg94), so a file removed by
+// hand stays indexed until the next walk, and is not shown meanwhile.
+func (e *Engine) sourceKind(id int64) (kind string, gone bool) {
+	var path string
+	e.DB.QueryRow(`SELECT kind, path FROM sources WHERE id=?`, id).Scan(&kind, &path)
+	if kind == "native" && strings.HasSuffix(path, ".md") {
+		_, err := os.Stat(path)
+		return kind, os.IsNotExist(err)
+	}
+	return kind, false
 }
 
 // sessionSeen reports whether this session has already been shown a block.

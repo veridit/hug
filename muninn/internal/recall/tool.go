@@ -199,7 +199,8 @@ func (e *Engine) ToolRecall(ctx context.Context, r ToolRequest) (Response, error
 			break
 		}
 		sort.Strings(why[c.u.ID])
-		hits = append(hits, Hit{SID: c.u.SID, UnitID: c.u.ID, Key: c.u.Key, Source: e.sourceKind(c.u.SourceID), Text: c.u.Body, Kind: c.u.Kind,
+		kind, _ := e.sourceKind(c.u.SourceID)
+		hits = append(hits, Hit{SID: c.u.SID, UnitID: c.u.ID, Key: c.u.Key, Source: kind, Text: c.u.Body, Kind: c.u.Kind,
 			Scope: c.u.Scope, Score: c.score, Why: "anchors " + strings.Join(why[c.u.ID], ", "), Updated: c.u.Updated})
 		if r.Session != "" {
 			e.record(r.Session, c.u.ID, c.u.ContentHash, r.Harness)
