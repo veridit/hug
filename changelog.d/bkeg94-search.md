@@ -1,1 +1,0 @@
-- The prompt hook is about 80 ms faster on a store of 30,000 memories: the semantic search reads its sketches without a lookup per memory, the prompt's embedding is asked of Ollama (or hug mem serve) while the index pass runs, and the project sync check runs beside the store's open instead of before it.

@@ -1,1 +1,0 @@
-- A task whose approved commit reached main on another task's branch leaves landing by itself: hug land and the deduce pass note it as landed.
