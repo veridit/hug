@@ -1,7 +1,7 @@
 ---
 id: zpywwm
 title: "Copy the status sub-line i.e. asked: into the task header for clarity"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -9,18 +9,12 @@ labels: ["tui"]
 rank: "00000000001h"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T18:06"
-doing_with: "2ps3d8"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
-asked_for: "jhf"
-asked_since: "2026-12-24T20:25"
-asked_by: "crab"
-asked_check: "5"
-asked_what: "Jørgen sees at the top of a task what it waits on, after release"
+done_at: "2026-12-25T10:06"
+done_release: "v2612.0.38"
 ---
 
 ## Goal
@@ -42,11 +36,13 @@ Today detailHeader (huginn/internal/tui/detail.go) draws a "└─" line above t
 - [x] Golden: a task asked of the viewer shows "└ asked: check N · text · who" under its title with since at the right, at 80 and 100 columns
 - [x] Golden: waiting, review and depends show their line in the same place, and the "└─" line above the title is gone
 - [x] Test: the board row and the page give the same words for the same task, and an active task has no line
-- [ ] Jørgen sees at the top of a task what it waits on, after release
+- [x] Jørgen sees at the top of a task what it waits on, after release
 
 ## Questions
 - 2026-12-24T20:25 question 1 by crab to jhf (check 5):
   Jørgen sees at the top of a task what it waits on, after release
+  answered 2026-12-25T10:06 by jhf:
+    answered by ticking check 5
 
 ## Notes
 
@@ -88,3 +84,7 @@ shipped in v2612.0.38 (af57c36)
 - 2026-12-24T18:32 outcome 1 acknowledged by crab
 - 2026-12-24T19:57 handed to crab: panda's session went silent (last seen 2026-12-02 15:28)
 - 2026-12-24T20:25 doing/active -> doing/asked (ask)
+- 2026-12-25T10:06 answered asked (check 5), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen sees at the top of a task what it waits on, after release
+  answered by ticking check 5
+- 2026-12-25T10:06 doing/active -> done (done after jhf ticked check 5 (release v2612.0.38)); was doing_since: 2026-12-24T18:06; doing_with: 2ps3d8
