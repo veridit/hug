@@ -1,7 +1,7 @@
 ---
 id: 69gmye
 title: "The board line offers done on a task whose review it already handed over"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["panda"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
+doing_since: "2026-12-25T04:21"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -31,3 +37,7 @@ muninn/run/board.go, boardTasksFor (sets BoardStep{} when ReviewDeliveredTo); mu
 - [ ] Test: a task from a source that gives no steps still falls back to the counts
 
 ## Notes
+
+
+## History
+- 2026-12-25T04:21 todo -> doing/active (take)
