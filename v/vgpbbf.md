@@ -1,7 +1,7 @@
 ---
 id: vgpbbf
 title: "scripts/release and land fetch every ref and fail when hug/tasks moves meanwhile"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -9,6 +9,13 @@ labels: ["land"]
 rank: "zzzzzzzzzzql"
 created: 2026-12-11
 updated: 2026-12-11
+doing_since: "2026-12-25T01:37"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "2.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -35,3 +42,7 @@ Cause context: crab's release worktree shares /Users/jhf/Projects/hug/.git with 
 Also: scripts/land exits 1 with no message when the merged CHANGELOG has no '## Unreleased' line (set -e on an empty grep near 'un='), and leaves the merge staged in the worktree. Seen 2026-12-11 11:08Z landing snn616 after v0.7.147.
 
 Pattern seen 3 times on 2026-12-11 (cdna1t, snn616, b0d3n7): every approved branch made before a release needs main merged and its CHANGELOG line moved under a new ## Unreleased by hand. scripts/land could do this itself: take main's CHANGELOG, add the branch's own new entries under ## Unreleased.
+
+
+## History
+- 2026-12-25T01:37 todo -> doing/active (take)
