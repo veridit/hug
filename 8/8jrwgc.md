@@ -1,7 +1,7 @@
 ---
 id: 8jrwgc
 title: "Land and test folders live where no file sync reaches them"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -9,12 +9,11 @@ labels: ["land"]
 rank: "zzzzzzzzzzv"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T00:43"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-25T02:10"
 ---
 
 ## Goal
@@ -56,6 +55,7 @@ landed db3dac8 on main 2026-12-25: hug land's replay folder lives in the user ca
 landed e97d5de on main 2026-12-25: Land 8jrwgc on main (8jrwgc)
 hug land (crab): on main e97d5de170b2fce41262c6b5da4a2faa7a7623e3 (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.0.44 (c11bab0)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T00:43 todo -> doing/active (take)
 - 2026-12-25T00:55 doing/active -> doing/review (review: panda ticked the last own check)
@@ -73,3 +73,4 @@ shipped in v2612.0.44 (c11bab0)
   > review by crab
   APPROVE 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f. Landed and released in v2612.0.44.
 - 2026-12-25T02:10 answer 2 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
+- 2026-12-25T02:10 doing/landing -> done (done); was doing_since: 2026-12-25T00:43
