@@ -60,3 +60,47 @@ func TestTwoFindsOfOneFolderAtOnceAskGitOnce(t *testing.T) {
 		t.Errorf("the finds answered %q and %q, want %q", got[0].ID, got[1].ID, want.ID)
 	}
 }
+
+// The whole hook with the overlap on: the binding's find and the nudge's
+// questions start together and still start 4 git processes (5dvty2's count),
+// not 6, however the two interleave.
+func TestTheBindingAndTheNudgeAskingTogetherStartFourGit(t *testing.T) {
+	dir := sharingCheckout(t)
+	old := Spawn
+	Spawn = []string{"hug-test-never-run"}
+	t.Cleanup(func() { Spawn = old })
+	sharing(t, localDefault)
+	forgetFinds()
+	entered, release := make(chan struct{}), make(chan struct{})
+	var first sync.Once
+	realHook := findHook
+	t.Cleanup(func() { findHook = realHook })
+	findHook = func() {
+		held := false
+		first.Do(func() { held = true })
+		if held {
+			close(entered)
+			<-release
+		}
+	}
+	var n *PreparedNudge
+	calls := gitStarts(t, func() {
+		var wg sync.WaitGroup
+		wg.Add(2)
+		go func() { defer wg.Done(); Find(dir, false) }()
+		<-entered
+		var done atomic.Bool
+		go func() { defer wg.Done(); n = PrepareNudge(dir); done.Store(true) }()
+		for findWaits.Load() == 0 && !done.Load() {
+			runtime.Gosched()
+		}
+		close(release)
+		wg.Wait()
+	})
+	if n == nil {
+		t.Fatalf("setup: no pass wanted (git: %q)", calls)
+	}
+	if len(calls) != 4 {
+		t.Errorf("the binding and the nudge asking together started %d git processes, want 4: %q", len(calls), calls)
+	}
+}

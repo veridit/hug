@@ -6,6 +6,8 @@ import (
 	"hash/fnv"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -15,6 +17,7 @@ import (
 	"github.com/veridit/hug/muninn/internal/config"
 	"github.com/veridit/hug/muninn/internal/index"
 	"github.com/veridit/hug/muninn/internal/recall"
+	"github.com/veridit/hug/muninn/internal/scopetest"
 )
 
 // bkeg94-search: the hook waits for Ollama and for the nudge's git beside the
@@ -160,58 +163,124 @@ func TestTheHookAsksTheEmbedderOncePerPrompt(t *testing.T) {
 	}
 }
 
-// The nudge starts beside the pass (it waits for the pass to begin: run one
-// after the other it would never see it) and is finished before recall reads.
-func TestTheNudgeRunsBesideThePassAndIsJoinedBeforeRecallReads(t *testing.T) {
+// fakeNudge records what the hook does with its nudge, in the order it
+// happens, in one log with recall's "reading" mark.
+type fakeNudge struct {
+	log   *eventLog
+	stale bool
+}
+
+func (f *fakeNudge) Stale() bool { return f.stale }
+func (f *fakeNudge) Fire()       { f.log.add("fire") }
+
+type eventLog struct {
+	mu sync.Mutex
+	ev []string
+}
+
+func (l *eventLog) add(e string) { l.mu.Lock(); l.ev = append(l.ev, e); l.mu.Unlock() }
+func (l *eventLog) get() []string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return append([]string(nil), l.ev...)
+}
+
+// nudgeLog swaps the nudge's questions for a fake and recall's read mark for
+// a log entry; stale is what the fake's Stale answers.
+func nudgeLog(t *testing.T, stale bool) *eventLog {
+	t.Helper()
+	l := &eventLog{}
+	realPrep, realReading := prepareNudge, recall.Reading
+	t.Cleanup(func() { prepareNudge, recall.Reading = realPrep, realReading })
+	prepareNudge = func(string) nudger { l.add("asked"); return &fakeNudge{log: l, stale: stale} }
+	recall.Reading = func() { l.add("reading") }
+	return l
+}
+
+func TestTheNudgeIsFiredOnceBeforeRecallReadsWhenAPassIsDue(t *testing.T) {
 	overlapHome(t)
-	realNudge, realHook, realReading := nudgeIfStale, index.PassHook, recall.Reading
-	t.Cleanup(func() { nudgeIfStale, index.PassHook, recall.Reading = realNudge, realHook, realReading })
-	passBegan := make(chan struct{})
-	var once sync.Once
-	index.PassHook = func(stage string) { realHook(stage); once.Do(func() { close(passBegan) }) }
-	var finished atomic.Bool
-	nudgeIfStale = func(string) {
-		select {
-		case <-passBegan:
-		case <-time.After(5 * time.Second):
-			t.Error("the nudge never saw the index pass begin: it does not run beside it")
-		}
-		finished.Store(true)
-	}
-	var finishedAtRead atomic.Bool
-	recall.Reading = func() { finishedAtRead.Store(finished.Load()) }
-	hookBlock(t, "nudge")
-	if !finishedAtRead.Load() {
-		t.Errorf("recall began reading the store before the nudge was finished")
+	l := nudgeLog(t, true)
+	hookBlock(t, "fires")
+	got := strings.Join(l.get(), " ")
+	if got != "asked fire reading" {
+		t.Errorf("events %q, want %q: the pass starts once, before recall reads", got, "asked fire reading")
 	}
 }
 
-func TestAHookThatEndsEarlyStillJoinsTheNudgeAndSendsNothing(t *testing.T) {
-	f := overlapHome(t)
-	f.reset()
-	realNudge, realHook := nudgeIfStale, index.PassHook
-	t.Cleanup(func() { nudgeIfStale, index.PassHook = realNudge, realHook })
+func TestTheNudgeIsNotFiredWhenNoPassIsDue(t *testing.T) {
+	overlapHome(t)
+	l := nudgeLog(t, false)
+	hookBlock(t, "not-due")
+	if got := strings.Join(l.get(), " "); got != "asked reading" {
+		t.Errorf("events %q, want %q", got, "asked reading")
+	}
+}
+
+// A hook that fails before it searches starts no sync: not when the store
+// does not open, not when the binding is refused.
+func TestAHookThatFailsToOpenStartsNoSync(t *testing.T) {
+	home := memHome(t)
+	l := nudgeLog(t, true)
+	t.Setenv("HUG_HOME", filepath.Join(home, "a-file"))
+	if err := os.WriteFile(filepath.Join(home, "a-file"), []byte("not a folder"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := hookRecall(context.Background(), "claude", "no-open", overlapPrompt, t.TempDir()); err == nil {
+		t.Fatal("the store opened: the test checks nothing")
+	}
+	for _, e := range l.get() {
+		if e == "fire" {
+			t.Errorf("a hook whose store did not open started a sync: %v", l.get())
+		}
+	}
+	if len(l.get()) == 0 || l.get()[0] != "asked" {
+		t.Errorf("the questions were not asked beside the open: %v", l.get())
+	}
+}
+
+func TestAHookWhoseBindingIsRefusedStartsNoSync(t *testing.T) {
+	f := scopetest.New(t)
+	f.Invalidate(t)
+	l := nudgeLog(t, true)
+	if _, err := hookRecall(context.Background(), "claude", "refused", scopetest.Query, f.ClientCwd); err == nil {
+		t.Fatal("the binding was accepted: the test checks nothing")
+	}
+	for _, e := range l.get() {
+		if e == "fire" {
+			t.Errorf("a hook whose binding was refused started a sync: %v", l.get())
+		}
+	}
+}
+
+// The questions are asked beside the pass: this one waits for the pass to
+// begin, which run one after the other it never would.
+func TestTheNudgesQuestionsAreAskedBesideThePass(t *testing.T) {
+	overlapHome(t)
+	realPrep, realHook := prepareNudge, index.PassHook
+	t.Cleanup(func() { prepareNudge, index.PassHook = realPrep, realHook })
 	passBegan := make(chan struct{})
 	var once sync.Once
 	index.PassHook = func(stage string) { realHook(stage); once.Do(func() { close(passBegan) }) }
-	var finished atomic.Bool
-	nudgeIfStale = func(string) {
+	prepareNudge = func(string) nudger {
 		select {
 		case <-passBegan:
 		case <-time.After(5 * time.Second):
-			t.Error("the nudge never saw the index pass begin")
+			t.Error("the nudge's questions never saw the index pass begin: they do not run beside it")
 		}
-		finished.Store(true)
+		return nil
 	}
+	hookBlock(t, "beside")
+}
+
+func TestAHookThatEndsEarlyStopsThePrefetchAndSendsNothing(t *testing.T) {
+	f := overlapHome(t)
+	f.reset()
 	resp, err := hookRecall(context.Background(), "claude", "early", "   ", t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
 	if resp.Skipped == "" {
 		t.Fatalf("a blank prompt was not skipped: the test checks nothing")
-	}
-	if !finished.Load() {
-		t.Errorf("the hook returned while the nudge was still running")
 	}
 	if got := f.embedTexts(); len(got) != 0 {
 		t.Errorf("a prompt that recall skips was sent to the embedder: %q", got)

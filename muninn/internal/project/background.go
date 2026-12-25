@@ -112,6 +112,10 @@ func (n *PreparedNudge) Fire() {
 	}
 }
 
+// Stale reports whether the last pass finished more than FetchAfter ago (or
+// never): a read's nudge fires only then.
+func (n *PreparedNudge) Stale() bool { return n != nil && n.b.Stale(FetchAfter) }
+
 // Queued reports whether a pass for this checkout is queued (its pending
 // file is written before the child starts).
 func (n *PreparedNudge) Queued() bool { return n != nil && n.b.Queued() }
