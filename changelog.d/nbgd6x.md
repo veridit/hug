@@ -1,0 +1,1 @@
+- hug task show prints a task's tags (`tags: a, b`) and ls prints them after the title (`#a #b`), open or done; `--tag` filters in ls, search, next and board as `--label` always did, and in the MCP list, search and next tools.

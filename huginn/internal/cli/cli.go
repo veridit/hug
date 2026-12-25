@@ -459,6 +459,15 @@ func (a *App) envName() string {
 	return harnessName(a.getenv("JCODE_SESSION_ID"))
 }
 
+// filterTag is the tag filter of ls, search, next and board: --tag, the one
+// name (set and new say tag), or --label, which keeps working (nbgd6x).
+func filterTag(f flags) string {
+	if v := f.get("tag"); v != "" {
+		return v
+	}
+	return f.get("label")
+}
+
 // textArg is a text argument as given, or, when it is "-", the text read
 // from stdin (41hhgn: an answer or a question spanning lines, pasted or
 // piped, kept verbatim).
@@ -582,7 +591,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label mine jsonl epic release releases as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept move-check to expect", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "defects": "check", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label tag mine jsonl epic release releases as model asked to cost", "search": "state type priority label tag mine epic as model limit", "board": "type priority label tag mine all epic wide as model", "next": "type priority label tag mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept move-check to expect", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "defects": "check", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "releases", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
@@ -1109,7 +1118,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		return Reply{"next": next}, nil
 	}
-	filter := task.Filter{Type: f.get("type"), Priority: f.get("priority"), Label: f.get("label"), State: f.get("state"), Release: f.get("release")}
+	filter := task.Filter{Type: f.get("type"), Priority: f.get("priority"), Label: filterTag(f), State: f.get("state"), Release: f.get("release")}
 	if ep := f.get("epic"); ep != "" {
 		ts, e := s.s.Tasks()
 		if e != nil {
@@ -2688,7 +2697,16 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				// ls --cost (fg2ngt): the cost after the checks.
 				checks = fmt.Sprintf("%-5s  %8s", checks, costCell(t))
 			}
-			fmt.Fprintf(a.Out, "%-6s  %-7s  %-7s  %-5s  %-*s  %s%s\n", t["id"], t["state"], t["type"], checks, w, t["slug"], t["title"], by)
+			row := fmt.Sprintf("%-6s  %-7s  %-7s  %-5s  %-*s  %s%s", t["id"], t["state"], t["type"], checks, w, t["slug"], t["title"], by)
+			// The tags follow the title, as #tag; dropped first when the
+			// terminal is narrower than the line (nbgd6x).
+			if tags := tagsOf(t); len(tags) > 0 {
+				mark := "  #" + strings.Join(tags, " #")
+				if cols := a.getenv("COLUMNS"); cols == "" || utf8.RuneCountInString(row+mark) <= boardWidth(cols) {
+					row += mark
+				}
+			}
+			fmt.Fprintln(a.Out, row)
 		}
 		if un, ok := reply["unattributed"].([]Reply); ok {
 			var listed []piglog.Spend
@@ -2717,6 +2735,9 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				who += " · with " + w + " (" + title + ")"
 			}
 			fmt.Fprintf(a.Out, "taken by: %s\n", who)
+		}
+		if tags := tagsOf(t); len(tags) > 0 {
+			fmt.Fprintf(a.Out, "tags: %s\n", strings.Join(tags, ", "))
 		}
 		if summary, ok := t["spending"].(Reply); ok {
 			fmt.Fprintln(a.Out, summary["summary"])
@@ -3153,4 +3174,28 @@ func stageLine(t Reply) string {
 		return line
 	}
 	return stage
+}
+
+// tagsOf is a task row's tags (its labels) as text, without the plan's own
+// marker: the plan section already says it.
+func tagsOf(t Reply) []string {
+	var out []string
+	add := func(s string) {
+		if s != task.PlanTag {
+			out = append(out, s)
+		}
+	}
+	switch v := t["labels"].(type) {
+	case []string:
+		for _, s := range v {
+			add(s)
+		}
+	case []any:
+		for _, x := range v {
+			if s, ok := x.(string); ok {
+				add(s)
+			}
+		}
+	}
+	return out
 }
