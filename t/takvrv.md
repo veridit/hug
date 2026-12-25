@@ -14,6 +14,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
 done_at: "2026-12-24T21:24"
+done_release: "v2612.0.39"
 ---
 
 ## Goal
@@ -75,6 +76,7 @@ hug land (crab): step: local green b84165d3423c4fc739e3c8ea3954d0a947775de1 extr
 landed b84165d on main 2026-12-24: Land takvrv on main (takvrv)
 hug land (crab): on main b84165d3423c4fc739e3c8ea3954d0a947775de1 (CI RUN 51698306545 18/18)
 Reflection (unanswered, 2026-12-24, crab)
+shipped in v2612.0.39 (b84165d)
 ## History
 - 2026-12-24T20:04 todo -> doing/active (take)
 - 2026-12-24T20:16 doing/active -> doing/review (review: panda ticked the last own check)

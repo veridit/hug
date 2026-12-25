@@ -156,6 +156,8 @@ landed 3444f28 on main 2026-12-24: Name line first in the PiG hook; a name hug g
 landed f679a67 on main 2026-12-24: First line for jcode, Claude Code and Codex; a given name binds to its run…
 landed c568659 on main 2026-12-24: je6dqa: the PiG recall test counts recalls, not log lines
 landed 39ba40f on main 2026-12-24: Land je6dqa on main (je6dqa)
+shipped in v2612.0.39 (325aa63)
+handed on after v2612.0.39: check 4 open, crab's active work
 ## History
 - 2026-12-24T19:07 todo -> doing/active (take)
 - 2026-12-24T19:57 doing/active -> doing/review (review)
