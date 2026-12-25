@@ -267,11 +267,14 @@ func LandBatch(ctx context.Context, e Env, rs []Request) ([]Done, error) {
 		return nil, err
 	}
 	defer release()
+	if err := e.resolveBranches(ctx, rs, sha); err != nil {
+		return nil, err
+	}
 	branches := make([]string, len(rs))
 	for i, r := range rs {
 		branches[i] = r.Branch
 	}
-	if err := e.fetch(ctx, e.Dir, rs[0], branches...); err != nil {
+	if err := e.fetch(ctx, e.Dir, rs, branches...); err != nil {
 		return nil, err
 	}
 	tips := make([]string, len(rs))
@@ -302,6 +305,15 @@ func LandBatch(ctx context.Context, e Env, rs []Request) ([]Done, error) {
 		}
 		e.say("%s/main moved while CI ran; replaying %s again on the new main", Remote, strings.Join(branches, ", "))
 	}
+}
+
+func indexOf(l []string, s string) int {
+	for i, x := range l {
+		if x == s {
+			return i
+		}
+	}
+	return -1
 }
 
 func ids(rs []Request, sep string) string {
@@ -371,7 +383,7 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 	for i, r := range rs {
 		branches[i] = r.Branch
 	}
-	if err := e.fetch(ctx, e.Dir, rs[0], branches...); err != nil {
+	if err := e.fetch(ctx, e.Dir, rs, branches...); err != nil {
 		return nil, false, err
 	}
 	base, err := e.git(ctx, e.Dir, "rev-parse", "--verify", "-q", Remote+"/main^{commit}")
@@ -403,6 +415,13 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 	bases := make([]string, len(rs))
 	prev := base
 	for i, r := range rs {
+		// yyz3es: two tasks approved at one commit are one replay; the second
+		// is carried by the land commit the chain has reached.
+		if j := indexOf(tips[:i], tips[i]); j >= 0 {
+			e.say("%s is the same commit as %s: landed with it", r.ID, rs[j].ID)
+			shas[i], bases[i] = prev, prev
+			continue
+		}
 		sha, regen, err := e.replay(ctx, wt, r, tips[i], prev)
 		if err != nil {
 			if f, ok := err.(*Failure); ok {
@@ -417,7 +436,7 @@ func (e Env) attempt(ctx context.Context, common string, rs []Request, tips []st
 		}
 		shas[i], bases[i], prev = sha, prev, sha
 	}
-	final := shas[len(shas)-1]
+	final := prev
 	// Where the macOS tests run here, they cover every package and the pretest
 	// runs beside the CI run, its extra parts only (sjcxpj); elsewhere it runs
 	// whole, before the push.
@@ -1129,7 +1148,7 @@ func (e Env) recordPass(ctx context.Context, wt, sha string, v verdict) {
 func (e Env) promote(ctx context.Context, wt string, rs []Request, shas []string, base string, v verdict) ([]Done, bool, error) {
 	all := ids(rs, " ")
 	sha := shas[len(shas)-1]
-	if err := e.fetch(ctx, wt, rs[0]); err != nil {
+	if err := e.fetch(ctx, wt, rs); err != nil {
 		return nil, false, err
 	}
 	if now, _ := e.git(ctx, wt, "rev-parse", Remote+"/main"); now != base {

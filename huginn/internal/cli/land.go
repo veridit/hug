@@ -79,7 +79,9 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 		}}
 	dones, lerr := land.LandBatch(ctx, env, reqs)
 	var lines []string
+	refusedText := ""
 	var firstErr error
+	refusedID := ""
 	releases := a.repoReleases(ctx)
 	for i, r := range reqs {
 		id := r.ID
@@ -123,17 +125,37 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 				text += "\n" + strings.Join(cl, "\n")
 			}
 		}
-		if a.Msg != nil && caller != "" {
+		if lerr != nil {
+			// yyz3es: a refused batch tells its sender once, below.
+			if refusedID == "" || isTask(lerr, id) {
+				refusedID = id
+			}
+			refusedText = text
+		} else if a.Msg != nil && caller != "" {
 			if e := a.Msg(caller, id, "hug land "+id+": "+text); e != nil {
 				fmt.Fprintf(a.Err, "hug land: could not message %s: %v\nfix: hug msg who\n", caller, e)
 			}
 		}
 		lines = append(lines, id+": "+text)
 	}
+	if refusedText != "" && a.Msg != nil && caller != "" {
+		// The batch's reason and fix, once; a stop at one task is that task's.
+		if e := a.Msg(caller, refusedID, "hug land "+label+": "+refusedBatchText(lerr)); e != nil {
+			fmt.Fprintf(a.Err, "hug land: could not message %s: %v\nfix: hug msg who\n", caller, e)
+		}
+	}
 	if firstErr != nil {
 		return nil, firstErr
 	}
 	return Reply{"message": strings.Join(lines, "\n"), "landed": lines, "next": "hug task ls"}, nil
+}
+
+// refusedBatchText is "not landed: REASON" and one fix line for a refused batch.
+func refusedBatchText(err error) string {
+	if fl, ok := err.(*land.Failure); ok {
+		return "not landed: " + fl.Problem + "\nfix: " + fl.Fix
+	}
+	return "not landed: " + err.Error()
 }
 
 // isTask: err is a failure about task id.
