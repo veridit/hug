@@ -1,7 +1,7 @@
 ---
 id: 9xmegg
 title: "A task landed inside another's branch still waits for its land"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
+doing_since: "2026-12-25T07:31"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -31,3 +37,7 @@ Cause: 'landed SHA on main' is noted only for commits whose message names the ta
 - [ ] Test: B approved on a commit that is not on main stays in landing
 
 ## Notes
+
+
+## History
+- 2026-12-25T07:31 todo -> doing/active (take)
