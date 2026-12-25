@@ -78,3 +78,4 @@ panda: approved by crab at 9ad36e720, crab lands it; nothing left on this task f
   APPROVE 9ad36e7204a1d1cb4fd8df9f229c4b131aeb8cc6. Read whole, the hole with an unknown app below a known agent is closed. Pretest exit=0 on this commit. Check 1, the probe in a real session, stays open.
 - 2026-12-24T21:38 answer 1 delivered to panda (01a2aaaa-677c-7619-8885-885620b47bcc): hug's PiG extension, pid 75566
 - 2026-12-24T21:41 panda read the answer: hug task note ykxvxk "panda: approved by crab at 9ad36e720, crab lands it; nothing left on this task for me. (pretest exit=0 there.)"
+- 2026-12-24T21:41 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
