@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T12:54"
 ---
 
 ## Goal
@@ -91,3 +93,4 @@ AMEND 2 done, tip 0125f05d7 (pushed). 1 MUST: defectGit now returns git's error;
 - 2026-12-25T12:52 answer 1 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T12:54 panda read the answer: hug task note 8vw5fy "AMEND 2 done, tip 0125f05d7 (pushed). 1 MUST: defectGit now returns git's error; defectFiles returns an OperationError …"
 - 2026-12-25T12:54 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T12:54 doing/active -> doing/review (review)
