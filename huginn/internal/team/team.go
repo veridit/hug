@@ -464,3 +464,7 @@ func repoRoot(dir string) string {
 		d = up
 	}
 }
+
+// sessionRoot is the folder pig keeps sessions in, as pig's own settings
+// order has it; ok false: hug cannot tell.
+func sessionRoot(env []string) (string, bool) { return "", false }

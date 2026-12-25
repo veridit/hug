@@ -33,14 +33,16 @@ func newRig(t *testing.T) *rig {
 	}
 	log := filepath.Join(dir, "pig.log")
 	pig := filepath.Join(dir, "pig")
-	script := "#!/bin/sh\necho \"$PWD|$*\" | tr '\\n' ' ' >> '" + log + "'\necho >> '" + log + "'\n[ -n \"$FAKE_PIG_FAIL\" ] && { echo 'no such model' >&2; exit 1; }\nexit 0\n"
+	// A build leaves the session file pig leaves: TS_ID.jsonl in a folder of the session root (s2fzxz).
+	mk := "prev=; for a in \"$@\"; do [ \"$prev\" = --session-id ] && { d=\"$PIG_CODING_AGENT_SESSION_DIR/--build--\"; mkdir -p \"$d\"; : > \"$d/2030-01-02T03-04-00-000Z_$a.jsonl\"; }; prev=$a; done\n"
+	script := "#!/bin/sh\n" + mk + "echo \"$PWD|$*\" | tr '\\n' ' ' >> '" + log + "'\necho >> '" + log + "'\n[ -n \"$FAKE_PIG_FAIL\" ] && { echo 'no such model' >&2; exit 1; }\nexit 0\n"
 	if err := os.WriteFile(pig, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	work := filepath.Join(dir, "work")
 	os.MkdirAll(work, 0o755)
 	r := &rig{t: t, log: log, out: &bytes.Buffer{}}
-	r.c = Config{DataDir: filepath.Join(dir, "data"), Cwd: work, Board: filepath.Join(dir, "repo", ".git"), Pig: pig, Version: "v1.0.0", Name: "wren", Env: cleanEnv(), Out: r.out,
+	r.c = Config{DataDir: filepath.Join(dir, "data"), Cwd: work, Board: filepath.Join(dir, "repo", ".git"), Pig: pig, Version: "v1.0.0", Name: "wren", Env: append(cleanEnv(), "PIG_CODING_AGENT_SESSION_DIR="+filepath.Join(dir, "sessions")), Out: r.out,
 		Now: func() time.Time { return time.Date(2030, 1, 2, 3, 4, 0, 0, time.UTC) },
 		// This test process plays a member's hug team run (k2kvm6): the live
 		// files these tests write name it, or a pid that ran and ended.
@@ -471,7 +473,10 @@ func TestForkInstallsAStalePigExtensionBeforeExec(t *testing.T) {
 	var order []string
 	r.c.InstallPigExt = func() (bool, error) { order = append(order, "install"); return true, nil }
 	exec := r.c.Exec
-	r.c.Exec = func(p string, a []string, d string, env []string) error { order = append(order, "exec"); return exec(p, a, d, env) }
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		order = append(order, "exec")
+		return exec(p, a, d, env)
+	}
 	if err := r.c.Fork("engineer"); err != nil {
 		t.Fatal(err)
 	}
@@ -502,5 +507,102 @@ func TestForkWithAFailedPigExtensionInstallStillStartsWithAFix(t *testing.T) {
 	}
 	if len(r.exec) != 1 || !strings.Contains(r.out.String(), "fix: hug apps install\n") {
 		t.Fatalf("forks %d, output:\n%s", len(r.exec), r.out)
+	}
+}
+
+// s2fzxz: a record that matches but whose pig session file is gone is a base
+// that is not there: the fork builds it again and says so.
+func sessionFile(t *testing.T, r *rig, session string) string {
+	t.Helper()
+	m, _ := filepath.Glob(filepath.Join(r.sessions(), "*", "*_"+session+".jsonl"))
+	if len(m) != 1 {
+		t.Fatalf("session files of %s: %q", session, m)
+	}
+	return m[0]
+}
+
+func (r *rig) sessions() string {
+	for _, e := range r.c.Env {
+		if v, ok := strings.CutPrefix(e, "PIG_CODING_AGENT_SESSION_DIR="); ok {
+			return v
+		}
+	}
+	return ""
+}
+
+func TestGoneBaseSessionIsBuiltAgain(t *testing.T) {
+	r := newRig(t)
+	if err := r.c.Fork("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	session := forkSession(r)
+	if err := os.Remove(sessionFile(t, r, session)); err != nil { // the step that changes something: pig's file is gone
+		t.Fatal(err)
+	}
+	r.out.Reset()
+	if err := r.c.Fork("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.builds()) != 2 {
+		t.Fatalf("builds after the session file was deleted: %q, want 2", r.builds())
+	}
+	if forkSession(r) != session || len(r.exec) != 2 {
+		t.Fatalf("second fork of %s, want %s of the rebuilt base", forkSession(r), session)
+	}
+	sessionFile(t, r, session) // the build made it again
+	if !strings.Contains(r.out.String(), "base session "+session+" is gone") {
+		t.Fatalf("said: %q", r.out.String())
+	}
+	r.out.Reset()
+	if err := r.c.Fork("mechanic"); err != nil { // now present again: no third build
+		t.Fatal(err)
+	}
+	if len(r.builds()) != 2 {
+		t.Fatalf("a present session was built again: %q", r.builds())
+	}
+}
+
+// When hug cannot tell where pig keeps sessions, the base is not gone: the
+// fork goes ahead and the output says what hug looked at.
+func TestBaseIsNotGoneWhenHugCannotTell(t *testing.T) {
+	for name, prep := range map[string]func(r *rig, agent string){
+		"session root missing": func(r *rig, agent string) { os.RemoveAll(r.sessions()) },
+		"sessionDir in settings": func(r *rig, agent string) {
+			r.c.Env = append(cleanEnv(), "PIG_CODING_AGENT_DIR="+agent)
+			os.MkdirAll(agent, 0o755)
+			os.WriteFile(filepath.Join(agent, "settings.json"), []byte(`{"sessionDir": "/elsewhere"}`), 0o644)
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := newRig(t)
+			if err := r.c.Fork("mechanic"); err != nil {
+				t.Fatal(err)
+			}
+			session := forkSession(r)
+			os.Remove(sessionFile(t, r, session))
+			prep(r, filepath.Join(t.TempDir(), "agent"))
+			r.out.Reset()
+			if err := r.c.Fork("mechanic"); err != nil {
+				t.Fatal(err)
+			}
+			if len(r.builds()) != 1 || forkSession(r) != session {
+				t.Fatalf("built again though hug cannot tell: %q", r.builds())
+			}
+			if strings.Contains(r.out.String(), "is gone") {
+				t.Fatalf("said gone: %q", r.out.String())
+			}
+		})
+	}
+}
+
+// Where pig keeps sessions, in pig's own order: the session dir variable, then
+// the agent dir's sessions folder.
+func TestSessionRootFollowsPigsEnvironment(t *testing.T) {
+	agent := filepath.Join(t.TempDir(), "agent")
+	if got, ok := sessionRoot([]string{"PIG_CODING_AGENT_DIR=" + agent}); !ok || got != filepath.Join(agent, "sessions") {
+		t.Fatalf("agent dir: %q %v", got, ok)
+	}
+	if got, ok := sessionRoot([]string{"PIG_CODING_AGENT_DIR=" + agent, "PIG_CODING_AGENT_SESSION_DIR=/s"}); !ok || got != "/s" {
+		t.Fatalf("session dir: %q %v", got, ok)
 	}
 }
