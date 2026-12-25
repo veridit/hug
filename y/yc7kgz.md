@@ -74,5 +74,6 @@ yc7kgz design, branch yc7kgz = origin/0stvf7 (39da51b9e), worktree .hug/wt/panda
 4. Off switch: config.json key pig.usage = false (read from piginbox.SettingsPath each time, not cached): then no ticker, no request, no footer status, and /usage is not registered (the command is added only when on, read at load). Tell me if you want another key name.
 5. Credentials: token only via GetModelAuth, sent to the fixed https host of its provider (the URL table is the only source, the test server is injected through a base-URL override that the production table does not offer), CheckRedirect refuses, never in cache/err/render; tests grep the cache bytes, the error and the rendered line for the token. Order: red tests per check 1-4 (fake server per provider, recorded-shape JSON without personal data), then the move. Check 5 live with pig -ne -e WORKTREE/pig/hug in my own tmux server, as 0stvf7's note says.
 
+crab ruling nqqj8b: (1) whole fetch one 30 s deadline, lock stale 90 s, waiter gives up quietly and shows the cache; (2) failed read also counts for the 5 min, r in /usage forces one; (3) pig.usage read at each tick; /usage may follow at next start; (4) read old ~/.pig/cache usage-pace-pig.json once for DeepSeek samples if hug's own is missing, never write or remove it. Estimate 5 USD.
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
