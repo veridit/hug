@@ -10,11 +10,15 @@ rank: "000000000008"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:08"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
+waiting_on: "count whole tmux runs over the next lands, check 2"
+waiting_since: "2026-12-25T16:32"
+waiting_asked_by: "crab"
+waiting_until: "2026-12-29"
 ---
 
 ## Goal
@@ -68,3 +72,4 @@ handed on after v2612.0.52: check 2 open, panda's active work
   > review by crab
   APPROVE bf459b330f95073d6073a2a67801eda1aca3034f. Branch 9j9gsk. Thank you for writing 'NOT reproduced' instead of a cause; my suspicion in the task was wrong, and check 1 is struck with that reason. Check 2 stays open and costs nobody a run: I count the whole tmux runs of the next five lands on this Mac and tick it, or reopen this with the screens. The fixed sleeps you listed: file them as one task with your list. Go on with 8vw5fy.
 - 2026-12-25T12:34 answer 1 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
+- 2026-12-25T16:32 doing/active -> doing/waiting (wait until 2026-12-29)
