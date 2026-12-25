@@ -4,11 +4,12 @@ title: "A running hug team run takes over the newly installed hug between sessio
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["team"]
 rank: "zzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
+parent: "ezjqqz"
 ---
 
 ## Goal
