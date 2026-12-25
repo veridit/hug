@@ -94,52 +94,67 @@ var (
 // the first word shaped like an id (six of 0-9a-z with a digit in it) is the
 // missing task, else the first shaped like an alias (TASK-12).
 func LinkRows(rows []Row, tasks []Task) []Linked {
-	ids, aliases := map[string]string{}, map[string]string{}
+	lk := NewLinker(tasks)
+	out := make([]Linked, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, lk.Link(r))
+	}
+	return out
+}
+
+// Linker links rows to the tasks of one board: built once, so linking the
+// many lines of a list's history does not rebuild the board's index.
+type Linker struct{ ids, aliases map[string]string }
+
+// NewLinker indexes the tasks' ids and aliases.
+func NewLinker(tasks []Task) *Linker {
+	lk := &Linker{ids: map[string]string{}, aliases: map[string]string{}}
 	for _, t := range tasks {
-		ids[strings.ToLower(t.ID)] = t.ID
+		lk.ids[strings.ToLower(t.ID)] = t.ID
 	}
 	for _, t := range tasks {
 		for _, a := range t.Aliases {
-			if _, taken := aliases[strings.ToLower(a)]; !taken {
-				aliases[strings.ToLower(a)] = t.ID
+			if _, taken := lk.aliases[strings.ToLower(a)]; !taken {
+				lk.aliases[strings.ToLower(a)] = t.ID
 			}
 		}
 	}
-	var out []Linked
-	for _, r := range rows {
-		l := Linked{Row: r}
-		words := rowWord.FindAllString(r.Text, -1)
+	return lk
+}
+
+// Link is LinkRows for one row.
+func (lk *Linker) Link(r Row) Linked {
+	l := Linked{Row: r}
+	words := rowWord.FindAllString(r.Text, -1)
+	for _, w := range words {
+		if id, ok := lk.ids[strings.ToLower(w)]; ok {
+			l.Task = id
+			break
+		}
+	}
+	if l.Task == "" {
 		for _, w := range words {
-			if id, ok := ids[strings.ToLower(w)]; ok {
+			if id, ok := lk.aliases[strings.ToLower(w)]; ok {
 				l.Task = id
 				break
 			}
 		}
-		if l.Task == "" {
-			for _, w := range words {
-				if id, ok := aliases[strings.ToLower(w)]; ok {
-					l.Task = id
-					break
-				}
-			}
-		}
-		if l.Task == "" {
-			for _, w := range words {
-				if idShaped.MatchString(w) && strings.ContainsAny(w, "0123456789") {
-					l.Missing = w
-					break
-				}
-			}
-		}
-		if l.Task == "" && l.Missing == "" {
-			for _, w := range words {
-				if aliasShape.MatchString(w) {
-					l.Missing = w
-					break
-				}
-			}
-		}
-		out = append(out, l)
 	}
-	return out
+	if l.Task == "" {
+		for _, w := range words {
+			if idShaped.MatchString(w) && strings.ContainsAny(w, "0123456789") {
+				l.Missing = w
+				break
+			}
+		}
+	}
+	if l.Task == "" && l.Missing == "" {
+		for _, w := range words {
+			if aliasShape.MatchString(w) {
+				l.Missing = w
+				break
+			}
+		}
+	}
+	return l
 }

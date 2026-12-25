@@ -264,6 +264,7 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 		args = append(args, "-p", "-U0", "--no-color", "--format=HUGTS %ct", "-n", "500", "--")
 		args = append(args, files...)
 		var ts time.Time
+		lk := task.NewLinker(tasks)
 		minus, plus := map[string]int{}, map[string]int{}
 		flush := func() {
 			for id := range minus {
@@ -286,10 +287,7 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 				ts = time.Unix(n, 0)
 			case strings.HasPrefix(l, "---") || strings.HasPrefix(l, "+++"):
 			case strings.HasPrefix(l, "-") || strings.HasPrefix(l, "+"):
-				for _, k := range task.LinkRows([]task.Row{{Text: l[1:]}}, tasks) {
-					if k.Task == "" || !listed[k.Task] {
-						continue
-					}
+				if k := lk.Link(task.Row{Text: l[1:]}); k.Task != "" && listed[k.Task] {
 					if l[0] == '-' {
 						minus[k.Task]++
 					} else {
@@ -302,7 +300,7 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 	}
 	// Commits naming a listed task, by id or alias: one git log.
 	names := map[string]string{} // lower-case id or alias -> task id
-	var alts []string
+	var alts, grepNames []string
 	for _, t := range tasks {
 		if !listed[t.ID] {
 			continue
@@ -311,12 +309,20 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 			if _, dup := names[strings.ToLower(n)]; !dup {
 				names[strings.ToLower(n)] = t.ID
 				alts = append(alts, regexp.QuoteMeta(n))
+				grepNames = append(grepNames, n)
 			}
 		}
 	}
 	word := "(^|[^A-Za-z0-9])(" + strings.Join(alts, "|") + ")([^A-Za-z0-9]|$)"
 	args := append([]string{"log"}, refs...)
-	args = append(args, "-E", "-i", "--grep="+word, "--format=HUGTS %ct%n%B%nHUGEND")
+	// Fixed strings, one --grep each (git ORs them): a regular expression with
+	// the names as alternatives took 4.5 s on 52,000 commits, this 0.2 s; the
+	// whole-word test is made here on what git returns.
+	args = append(args, "-F", "-i")
+	for _, n := range grepNames {
+		args = append(args, "--grep="+n)
+	}
+	args = append(args, "--format=HUGTS %ct%n%B%nHUGEND")
 	re := regexp.MustCompile("(?i)" + word)
 	var ts time.Time
 	for _, l := range strings.Split(defectGit(ctx, top, args...), "\n") {
