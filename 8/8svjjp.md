@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzh"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T03:55"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T04:15"
 ---
 
 ## Goal
@@ -32,10 +34,12 @@ muninn/internal/recall/boardcue.go, the line 'every check of ID holds'. Stage la
 ## Depends on
 
 ## Acceptance
-- [ ] Test: with a task in landing, the coordinator hears hug land ID (once), a member hears nothing about done
+- [x] Test: with a task in landing, the coordinator hears hug land ID (once), a member hears nothing about done
 
 ## Notes
 
 
+check 1: TestLandingStepNeverOffersDone (huginn/internal/task/step_test.go) red first: 'APPROVE SHA' owner got 'Hand it to crab for review', coordinator-owner got 'Close it: hug task done'; now Kind ship For coordinator, Next 'hug land ID --model MODEL', owner's NextFor 'hug task next'; TestLandingStepIsSaidToTheCoordinatorOnly (recall): crab hears it once, owner nothing. 758bf4e8c8ccc0ea7e13b0ed399405c8450400d8
 ## History
 - 2026-12-25T03:55 todo -> doing/active (take)
+- 2026-12-25T04:15 doing/active -> doing/review (review: panda ticked the last own check)
