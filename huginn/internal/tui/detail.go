@@ -570,6 +570,12 @@ func (m model) questionBlock(t task.Task) []string {
 	return out
 }
 
+// withoutMarkdownMarks is s without the marks that only make sense drawn:
+// the stars of bold and the backticks of code, the words kept (3jnpdq).
+func withoutMarkdownMarks(s string) string {
+	return strings.NewReplacer("**", "", "`", "").Replace(s)
+}
+
 // repeatsCheck says question q is its check's text again (k954pk): the
 // check row already shows it, so only the asker line goes under it. The
 // compare is exact, after trimming; a different text still shows.
@@ -628,7 +634,7 @@ func otherSection(name string) bool {
 			return false
 		}
 	}
-	return !contains([]string{"description", "acceptance", "dependencies", "notes", "history", "requests", "questions"}, name)
+	return !contains([]string{"description", "acceptance", "dependencies", "notes", "history", "requests", "questions", "sessions", "reviews"}, name)
 }
 
 type detailSection struct {
@@ -1499,6 +1505,8 @@ func (m model) foldBody(t task.Task, key string, sections []detailSection, markA
 		// One entry a paragraph, as the heading counts them: written
 		// one a line, markdown would run them together.
 		return m.markStyled(m.markdown(entryParagraphs(text("notes"))), markAt(stopNotes, 0), true)
+	case "sessions", "reviews":
+		return m.markdown(text(key))
 	case "history":
 		// History has no Links (links), so a task:ID there is marked too.
 		return m.markStyled(m.markdown(text("history")), markAt(stopHistory, 0), false)
@@ -1537,6 +1545,9 @@ func (m model) foldOpen(t task.Task, key string) bool {
 	if v, ok := m.unfolded[key]; ok {
 		return v
 	}
+	if recordKey(key) {
+		return false // shut until Enter or a jump opens it, however short (3jnpdq)
+	}
 	if genericKey(key) {
 		_, tall := m.tallSections(t)[key]
 		return !tall
@@ -1570,6 +1581,12 @@ func (m model) folds(t task.Task) []fold {
 	}
 	if f.history != "" {
 		out = append(out, fold{key: "history", heading: "History", stop: stopHistory, count: f.historyEntries})
+	}
+	if f.reviews != "" {
+		out = append(out, fold{key: "reviews", heading: "Reviews", count: f.reviewsEntries})
+	}
+	if f.sessions != "" {
+		out = append(out, fold{key: "sessions", heading: "Sessions", count: f.sessionsEntries})
 	}
 	// Any other section taller than the page folds the same way (qs6xxh),
 	// in page order after these.
@@ -2116,7 +2133,7 @@ func (m model) workTall(t task.Task) map[string]int {
 	o.inline = nil // a file shown in line is no part of its section's size
 	// The four long folds drawn shut: their size is none of this
 	// measure, and a megabyte of Notes is not drawn for it.
-	o.unfolded = map[string]bool{"details": false, "questions": false, "notes": false, "history": false}
+	o.unfolded = map[string]bool{"details": false, "questions": false, "notes": false, "history": false, "sessions": false, "reviews": false}
 	text, heads := o.detailPage(t)
 	page := strings.Count(text, "\n") + 1
 	var out map[string]int
@@ -2145,6 +2162,10 @@ func (m model) workTall(t task.Task) map[string]int {
 	}
 	return out
 }
+
+// recordKey says key names a record hug keeps for itself: it stands folded
+// with its count, however short, and opens like History (3jnpdq).
+func recordKey(key string) bool { return key == "sessions" || key == "reviews" }
 
 // genericKey says key names a section the size rule folds besides the four.
 func genericKey(key string) bool {

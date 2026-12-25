@@ -127,7 +127,7 @@ func (m model) note(t task.Task) (head, text, stamp string) {
 		if n := f("asked_check"); n != "" && !tickedCheck(t, n) {
 			parts = append(parts, "check "+n)
 		}
-		parts = append(parts, m.attachments(t, oneLine(firstLine(t.Fields["asked_what"]))))
+		parts = append(parts, m.attachments(t, oneLine(withoutMarkdownMarks(firstLine(t.Fields["asked_what"])))))
 		// Several open (q2adr8): the row shows the oldest and says how
 		// many; the detail shows each with its own answer.
 		if n := len(task.OpenQuestions(t)); n > 1 {
@@ -550,9 +550,27 @@ func (m model) questionMarkdown(s string) string {
 				}
 			}
 		}
-		if r := strings.Trim(m.markdown(strings.Join(lines, "\n")), "\n"); r != "" {
+		if r := trimBlankEnds(m.markdown(strings.Join(lines, "\n"))); r != "" {
 			out = append(out, r)
 		}
 	}
 	return strings.Join(out, "\n")
 }
+
+// trimBlankEnds takes the blank lines, also those of spaces only, off the
+// ends of a drawn piece: a list or a code block comes with margins of its
+// own, so only the question's own blank lines stand between pieces. Blank
+// lines inside the piece stay as written (3jnpdq).
+func trimBlankEnds(s string) string {
+	lines := strings.Split(s, "\n")
+	for len(lines) > 0 && blankLine(lines[0]) {
+		lines = lines[1:]
+	}
+	for len(lines) > 0 && blankLine(lines[len(lines)-1]) {
+		lines = lines[:len(lines)-1]
+	}
+	return strings.Join(lines, "\n")
+}
+
+// blankLine says l shows nothing: spaces, or spaces in colour codes.
+func blankLine(l string) bool { return strings.TrimSpace(ansi.Strip(l)) == "" }
