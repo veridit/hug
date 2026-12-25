@@ -127,7 +127,7 @@ func (m model) note(t task.Task) (head, text, stamp string) {
 		if n := f("asked_check"); n != "" && !tickedCheck(t, n) {
 			parts = append(parts, "check "+n)
 		}
-		parts = append(parts, m.attachments(t, oneLine(firstLine(t.Fields["asked_what"]))))
+		parts = append(parts, m.attachments(t, oneLine(withoutMarkdownMarks(firstLine(t.Fields["asked_what"])))))
 		// Several open (q2adr8): the row shows the oldest and says how
 		// many; the detail shows each with its own answer.
 		if n := len(task.OpenQuestions(t)); n > 1 {

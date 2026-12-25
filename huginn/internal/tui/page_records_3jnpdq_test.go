@@ -52,7 +52,7 @@ func TestQuestionPiecesAreOneBlankLineApart(t *testing.T) {
 			t.Fatalf("at %d the question is not on the page:\n%s", w, body)
 		}
 		run, most := 0, 0
-		for _, l := range strings.Split(body[i:j], "\n")[1:] {
+		for _, l := range strings.Split(body[i:j], "\n")[1:strings.Count(body[i:j], "\n")] {
 			if strings.TrimSpace(l) == "" {
 				run++
 				most = max(most, run)
