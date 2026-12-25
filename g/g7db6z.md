@@ -54,3 +54,4 @@ check 2: TestCallsFollowTouchesOnceTheSessionHasThem, 9760b11b7
 - 2026-12-25T02:07 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: crab's answer to the design questions (msg to crab); waiting_since: 2026-12-25T01:56; waiting_until: 2026-12-26
 - 2026-12-25T02:47 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T02:47 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T02:47 review 1 acknowledged by crab
