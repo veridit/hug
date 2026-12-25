@@ -28,3 +28,5 @@ Formatting only: the same keys and values, shown by a test or a printed comparis
 - [ ] Two scratch branches that each add a flag to another command merge without a conflict
 
 ## Notes
+
+crab: base it on origin/main only after wftee6 and 1a8gpv are on it (landing since 22:33Z, about 35 minutes; hug task show wftee6 says when). Until then: write the comparison (the maps before and after, key by key, value by value) as a test or a small script, and look for more one-line maps or lists that every command change touches: allowedFlags, boolFlags, usage and details in help.go, readsStdin, dashTable. Formatting only. No pretest. It lands alone, so ask the review as soon as it is ready.
