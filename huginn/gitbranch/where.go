@@ -56,7 +56,12 @@ func Where(dir string) (Place, error) {
 // DefaultBranch is the repository's main line at dir: what origin/HEAD
 // points to, else a local main or master. Empty when none is known.
 func DefaultBranch(dir string) string {
-	return Memo(dir, "default-branch", func() string { return defaultBranch(dir) })
+	return DefaultBranchIn(nil, dir)
+}
+
+// DefaultBranchIn is DefaultBranch asked once per pass f.
+func DefaultBranchIn(f *Facts, dir string) string {
+	return Remember(f, "default-branch\x00"+dir, func() string { return defaultBranch(dir) })
 }
 
 func defaultBranch(dir string) string {

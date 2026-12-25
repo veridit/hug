@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/veridit/hug/huginn/gitbranch"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -57,8 +56,6 @@ type CleanupPlan struct {
 }
 
 func gitIn(ctx context.Context, dir string, args ...string) (string, error) {
-	gitbranch.NoteGit(args) // a ref this process moves ends the answers gitbranch.Memo holds
-	defer gitbranch.NoteGit(args)
 	c := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-C", dir}, args...)...)
 	var out, errb bytes.Buffer
 	c.Stdout, c.Stderr = &out, &errb

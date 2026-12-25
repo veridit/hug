@@ -14,7 +14,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/veridit/hug/huginn/gitbranch"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -187,8 +186,6 @@ func (e Env) wait() {
 
 // git runs git in dir; a failure carries what git said.
 func (e Env) git(ctx context.Context, dir string, args ...string) (string, error) {
-	gitbranch.NoteGit(args) // a ref this process moves ends the answers gitbranch.Memo holds
-	defer gitbranch.NoteGit(args)
 	cmd := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-c", "merge.conflictStyle=merge", "-C", dir}, args...)...)
 	cmd.Env = append(os.Environ(), "GIT_EDITOR=true", "GIT_TERMINAL_PROMPT=0")
 	var out, errb strings.Builder

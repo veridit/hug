@@ -2,18 +2,20 @@ package task
 
 import (
 	"encoding/json"
-	"github.com/veridit/hug/huginn/gitbranch"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/huginn/gitbranch"
 )
 
 // 5dvty2: one command asks "is the approved work on origin/main" for every
 // task it looks at (busy.go handedOff, the next: line, done's refusal); the
-// answers cost git processes (about 6 ms each) and cannot differ inside one
-// process unless this very process moved a ref.
+// answers cost git processes (about 6 ms each). A pass over the board asks once
+// (gitbranch.Facts); nothing is kept past the pass, because another process may
+// land the work while this one lives on.
 
 func gitIn(t *testing.T, dir string, args ...string) string {
 	t.Helper()
@@ -64,39 +66,68 @@ func approvedUnlanded(t *testing.T) (repo, sha string, d *Document) {
 	return repo, sha, Parse("0k.5dvtyx.t.md", []byte(doc))
 }
 
-// The second ask about the same approval starts no git process.
-func TestUnlandedApprovalAsksGitOncePerProcess(t *testing.T) {
+// Within one pass over the board the second ask about the same approval
+// starts no git process.
+func TestUnlandedApprovalAsksGitOncePerPass(t *testing.T) {
 	repo, sha, d := approvedUnlanded(t)
+	pass := gitbranch.NewFacts()
 	var got string
-	first := gitStarts(t, func() { got, _ = unlandedApproval(d, repo) })
+	first := gitStarts(t, func() { got, _ = unlandedApprovalIn(pass, d, repo) })
 	if got != sha {
 		t.Fatalf("setup: unlandedApproval = %q, want %q", got, sha)
 	}
 	if first == 0 {
 		t.Fatal("setup: the first ask started no git process, so this test measures nothing")
 	}
-	second := gitStarts(t, func() { got, _ = unlandedApproval(d, repo) })
+	second := gitStarts(t, func() { got, _ = unlandedApprovalIn(pass, d, repo) })
 	if got != sha || second != 0 {
-		t.Errorf("second ask: sha %q, %d git processes; want %q and 0 (the first started %d)", got, second, sha, first)
+		t.Errorf("second ask in the pass: sha %q, %d git processes; want %q and 0 (the first started %d)", got, second, sha, first)
 	}
 }
 
-// A ref this process moves is asked again: the same command lands the work
-// (origin/main now holds the approved commit) and reads the answer once more.
-func TestUnlandedApprovalSeesARefThisProcessMoved(t *testing.T) {
+// Another process lands the work between two passes (a long-running hug mcp,
+// tui or task wait): the next pass, and an ask outside any pass, see it.
+func TestUnlandedApprovalSeesARefAnotherProcessMoved(t *testing.T) {
 	repo, sha, d := approvedUnlanded(t)
-	if got, _ := unlandedApproval(d, repo); got != sha {
-		t.Fatalf("setup: unlandedApproval = %q, want %q", got, sha)
+	pass := gitbranch.NewFacts()
+	if got, _ := unlandedApprovalIn(pass, d, repo); got != sha {
+		t.Fatalf("setup: %q", got)
 	}
-	if err := moveRef(repo, "update-ref", "refs/remotes/origin/main", sha); err != nil {
-		t.Fatal(err)
+	gitIn(t, repo, "update-ref", "refs/remotes/origin/main", sha) // plain git: not this process
+	if got, _ := unlandedApprovalIn(gitbranch.NewFacts(), d, repo); got != "" {
+		t.Errorf("a new pass: another process landed %s; still told it is not on main", sha[:7])
 	}
 	if got, _ := unlandedApproval(d, repo); got != "" {
-		t.Errorf("after origin/main moved to %s: unlandedApproval = %q, want \"\" (a cached answer outlived the move)", sha[:7], got)
+		t.Errorf("outside a pass: another process landed %s; still told it is not on main", sha[:7])
 	}
 }
 
-func moveRef(repo string, args ...string) error {
-	_, err := gitbranch.Ask(repo, args...)
-	return err
+// The pass that decides who is busy (Store.Active) looks at every task of the
+// name; the coordinator question is asked once for the tasks that share an
+// approval, and asked again by the next pass.
+func TestHandedOffAsksGitOncePerPass(t *testing.T) {
+	repo, sha, d := approvedUnlanded(t)
+	if err := os.WriteFile(filepath.Join(repo, "hug.toml"), []byte("[board]\ncoordinator = \"crab\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var tasks []Task
+	for _, id := range []string{"5dvtya", "5dvtyb"} {
+		b := strings.Replace(string(d.Bytes()), "5dvtyx", id, 1)
+		path := "0k." + id + ".t.md"
+		if err := os.WriteFile(filepath.Join(repo, path), []byte(b), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		tasks = append(tasks, Parse(path, []byte(b)).Task)
+	}
+	s := &Store{Root: repo}
+	pass := s.handedOff("robin")
+	var first, second bool
+	n1 := gitStarts(t, func() { first = pass(tasks[0]) })
+	n2 := gitStarts(t, func() { second = pass(tasks[1]) })
+	if !first || !second || n1 == 0 || n2 != 0 {
+		t.Errorf("handedOff pass: %v with %d git processes, then %v with %d; want true with some, then true with 0 (%s unlanded)", first, n1, second, n2, sha[:7])
+	}
+	if n3 := gitStarts(t, func() { _ = s.handedOff("robin")(tasks[0]) }); n3 == 0 {
+		t.Error("the next pass started no git process: an answer outlived its pass")
+	}
 }
