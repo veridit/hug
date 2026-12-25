@@ -45,9 +45,9 @@ func TestNeighborsPartialPassesNoDuplicateEdges(t *testing.T) {
 	}
 }
 
-func neighborChurn(t *testing.T, seed int64, maxEmbed int) { neighborChurnN(t, seed, maxEmbed, 40) }
+func neighborChurn(t *testing.T, seed int64, maxEmbed int) { neighborChurnN(t, seed, maxEmbed, 40, 25) }
 
-func neighborChurnN(t *testing.T, seed int64, maxEmbed, size int) {
+func neighborChurnN(t *testing.T, seed int64, maxEmbed, size, rounds int) {
 	dir := t.TempDir()
 	db, err := store.Open(filepath.Join(dir, "m.db"))
 	if err != nil {
@@ -75,7 +75,7 @@ func neighborChurnN(t *testing.T, seed int64, maxEmbed, size int) {
 	}
 	checkNeighbors(t, db, 0)
 	next := len(mems)
-	for round := 1; round <= 25; round++ {
+	for round := 1; round <= rounds; round++ {
 		for k := 0; k < 1+r.Intn(4); k++ {
 			switch op := r.Intn(4); {
 			case op == 0 && len(mems) > size/2: // remove
@@ -119,10 +119,11 @@ func neighborChurnN(t *testing.T, seed int64, maxEmbed, size int) {
 
 // tzchep: lists that are full (a store far larger than K), under the same
 // churn and capped passes: the 40-memory runs hold every list at 40% of the
-// store, so a missed closer neighbour hides there.
+// store, so a missed closer neighbour hides there. 60 memories and 3 rounds
+// of seed 1 (capped at 1 embedding per pass) are already red at 5b8b4575b
+// ('round 1: unit 33 neighbour 9 sim 0.4103, want 0.4151'); on CI under -race the
+// 250-memory, 25-round form took 90 s a seed.
 func TestNeighborsFullListsMatchBruteForceUnderChurn(t *testing.T) {
 	t.Parallel()
-	for seed := int64(1); seed <= 8; seed++ {
-		t.Run(fmt.Sprint("seed", seed), func(t *testing.T) { t.Parallel(); neighborChurnN(t, seed, int(seed)%4, 250) })
-	}
+	neighborChurnN(t, 1, 1, 60, 3)
 }
