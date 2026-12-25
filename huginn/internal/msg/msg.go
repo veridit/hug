@@ -1180,7 +1180,17 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 		return nil, nil
 	}
 	cmd, args := args[0], args[1:]
-	allowed := map[string][]string{"send": {"thread", "task", "attach", "at", "file"}, "wakes": {"all", "cancel"}, "reply": {"task", "attach", "file"}, "inbox": {"all"}, "sent": {"unread"}, "read": nil, "who": nil, "name": nil, "whoami": nil}
+	allowed := map[string][]string{
+		"send":   {"thread", "task", "attach", "at", "file"},
+		"wakes":  {"all", "cancel"},
+		"reply":  {"task", "attach", "file"},
+		"inbox":  {"all"},
+		"sent":   {"unread"},
+		"read":   nil,
+		"who":    nil,
+		"name":   nil,
+		"whoami": nil,
+	}
 	flags, ok := allowed[cmd]
 	if !ok {
 		return nil, usage("unknown command "+strconv.Quote(cmd)+": hug msg has send, inbox, sent, read, reply, who, whoami and name", "hug msg help")
