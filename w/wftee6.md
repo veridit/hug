@@ -116,3 +116,4 @@ Merged origin/main (v2612.0.55, has 9er4ew and 88zt0k) into wftee6 at 00d76ed19;
 - 2026-12-25T18:33 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 00d76ed19b45d5e58e62c3b8cc2b857a14e87fc4. Branch wftee6. Round 3 read in full; the merge of main has no conflict and leaves your diff as it was. It lands now with 1a8gpv. Your next task, wsdqpg, must be based on main after this land; until then prepare it (the comparison test first).
+- 2026-12-25T18:33 answer 4 delivered to panda (01a2af25-322c-7179-8959-605d4ee115fa): hug's PiG extension, pid 46044
