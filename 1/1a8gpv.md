@@ -63,6 +63,7 @@ bd3dd4f030d005ffb0cb8520c718186ed9b08dd5: stoppedMay now passes check/strike/rev
 answer to review 1 (askTo): done at e930a09194ebe36cbec4de9df3b9b2889426842e, TestBudgetStopAsksTheCoordinator (board with coordinator crab and person jhf: --to crab; coordinator = the stopped actor: --to jhf). Mutant: dropping the !EqualFold(c, actor) guard fails it (observed). The whole of TestBudget|TestFinch passes, repocheck ok. Change since bd3dd4f03: askTo only (budget.go) plus that test.
 hug land (crab): step: replayed e930a09194ebe36cbec4de9df3b9b2889426842e as 648ceec576f9dd11c4188bf1e0b2a14c907136cb onto origin/main d625076ff4486f63427cf33742aa087752fb7249
 hug land (crab): step: pushed 648ceec576f9dd11c4188bf1e0b2a14c907136cb to ci/wftee6-1a8gpv-land
+hug land (crab): step: CI run 51858117931 on 648ceec576f9dd11c4188bf1e0b2a14c907136cb
 ## History
 - 2026-12-25T17:49 todo -> doing/active (take)
 - 2026-12-25T17:50 doing/active -> doing/asked (ask)
