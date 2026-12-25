@@ -1647,6 +1647,8 @@ func (m model) confirmLine() string {
 		// The command itself, as the CLI takes it (05r3pg): what runs is
 		// what an agent would type.
 		question = "Run " + oneLine(shellLine(m.pendingArgs))
+	case m.confirm == removeFileKey:
+		question = "remove " + oneLine(m.pendingValue)
 	case m.confirm == "n":
 		question += oneLine(m.pendingValue)
 	case m.confirm == "t":

@@ -89,6 +89,10 @@ func (m *model) executeAction() tea.Cmd {
 	k, value, path := m.confirm, m.pendingValue, m.confirmPath
 	m.confirm = ""
 	m.pendingValue = ""
+	if k == removeFileKey {
+		m.detachFile(path, value)
+		return nil
+	}
 	m.editNotice = ""
 	// Resolve again by path so confirmation never applies to another selected task.
 	var t task.Task
@@ -403,6 +407,9 @@ const strikePrompt = "strike out, reason:"
 // restored; a ticked one was done and stays (sfa8w4, Jørgen 2026-11-16:
 // striking out must be his in the TUI too).
 func (m *model) strikeKey() tea.Cmd {
+	if m.detailPane == focusFiles {
+		return m.removeKey() // the same key takes a file away (85shye)
+	}
 	t, ok := m.selected()
 	switch {
 	case !ok || len(t.Acceptance) == 0:
@@ -581,4 +588,43 @@ func asOpened(loaded task.Task, original []byte) editedTask {
 		return editedTask{d.Task, original}
 	}
 	return editedTask{loaded, original}
+}
+
+// addCheckPrompt is the input asking for a new acceptance check (7s8f61).
+const addCheckPrompt = "Add check:"
+
+// addCheckKey is + on the task page, from wherever the page stands: it asks
+// for the check's text, Enter adds it last.
+func (m *model) addCheckKey() tea.Cmd {
+	if _, ok := m.selected(); !ok {
+		return nil
+	}
+	return m.openInput(addCheckPrompt, "")
+}
+
+// addCheck appends text to t's acceptance, as hug task set --accept does
+// (the same store write), and puts the focus on it.
+func (m *model) addCheck(t task.Task, text string) {
+	text = strings.TrimSpace(text)
+	if text == "" {
+		m.message = "no check added: type the check, then Enter"
+		return
+	}
+	defer m.hold()()
+	r, err := m.store.SetText(t.ID, nil, []string{text})
+	if err != nil {
+		m.message = "no check added: " + err.Error()
+		return
+	}
+	if m.opts.Commit != nil {
+		if e := m.opts.Commit("hug task set " + t.ID + " --accept"); e != nil {
+			m.message = e.Error()
+			return
+		}
+	}
+	m.refresh(r.Task.Path)
+	n := len(r.Task.Acceptance)
+	m.detailPane, m.acceptance = focusAcceptance, max(0, n-1)
+	m.syncDetail()
+	m.message = fmt.Sprintf("added check %d: %s", n, oneLine(text))
 }

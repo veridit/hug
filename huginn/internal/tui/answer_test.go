@@ -90,6 +90,11 @@ func TestAnswerInDetail(t *testing.T) {
 	if tk.Stage != "ready" || !strings.Contains(string(b), "answered design, by jhf, for crab (todo/design -> todo/ready):\n  > drop type from the rows, keep it, or show it only when not feature?\n  drop it\n") {
 		t.Fatalf("stage %q:\n%s", tk.Stage, b)
 	}
+	// The answer is for crab: not in jhf's header (2ps3d8), in crab's.
+	if mine := head(m); strings.Contains(mine, "answered design") {
+		t.Fatalf("an answer for crab is in jhf's header:\n%s", mine)
+	}
+	m.opts.User = "crab"
 	answered := head(m)
 	if strings.Contains(answered, "? design") || !regexp.MustCompile(`✓ jhf answered design: drop it\s*\n  unread by crab`).MatchString(answered) {
 		t.Fatalf("after:\n%s", answered)

@@ -1,4 +1,4 @@
-Long                                                                                                
+Long                                                                                                   
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
 > ☐ 7. check number 7 of the long list                                                              
 · ☐ 8. check number 8 of the long list                                                              

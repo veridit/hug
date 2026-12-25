@@ -130,7 +130,8 @@ func TestPigRecallOncePerUserMessage(t *testing.T) {
 		}
 	}
 	log, _ := os.ReadFile(filepath.Join(hugHome, "data", "hook.log"))
-	if n := strings.Count(string(log), " pig "); n != 2 {
+	// The first run also logs the name hug gave the session (je6dqa).
+	if n := strings.Count(string(log), ": msg="); n != 2 {
 		t.Errorf("hug mem hook pig ran %d times, want 2 (once per user message)\nhook.log:\n%s", n, log)
 	}
 }

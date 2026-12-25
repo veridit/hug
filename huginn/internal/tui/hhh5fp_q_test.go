@@ -94,7 +94,7 @@ func TestQRevealsAndCyclesMyQuestions(t *testing.T) {
 	// Below the fold: the page is scrolled to its end, the first question out of view.
 	m.viewport.GotoBottom()
 	m.syncDetail()
-	if strings.Contains(ansi.Strip(m.View()), "Is the mark sign right?") {
+	if strings.Contains(ansi.Strip(m.viewport.View()), "Is the mark sign right?") { // the status line under the title names it too (zpywwm)
 		t.Fatalf("fixture: the first question is in view before Q:\n%s", ansi.Strip(m.View()))
 	}
 	want := []string{"Is the mark sign right?", "Keep folding on grouped headings?", "Ship it today?", "Is the mark sign right?"}
@@ -104,7 +104,7 @@ func TestQRevealsAndCyclesMyQuestions(t *testing.T) {
 		if got := focusedText(t, m); got != w {
 			t.Fatalf("Q press %d focuses %q, want %q (page order, wrapping)", i+1, got, w)
 		}
-		if !strings.Contains(ansi.Strip(m.View()), w) {
+		if !strings.Contains(ansi.Strip(m.viewport.View()), w) {
 			t.Fatalf("Q press %d: %q is not in view (offset %d -> %d):\n%s", i+1, w, before, m.viewport.YOffset, ansi.Strip(m.View()))
 		}
 	}

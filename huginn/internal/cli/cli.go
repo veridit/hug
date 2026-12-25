@@ -579,10 +579,10 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label mine jsonl epic as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label mine jsonl epic release releases as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
-var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
+var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "releases", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
 
 func parse(args []string, allowed string, optionalValue ...string) (flags, error) {
 	f := flags{values: map[string][]string{}}
@@ -1092,7 +1092,7 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		return Reply{"next": next}, nil
 	}
-	filter := task.Filter{Type: f.get("type"), Priority: f.get("priority"), Label: f.get("label"), State: f.get("state")}
+	filter := task.Filter{Type: f.get("type"), Priority: f.get("priority"), Label: f.get("label"), State: f.get("state"), Release: f.get("release")}
 	if ep := f.get("epic"); ep != "" {
 		ts, e := s.s.Tasks()
 		if e != nil {
@@ -1219,6 +1219,9 @@ func (a *App) Execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		if e = s.c.FillTexts(ctx, ts); e != nil {
 			return nil, e
+		}
+		if f.has("releases") {
+			return releasesReply(ts), nil
 		}
 		// --asked (fthher): the open questions asked of the caller, or of
 		// --to NAME, one row per question, on the tasks the filters keep.
@@ -2555,6 +2558,11 @@ func (a *App) Run(ctx context.Context, args []string) int {
 	}
 	if rs, ok := reply["results"].([]Reply); ok {
 		writeSearch(a.Out, fmt.Sprint(reply["query"]), rs)
+	}
+	if rs, ok := reply["releases"].([]Reply); ok {
+		for _, r := range rs {
+			fmt.Fprintf(a.Out, "%s  %d tickets  %d asked\n", r["tag"], r["tickets"], r["asked"])
+		}
 	}
 	if rs, ok := reply["asked"].([]AskedRow); ok {
 		writeAsked(a.Out, rs, boardWidth(a.getenv("COLUMNS")))

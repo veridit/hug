@@ -136,7 +136,8 @@ case "$out" in *"${ver#v}"*) echo "hug version prints ${ver#v}: released" ;;
 # A release is live when what users run has it (z5v6fs): brew ships only the
 # binary, so pig keeps the old extension until hug apps install replaces it.
 hug apps install || die "hug apps install failed after the upgrade" "hug apps install   (read what it prints, then run it again)"
-if hug upgrade 2>&1 | grep -q "PiG extension is stale"; then
+upgrade_says="$(hug upgrade 2>&1 || true)" # not piped into grep -q: under pipefail a match could read as none (bhw8he)
+if grep -q "PiG extension is stale" <<<"$upgrade_says"; then
   die "hug upgrade still reports the PiG extension stale after hug apps install" "hug upgrade   (it names the stale extension; fix that, then hug apps install)"
 fi
 echo "hug upgrade reports no stale PiG extension: live"

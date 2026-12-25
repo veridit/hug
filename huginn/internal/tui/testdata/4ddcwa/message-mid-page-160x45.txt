@@ -4,7 +4,8 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ⚠ line 1: Goal is 480 characters in 4 sentences: the Goal is one sentence of at most 140 characters; detail goes in Details                                     
   fix: hug task set p87ngv --goal "one sentence" --details "..."                                                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-   p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                                                                            
+p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                                                                               
+         └ question for you: Should questions and requests both become threads, so the ## Questions and ## Requests sections are replaced (old one…  since 09:56
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
                                                                                                                                                                 
 GOAL                                                                                                                                                            
@@ -40,6 +41,5 @@ ACCEPTANCE ○6
        replaced by inline-mark checks, crab, 2026-11-19)                                                                                                        
 · ☒ 4. Jørgen marks a sentence in hug tui and the assignee answers in that thread without a DM (not relevant: threads in the ticket rejected by Jørgen 09:05Z;  
        replaced by inline-mark checks, crab, 2026-11-19)                                                                                                        
-· ☐ 5. Jørgen approves a mock (task file before and after, CLI transcript, TUI frames at 100x30): a sentence marked with a request, the agent's change, the mark
 ↓── • p87ngv moved to IN PROGRESS ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                                                                                      

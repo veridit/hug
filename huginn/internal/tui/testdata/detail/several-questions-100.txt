@@ -3,7 +3,8 @@ HUG · overview › ASKED                                                       
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                                              
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   aaaaaa   Status colors: rows and sections share one subtle scheme                                
+aaaaaa   Status colors: rows and sections share one subtle scheme                                   
+         └ asked: Is the mark sign right? · 3 questions · nautilus                       since 09:50
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 > ? Is the mark sign right?                                                                         
     └ question 1 · nautilus · 3 min ago · answer                                                    
@@ -20,7 +21,6 @@ p
 PRINCIPLE                                                                                           
 q                                                                                                   
                                                                                                     
-ACCEPTANCE ◑1/2                                                                                     
 ↓── Task 1 of 2 · 0% · next · previous · Esc back ──────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          
 == typing under question 2
@@ -28,7 +28,8 @@ HUG · overview › ASKED                                                       
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                                              
 created 2026-11-01 · updated 2026-11-01 · t                                                         
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   aaaaaa   Status colors: rows and sections share one subtle scheme                                
+aaaaaa   Status colors: rows and sections share one subtle scheme                                   
+         └ asked: Is the mark sign right? · 3 questions · nautilus                       since 09:50
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 · ? Is the mark sign right?                                                                         
     └ question 1 · nautilus · 3 min ago · answer                                                    
@@ -45,17 +46,15 @@ p
                                                                                                     
 PRINCIPLE                                                                                           
 q                                                                                                   
-                                                                                                    
 ↓── Task 1 of 2 · 0% · next · previous · Esc back ──────────────────────────────────────────────────
 Enter send · Alt-Enter new line · Esc cancel · F1 help                                              
 == question 2 answered
 HUG · overview › ASKED                                                       Q · 2 questions for you
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                                              
 created 2026-11-01 · updated 2026-11-01 · t                                                         
-✓ jhf answered question 2: yes, keep folding                                                        
-  unread by nautilus                                                                                
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   aaaaaa   Status colors: rows and sections share one subtle scheme                                
+aaaaaa   Status colors: rows and sections share one subtle scheme                                   
+         └ asked: Is the mark sign right? · 2 questions · nautilus                       since 09:50
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 > ? Is the mark sign right?                                                                         
     └ question 1 · nautilus · 3 min ago · answer                                                    
@@ -71,5 +70,6 @@ q
                                                                                                     
 ACCEPTANCE ◑1/2                                                                                     
 · ☑ 1. a                                                                                            
+· ? ☐ 2. b                                                                                          
 ↓── • answered aaaaaa ──────────────────────────────────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          

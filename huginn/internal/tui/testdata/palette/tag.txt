@@ -129,9 +129,9 @@ created 2026-11-20 · updated 2026-11-20 · a · #api
 ⚠ line 1: missing section Principle (how: what we do and do not do) (+1 more findings)              
   fix: hug task set A_____ --principle "..."                                                        
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   A_____   A                                                                                       
+A_____   A                                                                                          
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
-▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out                               
+▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds                      
 > ☐ 1. C                                                                                            
                                                                                                     
 no dependencies or dependents                                                                       

@@ -83,8 +83,11 @@ type pigExtState struct {
 	dir     string            // the version folder this hug writes
 	files   map[string][]byte // what it holds
 	current bool              // pig lists this version's package
-	older   []pigPackage      // pig lists another version's package
+	older   []pigPackage      // pig lists another version's package, older than this hug (or with no marker)
+	newer   []pigPackage      // pig lists a package a newer (or equal) hug wrote: never replaced without --force
 	fix     string            // for an error
+
+	newerVersion string // the version in the newer folder's marker
 }
 
 func pigRun(pig string, timeout time.Duration, args ...string) (string, error) {
@@ -150,6 +153,60 @@ func underDir(root, p string) string {
 	return ""
 }
 
+// pigExtMarker is the file in a version folder that says which hug wrote it
+// (1szqpb): the folder's name is a content hash, which has no order.
+const pigExtMarker = ".hug-version"
+
+// hugVersion parses vYY.M.P-like versions (v2612.0.37) as three numbers.
+func hugVersion(v string) ([3]int, bool) {
+	var n [3]int
+	parts := strings.Split(strings.TrimPrefix(strings.TrimSpace(v), "v"), ".")
+	if len(parts) != 3 || !strings.HasPrefix(strings.TrimSpace(v), "v") {
+		return n, false
+	}
+	for i, p := range parts {
+		x := 0
+		if p == "" {
+			return n, false
+		}
+		for _, c := range p {
+			if c < '0' || c > '9' {
+				return n, false
+			}
+			x = x*10 + int(c-'0')
+		}
+		n[i] = x
+	}
+	return n, true
+}
+
+// leavesFolder says whether this hug (version Version) must leave the
+// extension folder dir: a newer hug (or an equal version, another build)
+// wrote it, by its marker. A dev build is no version and leaves any versioned
+// folder. A folder with no readable marker was written by a hug before the
+// marker existed: older.
+func leavesFolder(dir string) (version string, leave bool) {
+	b, err := os.ReadFile(filepath.Join(dir, pigExtMarker))
+	if err != nil {
+		return "", false
+	}
+	version = strings.TrimSpace(string(b))
+	other, ok := hugVersion(version)
+	if !ok {
+		return version, false
+	}
+	mine, ok := hugVersion(Version)
+	if !ok {
+		return version, true
+	}
+	for i := range other {
+		if other[i] != mine[i] {
+			return version, other[i] > mine[i]
+		}
+	}
+	return version, true
+}
+
 func evalOr(p string) string {
 	if r, err := filepath.EvalSymlinks(p); err == nil {
 		return r
@@ -199,10 +256,17 @@ func inspectPigExt() pigExtState {
 		if samePath(where, pkg) || samePath(p.source, pkg) {
 			s.current = true
 		} else if v := underDir(root, where); pigExtVersionDir.MatchString(v) {
-			s.older = append(s.older, p)
+			if ver, leave := leavesFolder(filepath.Join(root, v)); leave {
+				s.newer = append(s.newer, p)
+				s.newerVersion = ver
+			} else {
+				s.older = append(s.older, p)
+			}
 		}
 	}
 	switch {
+	case len(s.newer) > 0:
+		s.row.Status, s.row.Detail = "newer", "written by hug "+s.newerVersion+", not older than this hug "+Version+"; left as it is"
 	case len(s.older) > 0:
 		s.row.Status, s.row.Detail = "stale", "an older hug's extension: "+s.older[0].source
 	case s.current && !pigExtTreeMatches(s.dir, s.files):
@@ -225,8 +289,12 @@ func pigExtStatus() (status, detail string) {
 // installPigExt writes this hug's version folder (only files that differ),
 // runs `pig install -na PKG` unless pig already lists it, then removes
 // each older version from pig (`pig remove -na`) and from disk.
-func installPigExt(s pigExtState, dry bool) (msg string, err error, fix string) {
+func installPigExt(s pigExtState, dry, force bool) (msg string, err error, fix string) {
 	pkg := s.row.Path
+	if force {
+		s.older = append(s.older, s.newer...)
+		s.newer = nil
+	}
 	var plan []string
 	if !s.current {
 		plan = append(plan, "pig install -na "+pkg)
@@ -251,6 +319,10 @@ func installPigExt(s pigExtState, dry bool) (msg string, err error, fix string) 
 		if e := writeAtomic(p, b, 0o644); e != nil {
 			return "", e, "check that " + filepath.Dir(p) + " is writable, then hug apps install"
 		}
+	}
+	// The marker first: pig must never list a folder that has none (1szqpb).
+	if e := writeAtomic(filepath.Join(s.dir, pigExtMarker), []byte(Version+"\n"), 0o644); e != nil {
+		return "", e, "check that " + s.dir + " is writable, then hug apps install"
 	}
 	var did []string
 	if !s.current {
@@ -290,7 +362,7 @@ func pigExtEnsure() (bool, error) {
 	if s.row.Status != "stale" {
 		return false, nil
 	}
-	if _, err, _ := installPigExt(s, false); err != nil {
+	if _, err, _ := installPigExt(s, false, false); err != nil {
 		return false, err
 	}
 	return true, nil

@@ -5,7 +5,8 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ⚠ line 1: Goal is 480 characters in 4 sentences: the Goal is one sentence of at most 140 characters…
   fix: hug task set p87ngv --goal "one sentence" --details "..."                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                
+p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                   
+         └ question for you: Should questions and requests both become threads, so the…  since 09:56
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 > ? Should questions and requests both become threads, so the ## Questions and ## Requests sections 
     are replaced (old ones migrated), or do threads sit beside them?                                
@@ -26,7 +27,6 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
                                                                                                     
 · ? History file: one append-only history.md per task in its files (.hug/tasks/p/p87ngv/history.md),
     linked from the ticket, with each resolved mark as a dated entry quoting the original text, the 
-    exchange and the change made. Is that the right name and shape?                                 
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          
 == question 2 focused
@@ -36,7 +36,8 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ⚠ line 1: Goal is 480 characters in 4 sentences: the Goal is one sentence of at most 140 characters…
   fix: hug task set p87ngv --goal "one sentence" --details "..."                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                
+p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                   
+         └ question for you: Should questions and requests both become threads, so the…  since 09:56
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 · ? Should questions and requests both become threads, so the ## Questions and ## Requests sections 
     are replaced (old ones migrated), or do threads sit beside them?                                
@@ -57,7 +58,6 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
                                                                                                     
 · ? History file: one append-only history.md per task in its files (.hug/tasks/p/p87ngv/history.md),
     linked from the ticket, with each resolved mark as a dated entry quoting the original text, the 
-    exchange and the change made. Is that the right name and shape?                                 
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          
 == question 5 focused
@@ -67,9 +67,9 @@ created 2026-11-19 · updated 2026-11-19 · inline-marks-task-s
 ⚠ line 1: Goal is 480 characters in 4 sentences: the Goal is one sentence of at most 140 characters…
   fix: hug task set p87ngv --goal "one sentence" --details "..."                                    
 ────────────────────────────────────────────────────────────────────────────────────────────────────
-   p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                
+p87ngv   Inline marks on a task's text; resolved dialogue moves to a history file                   
+         └ question for you: Should questions and requests both become threads, so the…  since 09:56
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
-    line in it)?                                                                                    
     └ question 3 · crab · 10 min ago · answer                                                       
                                                                                                     
 · ? Sigil: should marks use CriticMarkup, an existing plain-text review convention: {==marked       
@@ -89,5 +89,5 @@ sigil. The agent picks marks up, acts or answers, and resolves each by rewriting
 to the clarified result and removing the mark. The dialogue that led there (the mark, replies, who  
 and when) is appended to a history file attached to the task, never kept in the ticket.             
                                                                                                     
-↓── Task 1 of 1 · 21% · next · previous · Esc back ─────────────────────────────────────────────────
+↓── Task 1 of 1 · 23% · next · previous · Esc back ─────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          

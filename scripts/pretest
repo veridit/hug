@@ -72,7 +72,7 @@ fetch_base() {
   local branch="${BASE#origin/}" err waited=0 n=0 limit="${PRETEST_NETWAIT:-1800}"
   while :; do
     err="$(git fetch --quiet origin "$branch" 2>&1)" && return 0
-    if printf '%s' "$err" | grep -qiE 'could not resolve|temporary failure in name resolution|failed to connect|connection (refused|reset|timed out|closed)|timed out|timeout|early eof|remote end hung up|network is unreachable|no route to host|broken pipe|ssh: connect|ssh_exchange_identification|tls (handshake|error)|error connecting to|cannot lock ref'; then
+    if grep -qiE 'could not resolve|temporary failure in name resolution|failed to connect|connection (refused|reset|timed out|closed)|timed out|timeout|early eof|remote end hung up|network is unreachable|no route to host|broken pipe|ssh: connect|ssh_exchange_identification|tls (handshake|error)|error connecting to|cannot lock ref' <<<"$err"; then
       if [ "$waited" -ge "$limit" ]; then
         die "git fetch failed (no test ran): network errors for $((limit / 60))m ($n retries): $(printf '%s' "$err" | tr '\n' ' ')" "scripts/pretest $BASE   (when the network is back)"
       fi

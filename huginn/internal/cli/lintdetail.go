@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/datadir"
 	"github.com/veridit/hug/internal/gitbin"
 
 	"github.com/veridit/hug/huginn/gitbranch"
@@ -268,5 +269,8 @@ func (s *session) liveness(a *App) *task.Liveness {
 	if jh == "" && home != "" {
 		jh = filepath.Join(home, ".jcode")
 	}
-	return harness.OwnerLiveness(jh, home, task.RepoRoots(s.r.Root, s.r.Common), a.pigDirs(), time.Now())
+	now := time.Now()
+	l := harness.OwnerLiveness(jh, home, task.RepoRoots(s.r.Root, s.r.Common), a.pigDirs(), now)
+	// A member's live file in DATA/team/live counts too (7q13bz).
+	return harness.AddTeamLive(l, datadir.Dir(a.getenv), s.r.Common, now)
 }

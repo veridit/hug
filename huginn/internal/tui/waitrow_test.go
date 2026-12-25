@@ -113,7 +113,7 @@ func TestDetailNamesTheLongName(t *testing.T) {
 		t.Fatalf("row:\n%s", list)
 	}
 	m = press(m, "enter")
-	if v := ansi.Strip(m.View()); !strings.Contains(v, "└─ question for jhf (Jørgen H. Fjeld): should type leave the rows") {
+	if v := ansi.Strip(m.View()); !strings.Contains(v, "└ question for jhf: should type leave the rows") { // the board's words on the page too (zpywwm)
 		t.Fatalf("detail:\n%s", v)
 	}
 }
