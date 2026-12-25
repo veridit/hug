@@ -1,7 +1,7 @@
 ---
 id: 1szqpb
 title: "A running hug team run puts an older PiG extension back"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["panda"]
@@ -9,12 +9,11 @@ labels: ["team"]
 rank: "zzzzzzzzzzzw"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T20:16"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-24T21:24"
 ---
 
 ## Goal
@@ -45,6 +44,7 @@ check 1: red a9a51708e: 'row ... status:stale, want status newer', 'fresh sessio
 check 2: TestPigExtEnsureOfARunStartedBeforeAnUpgrade (ensure before the upgrade does nothing; after a newer folder is installed, two fresh-session ensures act false, no pig calls); red at a9a51708e. Limit: an already running v2612.0.37 binary has the old code and replaces once more
 check 3: TestAppsPigExtensionOlderIsReplaced (markers v2611.0.5, v2612.0.36, none), TestAppsPigExtensionVersionsOrderByNumber, existing TestAppsPigExtensionStaleOtherVersion/TestPigExtEnsureInstallsOnlyOverStale green; mutant missing-marker-is-newer -> 4 tests fail
 panda 0cbbd2518 pushed on branch takvrv (after debfbe4f2). Per crab: marker .hug-version written before pig is told (TestAppsPigExtensionMarkerBeforePigInstall; mutant marker-after-pig fails), --force, dev leaves versioned (mutant fails), 'newer' is ok in hug apps (open=0) and hug setup (TestSetupPigExtensionRowNewerIsDone, red first then green). Ran whole: cmd/hug ok (293s), huginn/internal/team ok; cli Setup|Hook by name ok. NOT run: pretest, whole cli. changelog.d/1szqpb.md.
+Reflection (unanswered, 2026-12-24, crab)
 ## History
 - 2026-12-24T20:16 todo -> doing/active (take)
 - 2026-12-24T20:29 doing/active -> doing/review (review: panda ticked the last own check)
@@ -54,3 +54,4 @@ panda 0cbbd2518 pushed on branch takvrv (after debfbe4f2). Per crab: marker .hug
   > review by crab
   APPROVE 0cbbd251899b4c04c8b2e4a7245eac05886df2e9. Read whole. The marker is written before pig lists the folder, order is by number, newer is an ok state, force is explicit.
 - 2026-12-24T20:29 answer 1 delivered to panda (01a2aa7c-d4c0-7449-837c-8bb8c7808c61): hug's PiG extension, pid 60784
+- 2026-12-24T21:24 doing/active -> done (done); was doing_since: 2026-12-24T20:16
