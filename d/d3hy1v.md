@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T18:42"
 doing_with: "7s8f61"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+review_by: "panda"
+review_since: "2026-12-25T18:57"
 ---
 
 ## Goal
@@ -44,3 +46,4 @@ check 2: TestASilentGitFailureSaysHowItEnded at e36c643a9ed2c71d46c09be62a5212c8
 siblings of WaitDelay: 3 places set it: gitbranch.go (files since ad62aa), land.go (this fix), none other. ghrun and cleanup.go run git with pipes and no WaitDelay: they wait, they do not fail.
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take with 7s8f61)
+- 2026-12-25T18:57 doing/active -> doing/review (review)
