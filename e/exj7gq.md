@@ -55,3 +55,4 @@ sheep 3e06deffe (branch exj7gq, cut from origin/ci/fr2205-h98fb0-land 572eabc2c 
 - 2026-12-24T23:10 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 3e06deffe83c3fd02fc0db5e07655c7dd3b1e394. Fast 136 s, slow 537 s on equal copies of 33352 memories; units identical, 786777 of 786848 neighbour rows equal; the other 71 were already wrong in the old index (tzchep). Rebase after fr2205 is on main, then ask again for the new tip only.
+- 2026-12-24T23:10 answer 2 delivered to sheep (01a2ab12-7a5b-7221-a7f8-266df11840e4): hug's PiG extension, pid 87249
