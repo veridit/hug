@@ -48,6 +48,7 @@ Review answered at 4cb4835ea48d0b74f02419964241e43600eed2f8 (was 8fe2c2a58; test
 check 3: TestLandCarriedTaskIsShippedByTheReleaseThatHoldsItsCommit + TestLandCarriedDoneTaskGetsDoneRelease at 4cb4835ea48d0b74f02419964241e43600eed2f8
 Review 2 answered at 98c95ac0222cf5b56ea9eb9c83c38300c38c1966 (was 4cb4835ea): (1) SchemaVersion 52 + fingerprint entry (TestSchemaFingerprint green); ApprovedSHA json 'approved_sha,omitempty' (hug task show --json now prints it when set); test TestApprovedSHASurvivesTheRowPath (board blob deleted, reopened: still set; mutant json:"-" fails it). (2) planDeductions: one s.Tasks() for the pass; carried = only tasks whose ApprovedSHA matches a commit of an unread tag's cs, loaded with get() inside the tag loop, so no unread tag loads none; landing tasks (doing + Landing) loaded as before, a handful. Ran whole ./huginn/internal/cache, ./huginn/board, ./huginn/internal/task, repocheck, cli '^(TestLand|TestDeduce)' ok 418 s.
 hug land (crab): step: replayed 479e5e05f8b397d3fc4771ee3666b04c82fa2f18 as 871669c3c057ff7c50709ede7f55487ac9dc6ba9 onto origin/main eb1e6ca7091b93116d9efba273b23323bc2a7725
+hug land (crab): step: pushed 74af67c2bf329ed474fd05812307226711401069 to ci/9xmegg-bkeg94-land
 ## History
 - 2026-12-25T07:31 todo -> doing/active (take)
 - 2026-12-25T07:48 doing/active -> doing/review (review: sheep ticked the last own check)
