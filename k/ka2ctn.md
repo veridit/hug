@@ -1,0 +1,32 @@
+---
+id: ka2ctn
+title: "Screen tests send Escape and a key at once, read as Alt+key on a busy Mac"
+state: todo
+type: bug
+priority: ""
+assignee: []
+labels: ["land"]
+rank: "zzzzzzzzzzzy"
+created: 2026-12-25
+updated: 2026-12-25
+---
+
+## Goal
+No tmux screen test sends a key after Escape before the screen shows that Escape was handled.
+
+## Purpose
+2026-12-25: the land of ysct15 and b5xz4c failed on TestTmuxActionKeepsTheSlot/list after 24 minutes, with every Linux and Windows job green. The task page stayed open where the test expected the next one.
+
+## Principle
+Wait for what the screen shows, never a fixed pause. No assertion is dropped.
+
+## Details
+Cause, proven on main: Escape and Enter arrive in one read, the terminal parser takes them as Alt+Enter, which hug ignores. Sending both in one tmux send-keys fails overview, list and board every time, with the same screen as the land. Same pattern in negate, reload, search, zbdbtm and TestTmuxGolden.
+
+## Depends on
+
+## Acceptance
+- [ ] Both keys in one send fails TestTmuxActionKeepsTheSlot on main; with the wait the whole tmux package passes
+- [ ] Every place in huginn/internal/tui/tmux that sends a key right after Escape waits first (list in a note)
+
+## Notes
