@@ -1,14 +1,20 @@
 ---
 id: ywbp42
 title: "An approved task keeps waking its engineer until it lands"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T23:34"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -30,3 +36,7 @@ The approval already exists as the review answer (land.ApprovedSHA). Derive the 
 ## Notes
 
 Related and done: p6t4r8, njk9m4, kwfnsj, xkc80k. So the approved state exists in parts; find first why it did not hold for exj7gq, 9qktw9 and tzchep.
+
+
+## History
+- 2026-12-24T23:34 todo -> doing/active (take)
