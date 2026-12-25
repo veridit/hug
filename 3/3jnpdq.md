@@ -4,11 +4,12 @@ title: "TUI: records folded, and no stray backticks or double blanks in a questi
 state: todo
 type: bug
 priority: ""
-assignee: []
-labels: []
+assignee: ["sheep"]
+labels: ["tui"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
+budget: "4.00"
 ---
 
 ## Goal
