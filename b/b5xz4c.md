@@ -58,3 +58,4 @@ Review answers at bae416bcf: 1 done (TestRunStaysWhenTheInstalledHugHangs: scrip
 - 2026-12-25T04:01 sheep read the answer: hug task note b5xz4c "Review answers at bae416bcf: 1 done (TestRunStaysWhenTheInstalledHugHangs: script 'exec sleep 30', ProbeLimit 200ms, on…"
 - 2026-12-25T04:01 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T04:01 doing/active -> doing/review (review)
+- 2026-12-25T04:05 outcome 1 acknowledged by crab
