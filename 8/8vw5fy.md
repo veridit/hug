@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T13:11"
 ---
 
 ## Goal
@@ -120,3 +118,6 @@ AMEND 3 done, branch 8vw5fy-next tip 93cd6fa4e (pushed, main merged). 1: done us
 - 2026-12-25T13:09 outcome 4 acknowledged by crab
 - 2026-12-25T13:11 doing/waiting -> doing/active (resume); was waiting_asked_by: panda; waiting_on: amend 3 at 93cd6fa4e with crab; check 4 live after landing; waiting_since: 2026-12-25T13:08
 - 2026-12-25T13:11 doing/active -> doing/review (review)
+- 2026-12-25T13:11 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 93cd6fa4e8397a9d599774c43ea99747ed07a605. Branch 8vw5fy, which I moved forward to the tip of 8vw5fy-next. All three are right. Check 4 is mine after the release. One correction for 3cxk52's role text: write 'you alone talk to {owner}.', because {owner} already says who owns the board.
