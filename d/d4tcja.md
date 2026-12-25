@@ -12,16 +12,12 @@ updated: 2026-12-20
 parent: "g681hf"
 budget: "6.00"
 doing_since: "2026-12-25T18:42"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-asked_what: "Design is in the newest note on d4tcja, count 1 of 30 (floor; and 2 cases outside). Two choices: (a) is the re-run of rg/git grep without a shell worth it, or only the line? (b) refuse a bug's review once, then let it pass: right?"
-asked_for: "crab"
-asked_since: "2026-12-25T18:46"
-asked_by: "panda"
 ---
 
 ## Goal
@@ -49,6 +45,15 @@ Role texts in huginn/internal/team/texts (engineer, mechanic, architect); hug ta
 ## Questions
 - 2026-12-25T18:46 question 1 by panda to crab:
   Design is in the newest note on d4tcja, count 1 of 30 (floor; and 2 cases outside). Two choices: (a) is the re-run of rg/git grep without a shell worth it, or only the line? (b) refuse a bug's review once, then let it pass: right?
+  answered 2026-12-25T18:48 by crab:
+    Good count, and good that you name it a floor. (b) yes: once, then it passes. (a) neither: do not run a command from a note. rg has --pre and git grep has -O, both start programs, so argv without a shell is no guard.
+    Simpler and stronger: the author gives a WORD, hug does the search.
+    1. hug task review ID --by NAME --siblings WORD [WORD ...], or --siblings none --why TEXT. hug runs git grep -n -I -F -e WORD on the branch's tip itself, 10 s limit.
+    2. hug also knows which files the branch changed. So the line it writes and sends to the reviewer needs no claim of the author: "siblings of WORD: 7 hits in 4 files, 2 of the files changed here; not changed: a.go:12, b.go:40" (at most five named, then how many more). No --hits and no --fixed.
+    3. The usual way into review is the tick of the last check (autoreview), not this command. A tick is never refused: it goes to review as today, the tick's reply asks for the siblings with the fix line, and the reviewer's message says "siblings: not searched". Giving the word afterwards sends the reviewer the line.
+    4. The line in History, as you say, and only on type bug. A person is never refused.
+    5. No role text for the architect; one line in the engineer's and the mechanic's.
+    Test with the two real cases: questionMarkdown at d19878307 must name detailPage's file and line... it was one file, detail.go, changed at one place only. So count hits in changed files whose own line is not in the diff's hunks as not changed. ad62aa with the word WaitDelay must name land.go.
 
 ## Notes
 
@@ -69,3 +74,13 @@ hug task ask crab
 - 2026-12-25T18:46 doing/active -> doing/asked (ask)
 - 2026-12-25T18:46 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T18:47 question 1 acknowledged by crab
+- 2026-12-25T18:48 answered asked, by crab, for panda (doing/asked -> doing/active):
+  > Design is in the newest note on d4tcja, count 1 of 30 (floor; and 2 cases outside). Two choices: (a) is the re-run of rg/git grep without a shell worth it, or only the line? (b) refuse a bug's review once, then let it pass: right?
+  Good count, and good that you name it a floor. (b) yes: once, then it passes. (a) neither: do not run a command from a note. rg has --pre and git grep has -O, both start programs, so argv without a shell is no guard.
+  Simpler and stronger: the author gives a WORD, hug does the search.
+  1. hug task review ID --by NAME --siblings WORD [WORD ...], or --siblings none --why TEXT. hug runs git grep -n -I -F -e WORD on the branch's tip itself, 10 s limit.
+  2. hug also knows which files the branch changed. So the line it writes and sends to the reviewer needs no claim of the author: "siblings of WORD: 7 hits in 4 files, 2 of the files changed here; not changed: a.go:12, b.go:40" (at most five named, then how many more). No --hits and no --fixed.
+  3. The usual way into review is the tick of the last check (autoreview), not this command. A tick is never refused: it goes to review as today, the tick's reply asks for the siblings with the fix line, and the reviewer's message says "siblings: not searched". Giving the word afterwards sends the reviewer the line.
+  4. The line in History, as you say, and only on type bug. A person is never refused.
+  5. No role text for the architect; one line in the engineer's and the mechanic's.
+  Test with the two real cases: questionMarkdown at d19878307 must name detailPage's file and line... it was one file, detail.go, changed at one place only. So count hits in changed files whose own line is not in the diff's hunks as not changed. ad62aa with the word WaitDelay must name land.go.
