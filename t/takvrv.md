@@ -1,14 +1,20 @@
 ---
 id: takvrv
 title: "The PiG widget shows an old task and context during a long turn"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["panda"]
 labels: ["team"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-24
 updated: 2026-12-24
+doing_since: "2026-12-24T20:04"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -32,3 +38,7 @@ The extension redraws at load, before_agent_start and agent_end only (r7pveh not
 - [ ] Frame: a real member's widget in the middle of its first turn
 
 ## Notes
+
+
+## History
+- 2026-12-24T20:04 todo -> doing/active (take)
