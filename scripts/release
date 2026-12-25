@@ -137,10 +137,11 @@ install_local_archive() {
   [ -n "$cache" ] || { echo "release: brew --cache veridit/tap/hug printed nothing: brew downloads"; return 0; }
   if [ -f "$cache" ] && [ "$(sha_of "$cache")" = "$want" ]; then echo "release: brew already holds $name ($want)"; return 0; fi
   tmp="$(mktemp -d)"
+  echo "release: building $name here to compare it with the formula's (a Go build: minutes with a cold cache; nice, 2 cores)"
   # A shallow clone of the tag, built with the toolchain go.mod names: a worktree
   # or another Go stamps another binary (measured on v2612.0.51).
   if ! git clone -q --depth 1 --branch "$ver" "file://$(git rev-parse --show-toplevel)" "$tmp/src" 2>/dev/null ||
-     ! (cd "$tmp/src" && GOTOOLCHAIN="$(sed -n 's/^toolchain //p' go.mod 2>/dev/null)" ${LOCAL_BUILD:-scripts/build-release.sh} "$ver" "$os/$arch" >"$tmp/build.log" 2>&1); then
+     ! (cd "$tmp/src" && GOTOOLCHAIN="$(sed -n 's/^toolchain //p' go.mod 2>/dev/null)" GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 ${LOCAL_BUILD:-scripts/build-release.sh} "$ver" "$os/$arch" >"$tmp/build.log" 2>&1); then
     echo "release: the local build of $ver failed (see $tmp/build.log): brew downloads"; return 0
   fi
   got="$(sha_of "$tmp/src/dist/$name")"
@@ -148,7 +149,9 @@ install_local_archive() {
     echo "release: the local $name is $got, the formula says $want: not the published archive, brew downloads"
     rm -rf "$tmp"; return 0
   fi
-  mkdir -p "$(dirname "$cache")" && cp "$tmp/src/dist/$name" "$cache" && echo "release: $name built here matches the formula ($want): placed at $cache, brew will not download it"
+  # Copied beside the cache path and moved in: a release cut off in the middle
+  # never leaves half a file under the right name.
+  mkdir -p "$(dirname "$cache")" && cp "$tmp/src/dist/$name" "$cache.part.$$" && mv -f "$cache.part.$$" "$cache" && echo "release: $name built here matches the formula ($want): placed at $cache, brew will not download it"
   rm -rf "$tmp"
 }
 out=""

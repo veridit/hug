@@ -303,6 +303,7 @@ cat > "$FAKE/local-build" <<'LB'
 #!/bin/sh
 os=$(uname -s | tr '[:upper:]' '[:lower:]'); arch=amd64
 case "$(uname -m)" in arm64|aarch64) arch=arm64 ;; esac
+echo "GOMAXPROCS=$GOMAXPROCS GOFLAGS=$GOFLAGS nice=$(ps -o ni= -p $$ | tr -d " ")" > "$FAKE/build.env"
 mkdir -p dist; printf 'the archive bytes of %s' "$1" > "dist/hug_${1#v}_${os}_${arch}.tar.gz"
 LB
 chmod +x "$FAKE/local-build"; export LOCAL_BUILD="$FAKE/local-build"
@@ -331,6 +332,9 @@ check "release: brewed and hug version checked" bash -c "grep -q 'brew upgrade v
 check "release: a lagging tap: says which version it printed, twice" bash -c "[ \"\$(grep -c 'prints hug 3000.9.9, not 3001.0.0; trying again' '$T/o')\" = 2 ]"
 check "release: a lagging tap: brew upgrade ran on each of the 3 tries" bash -c "[ \"\$(grep -c '^upgrade veridit/tap/hug\$' '$FAKE/brew.log')\" = 3 ]"
 check "release: the local archive matches the formula: placed in brew's cache" bash -c "grep -q 'built here matches the formula' '$T/o' && [ \"\$(cat '$FAKE/cache/hug.tar.gz')\" = 'the archive bytes of v3001.0.0' ]"
+check "release: the local archive is copied beside the cache path and moved in (no .part left)" bash -c "ls '$FAKE'/cache | grep -qv part && ! ls '$FAKE'/cache | grep -q part"
+check "release: the local build runs niced, on 2 cores" bash -c "grep -qxE 'GOMAXPROCS=2 GOFLAGS=-p=2 nice=(19|20)' '$FAKE/build.env'"
+check "release: says it builds here, niced" has "building hug_3001.0.0_${los}_${larch}.tar.gz here"
 rm -rf "$FAKE/cache"
 check "release: never runs brew update (a4mcvd)" bash -c "! grep -q '^update' '$FAKE/brew.log'"
 check "release: every brew upgrade runs with HOMEBREW_NO_AUTO_UPDATE=1" bash -c "[ \"\$(grep -c '^NO_AUTO_UPDATE=1 upgrade' '$FAKE/brew.env')\" = 3 ] && ! grep -q 'unset' '$FAKE/brew.env'"
