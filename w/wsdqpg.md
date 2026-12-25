@@ -66,6 +66,7 @@ landed 179733b on main 2026-12-25: Test: remove the imports the dump left unused
 landed cd16e57 on main 2026-12-25: Land wsdqpg on main (wsdqpg)
 hug land (crab): on main cd16e57c56dba9661cdca580c5face7850eb69ea (CI RUN 51861220183, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.1.0 (6bf862f)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T18:33 todo -> doing/active (take)
 - 2026-12-25T18:39 doing/active -> doing/review (review: panda ticked the last own check)
