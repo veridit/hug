@@ -183,12 +183,18 @@ func (m *model) glanceReadImage(path string, size int64) string {
 
 // minPictureRows is the fewest rows a picture is drawn in beside the request
 // box; fewer and it is hidden, not shown as a sliver (xf91ra).
-var minPictureRows = 5
+const minPictureRows = 5
 
 // imageDrawn says whether the frame draws an image now: one shows, and
-// nothing covers the frame.
+// nothing covers the frame (the request box only shares it).
 func (m model) imageDrawn() bool {
-	return m.detail && m.glance && m.glanceImage != nil && !m.help && m.prompt == "" && m.confirm == ""
+	if !m.detail || !m.glance || m.glanceImage == nil || m.help || m.confirm != "" {
+		return false
+	}
+	// The request box sits under the file and leaves it its rows: the picture
+	// stays, in those rows, unless they are too few for more than a sliver
+	// (xf91ra). Every other prompt covers it.
+	return m.prompt == "" || (m.prompt == requestPrompt && m.viewport.Height >= minPictureRows)
 }
 
 // eraseImage repaints the whole screen once the image drawn last is gone
