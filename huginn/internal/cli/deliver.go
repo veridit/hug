@@ -79,6 +79,24 @@ func deliverMessage(board string, t task.Task, item task.Item, by, text string, 
 	for _, l := range strings.Split(text, "\n") {
 		b.WriteString("  " + l + "\n")
 	}
+	if item.Kind == "request" {
+		// Where it can be checked (4gzfyc): the agent reads this as output, not
+		// as the person's own words, so it is told who, when and how to verify.
+		when := ""
+		for _, r := range t.Requests {
+			if r.N == item.N {
+				when = strings.Replace(r.At, "T", " ", 1)
+				if len(when) > 16 {
+					when = when[:16]
+				}
+			}
+		}
+		line := "Written by " + by
+		if when != "" {
+			line += " at " + when
+		}
+		b.WriteString(line + "; it is on the board: hug task requests " + t.ID + "\n")
+	}
 	switch item.Kind {
 	case "question":
 		b.WriteString("Answer it (in " + board + "): hug task answer " + t.ID + " " + strconv.Itoa(item.N) + ` "the answer"` + "\n")

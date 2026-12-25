@@ -391,7 +391,7 @@ func (d detection) candidates(editTurns int64, model string) []candidate {
 				out = append(out, candidate{"request", fmt.Sprintf("%s#%d", t.ID, r.N), fmt.Sprintf("Task board: request %d on %s went to %s, who acts on it; nothing for you to do. hug task show %s", r.N, t.ID, r.WentTo, t.ID)})
 				continue
 			}
-			out = append(out, candidate{"request", fmt.Sprintf("%s#%d", t.ID, r.N), fmt.Sprintf("Task board: %s asks on %s: \"%s\" (request %d). Act on it, then: hug task resolve %s %d \"what changed\"", r.By, t.ID, Truncate(oneLine(r.Text), 300), r.N, t.ID, r.N)})
+			out = append(out, candidate{"request", fmt.Sprintf("%s#%d", t.ID, r.N), fmt.Sprintf("Task board: %s asks on %s (written %s): \"%s\" (request %d; on the board: hug task requests %s). Act on it, then: hug task resolve %s %d \"what changed\"", r.By, t.ID, cueTime(r.At), Truncate(oneLine(r.Text), 300), r.N, t.ID, t.ID, r.N)})
 		}
 	}
 	// A step another role waits on (erv680): the review for the reviewer,
@@ -950,4 +950,13 @@ func requestFor(t BoardTask, who, coordinator string) bool {
 		return false
 	}
 	return coordinator == "" || strings.EqualFold(coordinator, who)
+}
+
+// cueTime is a board timestamp as a reader says it: "2026-11-18 00:58".
+func cueTime(at string) string {
+	at = strings.Replace(at, "T", " ", 1)
+	if len(at) > 16 {
+		at = at[:16]
+	}
+	return at
 }

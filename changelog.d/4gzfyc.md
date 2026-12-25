@@ -1,0 +1,1 @@
+- A person's request that hug relays into an agent's session now says who wrote it, when, and the command that shows it on the board (hug task requests ID), and the agent instructions hug setup installs say such lines are real requests, to act on like a message from the person.
