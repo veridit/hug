@@ -37,5 +37,6 @@ One function gives the board folder, used by every reader in the team package. T
 ## Notes
 
 
+Fix at 574338b7e6e6ca908d558ffe27556cf3e5929052, branch crab-teamtoml. Red first: with the tests' hug.toml moved to .hug/tasks (writeBoardToml), 8 tests fail on the old code (team 50 s). Green: huginn/internal/team 50.8 s, huginn/run 4.2 s.
 ## History
 - 2026-12-25T14:35 todo -> doing/active (take with z64afg)
