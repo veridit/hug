@@ -1,0 +1,1 @@
+- `hug team run` with no role, in a terminal, opens a picker: who runs on this board (name, role, task, what it waits on; the coordinator too when it runs in jcode), and the roles to start in. A running foreman cannot be chosen twice; `hug team ls` now counts the coordinator running in another harness.

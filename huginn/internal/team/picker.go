@@ -173,7 +173,7 @@ func (c Config) wouldTake() string {
 	case c.Task != "":
 		return "takes task " + c.Task
 	case c.Name == "":
-		return "takes nothing queued: a new name has none; --task ID gives one"
+		return "no task queued: a new name has none (--task ID gives one)"
 	case Queued == nil:
 		return ""
 	}
@@ -239,6 +239,17 @@ func (m picker) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 	case tea.KeyMsg:
+		if msg.Type == tea.KeyRunes && len(msg.Runes) > 1 && !msg.Paste {
+			// Fast input arrives as one message: "jj" is two keys.
+			for _, r := range msg.Runes {
+				next, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{r}})
+				m = next.(picker)
+				if cmd != nil || m.chosen != nil {
+					return m, cmd
+				}
+			}
+			return m, nil
+		}
 		switch msg.String() {
 		case "esc", "q", "ctrl+c":
 			return m, tea.Quit
@@ -269,11 +280,32 @@ func (m *picker) step(d int) {
 
 // pickCut shortens s to n characters, ending in … when it had to.
 func pickCut(s string, n int) string {
-	if utf8.RuneCountInString(s) <= n {
+	if cells(s) <= n {
 		return s
 	}
-	r := []rune(s)
-	return strings.TrimSpace(string(r[:n-1])) + "…"
+	var b strings.Builder
+	w := 0
+	for _, r := range s {
+		if w+cells(string(r)) > n-1 {
+			break
+		}
+		b.WriteRune(r)
+		w += cells(string(r))
+	}
+	return strings.TrimSpace(b.String()) + "…"
+}
+
+// cells is the width of s in terminal cells: a symbol beyond the Latin and
+// punctuation blocks (an icon) counts two.
+func cells(s string) int {
+	n := 0
+	for _, r := range s {
+		n++
+		if r >= 0x2e80 || (r >= 0x1100 && r < 0x1200) {
+			n++
+		}
+	}
+	return n
 }
 
 func (m picker) View() string {

@@ -246,7 +246,7 @@ func TestPickerFramesFitAndBriefsAreShort(t *testing.T) {
 	for _, w := range []int{80, 120} {
 		v := r.c.pickerModel(w).View()
 		for _, l := range strings.Split(v, "\n") {
-			if n := len([]rune(l)); n >= w {
+			if n := cells(l); n >= w {
 				t.Fatalf("width %d: line of %d characters: %q", w, n, l)
 			}
 		}
@@ -308,5 +308,16 @@ func TestPickerLeavesOutMembersOfAnotherBoard(t *testing.T) {
 	lines := strings.Join(r.c.runningLines(), "\n")
 	if !strings.Contains(lines, "otter") || strings.Contains(lines, "heron") {
 		t.Fatalf("running here: %q", lines)
+	}
+}
+
+// Keys that arrive together ("jj" in one read) are separate keys.
+func TestPickerTakesKeysThatArriveTogether(t *testing.T) {
+	r := newRig(t)
+	m := r.c.pickerModel(80)
+	one := press(press(m, "j"), "j")
+	both := press(m, "jj")
+	if one.cur != both.cur || both.cur == m.cur {
+		t.Fatalf("j j put the cursor on %d, jj on %d (start %d)", one.cur, both.cur, m.cur)
 	}
 }

@@ -17,6 +17,12 @@ this command forks a fresh one from the base, which takes the next task. It
 stops when pig ends without a finished task (you quit). Load the extension
 (pig -e or pig install, hug apps) for the restart to happen.
 
+hug team run with no ROLE, in a terminal, opens a picker: who runs on this board now (icon, name, role,
+task with title, what it waits on; the coordinator too when it runs in another harness), then the roles
+to start in, each with a brief and, for an engineer or mechanic, the task it would take. j/k or arrows
+and Enter start the role exactly as hug team run ROLE does, with the same flags; Esc starts nothing.
+While a foreman runs its line says who and cannot be chosen. Without a terminal it refuses as before.
+
 hug team run ROLE with no --name picks a free name itself (never HUG_USER, which is the
 starter's): a name from hug's list of creatures that no task on the board has as
 assignee or note author in the last 30 days and no running hug team run holds;
