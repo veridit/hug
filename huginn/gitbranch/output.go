@@ -7,7 +7,7 @@ import (
 	"os/exec"
 )
 
-// output runs c with its stdout and stderr in temporary files, not pipes,
+// Output runs c with its stdout and stderr in temporary files, not pipes,
 // and returns both once git has exited (ad62aa).
 //
 // With pipes, os/exec copies git's output in goroutines and, after git
@@ -18,7 +18,7 @@ import (
 // Git checkout". A file is written by git itself, so nothing in this process
 // has to run before git's answer is complete, and no process that outlives
 // git (ssh, a hook's background job) can hold the answer open.
-func output(c *exec.Cmd) (stdout, stderr []byte, err error) {
+func Output(c *exec.Cmd) (stdout, stderr []byte, err error) {
 	out, e := os.CreateTemp("", "hug-git-out-")
 	if e != nil {
 		return piped(c)
@@ -40,6 +40,9 @@ func output(c *exec.Cmd) (stdout, stderr []byte, err error) {
 	stderr, _ = readAll(errf)
 	return stdout, stderr, err
 }
+
+// output is Output, under the name this package uses.
+func output(c *exec.Cmd) (stdout, stderr []byte, err error) { return Output(c) }
 
 // readAll reads f from its start: git shared the descriptor, so its offset
 // is where git stopped writing.

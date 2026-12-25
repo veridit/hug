@@ -9,7 +9,7 @@ func TestBudgetStopAndRecovery(t *testing.T) {
 	t.Parallel()
 	a, one, _ := costBoard(t) // $94 on one
 	execute(t, a, "take", one, "--estimate", "$80", "--budget", "90.00")
-	if code, out := runText(a, "check", one, "1", "this must not land"); code == 0 || !strings.Contains(out, "over budget: stop and ask") || !strings.Contains(out, "fix: hug task ask "+one) {
+	if code, out := runText(a, "next"); code == 0 || !strings.Contains(out, "over budget: stop and ask") || !strings.Contains(out, "fix: hug task ask "+one) {
 		t.Fatalf("guard %d %s", code, out)
 	}
 	if code, out := runText(a, "show", one); code != 0 || !strings.Contains(out, "estimate $80.00, spent $94.00, projection pending, budget $90.00") || !strings.Contains(out, "stop and ask") {
@@ -32,8 +32,11 @@ func TestBudgetProjection(t *testing.T) {
 	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "set", one, "--accept", "second item")
+	execute(t, a, "set", one, "--accept", "third item")
+	execute(t, a, "set", one, "--accept", "fourth item")
 	execute(t, a, "take", one, "--estimate", "100")
 	execute(t, a, "check", one, "1", "evidence here")
+	execute(t, a, "check", one, "2", "evidence here")
 	if code, out := runText(a, "next"); code == 0 || !strings.Contains(out, "projection $188.00") || !strings.Contains(out, "stop and ask") {
 		t.Fatalf("projection %d %s", code, out)
 	}

@@ -78,6 +78,13 @@ func DeliverMsgTeam(session, user, folder string) ([]string, error) {
 	return msgEnv().DeliverTeam(session, user, folder)
 }
 
+// DeliverMsgHolder is hug's hook at a turn of a jcode, Antigravity, Claude Code
+// or Codex session (harness h): what was filed for the board's holder of that
+// session's name while it had no session here, each message once (wftee6).
+func DeliverMsgHolder(h, session, user, folder string) ([]string, error) {
+	return msgEnv().DeliverHolder(h, session, user, folder)
+}
+
 // MsgMain runs hug msg ARGS (hug message is the same).
 func MsgMain(args []string) int {
 	FireDueWakes()
