@@ -281,6 +281,15 @@ type Options struct {
 	NotesRoots []string
 }
 
+// ErrModeChanged: the store moved between memories.json and memory files
+// while this process ran (hug mem store --migrate or --export-json); a pass
+// would write one mode's sources into the other mode's index.
+var ErrModeChanged = errors.New("hug: the store changed between memories.json and memory files while this process ran; its index pass was stopped so it does not write the wrong index\nfix: restart this hug process (hug mcp: restart the agent's MCP server)")
+
+// PassHook runs inside an index pass at named stages ("source": before each
+// source group); a test changes the world there.
+var PassHook = func(stage string) {}
+
 // ErrBusy is returned with NoWait when another process holds the write lock,
 // the write turn, or the pass lock.
 var ErrBusy = errors.New("index busy: another muninn process is writing")
