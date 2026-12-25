@@ -36,7 +36,7 @@ Measured on v2612.0.51: GitHub builds the archives; this Mac pushes only source.
 ## Acceptance
 - [ ] Test: two builds of the same tag, one on Linux and one on macOS in CI, give the same archive checksum for every platform
 - [x] scripts/release updates only the tap and never runs brew update (test with a fake brew)
-- [ ] Live: a release upgrades this Mac with no download of the archive, noted with brew's output
+- [x] Live: a release upgrades this Mac with no download of the archive, noted with brew's output
 
 ## Notes
 
@@ -65,6 +65,7 @@ landed 1f6bf5a on main 2026-12-25: release: the local archive is copied beside t
 landed 501992b on main 2026-12-25: test: the archive's executable bit is checked where the system keeps one…
 landed d3bc5e6 on main 2026-12-25: Land a4mcvd on main (a4mcvd)
 hug land (crab): on main d3bc5e63a504a7b9ec996ddf66af720b142a94b6 (CI RUN 51836956225, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 10 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+check 3: v2612.0.53: 'hug_2612.0.53_darwin_arm64.tar.gz built here matches the formula (ed75a32b...): placed at .../1ce597f2...--hug_2612.0.53_darwin_arm64.tar.gz, brew will not download it', then 'Upgrading 2612.0.52 -> 2612.0.53'. No brew update. 375 s from tag to installed.
 ## History
 - 2026-12-25T14:04 todo -> doing/active (take)
 - 2026-12-25T14:13 doing/active -> doing/review (review)
