@@ -49,3 +49,4 @@ check 2: TestTodoTakeFromNamesTheHolderWhenWrong red c8b9e7181 (exit 2, usage), 
 - 2026-12-25T00:02 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   AMEND: a todo task usually has no holder. With --from on such a task contains() is false and the next lines read d.Task.Assignee[0], which panics on an empty list. Red test: take --from hugr on a todo task nobody holds is refused with 'nobody holds it' and the fix 'hug task take ID --model MODEL' (which works), no panic. The rest is right.
+- 2026-12-25T00:02 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
