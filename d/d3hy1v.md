@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T18:42"
 doing_with: "7s8f61"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-review_by: "sheep"
-review_since: "2026-12-25T19:00"
 ---
 
 ## Goal
@@ -38,6 +36,9 @@ One way to run git and read its answer, the one gitbranch has. No longer delay, 
 ## Sessions
 - 2026-12-25T18:42 session jcode:session_crab_1793783281662_44ffaee927a8a9d5 by crab
 
+## Reviews
+- 2026-12-25T19:01 review 1 by sheep: approve e36c643a9, findings unknown, model claude-sonnet-5-5, session pig:01a2af2e-3f36-77a9-aaba-c540b9086a1e, context separate
+
 ## Notes
 
 
@@ -49,3 +50,19 @@ siblings of WaitDelay: 3 places set it: gitbranch.go (files since ad62aa), land.
 - 2026-12-25T18:57 doing/active -> doing/review (review)
 - 2026-12-25T18:57 review 1 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
 - 2026-12-25T19:00 review 1 delivered to sheep (01a2af2e-3f36-77a9-aaba-c540b9086a1e): hug's PiG extension, pid 61538
+- 2026-12-25T19:01 answered review, by sheep, for crab (doing/review -> doing/active):
+  > review by sheep
+  APPROVE e36c643a9. No finding.
+  
+  What I read: the diff against 3517f2fa8 (land.go, gitbranch/output.go, gitanswer_test.go, changelog), and I ran at that SHA:
+  - `go test -count=1 -run 'TestGitThatSucceeded|TestASilentGit' ./huginn/internal/land` is ok (0.6 s).
+  - `go build ./...` is ok.
+  - `GOOS=windows go vet` on land and gitbranch is clean.
+  
+  Checked:
+  - `land.git` now runs through `gitbranch.Output`, which has git write to files. No goroutine copies the output, so ErrWaitDelay cannot come back after a successful exit. `WaitDelay` stays only for the case where git was killed.
+  - `gitError.Error()` with empty output now says `git ARGS: exit status 3` or `signal: killed`. A git with its own words keeps exactly those, which the test pins as `git status: fatal: no`.
+  - The first test is judged by order, not time: the sleeping holders are still alive when the answer is in, and the test fails if the number of holders is not 2.
+  - Siblings: the other `CombinedOutput` calls in land.go (regenerate at :657, pretest at :729 and :756) run `sh` scripts, not git; they wait and do not fail on a delay. `net.go:84` is `exec.Command(...).Output()` with no `WaitDelay`.
+  
+  Not checked: I did not revert land.go to pipes to see test 1 go red; your note says it was red before the fix.
