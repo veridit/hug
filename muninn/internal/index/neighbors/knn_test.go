@@ -45,7 +45,9 @@ func TestNeighborsPartialPassesNoDuplicateEdges(t *testing.T) {
 	}
 }
 
-func neighborChurn(t *testing.T, seed int64, maxEmbed int) {
+func neighborChurn(t *testing.T, seed int64, maxEmbed int) { neighborChurnN(t, seed, maxEmbed, 40, 25) }
+
+func neighborChurnN(t *testing.T, seed int64, maxEmbed, size, rounds int) {
 	dir := t.TempDir()
 	db, err := store.Open(filepath.Join(dir, "m.db"))
 	if err != nil {
@@ -56,7 +58,7 @@ func neighborChurn(t *testing.T, seed int64, maxEmbed int) {
 	r := rand.New(rand.NewSource(seed))
 	now := time.Now().UTC()
 	var mems []ingest.NativeMemory
-	for i := 0; i < 40; i++ {
+	for i := 0; i < size; i++ {
 		mems = append(mems, ingest.NativeMemory{ID: fmt.Sprintf("mem_%03d", i), Content: synthetic(r, i), Active: true, Scope: "global", Created: now, Updated: now})
 	}
 	ix := &index.Indexer{DB: db, Embedder: &testutil.FakeEmbedder{Dim: 64}}
@@ -73,10 +75,10 @@ func neighborChurn(t *testing.T, seed int64, maxEmbed int) {
 	}
 	checkNeighbors(t, db, 0)
 	next := len(mems)
-	for round := 1; round <= 25; round++ {
+	for round := 1; round <= rounds; round++ {
 		for k := 0; k < 1+r.Intn(4); k++ {
 			switch op := r.Intn(4); {
-			case op == 0 && len(mems) > 20: // remove
+			case op == 0 && len(mems) > size/2: // remove
 				i := r.Intn(len(mems))
 				mems = append(mems[:i], mems[i+1:]...)
 			case op == 1: // change text
@@ -113,4 +115,15 @@ func neighborChurn(t *testing.T, seed int64, maxEmbed int) {
 		checkNeighbors(t, db, round)
 		checkUnitCommunities(t, db, round)
 	}
+}
+
+// tzchep: lists that are full (a store far larger than K), under the same
+// churn and capped passes: the 40-memory runs hold every list at 40% of the
+// store, so a missed closer neighbour hides there. 60 memories and 3 rounds
+// of seed 1 (capped at 1 embedding per pass) are already red at 5b8b4575b
+// ('round 1: unit 33 neighbour 9 sim 0.4103, want 0.4151'); on CI under -race the
+// 250-memory, 25-round form took 90 s a seed.
+func TestNeighborsFullListsMatchBruteForceUnderChurn(t *testing.T) {
+	t.Parallel()
+	neighborChurnN(t, 1, 1, 60, 3)
 }
