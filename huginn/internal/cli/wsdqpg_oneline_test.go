@@ -1,14 +1,10 @@
 package cli
 
 import (
-	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"os"
 	"slices"
-	"sort"
-	"strings"
 	"testing"
 )
 
