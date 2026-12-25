@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -387,5 +388,57 @@ func TestMsgSendAtAndMsgWakesOverMCP(t *testing.T) {
 	}
 	if r, _, out = c.call(alice, "msg_wakes", map[string]any{"cwd": w.repoA}); len(list(r, "wakes")) != 0 {
 		t.Errorf("cancelled wake still listed\n%s", out)
+	}
+}
+
+// A claim that fails for a passing reason (git busy) is tried again at the
+// next poll: one push in all, and hug msg wakes shows the last error meanwhile.
+func TestAClaimThatFailsOnceIsTriedAgainAtTheNextPoll(t *testing.T) {
+	w, d, _ := wakeWorld(t)
+	w.pastDue(2*time.Hour + time.Minute)
+	f := w.env(w.repoC).WakeFile
+	fails := 1
+	e := w.env(w.repoC)
+	e.beforeClaim = func() error {
+		if fails > 0 {
+			fails--
+			return errors.New("fatal: Unable to create 'index.lock': File exists")
+		}
+		return nil
+	}
+	if n := e.FireDue(); n != 0 {
+		t.Fatalf("fired %d while the claim failed", n)
+	}
+	if !WakesDue(f, e.Now()) {
+		t.Fatal("after one failed claim the wake is no longer due to the timers")
+	}
+	if b, _ := os.ReadFile(f); !strings.Contains(string(b), "index.lock") {
+		t.Errorf("the last error is not in the file: %s", b)
+	}
+	if n := e.FireDue(); n != 1 {
+		t.Fatalf("the next poll fired %d, want 1", n)
+	}
+	if got := d.to(w.sessions["alfred"]); len(got) != 1 {
+		t.Errorf("pushed %d times in all, want 1", len(got))
+	}
+}
+
+// A member that set the wake from its task's worktree: the worktree is gone
+// after hug land, the name restarted; the wake still finds the new session.
+func TestAWakeSetFromAWorktreeThatIsGoneFindsTheRestartedName(t *testing.T) {
+	w := newWorld(t)
+	d := w.jcodeDaemon()
+	zed := w.addSession("zed", w.worktreeA, w.daemon)
+	if _, code, out := w.cli(zed, "send", "alice", "from a worktree", "--at", "+2h"); code != 0 {
+		t.Fatalf("send: %s", out)
+	}
+	w.close(w.sessions["alice"])
+	w.close(zed)
+	git(t, w.repoA, "worktree", "remove", "--force", w.worktreeA)
+	fresh := w.addSession("alice", w.repoA, w.daemon)
+	w.pastDue(3 * time.Hour)
+	w.env(w.repoC).FireDue()
+	if got := d.to(fresh); len(got) != 1 || !strings.Contains(got[0], "from a worktree") {
+		t.Errorf("the restarted alice was pushed %v, want the wake", got)
 	}
 }

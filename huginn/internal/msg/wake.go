@@ -37,7 +37,8 @@ type wakeEntry struct {
 	Repo    string `json:"repo"` // the repository's git dir: its post office
 	Name    string `json:"name"`
 	Due     string `json:"due"`
-	Problem string `json:"problem,omitempty"` // why it cannot fire, told once by hug msg wakes
+	Problem string `json:"problem,omitempty"`    // why it can never fire: the timers leave it, hug msg wakes tries again
+	LastErr string `json:"last_error,omitempty"` // why the last try failed for a passing reason: still due, tried at the next poll
 }
 
 type wakeFile struct {
@@ -226,8 +227,9 @@ func (e Env) FireDue() int {
 	fired := 0
 	settled := map[string]bool{}
 	problems := map[string]string{}
+	passings := map[string]string{}
 	for _, w := range due {
-		ok, done, problem := e.fire(now, w)
+		ok, done, problem, passing := e.fire(now, w)
 		if ok {
 			fired++
 		}
@@ -235,9 +237,11 @@ func (e Env) FireDue() int {
 			settled[w.ID] = true
 		} else if problem != "" {
 			problems[w.ID] = problem
+		} else if passing != "" {
+			passings[w.ID] = passing
 		}
 	}
-	if len(settled) > 0 || len(problems) > 0 {
+	if len(settled) > 0 || len(problems) > 0 || len(passings) > 0 {
 		e.withWakeFile(func(wf *wakeFile) bool {
 			out := wf.Wakes[:0]
 			for _, w := range wf.Wakes {
@@ -246,6 +250,9 @@ func (e Env) FireDue() int {
 				}
 				if p, ok := problems[w.ID]; ok {
 					w.Problem = p
+				}
+				if p, ok := passings[w.ID]; ok {
+					w.LastErr = p
 				}
 				out = append(out, w)
 			}
@@ -258,25 +265,34 @@ func (e Env) FireDue() int {
 
 // fire claims and pushes one due wake. done: the entry leaves the file
 // (fired by us or settled by someone else); problem: why it stays.
-func (e Env) fire(now time.Time, w wakeEntry) (fired, done bool, problem string) {
+func (e Env) fire(now time.Time, w wakeEntry) (fired, done bool, problem, passing string) {
 	if _, err := os.Stat(w.Repo); err != nil {
-		return false, false, "the repository's post office " + w.Repo + " cannot be read: " + err.Error()
+		return false, false, "the repository's post office " + w.Repo + " cannot be read: " + err.Error(), ""
 	}
 	o := Office{Level: Repo, GitDir: w.Repo}
 	if _, err := o.read(wakePath(w.ID)); err == nil {
-		return false, true, ""
+		return false, true, "", ""
 	}
 	body, err := o.read("msg/" + w.ID + ".json")
 	var m Message
 	if err != nil || json.Unmarshal(body, &m) != nil {
-		return false, false, "the wake " + w.ID + " is not on the branch hug/messages of " + w.Repo
+		return false, false, "the wake " + w.ID + " is not on the branch hug/messages of " + w.Repo, ""
 	}
 	rb, _ := json.MarshalIndent(wakeReceipt{Kind: "fired", At: now.UTC().Format(time.RFC3339), Due: m.Due}, "", "  ")
-	if err := o.add("hug msg wake "+m.ID+" fired", map[string][]byte{wakePath(m.ID): append(rb, '\n')}); err != nil {
+	err = nil
+	if e.beforeClaim != nil {
+		err = e.beforeClaim()
+	}
+	if err == nil {
+		err = o.add("hug msg wake "+m.ID+" fired", map[string][]byte{wakePath(m.ID): append(rb, '\n')})
+	}
+	if err != nil {
 		if _, rerr := o.read(wakePath(m.ID)); rerr == nil {
-			return false, true, "" // lost the claim: another firer, or a cancel
+			return false, true, "", "" // lost the claim: another firer, or a cancel
 		}
-		return false, false, "could not claim the wake: " + err.Error()
+		// Git busy, a lock, a lost race that left no receipt: the wake stays
+		// due and the next poll tries again; hug msg wakes shows the error.
+		return false, false, "", "could not claim the wake: " + err.Error()
 	}
 	rec := wakeReceipt{Kind: "fired", At: now.UTC().Format(time.RFC3339), Due: m.Due}
 	pm := m
@@ -291,12 +307,12 @@ func (e Env) fire(now time.Time, w wakeEntry) (fired, done bool, problem string)
 				os.WriteFile(mk, []byte(m.ID+"\n"), 0o644)
 			}
 		}
-		return true, true, ""
+		return true, true, "", ""
 	}
 	// Read between due and fired (up to one poll): not pushed again.
 	for _, p := range o.list("receipt/" + m.ID) {
 		if strings.Contains(p, "/read-") {
-			return true, true, ""
+			return true, true, "", ""
 		}
 	}
 	if tried, ok, _, reason := e.push(pm); tried {
@@ -307,7 +323,7 @@ func (e Env) fire(now time.Time, w wakeEntry) (fired, done bool, problem string)
 			e.markWaiting(sk, o, pm)
 		}
 	}
-	return true, true, ""
+	return true, true, "", ""
 }
 
 // wakeTarget is who a wake goes to when it fires: the session of the name
@@ -316,19 +332,27 @@ func (e Env) fire(now time.Time, w wakeEntry) (fired, done bool, problem string)
 // after every task) is found. None, or two: the party recorded at set time
 // (a push to it fails, and the wake stays filed for the name's next turn).
 func (e Env) wakeTarget(o Office, m Message) Party {
-	folder := m.From.Folder
-	if folder == "" {
-		folder = m.To.Folder
+	// Looked at from where the sender stood, else the addressee, else the
+	// repository's own folder (a member's worktree is gone after hug land).
+	folders := []string{m.From.Folder, m.To.Folder}
+	if filepath.Base(o.GitDir) == ".git" {
+		folders = append(folders, filepath.Dir(o.GitDir))
 	}
-	p, err := locate(canonical(folder))
-	if err != nil {
-		return m.To
+	for _, folder := range folders {
+		if folder == "" {
+			continue
+		}
+		p, err := locate(canonical(folder))
+		if err != nil || p.GitDir != o.GitDir {
+			continue
+		}
+		to, tp, err := e.resolve(me{Party: m.From, at: p}, m.To.Name)
+		if err != nil || tp.GitDir != o.GitDir {
+			return m.To
+		}
+		return to
 	}
-	to, tp, err := e.resolve(me{Party: m.From, at: p}, m.To.Name)
-	if err != nil || tp.GitDir != o.GitDir {
-		return m.To
-	}
-	return to
+	return m.To
 }
 
 // WakesDue reports whether the pending file names a wake whose time has
@@ -496,6 +520,9 @@ func (e Env) wakes(c me, all bool) (Reply, error) {
 		for i := range wf.Wakes {
 			if wf.Wakes[i].Problem != "" {
 				problems = append(problems, wf.Wakes[i].ID+": "+wf.Wakes[i].Problem)
+			}
+			if wf.Wakes[i].LastErr != "" {
+				problems = append(problems, wf.Wakes[i].ID+": last try failed, it is tried again at the next poll: "+wf.Wakes[i].LastErr)
 			}
 		}
 		return changed

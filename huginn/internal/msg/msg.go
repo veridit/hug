@@ -61,9 +61,10 @@ type Env struct {
 	// Test seams (8bmevh): afterFile runs between a send filing its message
 	// and pushing it; addReceipt replaces the post office's add for the
 	// delivered receipt of DeliverAgy.
-	afterFile  func()
-	onList     func() // test seam (h98fb0): DeliverTeam reads an office
-	addReceipt func(o Office, subject string, files map[string][]byte) error
+	afterFile   func()
+	beforeClaim func() error // test seam (qsv5yk): a wake's claim that fails for a passing reason
+	onList      func()       // test seam (h98fb0): DeliverTeam reads an office
+	addReceipt  func(o Office, subject string, files map[string][]byte) error
 }
 
 // Party is one end of a message, as hug verified it: a jcode session (its
