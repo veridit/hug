@@ -4,7 +4,7 @@ title: "Palette: say what › does, ? for help, ids match anywhere"
 state: todo
 type: "bug"
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["tui"]
 rank: "zzzzzzzzzxi"
 created: 2026-12-20
