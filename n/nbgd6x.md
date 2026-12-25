@@ -49,3 +49,4 @@ At e45c21987e442f1318d2be77dee1cfe100508d23 (branch nbgd6x, from d5381898f). Don
 - 2026-12-25T15:19 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE e45c21987e442f1318d2be77dee1cfe100508d23. Read in full. It lands after the batch that runs now.
+- 2026-12-25T15:19 answer 1 delivered to sheep (01a2aea5-1468-7280-add8-0ae636fba19e): hug's PiG extension, pid 82510
