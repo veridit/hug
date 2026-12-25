@@ -43,6 +43,7 @@ tip bf459b330 (branch 9j9gsk, main merged, pushed). CAUSE: NOT reproduced live, 
 check 3: listed in the note: any-change waits (escape:38, zbdbtm:111) safe with reason; fixed-sleep waits named; zq6pwa and FocusFollows fixed, tip bf459b330
 hug land (crab): step: replayed bf459b330f95073d6073a2a67801eda1aca3034f as 063bdf01db89bf75c9412cde66852b77e42f254e onto origin/main a1965fa1b907b2d3a9a56fbcd952690504aaab06
 hug land (crab): step: pushed 967ba5656e376647e4791ffac651f180acd9c532 to ci/hptg9a-en01tv-fy8hh9-9j9gsk-8vw5fy-land
+hug land (crab): step: CI run 51822720896 on 967ba5656e376647e4791ffac651f180acd9c532
 ## History
 - 2026-12-25T12:08 todo -> doing/active (take)
 - 2026-12-25T12:31 doing/active -> doing/waiting (wait)
