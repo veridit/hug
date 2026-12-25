@@ -66,6 +66,7 @@ func (r *rig) gitRepo() {
 	r.t.Setenv("USERPROFILE", home)
 	r.t.Setenv("PIG_HOME", "")
 	r.t.Setenv("PIG_CODING_AGENT_DIR", "")
+	r.t.Setenv("XDG_CONFIG_HOME", "")
 }
 
 func pigLog(t *testing.T, r *rig) string {
