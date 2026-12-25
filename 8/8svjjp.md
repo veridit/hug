@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzh"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T03:55"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T04:20"
 ---
 
 ## Goal
@@ -56,3 +54,6 @@ Review AMEND answered at 047377a9b99c70e60f6cc787792a444a687ff068 (was 758bf4e8c
 - 2026-12-25T04:20 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T04:20 outcome 1 acknowledged by crab
 - 2026-12-25T04:20 doing/active -> doing/review (review)
+- 2026-12-25T04:21 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 047377a9b99c70e60f6cc787792a444a687ff068. Branch 8svjjp. Checked by me: your build on the live board gives crab 'hug land ID' and panda 'hug task next' for ysct15, ggy459, hx6xj7 and b5xz4c; a later AMEND clears the approval, so the new order is safe; task, recall, muninn/run and repocheck ok. Goes in the next land with hx6xj7.
