@@ -27,6 +27,13 @@ func (e Env) whoami(c me) (Reply, error) {
 			}
 		}
 	}
+	// The board's coordinator (the foreman) needs no team run to be one.
+	if coord != "" && strings.EqualFold(c.Name, coord) && (role == "" || role == "coordinator") {
+		r["role"] = "coordinator"
+		r["message"] = "You are " + c.Name + ", the coordinator of this board (foreman): requests and answers reach you when no agent holds the task, and you review and land. Reach an agent with hug msg send NAME \"text\" (hug msg who)."
+		r["next"] = "hug msg inbox; hug task next; hug task ls --state doing; hug team ls"
+		return r, nil
+	}
 	r["role"] = role
 	if role == "" {
 		r["message"] = "You are " + c.Name + ", not a member of a hug team run on this board: no role. A role's member is started with hug team run ROLE (hug team ls lists the roles)."
