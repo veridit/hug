@@ -85,6 +85,7 @@ landed 540a8eb on main 2026-12-25: 9er4ew: handover History lines, the foreman's
 landed 5de9260 on main 2026-12-25: 9er4ew: count before the both-flags refusal; same-minute handovers decided by…
 landed 7c4dc3d on main 2026-12-25: Land 9er4ew on main (9er4ew)
 shipped in v2612.0.55 (459902c)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T16:56 todo -> doing/active (take)
 - 2026-12-25T16:58 doing/active -> doing/asked (ask)
