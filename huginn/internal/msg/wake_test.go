@@ -206,3 +206,18 @@ func TestAtNeedsAFutureTimeAndOneAddressee(t *testing.T) {
 		}
 	}
 }
+
+func TestWakesDueIsFalseWithNoFileOrNothingDueAndTrueFromTheDueTime(t *testing.T) {
+	f := filepath.Join(t.TempDir(), "wakes.json")
+	now := time.Date(2026, 12, 26, 9, 0, 0, 0, time.UTC)
+	if WakesDue(f, now) {
+		t.Error("due with no file")
+	}
+	must(t, os.WriteFile(f, []byte(`{"wakes":[{"id":"a","repo":"r","name":"n","due":"2026-12-26T09:00:01Z"}]}`), 0o644))
+	if WakesDue(f, now) {
+		t.Error("due one second early")
+	}
+	if !WakesDue(f, now.Add(time.Second)) {
+		t.Error("not due at the due time")
+	}
+}
