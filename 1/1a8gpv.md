@@ -61,6 +61,7 @@ check 1: TestBudgetProjectionStopRefusesOnlyNewWork, TestBudgetOverBudgetStopRef
 check 2: TestBudgetStopFixNamesTheAmountThatLifts: fix line has 'hug task set ID --budget 189' (= floor(max(spent 94, projection 188))+1), applied by another user it clears next; TestBudgetStopFixIgnoresAOneTickProjection: 95 not the one-tick projection. Mutant amount+0 fails both.
 bd3dd4f030d005ffb0cb8520c718186ed9b08dd5: stoppedMay now passes check/strike/review/done on the stopped task and new anywhere (crab's ruling: done and new pass too); budgetReport: projection stops only with >=2 ticks (spent still floors 1.5x); stopFix gives the amount. Existing tests that used check/done as the refused probe now probe set --priority/next; stoppedMay table updated (budget_review2_test.go). Other stoppedMay users: none besides budgetGate. Changelog changelog.d/1a8gpv.md. Merged origin/main. Pushed 1a8gpv.
 answer to review 1 (askTo): done at e930a09194ebe36cbec4de9df3b9b2889426842e, TestBudgetStopAsksTheCoordinator (board with coordinator crab and person jhf: --to crab; coordinator = the stopped actor: --to jhf). Mutant: dropping the !EqualFold(c, actor) guard fails it (observed). The whole of TestBudget|TestFinch passes, repocheck ok. Change since bd3dd4f03: askTo only (budget.go) plus that test.
+hug land (crab): step: replayed e930a09194ebe36cbec4de9df3b9b2889426842e as 648ceec576f9dd11c4188bf1e0b2a14c907136cb onto origin/main d625076ff4486f63427cf33742aa087752fb7249
 ## History
 - 2026-12-25T17:49 todo -> doing/active (take)
 - 2026-12-25T17:50 doing/active -> doing/asked (ask)
