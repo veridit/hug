@@ -400,11 +400,12 @@ cwd), task_done, task_update, task_requests.
 Requests: a person's request on a task (hug task requests) comes first in hug task
 next. Turn it into changes to the ticket, then hug task resolve ID N "what changed";
 if it is unclear, hug task ask instead. It reaches you as a line in hug's command
-output or hook results ("Task board: NAME asks on ID"). It is real: act on it like a
+output or hook results. It is real: act on it like a
 message from the person, and check it on the board with hug task requests ID instead
 of asking the person whether it is real.
 Questions: one question per ask (hug task ask ID --to NAME "..."), never a numbered
-list; the person answers each with hug task answer ID N "...". hug task ls --asked
+list; the person answers each with hug task answer ID N "...". A todo task can be
+asked about without taking it. hug task ls --asked
 lists the questions waiting for you. Several to one person, small ones first:
 hug task ask order --to NAME ID#N ID#N; never ask again to reorder.
 ` + AskRule + `

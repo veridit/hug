@@ -20,7 +20,7 @@ import (
 // (huginn/internal/mcp TestDeliveryFlowInMCP).
 func TestDeliveryInstructionsMatchCode(t *testing.T) {
 	t.Parallel()
-	if !strings.Contains(agentSection, "\n"+DeliveryRule+"\n") || !strings.Contains(DeliveryFlow, strings.SplitN(DeliveryRule, ",", 2)[0][:40]) {
+	if !strings.Contains(agentSection, "\n"+DeliveryRule+"\n") || !strings.Contains(DeliveryFlow, "(hug task coordinator NAME)") {
 		t.Fatalf("the AGENTS.md section hug setup writes does not carry DeliveryRule verbatim:\n%s", agentSection)
 	}
 	jc := newFakeJcode(t)

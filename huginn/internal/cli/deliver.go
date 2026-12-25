@@ -32,7 +32,7 @@ const DeliveryFlow = `Requests and answers reach the agent doing the task, else 
 
 // DeliveryRule is the part of DeliveryFlow an agent acts on; the rest is
 // what hug task requests shows it (the receipt states, "not delivered: REASON").
-const DeliveryRule = `Requests and answers reach the agent doing the task, else the coordinator (hug task coordinator NAME), by hug itself; none polls. hug task requests shows each state and where it went.`
+const DeliveryRule = `hug hands requests and answers to the agent doing the task, else to the coordinator (hug task coordinator NAME); never poll for them. hug task requests shows each state.`
 
 // deliverMessage is what the receiving session reads: who, the task, the
 // text verbatim, the asker and the command that closes it. to is who

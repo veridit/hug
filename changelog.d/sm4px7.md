@@ -1,1 +1,1 @@
-- The hug section that hug setup puts in AGENTS.md is half as long (3368 characters instead of 6764): it keeps every command and rule and drops how hug hands requests and answers over; run hug task setup to update a project.
+- The hug section that hug setup puts in AGENTS.md is half as long (3372 characters instead of 6764): it keeps every command and rule and drops how hug hands requests and answers over; run hug task setup to update a project.
