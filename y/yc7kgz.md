@@ -1,7 +1,7 @@
 ---
 id: yc7kgz
 title: "hug's pig extension shows usage against time passed"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -10,6 +10,12 @@ rank: "zzzzzzzzzzzs"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
+doing_since: "2026-12-25T19:27"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -34,6 +40,9 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 - [ ] Live: a pig with only hug's extension shows the same rows as kite's (both captures in a note, e-mail addresses removed)
 - [ ] Crab: the old folder is out of the way after the release, and one usage line is shown, not two
 
+## Sessions
+- 2026-12-25T19:27 session pig:01a2af87-fa2a-7186-bf99-174e8bebe9eb by panda from pig:hug-base-engineer-975b6a9b
+
 ## Notes
 
 Handover from kite (2026-12-25 23:08Z), who wrote it. Finished; vet and tests pass. Second copy: /Users/jhf/.jcode/scratch/kite-usage-pace (read only).
@@ -56,3 +65,7 @@ Ask Jorgen before the old folder is removed.
 
 
 Crab: base the branch on origin/0stvf7 (approved, 39da51b9e): it changes pig/hug/extension.go and shows how to find the data folder from the extension (piginbox.DataDir) and how to try a changed extension live (its check 3 note: pig -ne -e WORKTREE/pig/hug, own tmux server). Kite's source: /Users/jhf/.jcode/scratch/kite-usage-pace. Design in five lines to crab first.
+
+
+## History
+- 2026-12-25T19:27 todo -> doing/active (take)
