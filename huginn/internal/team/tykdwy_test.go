@@ -11,17 +11,17 @@ import (
 	"github.com/veridit/hug/internal/gitquiet"
 )
 
-// worktreeCommandIn runs the worktree command of a start message (the text
-// between "Your worktree: " and "; work and commit only there"/the next "; ")
+// worktreeCommandIn runs the worktree command of a start message (from the first
+// "git -C " after "Your worktree" to its closing "; fi")
 // in sh and returns the new worktree's folder.
 func worktreeCommandIn(t *testing.T, msg, wt string) {
 	t.Helper()
-	const head = "Your worktree: "
-	i := strings.Index(msg, head)
+	i := strings.Index(msg, "Your worktree")
 	if i < 0 {
 		t.Fatalf("no worktree command in:\n%s", msg)
 	}
-	rest := msg[i+len(head):]
+	rest := msg[i:]
+	rest = rest[strings.Index(rest, "git -C "):]
 	j := strings.Index(rest, "; fi;")
 	if j < 0 {
 		t.Fatalf("no end of the command (\"; fi;\") in:\n%s", msg)
@@ -66,6 +66,8 @@ func TestReviewerWorktreeCommandIsDetachedWhenTheBranchIsCheckedOutElsewhere(t *
 	git(eng, "commit", "-q", "--allow-empty", "-m", "the work")
 	git(eng, "push", "-q", "origin", "rv1")
 	tip := git(eng, "rev-parse", "HEAD")
+	// A later local commit the engineer has not pushed: the reviewer reads what was pushed.
+	git(eng, "commit", "-q", "--allow-empty", "-m", "not pushed yet")
 
 	msg := startMessage("finch", "architect", "rv1", "t", "m", repo, false, false)
 	wt := filepath.Join(repo, ".hug", "wt", "finch-rv1")
@@ -109,6 +111,8 @@ func TestReviewerWorktreeCommandWithoutABranch(t *testing.T) {
 	git(repo, "checkout", "-q", "-b", "main")
 	git(repo, "commit", "-q", "--allow-empty", "-m", "base")
 	git(repo, "push", "-q", "origin", "main")
+	// The project folder's own HEAD is ahead of origin/main: the fallback is origin/main.
+	git(repo, "commit", "-q", "--allow-empty", "-m", "local only")
 	msg := startMessage("finch", "architect", "nobranch", "t", "m", repo, false, false)
 	wt := filepath.Join(repo, ".hug", "wt", "finch-nobranch")
 	worktreeCommandIn(t, msg, wt)
