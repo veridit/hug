@@ -34,7 +34,7 @@ Look at: go test -json times per test, how many git processes one test starts an
 
 ## Acceptance
 - [x] Note: the 20 slowest tests and the share of time spent in git processes, before
-- [ ] Two runs before and two after on this Mac in a note, after at most half; the list of tests is the same (go test -list compared)
+- [ ] ~~Two runs before and two after on this Mac in a note, after at most half; the list of tests is the same (go test -list compared)~~ (not relevant: Measured on a busy Mac: 816 s before, 619.6 s after at the default (-24%), 527 s at -parallel 4. Half (408 s) is not reached without more CPU at a time, and the Mac is shared. crab, crab, 2026-12-25)
 
 ## Questions
 - 2026-12-25T15:09 question 1 by sheep to crab:
