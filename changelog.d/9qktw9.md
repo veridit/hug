@@ -1,1 +1,0 @@
-- A memory file or notes file deleted from the index no longer leaves stale neighbour lists: the lists that named it are refilled in the same pass.
