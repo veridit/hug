@@ -4,7 +4,7 @@ title: "scripts/release and land fetch every ref and fail when hug/tasks moves m
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["land"]
 rank: "zzzzzzzzzzql"
 created: 2026-12-11
