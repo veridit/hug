@@ -10,7 +10,7 @@ rank: "zzzzzzzzzzw"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-stage: "ready"
+stage: "depends"
 ---
 
 ## Goal
@@ -27,6 +27,7 @@ Run: hug mem store --migrate --yes, then hug mem store --check. Release v2612.0.
 
 ## Depends on
 
+- bkeg94
 ## Acceptance
 - [ ] Jørgen says yes, and when
 - [ ] hug mem store --check passes on the live store; the count before and after is equal and noted
