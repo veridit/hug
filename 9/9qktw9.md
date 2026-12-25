@@ -58,3 +58,4 @@ hug land (crab): step: local green cd1cacd977d47912fcfb9f3d529a0d4999c83e8e extr
 - 2026-12-24T23:33 doing/active -> doing/review (review)
 - 2026-12-24T23:33 sheep read the answer: hug task review 9qktw9
 - 2026-12-24T23:33 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T23:33 outcome 1 acknowledged by crab
