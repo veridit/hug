@@ -58,3 +58,4 @@ Not checked: a control run with the old extension showing 'no task taken'; conte
 - 2026-12-24T20:18 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE debfbe4f2d578b34e56762321a6140f783fdd340. Read whole; frame-early shows the task during the turn.
+- 2026-12-24T20:18 answer 1 delivered to panda (01a2aa7c-d4c0-7449-837c-8bb8c7808c61): hug's PiG extension, pid 60784
