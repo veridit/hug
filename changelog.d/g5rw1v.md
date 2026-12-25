@@ -1,0 +1,1 @@
+- `hug land` no longer loses a green land when the download of the shard artifacts times out: each retry starts with an empty folder, and the download has a limit of 5 minutes instead of 20 seconds.
