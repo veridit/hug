@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/veridit/hug/huginn/internal/ghrun"
 )
@@ -217,7 +218,7 @@ func (e Env) localShards(ctx context.Context, wt string, rs []Request, run strin
 		return fail("hug land "+all, "%v", err)
 	}
 	defer os.RemoveAll(dl)
-	if _, err := e.gh(ctx, wt, "gh run download "+run, "run", "download", run, "-D", dl, "-p", "shard-ubuntu-*", "-p", "shard-windows-*"); err != nil {
+	if err := e.downloadShards(ctx, wt, run, dl); err != nil {
 		return fail(fmt.Sprintf("gh run download %s -D DIR -p 'shard-ubuntu-*' -p 'shard-windows-*'   (then hug land %s)", run, all), "the shard artifacts of CI run %s could not be downloaded: %v; nothing landed", run, err)
 	}
 	err = filepath.Walk(dl, func(p string, info os.FileInfo, err error) error {
@@ -238,6 +239,16 @@ func (e Env) localShards(ctx context.Context, wt string, rs []Request, run strin
 			"test-shards' checks failed on this Mac (%s): %v; main unchanged", e.host(), err)
 	}
 	return nil
+}
+
+// DownloadTimeout bounds one try of the shard artifacts' download (g5rw1v): they
+// are megabytes, so the 20 s of a gh query does not fit a poor network.
+var DownloadTimeout = 5 * time.Minute
+
+// downloadShards downloads the shard artifacts of CI run into dl.
+func (e Env) downloadShards(ctx context.Context, wt, run, dl string) error {
+	_, err := e.gh(ctx, wt, "gh run download "+run, "run", "download", run, "-D", dl, "-p", "shard-ubuntu-*", "-p", "shard-windows-*")
+	return err
 }
 
 func copyFile(from, to string) error {
