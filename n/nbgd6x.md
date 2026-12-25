@@ -10,12 +10,14 @@ rank: "000000000006"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T15:14"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T15:19"
 ---
 
 ## Goal
@@ -45,3 +47,4 @@ check 2: TestLsPrintsTheTagsOfOpenAndDoneTasksAndTagIsLabel at e45c21987e442f131
 At e45c21987e442f1318d2be77dee1cfe100508d23 (branch nbgd6x, from d5381898f). Done: show prints 'tags: a, b' after the taken-by line (nothing for a task without tags); ls prints '  #a #b' after the title (after the [taker]), dropped when COLUMNS is set and the row would be wider; the plan's own label 'plan' is not shown as a tag (TestThePlanMarkerIsNotShownAsATag); --tag works in ls, search, next, board and the MCP list, search and next tools, equal to --label (filterTag in cli.go); help names --tag for ls and search. Views (check 3), from running them on a board with a tagged, planned task: ls and ls --epic: tags after the title (new); show: tags line (new); next: prints the task like show, so it gets the tags line (new, same code); plan: rows 'N. id state title': no tags, not changed; board: 'id title' cells in columns, no tags, not changed (narrow cells); search: 'id state title' plus a snippet line, no tags, not changed; ls --jsonl and MCP task_list/task_show: the full task JSON already carries labels, unchanged; TUI: rows show no tags and the filter takes a label (tui/filters.go:89), not changed. I left plan, board, search and the TUI alone: the task asks for show and ls and 'only tags, no extra line'. Ran: cli -run Ls|Show|Search|Next|Plan|Board|Tag|Help|Complete|JSON|Epic ok (69.7 s), mcp, repocheck. Not run: whole cli, TUI goldens. changelog.d/nbgd6x.md.
 ## History
 - 2026-12-25T15:14 todo -> doing/active (take)
+- 2026-12-25T15:19 doing/active -> doing/review (review)
