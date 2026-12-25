@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T12:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T12:35"
 ---
 
 ## Goal
@@ -59,3 +57,6 @@ Review answered at 23e305f352503961ae25aa65f8cc6ddc964d6d51: help test loops ove
 - 2026-12-25T12:34 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T12:34 outcome 1 acknowledged by crab
 - 2026-12-25T12:35 doing/active -> doing/review (review)
+- 2026-12-25T12:35 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 23e305f352503961ae25aa65f8cc6ddc964d6d51. Branch fy8hh9. Both changes are right. I land it with en01tv, 9j9gsk and hptg9a.
