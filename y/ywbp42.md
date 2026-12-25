@@ -28,3 +28,5 @@ The approval already exists as the review answer (land.ApprovedSHA). Derive the 
 - [ ] In hug tui an approved task is not in the reviewer's list of open reviews
 
 ## Notes
+
+Related and done: p6t4r8, njk9m4, kwfnsj, xkc80k. So the approved state exists in parts; find first why it did not hold for exj7gq, 9qktw9 and tzchep.
