@@ -24,8 +24,8 @@ import (
 // and writes it to <hug data dir>/pig-extension/<version>/, one folder per
 // version, so the one pig loads always matches the hug that wrote it.
 // `hug apps install` then hands <that>/pig/hug to pig's own `pig install`.
-// _pigext is a copy of the repo's files (TestPigExtensionCopy keeps it
-// equal); go.mod is stored as go.mod.embed, since go:embed skips a folder
+// _pigext is a copy of the repo's files (TestPigExtensionCopy in internal/repocheck
+// keeps it equal); go.mod is stored as go.mod.embed, since go:embed skips a folder
 // that holds a go.mod.
 //
 //go:embed _pigext

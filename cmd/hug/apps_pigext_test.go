@@ -348,49 +348,6 @@ func TestAppsPigExtensionErrorHasFix(t *testing.T) {
 	}
 }
 
-// The copy hug embeds (cmd/hug/_pigext) is the repo's extension source.
-func TestPigExtensionCopy(t *testing.T) {
-	src := pigExtSources(t)
-	if os.Getenv("HUG_UPDATE_GOLDEN") == "1" {
-		os.RemoveAll("_pigext")
-		for rel, b := range src {
-			p := filepath.Join("_pigext", filepath.FromSlash(embedName(rel)))
-			os.MkdirAll(filepath.Dir(p), 0o755)
-			if err := os.WriteFile(p, []byte(b), 0o644); err != nil {
-				t.Fatal(err)
-			}
-		}
-	}
-	have := map[string]string{}
-	filepath.Walk("_pigext", func(p string, fi os.FileInfo, err error) error {
-		if err == nil && !fi.IsDir() {
-			rel, _ := filepath.Rel("_pigext", p)
-			b, _ := os.ReadFile(p)
-			have[strings.TrimSuffix(filepath.ToSlash(rel), ".embed")] = string(b)
-		}
-		return nil
-	})
-	for rel, want := range src {
-		if have[rel] != want {
-			t.Errorf("cmd/hug/_pigext/%s differs from %s\nfix: HUG_UPDATE_GOLDEN=1 go test -run TestPigExtensionCopy ./cmd/hug/", embedName(rel), rel)
-		}
-	}
-	for rel := range have {
-		if _, ok := src[rel]; !ok {
-			t.Errorf("cmd/hug/_pigext/%s is not in the repo's extension source\nfix: HUG_UPDATE_GOLDEN=1 go test -run TestPigExtensionCopy ./cmd/hug/", rel)
-		}
-	}
-}
-
-// embedName is a file's name in _pigext: go:embed skips a folder with a
-// go.mod (another module), so go.mod is kept as go.mod.embed.
-func embedName(rel string) string {
-	if filepath.Base(rel) == "go.mod" || filepath.Base(rel) == "go.sum" {
-		return rel + ".embed"
-	}
-	return rel
-}
-
 // allAppsOK gives every MCP app target in HOME a hug server, so hug apps
 // counts only the PiG extension (review round 1 of 6stht9).
 func allAppsOK(t *testing.T, home string) {
