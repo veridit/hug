@@ -1,0 +1,1 @@
+- hug task take --from NAME --reason WHY now also takes over a todo task held by a member that has ended, so the fix line of a refused take works.
