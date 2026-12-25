@@ -30,3 +30,5 @@ huginn/internal/land/macos.go localShards makes one temp folder and e.gh (resili
 - [ ] Test: a download that takes over 20s but under its own limit is not cut
 
 ## Notes
+
+Measured by crab: the 12 shard artifacts take 22.6 s here, over ghrun.Timeout's 20 s, so every land that uses the local macOS run fails at its last step on this network, twice on 2026-12-25. Fixed for now with a temporary build with a 180 s limit.
