@@ -12,11 +12,13 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "8.00"
 doing_since: "2026-12-25T13:47"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T14:39"
 ---
 
 ## Goal
@@ -95,3 +97,4 @@ ROUND 2 of step A at 7b76bc5db (pushed, main merged again). 1) tui: tui/actions.
 - 2026-12-25T14:28 answer 1 delivered to panda (01a2ae51-1c49-77c5-a2a1-fa10f1f4250c): hug's PiG extension, pid 14313
 - 2026-12-25T14:39 panda read the answer: hug task note 33yvtg "ROUND 2 of step A at 7b76bc5db (pushed, main merged again). 1) tui: tui/actions.go sets SessionOf person:ME (Person) an…"
 - 2026-12-25T14:39 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T14:39 doing/active -> doing/review (review)
