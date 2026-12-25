@@ -45,6 +45,7 @@ check 2: TestAgentSectionSaysRequestsArriveInCommandOutput red 9813e01db (5 phra
 check 3: 3bb51fc41: red tests (TestShippedSectionHashesEndWithToday, TestBoardCueSaysTheAgentSectionIsOlder, TestBoardSourceNamesOlderAgentSections) then green: huginn/internal/task/agentsection.go (SectionOf moved from cli, SectionHash, OlderSection) + agentsection_hashes.go (15 hashes: every distinct agentSection over all 137 release tags that build, plus today's, found by building each tag; list is append-only, the cli test fails when agentSection changes without its hash last); huginn/board.OlderInstructions reads AGENTS.md and CLAUDE.md (two file reads, no git); recall says 'Task board: AGENTS.md has an older hug task section than this hug: ... fix: hug task setup' first, once. Mutants: board wiring off -> TestBoardSourceNamesOlderAgentSections fails; 'today is older' -> TestShippedSectionHashesEndWithToday fails. OlderSection/SectionOf tests were written with the code, not red first. Whole: task, board, recall, muninn/run, mcp, repocheck, cli ok
 hug land (crab): step: replayed ea10ee099c526d529a4f4f4c8a451286634eb748 as 57c7091cb4cfce7fa5c128c6ad40f4ce5058d4d4 onto origin/main 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f
 hug land (crab): step: pushed 36f10cb8c994dd45912edbd52b9d07b83f58381a to ci/4gzfyc-vgpbbf-q5fc65-land
+hug land (crab): step: CI run 51741123767 on 36f10cb8c994dd45912edbd52b9d07b83f58381a
 ## History
 - 2026-12-25T01:09 todo -> doing/active (take)
 - 2026-12-25T01:57 doing/active -> doing/review (review: panda ticked the last own check)
