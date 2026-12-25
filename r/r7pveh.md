@@ -134,6 +134,7 @@ landed 9a6c660 on main 2026-12-24: Land r7pveh on main (r7pveh)
 shipped in v2612.0.37 (2d7b2b4)
 handed on after v2612.0.37: check 1 open, crab's active work
 crab 2026-12-24 23:06Z: withdrew the question on check 1. sheep and panda started before v2612.0.37 and still run the old extension, so Jørgen would have seen no widget. Ask again when one of them has a fresh session, with its real frame attached.
+Check 2 (usage graph): Jorgen has had another agent write a pig extension, ~/.pig/agent/extensions/usage-pace (2026-12-25): /usage shows used against time passed per account and window, and one footer line. It does what his 11:09Z note asks. hug draws no usage of its own; strike check 2 when he says so. The missing widget in his own session is 0stvf7.
 ## History
 - 2026-12-23T18:19 todo -> doing/active (take)
 - 2026-12-23T19:00 doing/active -> doing/asked (ask)
