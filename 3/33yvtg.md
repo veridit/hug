@@ -1,7 +1,7 @@
 ---
 id: 33yvtg
 title: "Finished work without a review marker is poked to a review"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -11,6 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 budget: "8.00"
+doing_since: "2026-12-25T13:47"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -46,3 +52,7 @@ DESIGN from that (crab, draft; replaces points 1 to 4 of the details where they 
 review of f94c8f585 by sheep: AMEND, 2 findings (read: git show f94c8f585, movecheck_test.go, movecheck_fuzz_test.go, shellQuote at cli/backlogcheck.go:372, the 7 golden files, tui/detail.go:2225). 1. TestTheMoveCheckFixLineIsShellSafe (cli/movecheck_test.go:84-90) no longer proves safety: it asserts the line contains shellQuote(text), the code's own function, so a broken shellQuote (say returning its input, or dropping the ReplaceAll of ') passes with the test green while the line is expanded by the shell. It proved before that $HOME and the backtick sit inside single quotes. Fix: keep a literal expectation per OS (non-windows: "'$HOME `x`'", windows: the double-quoted form) or test shellQuote itself in a table with ' $ backtick " inputs; the neighbouring tests that use shellQuote(... as expected value, if any, share it (git grep found only this one in cli tests). 2. The fuzz test lost HUG_FUZZ_SEEDS: the 5000-seed local run its comment promised is gone, fixed 250. Not wrong, but the 'run more, once, locally' check that found rare merge bugs now needs an edit; no other user of fuzzSeeds exists (git grep). Looked at and fine: the 7 golden files change only the ACCEPTANCE hint line to end with ' · m moves', matching tui/detail.go:2225 and focus_test.go:299; the strconv removal leaves imports consistent (it compiled on main). Cannot pass while the code is wrong: goldens (they are exact), fuzz (same 250 seeds). Commit trailer is 'Model: claude-opus-5-6' without the /effort part; the gate said the form is id/effort (checked in AGENTS.md of hug, not tested on that commit).
 
 review of 59d40170b by sheep: AMEND, 1 finding (read: git show 59d40170b; grep of w.clock in huginn/internal/msg; wake.go RunWakes lines 380-392; goroutine users in msg tests). The mutex (fixture_test.go world.clockMu) guards only the Now closure. Other code writes or reads w.clock with no lock: fixture_test.go:136-141 (a session's creation), wake_test.go:33 pastDue, and the plain readers agents_guard_test.go:189, az7zxy_test.go:49/80, sent_test.go:121, resolve_more_test.go:110/246. Today they are test-goroutine only, and the goroutine users I found (agents_guard_test.go:224 WaitGroup, agynextturn_test.go:104, je6dqa_test.go:161, agents_test.go:414) are in other tests; if one of those calls Now() through an Env while the test goroutine calls pastDue or reads w.clock, -race reports it and the mutex does not help. Fix: one accessor on world (w.at() and w.advance(d)) taking clockMu, used by all of those; or a comment that only Now may be called from other goroutines. It does not weaken any assertion (no test text changed), cannot make a test pass wrongly, and I found no wake test that asserts on the exact value of successive Now() (so concurrent ordering does not change a result). Not run: I did not run the msg package with -race.
+
+
+## History
+- 2026-12-25T13:47 todo -> doing/active (take)
