@@ -1,1 +1,0 @@
-- `hug land` no longer stops with an empty `not landed: git commit ... :` on a loaded machine when git had succeeded and something still held its output open; a git that fails without a word is reported with its exit status or signal.

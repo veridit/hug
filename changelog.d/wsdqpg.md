@@ -1,1 +1,0 @@
-- Internal: the command maps (allowed flags, bool flags, usage, msg flags) hold one entry per line, so branches that change different commands no longer conflict.
