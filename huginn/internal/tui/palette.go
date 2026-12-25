@@ -186,7 +186,14 @@ func (m model) globalCompletions() []completion {
 		if not {
 			mark = "!"
 		}
-		for _, v := range m.values(field) {
+		vs := m.values(field)
+		if field == "epic" { // "ID title": any part of the id finds it (ysct15)
+			for _, c := range m.idRows("", base, vs, func(v string) string { id, _, _ := strings.Cut(v, " "); return id }, nil) {
+				out = append(out, completion{value: "filter " + field + " " + mark + c.value, field: field, fieldValue: mark + c.value})
+			}
+			return
+		}
+		for _, v := range vs {
 			if strings.HasPrefix(strings.ToLower(v), strings.ToLower(base)) {
 				out = append(out, completion{value: "filter " + field + " " + mark + v, field: field, fieldValue: mark + v})
 			}
@@ -362,12 +369,8 @@ func (m *model) executeCommand() bool {
 		base, not := task.Not(arg)
 		if name == "epic" {
 			// Accept the bare id (or prefix) as well as "ID title".
-			for _, v := range m.values("epic") {
-				id, _, _ := strings.Cut(v, " ")
-				if strings.HasPrefix(id, strings.ToLower(base)) && base != "" {
-					base = v
-					break
-				}
+			if rows := m.idRows("", strings.ToLower(base), m.values("epic"), func(v string) string { id, _, _ := strings.Cut(v, " "); return id }, nil); base != "" && len(rows) > 0 {
+				base = rows[0].value
 			}
 		}
 		if !contains(m.values(name), base) {

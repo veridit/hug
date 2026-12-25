@@ -659,6 +659,9 @@ func setSub(m model, t task.Task, rest string) []completion {
 		return []completion{{value: "set accept " + strings.TrimSpace(typed), description: "Enter adds the check \"" + oneLine(strings.TrimSpace(typed)) + "\" to " + t.ID}}
 	}
 	vs, desc := m.setValues(field, t)
+	if field == "parent" {
+		return m.idRows("set parent ", strings.TrimLeft(typed, " "), vs, nil, desc)
+	}
 	return m.valueRows("set "+field+" ", strings.TrimLeft(typed, " "), vs, desc)
 }
 

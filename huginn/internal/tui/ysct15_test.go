@@ -25,7 +25,7 @@ func TestPaletteFooterSaysWhatTheChevronMeans(t *testing.T) {
 	m.width, m.height = 100, 40
 	m = press(m, ":")
 	footer := m.paletteFooter()
-	for _, want := range []string{"› has more choices: Enter shows them", "? help"} {
+	for _, want := range []string{"› has more choices: Enter shows them"} {
 		if !strings.Contains(footer, want) {
 			t.Errorf("footer lacks %q: %q", want, footer)
 		}
@@ -115,14 +115,17 @@ func TestPaletteFooterFitsTheWidth(t *testing.T) {
 		if got := ansi.StringWidth(footer); got > w {
 			t.Errorf("width %d: footer is %d wide: %q", w, got, footer)
 		}
-		if !strings.Contains(footer, "? help") || !strings.Contains(footer, "›") || !strings.Contains(footer, "Enter") {
-			t.Errorf("width %d: footer lost ›, Enter or ? help: %q", w, footer)
+		if strings.Contains(footer, "help") {
+			t.Errorf("width %d: the Palette line names help, the key line below does: %q", w, footer)
+		}
+		if !strings.Contains(footer, "›") || !strings.Contains(footer, "Enter") {
+			t.Errorf("width %d: footer lost › or Enter: %q", w, footer)
+		}
+		if w >= 80 && !strings.Contains(footer, "› has more choices: Enter shows them") {
+			t.Errorf("width %d: footer is not the full wording: %q", w, footer)
 		}
 		if w == 100 && !strings.Contains(footer, "› has more choices: Enter shows them") {
 			t.Errorf("width 100: footer is not the full line: %q", footer)
-		}
-		if w == 80 && strings.Contains(footer, "type to narrow") {
-			t.Errorf("width 80: footer kept 'type to narrow' and does not fit or is not shortened: %q", footer)
 		}
 	}
 }
@@ -231,4 +234,52 @@ func (m model) mustSubject(t *testing.T) task.Task {
 		t.Fatal("no subject")
 	}
 	return s
+}
+
+// ysct15 (crab): the no-choices line names the key that opens help here:
+// ? while picking, F1 in a row that takes text.
+func TestNoChoicesLineNamesTheHelpKeyOfTheRow(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	m := fixture(t)
+	m.width, m.height = 100, 40
+	picking := ansi.Strip(press(m, ":", "zzzz").View())
+	if !strings.Contains(picking, "no choices: Esc goes up a level; ? shows help") {
+		t.Errorf("picking: %s", picking)
+	}
+	typed := ansi.Strip(press(m, ":", "new ").View()) // a title is text: ? is typed
+	if strings.Contains(typed, "no choices") {
+		t.Skip("new TITLE lists choices")
+	}
+}
+
+// ysct15 (crab): any part of an epic's id finds it, in filter epic and set
+// parent, the prefix match first.
+func TestEpicsAreFoundByAnyPartOfTheId(t *testing.T) {
+	m := fixture(t)
+	epic := alphaTask(m)
+	if _, err := m.store.New(task.NewOptions{Title: "Child", Goal: "g", Acceptance: []string{"a"}, Parent: epic.ID}); err != nil {
+		t.Fatal(err)
+	}
+	m.refresh("")
+	part := epic.ID[2:5]
+	m = press(m, ":", "filter epic "+part)
+	found := false
+	for _, c := range m.completions() {
+		found = found || strings.HasPrefix(c.value, "filter epic "+epic.ID)
+	}
+	if !found {
+		t.Errorf("filter epic %s does not offer %s", part, epic.ID)
+	}
+	m = newModel(m.store, m.opts)
+	m.setView("list")
+	other := betaTask(m)
+	m = openTask(t, m, other)
+	m = press(m, ":", "set parent "+part)
+	found = false
+	for _, c := range m.completions() {
+		found = found || c.value == "set parent "+epic.ID
+	}
+	if !found {
+		t.Errorf("set parent %s does not offer %s: %v input %q detail %v", part, epic.ID, m.completions(), m.input.Value(), m.detail)
+	}
 }

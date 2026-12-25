@@ -1049,7 +1049,7 @@ func (m model) paletteLines(n int) []string {
 	lines := []string{rule, m.input.View()}
 	cs := m.completions()
 	if len(cs) == 0 {
-		lines = append(lines, m.styles.dim.Render("  no choices: Esc goes up a level; ? shows help"))
+		lines = append(lines, m.styles.dim.Render("  no choices: Esc goes up a level; "+m.helpKey()+" shows help"))
 	}
 	subject, _ := m.subject()
 	heading := func(group string) string {
@@ -1148,16 +1148,16 @@ func (m model) paletteFooter() string {
 	}
 	// The longest line that fits the width, never a cut one (ysct15).
 	for _, line := range []string{
-		lead + whose + " · type to narrow · › has more choices: Enter shows them · ? help",
-		lead + whose + " · › has more choices: Enter shows them · ? help",
-		lead + whose + " · › more: Enter · ? help",
-		lead + " · › more: Enter · ? help",
+		lead + whose + " · type to narrow · › has more choices: Enter shows them",
+		lead + whose + " · › has more choices: Enter shows them",
+		lead + whose + " · › more: Enter",
+		lead + " · › more: Enter",
 	} {
 		if ansi.StringWidth(line) <= m.width {
 			return line
 		}
 	}
-	return lead + " · ? help"
+	return lead
 }
 
 // View is the frame, with the shown image drawn over its rows where the

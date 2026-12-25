@@ -21,7 +21,7 @@ TASK ALPHA_ Alpha
   x     drop                 Drop it, with why                                  
   e     edit                 Open it in the editor                              
         tag+ ›               Add a tag to the marked tasks, else this one       
-Palette · 36 choices, ALPHA_'s first · › more: Enter · ? help                   
+Palette · 36 choices, ALPHA_'s first · › has more choices: Enter shows them     
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                  
 == list, Beta selected, 80x24
 HUG · list   2/2 tasks · ! 0 broken · 4 advice                                  
@@ -46,7 +46,7 @@ TASK BETA__ Beta
       tag+ ›               Add a tag to the marked tasks, else this one         
       tag- ›               Remove a tag from the marked tasks, else this one    
   r   request              Write a request to the agents                        
-Palette · 28 choices, BETA__'s first · › more: Enter · ? help                   
+Palette · 28 choices, BETA__'s first · › has more choices: Enter shows them     
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                  
 == task, check 2 focused, 140x40
 HUG · list › state:!done                                                                                                                    
@@ -87,7 +87,7 @@ TASK ALPHA_ Alpha
   V     paste                          Paste the clipboard as a file                                                                        
 GLOBAL                                                                                                                                      
   v     view ›                         Overview, list, board, lint                                                                          
-Palette · 36 choices, ALPHA_'s first · type to narrow · › has more choices: Enter shows them · ? help                                       
+Palette · 36 choices, ALPHA_'s first · type to narrow · › has more choices: Enter shows them                                                
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                                                              
 == list, Beta selected, 140x40
 HUG · list   2/2 tasks · ! 0 broken · 4 advice                                                                                              
@@ -128,5 +128,5 @@ GLOBAL
   f   filter ›                       Narrow the tasks by a field                                                                            
   #   goto ›                         Open a task by id                                                                                      
   s   sort                           Order rows by fields, then Enter                                                                       
-Palette · 28 choices, BETA__'s first · type to narrow · › has more choices: Enter shows them · ? help                                       
+Palette · 28 choices, BETA__'s first · type to narrow · › has more choices: Enter shows them                                                
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                                                              

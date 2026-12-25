@@ -27,7 +27,7 @@ GLOBAL
                                                                                                     
                                                                                                     
                                                                                                     
-Palette · 3 choices, A_____'s first · type to narrow · › has more choices: Enter shows them · ? help
+Palette · 3 choices, A_____'s first · type to narrow · › has more choices: Enter shows them         
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
 == row A, : tag+ 
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
@@ -58,7 +58,7 @@ TASK A_____ A
                                                                                                     
                                                                                                     
                                                                                                     
-Palette · 2 choices, A_____'s first · type to narrow · › has more choices: Enter shows them · ? help
+Palette · 2 choices, A_____'s first · type to narrow · › has more choices: Enter shows them         
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
 == row A, : tag- 
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
@@ -89,7 +89,7 @@ TASK A_____ A
                                                                                                     
                                                                                                     
                                                                                                     
-Palette · 1 choices, A_____'s first · type to narrow · › has more choices: Enter shows them · ? help
+Palette · 1 choices, A_____'s first · type to narrow · › has more choices: Enter shows them         
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
 == A and B marked, : tag+ 
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
@@ -120,7 +120,7 @@ TASK C_____ C
                                                                                                     
                                                                                                     
                                                                                                     
-Palette · 3 choices, C_____'s first · type to narrow · › has more choices: Enter shows them · ? help
+Palette · 3 choices, C_____'s first · type to narrow · › has more choices: Enter shows them         
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
 == task page A, : tag
 HUG · list                                                                                          
@@ -151,5 +151,5 @@ GLOBAL
                                                                                                     
                                                                                                     
                                                                                                     
-Palette · 3 choices, A_____'s first · type to narrow · › has more choices: Enter shows them · ? help
+Palette · 3 choices, A_____'s first · type to narrow · › has more choices: Enter shows them         
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
