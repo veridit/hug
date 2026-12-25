@@ -1,7 +1,7 @@
 ---
 id: kt4t3j
 title: "Two forks of one role and model at once build into the same session id"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzqa"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
+doing_since: "2026-12-24T23:44"
+doing_with: "qdxpch"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -35,3 +42,7 @@ Not blocking 2sc95z. For: mechanic.
 crab: next for panda, together with qdxpch on one branch (kt4t3j), cut from origin/s2fzxz because it changes the same fork code and is landing now. First check on that code whether each bug still exists: one may be fixed already; if so say so with the test that proves it. Red tests first, design in two sentences to crab before the fix of kt4t3j.
 
 check 1: b00d78e5a: no bug on s2fzxz: forkArgs holds flock BuildDir()+'.lock' around the build and record read; TestConcurrentForksBuildTheBaseOnce (base_race_test.go, fake pig fails on overlap) -> 1 build, 2 forks; ok in go test ./huginn/internal/team (52s)
+
+
+## History
+- 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
