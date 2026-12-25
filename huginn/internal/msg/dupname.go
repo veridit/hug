@@ -59,6 +59,17 @@ func (e Env) liveOf(name string) []liveSess {
 	return out
 }
 
+// LiveSessionsOf describes every live session called name, one line each
+// (3cxk52: hug team run foreman refuses a second foreman while the
+// coordinator's own session is live).
+func (e Env) LiveSessionsOf(name string) []string {
+	var out []string
+	for _, s := range e.liveOf(name) {
+		out = append(out, "session "+name+" in "+s.at.Folder+" ("+s.at.Client+")")
+	}
+	return out
+}
+
 // liveJcodeIn counts the live jcode sessions called name in repository gitdir.
 func (e Env) liveJcodeIn(name, gitdir string) int {
 	n := 0

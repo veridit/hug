@@ -128,6 +128,7 @@ func foremanLiveRig(t *testing.T) *liveRig {
 	r := newLiveRig(t)
 	foremanRepo(t, r.rig, foremanToml)
 	r.c.Task = ""
+	r.waits = nil // no CI wait: this rig is about what waits on the foreman
 	oldW := ForemanWaits
 	t.Cleanup(func() { ForemanWaits = oldW })
 	ForemanWaits = func(name, dir string) ([]Waiting, error) { return nil, nil }

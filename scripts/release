@@ -26,11 +26,37 @@ set -euo pipefail
 
 # Hold the Mac awake for this run (macOS: caffeinate exists), on mains power
 # only: -i and -s, tied to this script's pid (xq5eyn). Gone when the script ends.
+awake=""
 if command -v caffeinate >/dev/null 2>&1; then
   caffeinate -i -s -w $$ &
   awake=$!
-  trap 'rc=$?; kill "$awake" 2>/dev/null || true; wait "$awake" 2>/dev/null || true; exit $rc' EXIT
 fi
+
+# A release started detached (nohup scripts/release > LOG 2>&1 &, RELEASE_LOG=LOG)
+# tells HUG_USER when it ends, on success and on every failure, with the last
+# line and the log's path (3cxk52): the foreman on pig has no background
+# commands and is woken by that message. Not for --next, which prints a version.
+notify="" LAST_DIE="" LAST_LINE=""
+die() { # die WHAT FIX: lib-land's, and remembered for the message
+  printf '%s: %s\nfix: %s\n' "$ME" "$1" "$2" >&2
+  LAST_DIE="$1"$'\n'"fix: $2"
+  exit 1
+}
+tell_user() {
+  [ -n "$notify" ] && [ -n "${HUG_USER:-}" ] && command -v hug >/dev/null 2>&1 || return 0
+  hug msg send "$HUG_USER" "$1"$'\n'"log: ${RELEASE_LOG:-(not saved: no RELEASE_LOG)}" >/dev/null 2>&1 || true
+}
+finish() {
+  rc=$?
+  [ -z "$awake" ] || { kill "$awake" 2>/dev/null || true; wait "$awake" 2>/dev/null || true; }
+  if [ "$rc" = 0 ]; then
+    tell_user "scripts/release: released ${ver:-}: ${LAST_LINE:-done}"
+  else
+    tell_user "scripts/release failed (exit $rc): ${LAST_DIE:-see the log}"
+  fi
+  exit $rc
+}
+trap finish EXIT
 
 date="${RELEASE_DATE:-$(date -u +%F)}"
 if [ "${1:-}" = --next ]; then
@@ -39,6 +65,7 @@ if [ "${1:-}" = --next ]; then
   next_version "$date" "$sha"
   exit
 fi
+notify=1
 given=""
 if [[ "${1:-}" =~ ^v?[0-9]+\. ]]; then
   given="$1"; shift
@@ -141,3 +168,4 @@ if grep -q "PiG extension is stale" <<<"$upgrade_says"; then
   die "hug upgrade still reports the PiG extension stale after hug apps install" "hug upgrade   (it names the stale extension; fix that, then hug apps install)"
 fi
 echo "hug upgrade reports no stale PiG extension: live"
+LAST_LINE="hug upgrade reports no stale PiG extension: live"

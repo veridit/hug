@@ -5,6 +5,7 @@
 # ||||||| lines, as on the operator's machine).
 # Usage: scripts/test-land.sh      (prints PASS/FAIL per case; exit 1 on any FAIL)
 set -uo pipefail
+unset HUG_USER RELEASE_LOG
 here="$(cd "$(dirname "$0")" && pwd)"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
@@ -262,7 +263,7 @@ out "$R" 0.7.143; check "release: bad version refuses" rc 1
 check "release: no HUG_USER, no message" bash -c "! grep -q '^msg send' '$FAKE/hug.log'"
 : > "$FAKE/hug.log"
 HUG_USER=cx RELEASE_LOG="$T/rel.log" out "$R" 0.7.143; check "release: a die with HUG_USER still refuses" rc 1
-check "release: a die sends one message to HUG_USER with the reason, the fix and the log path" bash -c "[ \"\$(grep -c '^msg send cx ' '$FAKE/hug.log')\" = 1 ] && grep '^msg send cx ' '$FAKE/hug.log' | grep -q 'is not vX.Y.Z' && grep '^msg send cx ' '$FAKE/hug.log' | grep -q 'fix: ' && grep '^msg send cx ' '$FAKE/hug.log' | grep -qF '$T/rel.log'"
+check "release: a die sends one message to HUG_USER with the reason, the fix and the log path" bash -c "[ \"\$(grep -c '^msg send cx ' '$FAKE/hug.log')\" = 1 ] && grep -q 'is not vX.Y.Z' '$FAKE/hug.log' && grep -q '^fix: ' '$FAKE/hug.log' && grep -qF 'log: $T/rel.log' '$FAKE/hug.log'"
 check "release: bad version says vX.Y.Z" has "is not vX.Y.Z"
 # Unreleased empty on main
 "$T/mover" empty; git fetch -q; m2="$(git rev-parse origin/main)"; green "$m2"
@@ -301,7 +302,7 @@ printf '1\n0\n' > "$FAKE/watch-rc"; printf 'in_progress \ncompleted success\n' >
 # the real release
 git fetch -q; m5="$(git rev-parse origin/main)"; green "$m5"; echo 9 > "$FAKE/release-ids"
 HUG_USER=cx RELEASE_LOG="$T/rel2.log" out "$R"; check "release: 8/8, current, Unreleased and fragments filled: exit 0" rc 0
-check "release: success sends one message to HUG_USER with the last line and the log path" bash -c "[ \"\$(grep -c '^msg send cx ' '$FAKE/hug.log')\" = 2 ] && grep '^msg send cx ' '$FAKE/hug.log' | tail -1 | grep -q 'released' && grep '^msg send cx ' '$FAKE/hug.log' | tail -1 | grep -qF '$T/rel2.log'"
+check "release: success sends one message to HUG_USER with the last line and the log path" bash -c "[ \"\$(grep -c '^msg send cx ' '$FAKE/hug.log')\" = 2 ] && tail -3 '$FAKE/hug.log' | grep -q '^msg send cx scripts/release: released v3001.0.0: hug upgrade reports no stale' && tail -1 '$FAKE/hug.log' | grep -qF 'log: $T/rel2.log'"
 check "release: tag pushed" remote_has refs/tags/v3001.0.0
 check "release: main is the merge" bash -c "git -C '$O' log -1 --format=%s main | grep -q 'Release v3001.0.0'"
 git -C "$O" show main:CHANGELOG.md > "$T/cl2"

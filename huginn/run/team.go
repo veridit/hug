@@ -174,6 +174,18 @@ func init() {
 }
 
 func init() {
+	// 3cxk52: what waits on a foreman, and who else answers to a name.
+	team.ForemanWaits = func(name, dir string) ([]team.Waiting, error) {
+		ws, err := teamApp(name, dir, &bytes.Buffer{}).WaitsOn(context.Background(), name)
+		var out []team.Waiting
+		for _, w := range ws {
+			out = append(out, team.Waiting{Kind: w.Kind, ID: w.ID, Command: w.Command, Since: w.Since})
+		}
+		return out, err
+	}
+	team.LiveSessions = func(name, dir string) ([]string, error) {
+		return msgEnv().LiveSessionsOf(name), nil
+	}
 	// pg9hn8: the classifier's three hooks. The rows are the member's doing
 	// tasks; the log is the session file of the pig this run started; a poke
 	// reaches the member's own session as the team run.

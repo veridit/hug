@@ -36,7 +36,7 @@ names, then the project's members from .hug/team/members.json, those running mar
 hug team fork ROLE [--name NAME] [--task ID] [--cwd DIR] [--model M] [--thinking L] [--pig PATH]
 
 Starts a team member as a pig session forked from its role's base session
-(ROLE: architect, engineer or mechanic), so it starts at the base's few
+(ROLE: architect, engineer, mechanic or foreman), so it starts at the base's few
 thousand tokens of context, not a long session's hundreds of thousands.
 The base is built once by pig -p from hug's role texts and rebuilt when the
 texts, hug's version, --model or --thinking change (use the same flags every
@@ -53,6 +53,15 @@ member (a flag wins, then the member, then the role's front matter). A member
 whose harness is not pig is refused: start it in its own harness. With a
 project common.md the member's first message points at its Start of every
 session instead of hug tasks.
+The foreman (3cxk52): hug team run foreman --name NAME starts a pig that runs the
+board, with no task: its text is hug's foreman text alone (no common.md), then the
+project's .hug/team/foreman.md after it when there is one (it adds to the built-in
+text; unlike the other roles it does not replace it). hug does not restart it on
+hug task done, pokes it only after 10 minutes of silence while a review, a question
+or a request to it waits (once per state, naming the oldest and the command), and
+still wakes it by messages, CI ends and timed wakes. It is refused while another live
+session answers to the board's coordinator name: end that session, or start this one
+under another name (a trial); hug task coordinator NAME moves the role.
 Before pig starts, a stale PiG extension (an older hug's) is replaced by this
 hug's, as hug apps install does, and one line says so; a current one says nothing.
 `
