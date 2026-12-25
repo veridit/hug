@@ -34,12 +34,13 @@ cmd/hug/_pigext/hug/extension.go agent_end and piginbox Compactor.AgentEnd and a
 
 ## Acceptance
 - [x] Test: an agent_end whose usage comes from a call sent before the compaction starts no second compaction and logs no after row (red first)
-- [ ] Test: a context that is really over the threshold after a compaction is still compacted
+- [x] Test: a context that is really over the threshold after a compaction is still compacted
 - [ ] After a compaction the member's next message says the new context size, so it does not stop as full
 
 ## Notes
 
 
 check 1: 4dca44331 red: TestUsageFromACallSentBeforeTheCompactionIsUnknown 'a size from a call that started before the compaction counted: 262248'; 9ae1f0c51 green. Mutants: Usable never unknown -> that test fails; a later call never makes it known -> TestContextReallyOverAfterACompactionIsCompactedAgain fails
+check 2: TestContextReallyOverAfterACompactionIsCompactedAgain (turn started after the compaction, 300000 > 256000: compacts, one after row); go test ./huginn/piginbox ok
 ## History
 - 2026-12-24T22:24 todo -> doing/active (take)
