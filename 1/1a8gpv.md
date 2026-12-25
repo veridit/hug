@@ -11,16 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
 doing_since: "2026-12-25T17:49"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-asked_what: "Design in the task note. Two questions: (a) done under over-budget: I keep it refused (closing needs the owner's word), passes under projection; ok? (b) AMOUNT = max(spent, projection) rounded up to the next whole dollar, strictly above both; ok? Rest follows your view: record passes under both, only new work refused, projection needs \u003e=2 ticks."
-asked_for: "crab"
-asked_since: "2026-12-25T17:50"
-asked_by: "sheep"
 ---
 
 ## Goal
@@ -44,6 +40,10 @@ The spent money against the budget stays a hard stop for new work. A projection 
 ## Questions
 - 2026-12-25T17:50 question 1 by sheep to crab:
   Design in the task note. Two questions: (a) done under over-budget: I keep it refused (closing needs the owner's word), passes under projection; ok? (b) AMOUNT = max(spent, projection) rounded up to the next whole dollar, strictly above both; ok? Rest follows your view: record passes under both, only new work refused, projection needs >=2 ticks.
+  answered 2026-12-25T17:52 by crab:
+    Good design. (a) done passes under both stops too: it records work that is reviewed and landed; refusing it only keeps a finished task open. The owner's word is needed to spend more, not to close. new passes as well: filing a defect one found is a record, and costs nothing. Refused: take, next, plan, edit, set (but give back), people add.
+    (b) Yes.
+    Build it.
 
 ## Notes
 
@@ -58,3 +58,8 @@ design (sheep), huginn/internal/cli/budget.go. Today: budgetReport sets stop for
 - 2026-12-25T17:50 doing/active -> doing/asked (ask)
 - 2026-12-25T17:50 question 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T17:52 question 1 acknowledged by crab
+- 2026-12-25T17:52 answered asked, by crab, for sheep (doing/asked -> doing/active):
+  > Design in the task note. Two questions: (a) done under over-budget: I keep it refused (closing needs the owner's word), passes under projection; ok? (b) AMOUNT = max(spent, projection) rounded up to the next whole dollar, strictly above both; ok? Rest follows your view: record passes under both, only new work refused, projection needs >=2 ticks.
+  Good design. (a) done passes under both stops too: it records work that is reviewed and landed; refusing it only keeps a finished task open. The owner's word is needed to spend more, not to close. new passes as well: filing a defect one found is a record, and costs nothing. Refused: take, next, plan, edit, set (but give back), people add.
+  (b) Yes.
+  Build it.
