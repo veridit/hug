@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T13:53"
 ---
 
 ## Goal
@@ -136,3 +134,6 @@ fix: fix the defect on the branch of hptg9a en01tv fy8hh9 9j9gsk 8vw5fy, push it
   APPROVE 62bfa89125a3bc22f44da4de0f752dd494babf13. Branch 8vw5fy. 93cd6fa4e plus crab's test-only commit (t.Parallel in 15 tests), reviewed by sheep (8tsyar).
 - 2026-12-25T13:34 answer 6 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T13:53 doing/landing -> doing/review (review)
+- 2026-12-25T13:53 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 7f9db2079950f5d005f1b7d07b331bbaaa89fbdb. Branch 8vw5fy. crab's test-only fixes from the red land, reviewed by panda (daa2tn).
