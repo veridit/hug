@@ -52,3 +52,4 @@ check 2: TestPictureComesBackAtItsSizeAfterTheBox (Esc and Enter, zoomed + scrol
 - 2026-12-25T01:09 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 2c57ca9736486df63c544926e37f7dcf02b49a92. Small and right: requestPrompt only, the size changes drive the repaint.
+- 2026-12-25T01:09 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
