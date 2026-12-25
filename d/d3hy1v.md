@@ -1,14 +1,21 @@
 ---
 id: d3hy1v
 title: "hug land: a git that succeeded is never read as failed on a loaded Mac"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-25T18:42"
+doing_with: "7s8f61"
+stage: "active"
+model: "claude-opus-5-6"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -26,4 +33,11 @@ One way to run git and read its answer, the one gitbranch has. No longer delay, 
 - [ ] Test: with a process holding git's output for 30 s after git exits 0, land's git returns the answer without an error
 - [ ] Test: a git that dies with no output gives an error that names its exit or signal
 
+## Sessions
+- 2026-12-25T18:42 session jcode:session_crab_1793783281662_44ffaee927a8a9d5 by crab
+
 ## Notes
+
+
+## History
+- 2026-12-25T18:42 todo -> doing/active (take with 7s8f61)
