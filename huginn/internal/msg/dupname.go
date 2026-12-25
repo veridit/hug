@@ -2,7 +2,10 @@ package msg
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -217,17 +220,46 @@ func (e Env) startingMember(addr, name, gitdir string) (Party, place, bool) {
 	return Party{Address: addr, Name: name, Harness: hTeam, Folder: folder, Repo: tp.Repo, Client: tp.Client}, tp, true
 }
 
+// waitingMarker is the file a send leaves in DATA/team/waiting when it files
+// a message for starting member name of the board at gitdir ("" for none).
+func (e Env) waitingMarker(gitdir, name string) string {
+	if gitdir == "" || e.AgentsDir == "" || name == "" {
+		return ""
+	}
+	h := sha256.Sum256([]byte(filepath.Clean(gitdir)))
+	return filepath.Join(filepath.Dir(e.AgentsDir), "team", "waiting", hex.EncodeToString(h[:6])+"-"+safe(name))
+}
+
 // DeliverTeam is hug's hook at a PiG session's turn (h98fb0): the messages
 // filed for member NAME of this board while it was starting, each once. The
 // session is NAME by its record or its HUG_USER (user). The delivered receipt
 // is the claim, so a later session of the member never gets them again, and of
 // two hooks at once one gets them. Unread stays unread until hug msg read.
 func (e Env) DeliverTeam(session, user, folder string) ([]string, error) {
+	// The ordinary case costs one directory read: no marker, no member is
+	// starting, so no name is looked up and no office is read. A sender left
+	// one when it filed for a starting member (DATA/team/waiting/BOARD-NAME).
+	if e.AgentsDir == "" || session == "" {
+		return nil, nil
+	}
+	ents, _ := os.ReadDir(filepath.Join(filepath.Dir(e.AgentsDir), "team", "waiting"))
+	if len(ents) == 0 {
+		return nil, nil
+	}
 	name := strings.ToLower(e.AgentName(hPig, session))
 	if name == "" {
 		name = strings.ToLower(strings.TrimSpace(user))
 	}
-	if name == "" || session == "" {
+	if name == "" {
+		return nil, nil
+	}
+	var any bool
+	for _, en := range ents {
+		if strings.HasSuffix(en.Name(), "-"+safe(name)) {
+			any = true
+		}
+	}
+	if !any {
 		return nil, nil
 	}
 	p, err := locate(canonical(folder))
@@ -235,6 +267,17 @@ func (e Env) DeliverTeam(session, user, folder string) ([]string, error) {
 		return nil, err
 	}
 	c := me{Party: Party{Name: name, Session: session, Harness: hPig, Folder: canonical(folder), Repo: p.Repo, Client: p.Client}, at: p}
+	// Of this board and name. The marker goes before the offices are read, so
+	// a message filed meanwhile leaves a new one; a lost marker loses no
+	// message: it stays unread in hug msg inbox.
+	marker := e.waitingMarker(p.GitDir, name)
+	if marker == "" {
+		return nil, nil
+	}
+	if _, err := os.Stat(marker); err != nil {
+		return nil, nil
+	}
+	os.Remove(marker)
 	wait, done := "waiting-team-"+safe(name)+".json", "delivered-team-"+safe(name)+".json"
 	type cand struct {
 		m Message
@@ -242,6 +285,9 @@ func (e Env) DeliverTeam(session, user, folder string) ([]string, error) {
 	}
 	var cands []cand
 	for _, o := range e.offices(c.at) {
+		if e.onList != nil {
+			e.onList()
+		}
 		waiting, closed := map[string]bool{}, map[string]bool{}
 		for _, rp := range o.list("receipt") {
 			parts := strings.Split(rp, "/")

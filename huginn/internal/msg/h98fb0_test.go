@@ -169,3 +169,59 @@ func TestRegisteredMemberGetsItPushedAsEver(t *testing.T) {
 		t.Fatalf("alice -> panda: to %v (exit %d), want the registered pig session %s\n%s", r["to"], code, member.id, out)
 	}
 }
+
+// h98fb0 cost: with no marker the hook reads no office; two messages filed
+// while the member starts both come at once; a marker of another board
+// changes nothing; a lost marker loses no message (it stays in the inbox).
+func TestTeamHookReadsNoOfficeWithoutAMarker(t *testing.T) {
+	w := newWorld(t)
+	w.addSession("panda", w.repoB, deadPID)
+	w.teamLiveFile("panda", w.repoA)
+	reads := 0
+	e := w.env(w.repoA)
+	e.onList = func() { reads++ }
+
+	// Nothing filed: no marker, no read.
+	if got, err := e.DeliverTeam("session-before-any-send", "panda", w.repoA); err != nil || len(got) != 0 || reads != 0 {
+		t.Fatalf("no marker: %q, %v, %d office reads; want nothing and 0", got, err, reads)
+	}
+	// Two messages while the member starts: one marker, both come.
+	for _, text := range []string{"first order", "second order"} {
+		if _, code, out := w.cli(w.sessions["alice"], "send", "panda", text); code != 0 {
+			t.Fatalf("send: %d\n%s", code, out)
+		}
+	}
+	member := w.pig(w.repoA)
+	w.userRun(member, "panda")
+	// A marker of another board and the same name changes nothing: remove
+	// ours, keep one for repoB.
+	mk := e.waitingMarker(w.repoOffice(w.repoA), "panda")
+	other := e.waitingMarker(w.repoOffice(w.repoB), "panda")
+	if _, err := os.Stat(mk); err != nil {
+		t.Fatalf("the send left no marker %s: %v", mk, err)
+	}
+	if mk == other {
+		t.Fatal("two boards share one marker")
+	}
+	must(t, os.WriteFile(other, []byte("x\n"), 0o644))
+	saved, _ := os.ReadFile(mk)
+	must(t, os.Remove(mk))
+	if got, _ := e.DeliverTeam(member.id, "panda", w.repoA); len(got) != 0 || reads != 0 {
+		t.Fatalf("a marker of another board: %q, %d office reads; want nothing and 0", got, reads)
+	}
+	// The lost marker lost no message: it is in the inbox.
+	if got := inboxIDs(t, w, member); len(got) != 2 {
+		t.Fatalf("inbox without the marker = %v, want both messages", got)
+	}
+	must(t, os.WriteFile(mk, saved, 0o644))
+	got, err := e.DeliverTeam(member.id, "panda", w.repoA)
+	if err != nil || len(got) != 2 || !strings.Contains(got[0], "first order") || !strings.Contains(got[1], "second order") {
+		t.Fatalf("with the marker: %q, %v; want both, in order", got, err)
+	}
+	if _, err := os.Stat(mk); err == nil {
+		t.Fatal("the marker is still there after the hand-over")
+	}
+	if _, err := os.Stat(other); err != nil {
+		t.Fatal("another board's marker was removed")
+	}
+}

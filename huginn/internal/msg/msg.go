@@ -59,6 +59,7 @@ type Env struct {
 	// and pushing it; addReceipt replaces the post office's add for the
 	// delivered receipt of DeliverAgy.
 	afterFile  func()
+	onList     func() // test seam (h98fb0): DeliverTeam reads an office
 	addReceipt func(o Office, subject string, files map[string][]byte) error
 }
 
@@ -306,6 +307,10 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 		// h98fb0: a member that is starting has no session to push to: the
 		// message waits for its first turn, which hug's hook hands it (DeliverTeam).
 		if e.markWaiting(office, m) == nil {
+			if mk := e.waitingMarker(tp.GitDir, to.Name); mk != "" {
+				os.MkdirAll(filepath.Dir(mk), 0o755)
+				os.WriteFile(mk, []byte(m.ID+"\n"), 0o644)
+			}
 			r["message"] = "filed for " + to.Name + ", a team member that is starting; it gets it at its first turn (hug's hook hands it over; it also sees it with hug msg inbox)"
 			r["when"] = "at its first turn"
 		}
