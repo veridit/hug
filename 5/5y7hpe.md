@@ -10,6 +10,11 @@ rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
+design_since: "2026-12-25T01:16"
+design_asked_by: "crab"
+design_question: "May I move your memories to one file each now? A copy took 136 s, and every one of the 50,441 indexed pieces was the same afterwards. Agents keep working and use the old file until the switch. memories.json stays as a dated backup and can be written back. Answer yes, or a time."
+design_for: "jhf"
+stage: "design"
 ---
 
 ## Goal
@@ -30,4 +35,12 @@ Run: hug mem store --migrate --yes, then hug mem store --check. Release v2612.0.
 - [ ] Jørgen says yes, and when
 - [ ] hug mem store --check passes on the live store; the count before and after is equal and noted
 
+## Questions
+- 2026-12-25T01:16 question 1 by crab to jhf (check 1):
+  May I move your memories to one file each now? A copy took 136 s, and every one of the 50,441 indexed pieces was the same afterwards. Agents keep working and use the old file until the switch. memories.json stays as a dated backup and can be written back. Answer yes, or a time.
+
 ## Notes
+
+
+## History
+- 2026-12-25T01:16 todo -> todo/design (ask)
