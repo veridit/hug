@@ -5,8 +5,8 @@ state: "doing"
 type: feature
 priority: "high"
 assignee: ["panda"]
-labels: ["team","cost"]
-rank: "zzzzzzzzzwe"
+labels: ["team","cost","plan"]
+rank: "000000000008"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"

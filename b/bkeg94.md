@@ -5,8 +5,8 @@ state: "doing"
 type: bug
 priority: ""
 assignee: ["panda"]
-labels: ["memory"]
-rank: "zzzzzzzzzzzw"
+labels: ["memory","plan"]
+rank: "000000000005"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T06:14"
