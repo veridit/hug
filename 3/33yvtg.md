@@ -18,9 +18,9 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
 revised_budget: true
-waiting_on: "crab lands it (approved 73460c8a1)"
-waiting_since: "2026-12-25T17:39"
-waiting_asked_by: "panda"
+waiting_on: "check 4: the first own task the PiG foreman finishes unreviewed is poked to a review by another session (needs hug team run foreman)"
+waiting_since: "2026-12-25T17:45"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
