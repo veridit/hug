@@ -16,8 +16,8 @@ model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-review_by: "panda"
-review_since: "2026-12-25T18:57"
+review_by: "sheep"
+review_since: "2026-12-25T19:00"
 ---
 
 ## Goal
