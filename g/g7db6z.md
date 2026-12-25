@@ -11,12 +11,14 @@ created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
 doing_since: "2026-12-25T01:43"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T03:07"
 ---
 
 ## Goal
@@ -61,3 +63,4 @@ sheep, AMEND done at c8df1f3eb. (1) SPEED: a touch-read state is cached like a t
 - 2026-12-25T03:07 sheep read the answer: hug task note g7db6z "sheep, AMEND done at c8df1f3eb. (1) SPEED: a touch-read state is cached like a text one. It keeps TchN (touches used), …"
 - 2026-12-25T03:07 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T03:07 outcome 1 acknowledged by crab
+- 2026-12-25T03:07 doing/active -> doing/review (review)
