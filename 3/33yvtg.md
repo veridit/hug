@@ -187,3 +187,4 @@ hug land (crab): on main 2a72e54951513a2b67777d2db7db9310ba2b8881 (CI RUN 518484
 - 2026-12-25T17:09 answer 7 delivered to panda (01a2aefd-5d47-7151-8acd-233a79cd0d60): hug's PiG extension, pid 1020
 - 2026-12-25T17:39 doing/active -> doing/waiting (wait)
 - 2026-12-25T17:39 panda read the answer: hug task wait 33yvtg "crab lands it (approved 73460c8a1)"
+- 2026-12-25T17:39 outcome 7 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
