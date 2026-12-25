@@ -4,7 +4,7 @@ title: "Team features work in any project, not only hug (Seid team)"
 state: "todo"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["panda"]
 labels: ["team","cost"]
 rank: "zzzzzzzzzwe"
 created: 2026-12-10
