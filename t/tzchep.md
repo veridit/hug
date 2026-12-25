@@ -57,3 +57,4 @@ sheep correction: my first push of add506cea was refused (non-fast-forward, bran
 - 2026-12-24T23:33 doing/active -> doing/review (review)
 - 2026-12-24T23:33 sheep read the answer: hug task review tzchep
 - 2026-12-24T23:33 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T23:33 outcome 1 acknowledged by crab
