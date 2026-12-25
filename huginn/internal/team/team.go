@@ -677,21 +677,6 @@ func (c Config) baseSessionGone(session string) bool {
 // stays the text's front matter.
 func (c Config) foremanText() (string, error) {
 	text := c.builtIn(defaultForeman)
-	owner := ""
-	if root := repoRoot(c.Cwd); root != "" {
-		if ps, _ := hugtask.People(root); len(ps) > 0 {
-			owner = ps[0].Name
-			if owner == "" {
-				owner = ps[0].Short
-			}
-		}
-	}
-	if owner != "" {
-		text = strings.ReplaceAll(text, "{owner}", owner)
-	} else {
-		text = strings.ReplaceAll(text, "talk to {owner}", "talk to the owner")
-		text = strings.ReplaceAll(text, "{owner}", "the owner")
-	}
 	for _, d := range c.teamDirs() {
 		b, e := os.ReadFile(filepath.Join(d, Foreman+".md"))
 		if os.IsNotExist(e) {

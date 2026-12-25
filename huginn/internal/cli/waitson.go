@@ -35,13 +35,9 @@ func (a *App) WaitsOn(ctx context.Context, who string) ([]WaitOn, error) {
 		return nil, err
 	}
 	co, _ := task.Coordinator(s.r.Dir)
-	at := func(v string) time.Time {
-		for _, layout := range []string{time.RFC3339, "2006-01-02T15:04", "2006-01-02 15:04", "2006-01-02"} {
-			if t, e := time.ParseInLocation(layout, strings.TrimSpace(v), time.UTC); e == nil {
-				return t
-			}
-		}
-		return time.Time{}
+	at := func(v string) time.Time { // stamps are local time (task.ParseStamp)
+		t, _ := task.ParseStamp(v)
+		return t
 	}
 	var out []WaitOn
 	for _, t := range ts {

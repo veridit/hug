@@ -63,7 +63,7 @@ echo "$*" >> "$FAKE/hug.log"
 case "$1" in
   upgrade) cat "$FAKE/upgrade-out" 2>/dev/null; exit 0 ;;
   apps) echo "hug apps: fake"; exit 0 ;;
-  msg) exit 0 ;;
+  msg) if [ -f "$FAKE/msg-fail" ]; then echo "hug: no live session cx" >&2; exit 1; fi; exit 0 ;;
 esac
 # version: one line of $FAKE/hug-version per call, the last stays (a formula that lags the tag serves old lines first).
 f="$FAKE/hug-version"; v=3001.0.0
@@ -510,4 +510,9 @@ out "$R" --next "$(git rev-parse --short origin/main)"; check "fetch names: rele
 out "$R" --next origin/main; check "fetch names: release --next origin/main: exit 0" rc 0
 out "$R" --next nosuchname; check "fetch names: release --next nosuchname: refuses, not a fetch failure" bash -c "grep -q 'no commit' '$T/o' && ! grep -q 'git fetch .* failed' '$T/o'"
 rm -f "$gd/refs/remotes/origin/unrelated.lock" "$gd/refs/remotes/origin/hug/tasks.lock"
+# 3cxk52: a message that cannot be sent is said in the log, or the foreman sleeps for ever
+touch "$FAKE/msg-fail"
+HUG_USER=cx RELEASE_LOG="$T/rel3.log" out "$R" 0.7.143; check "release: a failed message does not change the exit code" rc 1
+check "release: a failed message is one line in the output: could not message cx: ..." bash -c "grep -q '^release: could not message cx: .*no live session cx' '$T/o'"
+rm -f "$FAKE/msg-fail"
 exit $fail

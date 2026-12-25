@@ -184,7 +184,7 @@ func init() {
 		return out, err
 	}
 	team.LiveSessions = func(name, dir string) ([]string, error) {
-		return msgEnv().LiveSessionsOf(name), nil
+		return msgEnv().LiveSessionsOf(name, dir), nil
 	}
 	// pg9hn8: the classifier's three hooks. The rows are the member's doing
 	// tasks; the log is the session file of the pig this run started; a poke

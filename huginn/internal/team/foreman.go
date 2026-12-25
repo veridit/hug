@@ -2,11 +2,13 @@ package team
 
 import (
 	"fmt"
+	"math/rand"
 	"sort"
 	"strings"
 	"time"
 
 	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/internal/names"
 )
 
 // ForemanSilence is how long a foreman may be silent while something that
@@ -28,23 +30,42 @@ var ForemanWaits func(name, dir string) ([]Waiting, error)
 // (hug msg's own reading); hug sets it. nil: none are known.
 var LiveSessions func(name, dir string) ([]string, error)
 
-// refuseSecondForeman: a foreman started while another live session answers
-// to the board's coordinator name is refused, naming that session (3cxk52).
-func (c Config) refuseSecondForeman() error {
+// foremanName settles the name a foreman runs as (3cxk52). With no --name it
+// is the board's coordinator name: hug team run foreman is the whole start
+// command. A name that is another's is a trial: it starts, and the returned
+// line says who still gets the reviews and requests. The one refusal: running
+// AS the coordinator's name while a live session has it; its fix line is a
+// command that starts (a free name).
+func (c Config) foremanName() (name, trial string, err error) {
 	co := c.coordinator()
-	if co == "" || LiveSessions == nil {
-		return nil
-	}
-	live, err := LiveSessions(co, c.Cwd)
-	if err != nil || len(live) == 0 {
-		return nil
-	}
-	name := c.Name
+	name = c.Name
 	if name == "" {
-		name = "NAME"
+		name = co
 	}
-	return refuse("the board's coordinator "+co+" is live already: "+strings.Join(live, "; "),
-		"end that session, or start this foreman under another name (a trial): hug team run foreman --name "+name+"; hug task coordinator "+name+" moves the role, and only then do reviews and requests go to the new one")
+	if co == "" || name == "" {
+		return name, "", nil
+	}
+	if !strings.EqualFold(name, co) {
+		return name, name + " is not the coordinator (" + co + " is): reviews and requests still go to " + co + "; hug task coordinator " + name + " moves the role", nil
+	}
+	if LiveSessions == nil {
+		return name, "", nil
+	}
+	live, lerr := LiveSessions(co, c.Cwd)
+	if lerr != nil || len(live) == 0 {
+		return name, "", nil
+	}
+	free := "NAME"
+	held, last := c.heldNames(nil)
+	rnd := c.Rand
+	if rnd == nil {
+		rnd = rand.New(rand.NewSource(c.now().UnixNano()))
+	}
+	if n, perr := names.Pick(held, last, c.now().Add(-NameWindow).UTC().Truncate(24*time.Hour), rnd); perr == nil {
+		free = n
+	}
+	return "", "", refuse("the board's coordinator "+co+" is live already, and this foreman would run as "+co+": "+strings.Join(live, "; "),
+		"end that session, or start this foreman under another name (a trial): hug team run foreman --name "+free+"   (reviews and requests still go to "+co+" until hug task coordinator "+free+")")
 }
 
 // foremanStep pokes a silent foreman for the oldest thing that waits on it:
@@ -56,7 +77,10 @@ func (w *watcher) foremanStep(now, act time.Time) {
 		return
 	}
 	waits, err := ForemanWaits(c.Name, c.Cwd)
-	if err != nil || len(waits) == 0 {
+	if err != nil {
+		return // no news: the state stands, one failed read is no new state
+	}
+	if len(waits) == 0 {
 		w.foremanState = ""
 		return
 	}

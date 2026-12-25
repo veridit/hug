@@ -44,7 +44,9 @@ die() { # die WHAT FIX: lib-land's, and remembered for the message
 }
 tell_user() {
   [ -n "$notify" ] && [ -n "${HUG_USER:-}" ] && command -v hug >/dev/null 2>&1 || return 0
-  hug msg send "$HUG_USER" "$1"$'\n'"log: ${RELEASE_LOG:-(not saved: no RELEASE_LOG)}" >/dev/null 2>&1 || true
+  local err
+  err="$(hug msg send "$HUG_USER" "$1"$'\n'"log: ${RELEASE_LOG:-(not saved: no RELEASE_LOG)}" 2>&1 >/dev/null)" ||
+    echo "release: could not message $HUG_USER: $(printf '%s' "$err" | tr '\n' ' ')" >&2
 }
 finish() {
   rc=$?

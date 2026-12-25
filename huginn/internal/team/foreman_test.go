@@ -1,6 +1,8 @@
 package team
 
 import (
+	"errors"
+	"regexp"
 	"os"
 	"path/filepath"
 	"strings"
@@ -200,31 +202,135 @@ func TestForemanIsPokedOnceForAReviewUnansweredForTenMinutes(t *testing.T) {
 	}
 }
 
-func TestASecondForemanIsRefusedNamingTheLiveSession(t *testing.T) {
-	r := newRig(t)
-	foremanRepo(t, r, foremanToml)
+// Crab's design: refuse only when this foreman would run AS the coordinator's
+// name while a live session has it. Another name is a trial and starts.
+func liveCrab(t *testing.T, dirs *[]string) {
+	t.Helper()
 	old := LiveSessions
-	defer func() { LiveSessions = old }()
+	t.Cleanup(func() { LiveSessions = old })
 	LiveSessions = func(name, dir string) ([]string, error) {
+		if dirs != nil {
+			*dirs = append(*dirs, dir)
+		}
 		if name == "crab" {
 			return []string{"jcode session fox on /Users/x/hug"}, nil
 		}
 		return nil, nil
 	}
+}
+
+func TestATrialForemanUnderAnotherNameStartsAndSaysWhoGetsTheRequests(t *testing.T) {
+	r := newRig(t)
+	foremanRepo(t, r, foremanToml)
+	liveCrab(t, nil)
 	r.c.Name = "wren"
-	err := r.c.Run("foreman")
-	if err == nil || !strings.Contains(err.Error(), "jcode session fox") || !strings.Contains(err.Error(), "--name") || !strings.Contains(err.Error(), "hug task coordinator wren") || len(r.exec) != 0 {
-		t.Errorf("err %v, forks %d: want a refusal naming that session and both ways out", err, len(r.exec))
-	}
-	LiveSessions = func(name, dir string) ([]string, error) { return nil, nil }
 	if err := r.c.Run("foreman"); err != nil || len(r.exec) != 1 {
-		t.Errorf("no live coordinator session: err %v, forks %d", err, len(r.exec))
+		t.Fatalf("err %v, forks %d: a trial under another name must start", err, len(r.exec))
 	}
-	// Other roles are not asked.
-	LiveSessions = func(name, dir string) ([]string, error) { return []string{"fox"}, nil }
+	if !strings.Contains(r.out.String(), "wren is not the coordinator (crab is): reviews and requests still go to crab; hug task coordinator wren moves the role") {
+		t.Errorf("the trial line is missing:\n%s", r.out.String())
+	}
+}
+
+func TestForemanWithNoNameTakesTheCoordinatorsName(t *testing.T) {
+	r := newRig(t)
+	foremanRepo(t, r, foremanToml)
+	r.c.Name = ""
+	if err := r.c.Run("foreman"); err != nil || len(r.exec) != 1 {
+		t.Fatalf("err %v, forks %d", err, len(r.exec))
+	}
+	if got := envOf(r.envs[0], "HUG_USER"); len(got) != 1 || got[0] != "HUG_USER=crab" {
+		t.Errorf("HUG_USER %v, want crab: hug team run foreman is the whole start command", got)
+	}
+	if strings.Contains(r.out.String(), "is not the coordinator") {
+		t.Errorf("the coordinator itself got the trial line:\n%s", r.out.String())
+	}
+}
+
+func TestForemanWithNoNameAndTheCoordinatorLiveIsRefusedWithACommandThatStarts(t *testing.T) {
+	r := newRig(t)
+	foremanRepo(t, r, foremanToml)
+	liveCrab(t, nil)
+	r.c.Name = ""
+	err := r.c.Run("foreman")
+	if err == nil || !strings.Contains(err.Error(), "jcode session fox") || len(r.exec) != 0 {
+		t.Fatalf("err %v, forks %d: want a refusal naming the live session", err, len(r.exec))
+	}
+	m := regexp.MustCompile(`hug team run foreman --name ([a-z]+)`).FindStringSubmatch(err.Error())
+	if m == nil {
+		t.Fatalf("the fix line has no command with a real name: %v", err)
+	}
+	r.c.Name = m[1]
+	if err := r.c.Run("foreman"); err != nil || len(r.exec) != 1 {
+		t.Errorf("the command of the fix line (--name %s) does not start: %v, forks %d", m[1], err, len(r.exec))
+	}
+}
+
+func TestOnlyTheForemanRoleAsksWhoIsLiveAndItPassesItsFolder(t *testing.T) {
+	var dirs []string
+	liveCrab(t, &dirs)
 	r2 := newRig(t)
 	foremanRepo(t, r2, foremanToml)
-	if err := r2.c.Run("engineer"); err != nil {
-		t.Errorf("an engineer was refused: %v", err)
+	if err := r2.c.Run("engineer"); err != nil || len(dirs) != 0 {
+		t.Errorf("an engineer: err %v, asked %v", err, dirs)
+	}
+	r := newRig(t)
+	repo := foremanRepo(t, r, foremanToml)
+	r.c.Name = "" // as the coordinator: the one case that asks who is live
+	r.c.Run("foreman")
+	if len(dirs) != 1 || dirs[0] != repo {
+		t.Errorf("LiveSessions asked with %v, want this board's folder %s", dirs, repo)
+	}
+}
+
+// An error reading what waits is no news: the state stands, so one failed read
+// does not give a second poke for the same state.
+func TestAFailedReadOfWhatWaitsDoesNotGiveASecondPoke(t *testing.T) {
+	r := foremanLiveRig(t)
+	waits := []Waiting{{Kind: "review", ID: "oldest", Command: "hug task answer oldest", Since: r.now.Add(-time.Hour)}}
+	var fail bool
+	ForemanWaits = func(name, dir string) ([]Waiting, error) {
+		if fail {
+			return nil, errors.New("hug task: busy")
+		}
+		return waits, nil
+	}
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		r.writeLog(activeRow, r.now.Add(-time.Hour))
+		r.step()
+		fail = true
+		r.now = r.now.Add(time.Hour)
+		r.step()
+		fail = false
+		r.now = r.now.Add(time.Hour)
+		r.step()
+		if len(r.pokes) != 1 {
+			t.Errorf("pokes %d, want 1 for one unchanged state: %q", len(r.pokes), r.pokes)
+		}
+		waits = nil // answered: cleared, a later one is new
+		r.now = r.now.Add(time.Hour)
+		r.step()
+		waits = []Waiting{{Kind: "review", ID: "oldest", Command: "hug task answer oldest", Since: r.now.Add(-time.Hour)}}
+		r.now = r.now.Add(time.Hour)
+		r.step()
+		if len(r.pokes) != 2 {
+			t.Errorf("pokes %d, want 2: the same item back after being answered is a new state", len(r.pokes))
+		}
+		return nil
+	}
+	if err := r.c.Run("foreman"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTheBuiltInForemanTextNamesNoProjectsReleaseScript(t *testing.T) {
+	r := newRig(t)
+	foremanRepo(t, r, foremanToml)
+	_, text, _ := r.c.texts("foreman")
+	if strings.Contains(text, "scripts/release") || strings.Contains(text, "RELEASE_LOG") {
+		t.Errorf("the built-in text names this project's release script:\n%s", text)
+	}
+	if !strings.Contains(text, "A release: as this project's own text says, detached the same way; if it does not message you at its end, set a timed wake.") {
+		t.Errorf("the release sentence is missing:\n%s", text)
 	}
 }
