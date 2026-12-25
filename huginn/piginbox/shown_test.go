@@ -28,7 +28,7 @@ func boardIn(t *testing.T) string {
 }
 
 func TestShownNameOfAPlainSession(t *testing.T) {
-	agent, board := t.TempDir(), boardIn(t)
+	agent, data, board := t.TempDir(), t.TempDir(), boardIn(t)
 	runNamed(t, agent, 4242, "kite")
 	runNamed(t, agent, 4243, "")
 	for _, c := range []struct {
@@ -46,7 +46,7 @@ func TestShownNameOfAPlainSession(t *testing.T) {
 		{"a team member keeps its own name", map[string]string{"HUG_USER": "wren"}, 4242, board, "wren", true},
 		{"a member outside a board is still a member", map[string]string{"HUG_USER": "wren"}, 4242, "", "wren", true},
 	} {
-		name, member := Shown(env(c.env), agent, c.pid, c.board)
+		name, member := Shown(env(c.env), agent, data, c.pid, "", c.board)
 		if name != c.name || member != c.member {
 			t.Errorf("%s: Shown = %q, %v; want %q, %v", c.why, name, member, c.name, c.member)
 		}
@@ -83,5 +83,47 @@ func TestPlainSessionWidgetIsOneLineWithoutATask(t *testing.T) {
 	}
 	if lines := SelfLines(SelfInfo{Name: "wren"}, 80); len(lines) != 2 {
 		t.Errorf("a team member without a task keeps its two lines, got %q", lines)
+	}
+}
+
+// What Jørgen's own pig looks like: the run file has the session and no name;
+// the name hug gave it is a record in DATA/agents (harness pig, id = session).
+func TestShownNameComesFromTheAgentsRecordOfTheSession(t *testing.T) {
+	agent, data, board := t.TempDir(), t.TempDir(), boardIn(t)
+	if _, err := RegisterRun(agent, Presence{PID: 42690, Session: "01a2ae77-83b3"}); err != nil {
+		t.Fatal(err)
+	}
+	rec := func(name, harness, id string) {
+		t.Helper()
+		dir := filepath.Join(data, "agents")
+		os.MkdirAll(dir, 0o755)
+		b := `{"name":"` + name + `","harness":"` + harness + `","id":"` + id + `","at":"2026-12-25T10:00:00Z"}`
+		if err := os.WriteFile(filepath.Join(dir, name+".json"), []byte(b), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	shown := func(sid string) string { n, _ := Shown(env(nil), agent, data, 42690, sid, board); return n }
+	if got := shown(""); got != "" {
+		t.Fatalf("no record yet: name %q", got)
+	}
+	rec("badger", "antigravity", "01a2ae77-83b3") // another harness's id is not ours
+	rec("owl", "pig", "another-session")
+	if got := shown(""); got != "" {
+		t.Fatalf("records of other sessions or harnesses: name %q", got)
+	}
+	rec("kite", "pig", "01a2ae77-83b3")
+	if got := shown(""); got != "kite" {
+		t.Errorf("run file with no name, record kite: Shown %q, want kite", got)
+	}
+	// The session the extension knows wins over the run file's, and a
+	// rename is seen at the next look (nothing is kept).
+	rec("heron", "pig", "resumed-session")
+	if got := shown("resumed-session"); got != "heron" {
+		t.Errorf("session from the host: Shown %q, want heron", got)
+	}
+	os.Remove(filepath.Join(data, "agents", "kite.json"))
+	rec("finch", "pig", "01a2ae77-83b3")
+	if got := shown(""); got != "finch" {
+		t.Errorf("after a rename: Shown %q, want finch", got)
 	}
 }
