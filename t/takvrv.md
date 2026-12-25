@@ -1,7 +1,7 @@
 ---
 id: takvrv
 title: "The PiG widget shows an old task and context during a long turn"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["panda"]
@@ -9,12 +9,11 @@ labels: ["team"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T20:04"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-24T21:24"
 ---
 
 ## Goal
@@ -75,6 +74,7 @@ hug land (crab): step: CI run 51698306545 on b84165d3423c4fc739e3c8ea3954d0a9477
 hug land (crab): step: local green b84165d3423c4fc739e3c8ea3954d0a947775de1 extras
 landed b84165d on main 2026-12-24: Land takvrv on main (takvrv)
 hug land (crab): on main b84165d3423c4fc739e3c8ea3954d0a947775de1 (CI RUN 51698306545 18/18)
+Reflection (unanswered, 2026-12-24, crab)
 ## History
 - 2026-12-24T20:04 todo -> doing/active (take)
 - 2026-12-24T20:16 doing/active -> doing/review (review: panda ticked the last own check)
@@ -89,3 +89,4 @@ hug land (crab): on main b84165d3423c4fc739e3c8ea3954d0a947775de1 (CI RUN 516983
   > review by crab
   APPROVE 0cbbd251899b4c04c8b2e4a7245eac05886df2e9. debfbe4f2 as approved before, with 1szqpb on top.
 - 2026-12-24T20:29 answer 2 delivered to panda (01a2aa7c-d4c0-7449-837c-8bb8c7808c61): hug's PiG extension, pid 60784
+- 2026-12-24T21:24 doing/active -> done (done); was doing_since: 2026-12-24T20:04
