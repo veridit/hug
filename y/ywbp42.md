@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:34"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "ywbp42"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/sheep-tzchep"
 held_by: ["sheep"]
+review_since: "2026-12-25T00:50"
+review_by: "crab"
 ---
 
 ## Goal
@@ -31,7 +33,7 @@ The approval already exists as the review answer (land.ApprovedSHA). Derive the 
 ## Acceptance
 - [x] Test: an APPROVE on the branch's tip shows the task as approved, waiting for the land, and its engineer gets no wake-up for it
 - [x] Test: a new tip after the approval, or a review answer that asks for changes, makes it active again
-- [ ] In hug tui an approved task is not in the reviewer's list of open reviews
+- [x] In hug tui an approved task is not in the reviewer's list of open reviews
 
 ## Notes
 
@@ -41,5 +43,7 @@ Related and done: p6t4r8, njk9m4, kwfnsj, xkc80k. So the approved state exists i
 sheep: CAUSE. p6t4r8/njk9m4/kwfnsj each changed one reader: p6t4r8 the text (MemberLanding), njk9m4 busy.go (take/next), kwfnsj only two displays (tui/stage.go:42 and cli/plan.go:130 turn the word 'active' into 'landing' when Task.Landing != ''). task.Stage() itself still returns 'active' for an approved doing task, and the three readers that wake an engineer test that word: piginbox/poke.go:96 (Poke: r.Stage != 'active'), piginbox/idle.go:73 (ActiveTask: row.Stage == 'active'), team/liveness.go:155 and :191 (stage active/waiting). Landing is in the ls --jsonl row (document.go:344 json 'landing') but none of them reads it. hug task show also prints 'stage: active' (seen on exj7gq/9qktw9/tzchep before I re-asked review). Red test at 256329fc4 on branch ywbp42 (from origin/main de9b47cb3): TestPokeSkipsATaskThatIsApprovedAndWaitingForTheLand fails 'an approved task waiting for the land was poked: hug: your turn ended with abc123 still doing and no wait recorded (poke 1 of 2...' and 'ActiveTask names abc123, an approved task waiting for the land'. Not yet red-tested: liveness.go, and the 'new tip after approval' case (Landing is board-only, so a commit after the APPROVE does not clear it; ywbp42 check 2 says it should). Proposed fix: one place, task.Stage returns 'landing' for state doing + Landing != '' when it would be 'active'; poke, ActiveTask, liveness, show then follow with no change; the tui and plan overrides become redundant and go. For the new tip: a pushed commit after the approval needs git, which Landing avoids (ls makes 2 git calls); proposal: the stage stays board-only and the tip case is covered by hug task note/check/commit author... I need your ruling on that one.
 check 1: TestStageIsLandingForAnApprovedTask (task) red at e64ff7f49-era stash, green; TestPokeSkipsATaskThatIsApprovedAndWaitingForTheLand (piginbox): the row says landing, Poke returns nothing, ActiveTask empty
 check 2: crab ruling jjtyw7: no git call; a new review or an answer asking for changes makes it active again, a bare new tip does not (the land refuses another tip). Tests: cases 'approved, then AMEND' and 'approved, then a new review' in TestStageIsLandingForAnApprovedTask
+check 3: an approved task has no review_by (the answer clears the review fields) and stage landing, so the reviewer's list (tui forYou: stage review + review_by) lacks it; asserted in TestStageIsLandingForAnApprovedTask (review_by empty). No tui golden changed
 ## History
 - 2026-12-24T23:34 todo -> doing/active (take)
+- 2026-12-25T00:50 doing/active -> doing/review (review: sheep ticked the last own check)
