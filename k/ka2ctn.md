@@ -43,6 +43,7 @@ check 1: both keys in one tmux send-keys on main 8230a5bea: overview, list and b
 check 2: slot (2), negate, reload, search, zbdbtm, TestTmuxGolden (palette) now wait through escape() in escape_tmux_test.go; every other Escape in the package is followed by a wait or is the last key. 54dbaab69a720e9d07e35cc0d0dc59be241fd1a6
 AMEND answered at 3eea52cc1a9194f78eee4378386c31205ff33a9a (was 54dbaab69): (1) every Escape in the package goes through escape(), so the four places sheep named, negate:127 and any later one are covered; no bare Escape is left (grep). (2) escape() waits for a settled screen before (two equal reads 50 ms apart), then for a settled one that differs, with the texts in gone off it; the 7 Escapes that leave a task's page name 'Esc back'. Whole tmux package ok, 234 s on a busy Mac, only TestTmuxServerChild skipped (a child helper).
 hug land (crab): step: replayed 3eea52cc1a9194f78eee4378386c31205ff33a9a as 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 onto origin/main 5741fa3eeb23f35791608ce5cb1556674a137ad3
+hug land (crab): step: pushed 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 to ci/ysct15-b5xz4c-hx6xj7-8svjjp-69gmye-ka2ctn-land
 ## History
 - 2026-12-25T04:41 todo -> doing/active (take with z64afg)
 - 2026-12-25T04:45 doing/active -> doing/review (review)
