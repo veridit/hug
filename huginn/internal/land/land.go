@@ -27,6 +27,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/ghrun"
 )
 
@@ -188,15 +189,15 @@ func (e Env) wait() {
 func (e Env) git(ctx context.Context, dir string, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, gitbin.Path(), append([]string{"-c", "merge.conflictStyle=merge", "-C", dir}, args...)...)
 	cmd.Env = append(os.Environ(), "GIT_EDITOR=true", "GIT_TERMINAL_PROMPT=0")
-	var out, errb strings.Builder
-	cmd.Stdout, cmd.Stderr = &out, &errb
-	cmd.WaitDelay = 2 * time.Second // a killed git's child must not hold the pipes
-	err := cmd.Run()
+	cmd.WaitDelay = 2 * time.Second // after a kill, stop waiting on git
+	// Through files, not pipes: git's exit is its answer, also while its
+	// maintenance child or a starved Mac holds the output open (d3hy1v, ad62aa).
+	out, errb, err := gitbranch.Output(cmd)
 	if err != nil {
-		msg := strings.TrimSpace(errb.String() + "\n" + out.String())
-		return strings.TrimSpace(out.String()), &gitError{Args: args, Output: msg, Err: err}
+		msg := strings.TrimSpace(string(errb) + "\n" + string(out))
+		return strings.TrimSpace(string(out)), &gitError{Args: args, Output: msg, Err: err}
 	}
-	return strings.TrimSpace(out.String()), nil
+	return strings.TrimSpace(string(out)), nil
 }
 
 type gitError struct {
@@ -206,6 +207,9 @@ type gitError struct {
 }
 
 func (g *gitError) Error() string {
+	if g.Output == "" && g.Err != nil {
+		return "git " + strings.Join(g.Args, " ") + ": " + g.Err.Error() // it ended without a word
+	}
 	return "git " + strings.Join(g.Args, " ") + ": " + oneLine(g.Output)
 }
 
