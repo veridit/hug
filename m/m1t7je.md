@@ -33,12 +33,13 @@ Same for hug msg reply and hug task note/ask if cheap.
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a body with backticks, $( ) and quotes arrives byte-identical
+- [x] Test: a body with backticks, $( ) and quotes arrives byte-identical
 - [ ] hug msg help shows the stdin form, with a fix line on a quoting error where detectable
 
 ## Notes
 
 
 At cdb5af4791ddb0c3caa2f3a71f344f03ae94cb49: new package huginn/internal/textin (Stdin, File: bytes verbatim, Problem{Problem,Fix}); cli.textArg and msg both use it. hug msg send/reply: '-' reads Env.In (run/msg.go sets os.Stdin) and --file PATH replaces the text; missing file or no stdin: usage error with fix. Test TestSendAndReplyReadTheBodyFromStdinOrAFile: body with backtick, $( ), quotes, tab, \n arrives byte-identical through send and reply by stdin and file (compile-red before: Env.In missing). Help shows the form (TestHelpShowsTheStdinForm). Not done: a fix line on a quoting error 'where detectable' (check 2 second half): shell has expanded the text before hug sees it, nothing to detect; the help names the safe form. MCP untouched. changelog.d/m1t7je.md.
+check 1: TestSendAndReplyReadTheBodyFromStdinOrAFile at cdb5af4791ddb0c3caa2f3a71f344f03ae94cb49
 ## History
 - 2026-12-25T12:35 todo -> doing/active (take)
