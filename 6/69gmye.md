@@ -33,11 +33,12 @@ muninn/run/board.go, boardTasksFor (sets BoardStep{} when ReviewDeliveredTo); mu
 ## Depends on
 
 ## Acceptance
-- [ ] Test, red first: a task in review, every check ticked, its review delivered to a session that is also an owner: that session hears nothing about done
+- [x] Test, red first: a task in review, every check ticked, its review delivered to a session that is also an owner: that session hears nothing about done
 - [ ] Test: a task from a source that gives no steps still falls back to the counts
 
 ## Notes
 
 
+check 1: TestBoardCueNoDoneAfterTheReviewWasDelivered (muninn/run/board_test.go) red first: 'Task board: every check of abc123 holds (Tags). Close it: hug task done abc123' for owner=reviewer crab after review 1 delivered; green with BoardStep{Kind: "delivered"} at muninn/run/board.go:112; mutant (back to BoardStep{}) fails it. 6e8cacb3c
 ## History
 - 2026-12-25T04:21 todo -> doing/active (take)
