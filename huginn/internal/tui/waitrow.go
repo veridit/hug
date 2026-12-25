@@ -127,7 +127,7 @@ func (m model) note(t task.Task) (head, text, stamp string) {
 		if n := f("asked_check"); n != "" && !tickedCheck(t, n) {
 			parts = append(parts, "check "+n)
 		}
-		parts = append(parts, m.attachments(t, f("asked_what")))
+		parts = append(parts, m.attachments(t, oneLine(firstLine(t.Fields["asked_what"]))))
 		// Several open (q2adr8): the row shows the oldest and says how
 		// many; the detail shows each with its own answer.
 		if n := len(task.OpenQuestions(t)); n > 1 {
@@ -512,4 +512,58 @@ func untilCell(v string) string {
 func tickedCheck(t task.Task, n string) bool {
 	i, err := strconv.Atoi(strings.TrimSpace(n))
 	return err == nil && i >= 1 && i <= len(t.Acceptance) && t.Acceptance[i-1].Checked
+}
+
+// firstLine is the first line of s that holds text: a question's one-line
+// form in a header (88zt0k), where all of it run together is unreadable.
+func firstLine(s string) string {
+	for _, l := range strings.Split(s, "\n") {
+		if strings.TrimSpace(l) != "" {
+			return l
+		}
+	}
+	return ""
+}
+
+// questionMarkdown draws a question as Markdown with its own line breaks
+// kept (88zt0k): a person who wrote two lines meant two, and Markdown
+// would run them together. A code fence is one piece, a run of list items
+// is one, every other line is drawn on its own; blank lines stay.
+func (m model) questionMarkdown(s string) string {
+	lines := strings.Split(strings.ReplaceAll(s, "\r\n", "\n"), "\n")
+	item := func(l string) bool {
+		t := strings.TrimSpace(l)
+		return strings.HasPrefix(t, "- ") || strings.HasPrefix(t, "* ")
+	}
+	var out []string
+	draw := func(piece []string) {
+		if r := strings.Trim(m.markdown(strings.Join(piece, "\n")), "\n"); r != "" {
+			out = append(out, r)
+		}
+	}
+	for i := 0; i < len(lines); i++ {
+		l := lines[i]
+		switch {
+		case strings.TrimSpace(l) == "":
+			out = append(out, "")
+		case strings.HasPrefix(strings.TrimSpace(l), "```"):
+			j := i + 1
+			for j < len(lines) && !strings.HasPrefix(strings.TrimSpace(lines[j]), "```") {
+				j++
+			}
+			j = min(j, len(lines)-1)
+			draw(lines[i : j+1])
+			i = j
+		case item(l):
+			j := i
+			for j+1 < len(lines) && item(lines[j+1]) {
+				j++
+			}
+			draw(lines[i : j+1])
+			i = j
+		default:
+			draw([]string{l})
+		}
+	}
+	return strings.Join(out, "\n")
 }

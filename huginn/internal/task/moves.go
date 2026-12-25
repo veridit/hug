@@ -368,7 +368,7 @@ func (s *Store) askable(d *Document, q Question) (what, who, check, show string,
 	id := d.Task.ID
 	what = strings.TrimSpace(q.What)
 	if what == "" {
-		return "", "", "", "", usageErr(id, "ask needs the question", "hug task ask "+id+` --to NAME "the question"`)
+		return "", "", "", "", usageErr(id, "ask needs the question", "hug task ask "+id+` --to NAME - <<'Q'`)
 	}
 	who = strings.TrimSpace(q.For)
 	if qs := severalQuestions(what); qs != nil {

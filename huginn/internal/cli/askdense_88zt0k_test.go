@@ -96,3 +96,19 @@ func TestLaidOutQuestionIsSavedAsWrittenAndAgentsAreNotRefused(t *testing.T) {
 		t.Fatalf("the dense question to an agent was not taken:\n%s", f)
 	}
 }
+
+// 88zt0k: design --for a person is held to the same rule, reads "-" from
+// stdin, and its refusal ends in the design command.
+func TestDenseDesignQuestionToAPersonIsRefused(t *testing.T) {
+	t.Parallel()
+	a, id := personBoard(t)
+	code, out := runText(a, "design", id, denseQuestion, "--for", "jhf", "--as", "rabbit")
+	want := "fix: lay it out as above and ask with: hug task design " + id + " --for jhf - <<'Q'\n"
+	if code != 2 || !strings.HasSuffix(out, want) {
+		t.Fatalf("design --for jhf, dense: exit %d, want 2 ending in %q:\n%s", code, want, out)
+	}
+	a.In = strings.NewReader("Which layout?\n\n- **(a)** one\n- **(b)** two\n")
+	if code, out := runText(a, "design", id, "-", "--for", "jhf", "--as", "rabbit"); code != 0 {
+		t.Fatalf("design --for jhf - on stdin: exit %d\n%s", code, out)
+	}
+}

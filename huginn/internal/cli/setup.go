@@ -368,7 +368,7 @@ func agentInstructionsEdit(backlog []string) string {
 // agentSection is the text projects paste into AGENTS.md.
 // AskRule is the sentence every agent-facing text says about a question to a
 // person (keqgsn): it goes on a ticket, where hug tui shows it.
-const AskRule = `A question for a person: hug task ask ID --to NAME "the question", never only in chat, where hug tui cannot show it.`
+const AskRule = `A question for a person: hug task ask ID --to NAME - <<'Q' (the question on the lines after, to a line Q: one sentence, the example in a code block, one option per line, your recommendation last), never only in chat, where hug tui cannot show it.`
 
 const agentSection = `## Tasks: hug
 Track all work with hug tasks (branch "hug/tasks", at .hug/tasks/).

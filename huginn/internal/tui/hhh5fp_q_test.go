@@ -205,8 +205,12 @@ func TestAmberOnCornerAndQuestionMark(t *testing.T) {
 		}
 		// The block question's text, punctuation and all, is the normal colour.
 		block := rows["Is the mark sign right?"]
-		if want := v.styles.normal.Render(" Is the mark sign right?"); !strings.HasSuffix(block, want) {
-			t.Fatalf("focused=%v: block text is not the normal colour: %q (want it to end in %q)", focused, block, want)
+		// Drawn as Markdown (88zt0k) the words are in the page's body
+		// colour, as the Goal's are (38;5;252 on dark), not in amber: the
+		// ? is the one amber thing in the row.
+		after := block[strings.Index(block, amber)+len(amber):]
+		if strings.Contains(after, "38;2;255;179;84") || !strings.Contains(after, "\x1b[38;5;252mIs the mark sign") {
+			t.Fatalf("focused=%v: block text is not in the body colour, or holds amber: %q", focused, after)
 		}
 		if focused {
 			if cursor := v.signIn(">", false); !strings.Contains(block, cursor) {

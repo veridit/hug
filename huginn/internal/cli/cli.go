@@ -65,13 +65,18 @@ next: hug task next
 
 var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "plan", "next", "rebalance", "types", "states", "people", "tags", "models", "defects", "lint", "sync", "deduce", "land", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "file", "reflections", "help"}
 
-type UsageError struct{ Problem, Fix string }
+type UsageError struct {
+	Problem, Fix string
+	// Under are lines printed under the problem, one each, as they are
+	// (88zt0k: an example to paste); the problem itself is one line.
+	Under []string
+}
 type OperationError struct{ Problem, Fix string }
 
 func (e *OperationError) Error() string { return e.Problem }
 
 func (e *UsageError) Error() string   { return e.Problem }
-func usage(problem, fix string) error { return &UsageError{problem, fix} }
+func usage(problem, fix string) error { return &UsageError{Problem: problem, Fix: fix} }
 
 // MinEvidence is the fewest characters hug task check ID N "evidence"
 // takes (y8we58): 'x' or 'ok' says nothing about what shows a check holds.
@@ -1728,7 +1733,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			break
 		}
 		if len(f.args) == 1 {
-			return nil, usage("ask needs the question", "hug task ask "+f.args[0]+` --to NAME "the question"`)
+			return nil, usage("ask needs the question", "hug task ask "+f.args[0]+` --to NAME - <<'Q'`)
 		}
 		if e = f.count(2); e != nil {
 			return nil, e
@@ -1749,6 +1754,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, err
 		}
 		q.What = text
+		if e = s.denseQuestion("ask", f.args[0], "--to", q.For, text); e != nil {
+			return nil, e
+		}
 		if e = s.readyToHand("ask", f.args[0], q.For, false); e != nil {
 			return nil, e
 		}
@@ -1824,6 +1832,14 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 				return nil, e
 			}
 			if who := strings.TrimSpace(f.get("for")); who != "" {
+				text, err := a.textArg(f.args[1])
+				if err != nil {
+					return nil, err
+				}
+				f.args[1] = text
+				if e = s.denseQuestion("design", f.args[0], "--for", who, text); e != nil {
+					return nil, e
+				}
 				if e = s.readyToHand("design", f.args[0], who, true); e != nil {
 					return nil, e
 				}
@@ -2405,6 +2421,10 @@ func ErrorUpgraded(err error) string {
 // ErrorWaiting are the lines an error lists under its problem, one each:
 // next --mine with nothing to work on, my waits (4tycwd); nil otherwise.
 func ErrorWaiting(err error) []string {
+	var u *UsageError
+	if errors.As(err, &u) && len(u.Under) > 0 {
+		return u.Under
+	}
 	var t *task.Error
 	if errors.As(err, &t) && len(t.Waiting)+len(t.Went) > 0 {
 		// And where requests on my tasks went (anrxa8).

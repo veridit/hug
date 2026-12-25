@@ -541,21 +541,25 @@ func (m model) questionBlock(t task.Task) []string {
 		prefix := pointer + " ? "
 		indent := strings.Repeat(" ", lipgloss.Width(prefix))
 		w := m.marked(t)(stopQuestion, k)
-		text := markPlain(questionText(q), w, false)
+		// Drawn as Markdown (88zt0k): bold, code and lists show as such. The
+		// text is rendered after the room the prefix takes is left, and the
+		// ids marked in the rendered text, as the Goal's are.
+		room := m
+		room.width = max(10, m.width-len(indent)+2) // glamour wraps two short of it
+		rendered := strings.Trim(m.markStyled(room.questionMarkdown(questionText(q)), w, false), "\n")
 		var lines []string
-		for i, para := range strings.Split(text, "\n") {
-			for j, l := range strings.Split(wrap(para, max(10, m.width-len(indent))), "\n") {
-				if i == 0 && j == 0 {
-					lines = append(lines, prefix+l)
-				} else {
-					lines = append(lines, indent+l)
-				}
+		for i, l := range strings.Split(rendered, "\n") {
+			l = strings.TrimRight(l, " ")
+			if i == 0 {
+				lines = append(lines, prefix+l)
+			} else {
+				lines = append(lines, indent+l)
 			}
 		}
 		label := strings.Join(lines, "\n")
 		// Calm (kg07bt): the text in the normal colour, the ? alone amber,
 		// the > alone drawn as the cursor (hhh5fp check 8).
-		label = m.styleAsking(label, w, m.styles.normal, focused)
+		label = m.styleAsking(label, "", m.styles.normal, focused)
 		out = append(append(append(out, label), m.fileLink(q, indent)...), m.askedBy(q, indent)...)
 	}
 	return out
@@ -1282,11 +1286,13 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 		if mark != "" {
 			// The question once, under its check: what it asks, then who.
 			asked := markAt(stopAsked, i)
-			if what := markPlain(strings.TrimSpace(q.what), asked, false); what != "" && !repeatsCheck(q, a) {
-				for _, para := range strings.Split(what, "\n") {
-					for _, l := range strings.Split(wrap(para, max(10, m.width-len(indent))), "\n") {
-						checks = append(checks, m.styleMarked(indent+l, asked, m.styles.normal))
-					}
+			if what := strings.TrimSpace(q.what); what != "" && !repeatsCheck(q, a) {
+				// As Markdown (88zt0k), like a question with no check.
+				room := m
+				room.width = max(10, m.width-len(indent)+2)
+				rendered := strings.Trim(m.markStyled(room.questionMarkdown(what), asked, false), "\n")
+				for _, l := range strings.Split(rendered, "\n") {
+					checks = append(checks, indent+strings.TrimRight(l, " "))
 				}
 			}
 			checks = append(append(checks, m.fileLink(q, indent)...), m.askedBy(q, indent)...)
