@@ -17,6 +17,7 @@ import (
 // ticked, the first open check, and what it waits on.
 type Row struct {
 	Name, Task  string
+	Title       string    // the task's title, one clean line
 	Done, Total int
 	Check       string    // the first open check, "" when none is open
 	Wait        string    // "asked jhf: the question", "waiting on a CI run", "" when it works
@@ -37,6 +38,7 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 	for _, line := range strings.Split(string(out), "\n") {
 		var r struct {
 			ID         string   `json:"id"`
+			Title      string   `json:"title"`
 			Assignee   []string `json:"assignee"`
 			Acceptance []struct {
 				State string `json:"state"`
@@ -62,7 +64,7 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 		if json.Unmarshal([]byte(line), &r) != nil || r.ID == "" {
 			continue
 		}
-		row, landing := Row{Task: r.ID}, false
+		row, landing := Row{Task: r.ID, Title: Clean(r.Title)}, false
 		for _, a := range r.Acceptance {
 			if a.State == "struck" {
 				continue

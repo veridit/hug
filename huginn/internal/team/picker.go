@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	tea "github.com/charmbracelet/bubbletea"
@@ -55,6 +56,7 @@ type pickEntry struct {
 	Label string
 	Brief string
 	Note  string // a second line: the task it would take
+	Model string // the model line shown while the cursor is on it
 	Off   bool   // cannot be chosen: Brief says why
 }
 
@@ -67,22 +69,44 @@ type picker struct {
 }
 
 // foremanRunning is who runs the foreman now: the board's coordinator in any
-// harness, or a live foreman member of this board; "" when none. The picker
-// and hug team run foreman read it alike.
-func (c Config) foremanRunning() (who, detail string) {
+// harness, or a live foreman member of this board; "" when none. sessions say
+// where. The picker and hug team run foreman read it alike.
+func (c Config) foremanRunning() (who string, sessions []string) {
 	if co, live := c.coordinatorLive(); len(live) > 0 {
-		return co, strings.Join(live, "; ")
+		return co, live
 	}
 	for _, l := range c.liveMembers() {
 		if l.Role == Foreman && c.here(l.Board) {
-			return l.Name, "hug team run"
+			return l.Name, []string{"hug team run foreman, name " + l.Name + " (pig)"}
 		}
 	}
-	return "", ""
+	return "", nil
 }
 
-// foremanBusy is the foreman line's text: one wording for the picker.
-func foremanBusy(who string) string { return who + " is running: end that session first" }
+// harnessOf is the harness a session line ends with, "(jcode)", "" when it
+// names none.
+func harnessOf(session string) string {
+	if !strings.HasSuffix(session, ")") {
+		return ""
+	}
+	i := strings.LastIndex(session, "(")
+	if i < 0 {
+		return ""
+	}
+	return session[i+1 : len(session)-1]
+}
+
+// foremanBusy says who runs the foreman, where, and what to do: the one
+// wording of the picker's foreman line and of hug team run foreman's refusal.
+func foremanBusy(who string, sessions []string) string {
+	s := who + " is running"
+	if len(sessions) > 0 {
+		if h := harnessOf(sessions[0]); h != "" {
+			s += " in " + h
+		}
+	}
+	return s + ": end that session first"
+}
 
 // runningLines is one line per member running on this board, then the
 // coordinator when it runs in another harness.
@@ -97,13 +121,17 @@ func (c Config) runningLines() []string {
 		out = append(out, piginbox.Icon(l.Name)+" "+l.Name+"  "+l.Role+"  "+c.doingOf(l.Name))
 	}
 	if co, live := c.coordinatorLive(); len(live) > 0 && !listed[co] {
-		out = append(out, piginbox.Icon(co)+" "+co+"  "+Foreman+"  "+strings.Join(live, "; "))
+		in := "running"
+		if h := harnessOf(live[0]); h != "" {
+			in = "in " + h
+		}
+		out = append(out, piginbox.Icon(co)+" "+co+"  "+Foreman+"  "+in)
 	}
 	return out
 }
 
-// doingOf says what member name is on: its task with title and what the task
-// waits on, from the same rows the liveness watcher reads.
+// doingOf says what member name is on, read as the team heading reads it
+// (piginbox.BoardRows): the task it works on, its title and its wait.
 func (c Config) doingOf(name string) string {
 	if DoingRows == nil {
 		return ""
@@ -112,31 +140,18 @@ func (c Config) doingOf(name string) string {
 	if err != nil {
 		return ""
 	}
-	for _, line := range strings.Split(string(b), "\n") {
-		var r liveRow
-		if json.Unmarshal([]byte(line), &r) != nil || r.ID == "" {
-			continue
-		}
-		s := r.ID
-		if r.Title != "" {
-			s += " " + r.Title
-		}
-		if r.Stage == "waiting" {
-			switch {
-			case r.Waiting.Until != "":
-				s += " · waits until " + r.Waiting.Until
-			default:
-				for _, w := range r.Waits {
-					if !w.Met {
-						s += " · waits on " + w.Text
-						break
-					}
-				}
-			}
-		}
-		return s
+	row, ok := piginbox.BoardRows(b, time.Local)[name]
+	if !ok {
+		return "no task"
 	}
-	return "no task"
+	s := row.Task
+	if row.Title != "" {
+		s += " " + row.Title
+	}
+	if row.Wait != "" {
+		s += " · " + row.Wait
+	}
+	return s
 }
 
 // briefOf is the role line's text: the built-in brief, or a project role's
@@ -180,7 +195,7 @@ func (c Config) wouldTake() string {
 	id, title, err := Queued(c.Name, c.Cwd)
 	switch {
 	case err != nil:
-		return ""
+		return "hug could not look for a task for " + c.Name + ": " + err.Error()
 	case id == "":
 		return "nothing is queued for " + c.Name
 	}
@@ -190,13 +205,13 @@ func (c Config) wouldTake() string {
 // pickerModel is what hug team run with no role shows.
 func (c Config) pickerModel(width int) picker {
 	m := picker{running: c.runningLines(), width: width}
-	who, _ := c.foremanRunning()
+	who, sessions := c.foremanRunning()
 	ms, _ := c.members()
 	for _, r := range c.roleNames() {
-		e := pickEntry{Arg: r, Label: r, Brief: c.briefOf(r)}
+		e := pickEntry{Arg: r, Label: r, Brief: c.briefOf(r), Model: c.modelLine(r)}
 		switch {
 		case r == Foreman && who != "":
-			e.Brief, e.Off = foremanBusy(who), true
+			e.Brief, e.Off = foremanBusy(who, sessions), true
 		case r == "engineer" || r == "mechanic":
 			e.Note = c.wouldTake()
 		}
@@ -210,9 +225,9 @@ func (c Config) pickerModel(width int) picker {
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		e := pickEntry{Arg: n, Label: n, Brief: "member, " + ms[n].Role}
+		e := pickEntry{Arg: n, Label: n, Brief: "member, " + ms[n].Role, Model: c.modelLine(n)}
 		if ms[n].Role == Foreman && who != "" {
-			e.Brief, e.Off = foremanBusy(who), true
+			e.Brief, e.Off = foremanBusy(who, sessions), true
 		}
 		m.entries = append(m.entries, e)
 	}
@@ -339,6 +354,59 @@ func (m picker) View() string {
 		}
 	}
 	line("")
+	if m.cur < len(m.entries) && m.entries[m.cur].Model != "" {
+		line(m.entries[m.cur].Model)
+	}
 	line("j/k or arrows move, Enter starts, Esc starts nothing")
 	return b.String()
+}
+
+// pigDefault is the model pig starts on when none is given, as provider/model
+// from pig's settings.json; "" when it cannot be read.
+func (c Config) pigDefault() string {
+	agent := envValue(c.Env, "PIG_CODING_AGENT_DIR")
+	if agent == "" {
+		home := envValue(c.Env, "HOME")
+		if home == "" {
+			var err error
+			if home, err = os.UserHomeDir(); err != nil {
+				return ""
+			}
+		}
+		agent = filepath.Join(home, ".pig", "agent")
+	}
+	b, err := os.ReadFile(filepath.Join(agent, "settings.json"))
+	if err != nil {
+		return ""
+	}
+	var st struct {
+		Provider string `json:"defaultProvider"`
+		Model    string `json:"defaultModel"`
+	}
+	if json.Unmarshal(b, &st) != nil || st.Model == "" {
+		return ""
+	}
+	if st.Provider != "" && !strings.Contains(st.Model, "/") {
+		return st.Provider + "/" + st.Model
+	}
+	return st.Model
+}
+
+// modelLine says which model starting arg would use: --model, else the role's
+// or member's own, else pig's default.
+func (c Config) modelLine(arg string) string {
+	given := c.Model
+	rc, _, err := c.resolve(arg)
+	switch {
+	case err != nil:
+		return ""
+	case given != "":
+		return "model: " + given + " (--model)"
+	case rc.Model != "":
+		return "model: " + rc.Model + " (the role's own; --model NAME changes it)"
+	}
+	if d := c.pigDefault(); d != "" {
+		return "model: " + d + " (pig's default; --model NAME changes it)"
+	}
+	return "model: pig's default"
 }

@@ -64,13 +64,11 @@ func (c Config) foremanName() (name, trial string, err error) {
 	if !strings.EqualFold(name, co) {
 		return name, name + " is not the coordinator (" + co + " is): reviews and requests still go to " + co + "; hug task coordinator " + name + " moves the role", nil
 	}
-	if LiveSessions == nil {
+	who, live := c.foremanRunning()
+	if who == "" {
 		return name, "", nil
 	}
-	live, lerr := LiveSessions(co, c.Cwd)
-	if lerr != nil || len(live) == 0 {
-		return name, "", nil
-	}
+
 	free := "NAME"
 	held, last := c.heldNames(nil)
 	rnd := c.Rand
@@ -80,7 +78,7 @@ func (c Config) foremanName() (name, trial string, err error) {
 	if n, perr := names.Pick(held, last, c.now().Add(-NameWindow).UTC().Truncate(24*time.Hour), rnd); perr == nil {
 		free = n
 	}
-	return "", "", refuse("the board's coordinator "+co+" is live already, and this foreman would run as "+co+": "+strings.Join(live, "; "),
+	return "", "", refuse(foremanBusy(who, live)+" ("+strings.Join(live, "; ")+"), and this foreman would run as "+co,
 		"end that session, or start this foreman under another name (a trial): hug team run foreman --name "+free+"   (reviews and requests still go to "+co+" until hug task coordinator "+free+")")
 }
 

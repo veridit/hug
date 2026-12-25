@@ -178,8 +178,12 @@ func init() {
 	// what the member's own first command, hug task next --mine, gives.
 	team.Queued = func(name, dir string) (string, string, error) {
 		var out bytes.Buffer
-		if code := teamApp(name, dir, &out).Run(context.Background(), []string{"next", "--mine", "--as", name, "--json"}); code != 0 {
-			return "", "", nil // nothing-matches: nothing is queued
+		switch code := teamApp(name, dir, &out).Run(context.Background(), []string{"next", "--mine", "--as", name, "--json"}); code {
+		case 0:
+		case 4: // nothing-matches: nothing is queued
+			return "", "", nil
+		default:
+			return "", "", fmt.Errorf("hug task next --mine: exit %d: %s", code, strings.TrimSpace(out.String()))
 		}
 		var r struct {
 			Task struct {

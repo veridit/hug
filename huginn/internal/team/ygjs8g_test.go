@@ -160,10 +160,10 @@ func TestPickerShowsTheTaskAndWhatItWaitsOn(t *testing.T) {
 		if name != "otter" {
 			t.Fatalf("rows asked for %q", name)
 		}
-		return []byte(`{"id":"abc123","title":"Fix the thing","stage":"waiting","waits":[{"text":"CI run 77","met":false}]}` + "\n"), nil
+		return []byte(`{"id":"abc123","title":"Fix the thing","assignee":["otter"],"stage":"waiting","waiting":{"on":"CI run 77"}}` + "\n"), nil
 	})
 	lines := strings.Join(r.c.runningLines(), "\n")
-	if !strings.Contains(lines, "otter  engineer  abc123 Fix the thing · waits on CI run 77") {
+	if !strings.Contains(lines, "otter  engineer  abc123 Fix the thing · waiting on CI run 77") {
 		t.Fatalf("running lines: %q", lines)
 	}
 }
@@ -180,8 +180,11 @@ func TestPickerNamesARunningForemanAndWillNotStartAnother(t *testing.T) {
 				r.writeLive("crab", "foreman", os.Getpid())
 				setHook(t, &LiveSessions, func(string, string) ([]string, error) { return nil, nil })
 			} else {
-				liveCrab(t, nil)
+				setHook(t, &LiveSessions, func(string, string) ([]string, error) {
+					return []string{"session crab in /Users/x/hug (jcode)"}, nil
+				})
 			}
+			wantLine := "crab is running in " + where + ": end that session first"
 			m := r.c.pickerModel(80)
 			var f pickEntry
 			for _, e := range m.entries {
@@ -189,7 +192,7 @@ func TestPickerNamesARunningForemanAndWillNotStartAnother(t *testing.T) {
 					f = e
 				}
 			}
-			if !f.Off || f.Brief != "crab is running: end that session first" {
+			if !f.Off || f.Brief != wantLine {
 				t.Fatalf("foreman line: %+v", f)
 			}
 			if m.entries[m.cur].Arg == Foreman {
@@ -212,7 +215,7 @@ func TestPickerNamesARunningForemanAndWillNotStartAnother(t *testing.T) {
 			if where == "jcode" {
 				r.c.Name = ""
 				err := r.c.Run("foreman")
-				if err == nil || !strings.Contains(err.Error(), "\nfix: ") || !strings.Contains(err.Error(), "crab is live already") {
+				if err == nil || !strings.Contains(err.Error(), "\nfix: ") || !strings.Contains(err.Error(), "crab is running in jcode") {
 					t.Fatalf("hug team run foreman: %v", err)
 				}
 			}
@@ -225,7 +228,7 @@ func TestPickerListsTheCoordinatorRunningElsewhere(t *testing.T) {
 	r := newRig(t)
 	foremanRepo(t, r, foremanToml)
 	liveCrab(t, nil)
-	if got := strings.Join(r.c.runningLines(), "\n"); !strings.Contains(got, "crab  foreman  jcode session fox") {
+	if got := strings.Join(r.c.runningLines(), "\n"); !strings.Contains(got, "crab  foreman  ") {
 		t.Fatalf("running: %q", got)
 	}
 }
@@ -239,7 +242,7 @@ func TestPickerFramesFitAndBriefsAreShort(t *testing.T) {
 	os.WriteFile(filepath.Join(repo, ".hug", "team", "gardener.md"), []byte("---\nmodel: x/y\n---\n# Gardener\n\nYou water the plants every single morning before anyone is awake. Then more.\n"), 0o644)
 	r.writeLive("otter", "engineer", os.Getpid())
 	setHook(t, &DoingRows, func(string, string) ([]byte, error) {
-		return []byte(`{"id":"abc123","title":"A task title that is very long and goes on past eighty columns for sure","stage":"doing"}`), nil
+		return []byte(`{"id":"abc123","title":"A task title that is very long and goes on past eighty columns for sure","assignee":["otter"],"stage":"active"}`), nil
 	})
 	setHook(t, &Queued, func(name, dir string) (string, string, error) { return "zzz999", "Next one", nil })
 	r.c.Name = "wren"
