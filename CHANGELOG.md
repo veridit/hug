@@ -4,6 +4,18 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.42 - 2026-12-25
+
+- `hug land` no longer loses a green land when the download of the shard artifacts times out: each retry starts with an empty folder, and the download has a limit of 5 minutes instead of 20 seconds.
+- `hug team fork` builds the role base again by itself, and says so in one line, when its record matches but pig's session file for it is gone (deleted, or never kept); when hug cannot tell where pig keeps sessions it forks as before.
+- Team members in the engineer and mechanic roles are told to take a task with `--estimate USD`, and to look at what done tasks cost (`hug task ls --state done --cost`) to guess it; the base session is rebuilt once, as its text changed.
+- Striking a check out now withdraws the open question that asks about it, so the task is no longer shown as asked (other questions stay open; the history keeps the question and why it went).
+- A team session that passes its compaction threshold is compacted once: a context size read from a call sent before the compaction ended no longer counts as the size after it, so there is no second compaction of a summary and no false "after" row.
+- A name given with `hug msg name` survives a clean `/reload` of a PiG session.
+- A team session is told in one line, with no model call, that its context was compacted and is small now, so it does not stop as full.
+- A member started by hug team no longer inherits the starter's HUG_USER or HUG_TEAM_* variables: its environment holds its own name only.
+- hug task take --from NAME --reason WHY now also takes over a todo task held by a member that has ended, so the fix line of a refused take works.
+
 ## v2612.0.41 - 2026-12-25
 
 - Memories are stored one file per memory, in id subfolders (memories/ab/ID.md), instead of one memories.json: a write touches one small file, two memories never wait for each other, and nothing rewrites 30 MB for one remember. Nothing starts the move by itself: `hug mem store --migrate` copies, verifies, builds the index of the files and only then switches; memories.json is kept as a dated backup, `hug mem store --check` lists differences, `hug mem store --adopt` takes files that lost their marker, and `hug mem store --export-json` writes memories.json back for an older hug. An older hug still running after the switch is folded in (its writes and forgets reach the files).

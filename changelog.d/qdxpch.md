@@ -1,1 +1,0 @@
-- A member started by hug team no longer inherits the starter's HUG_USER or HUG_TEAM_* variables: its environment holds its own name only.

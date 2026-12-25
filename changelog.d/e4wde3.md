@@ -1,4 +1,0 @@
-- Striking a check out now withdraws the open question that asks about it, so the task is no longer shown as asked (other questions stay open; the history keeps the question and why it went).
-- A team session that passes its compaction threshold is compacted once: a context size read from a call sent before the compaction ended no longer counts as the size after it, so there is no second compaction of a summary and no false "after" row.
-- A name given with `hug msg name` survives a clean `/reload` of a PiG session.
-- A team session is told in one line, with no model call, that its context was compacted and is small now, so it does not stop as full.
