@@ -50,6 +50,7 @@ hug land (crab): step: CI run 51753692671 on a073ac73765a6280981c1dcf0410b814753
 hug land (crab): step: local green a073ac73765a6280981c1dcf0410b81475378507 extras
 hug land (crab): not landed: batch ysct15, b5xz4c: the macOS tests failed on this Mac (jhf-macbook-pro.local): scripts/ci-local-macos: exit status 1: --- FAIL: TestTmuxActionKeepsTheSlot (28.79s); main unchanged; [land] regenerate was tried once and changed nothing
 fix: fix the failure on the branch of ysct15 b5xz4c, push it, then hug land ysct15 b5xz4c   (the macOS log: /Users/jhf/Library/Caches/hug/6b126eabb904a6c9/hug-land/macos-a073ac73765a.log)
+hug land (crab): step: replayed bae416bcf0a380836f1c60ee810c0836bc8c5660 as 6d67af2ada8b276f61af7730beeb29ddda7f9cd4 onto origin/main 3e3cc7c096790d9c888c42339902db945df22d5b
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:57 doing/active -> doing/review (review: sheep ticked the last own check)
