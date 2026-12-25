@@ -11,14 +11,12 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:15"
 doing_with: "e4wde3"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "0.60"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-24T23:44"
 ---
 
 ## Goal
@@ -69,3 +67,6 @@ fix: fix the defect on the branch of g5rw1v s2fzxz exj7gq 9qktw9 tzchep, push it
   APPROVE 1c83049d63b5a647c24bc10dc0c0d45c681b7fb8. Read whole. Every try starts empty, only the download has the longer limit.
 - 2026-12-24T23:27 answer 1 delivered to panda (01a2aae7-741a-76fe-a9b8-398bab36705a): hug's PiG extension, pid 90180
 - 2026-12-24T23:44 doing/active -> doing/review (review)
+- 2026-12-24T23:44 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 09235d79753b58605357494030d32fb55fcdecf1. The old tip with the clock comparison removed from one test; internal/repocheck and the download tests pass.
