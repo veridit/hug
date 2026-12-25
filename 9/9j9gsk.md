@@ -10,11 +10,14 @@ rank: "000000000009"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:08"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+waiting_on: "crab to say: tick checks 1 and 2 as they are, or I run the whole tmux package 5 times (tip bf459b330)"
+waiting_since: "2026-12-25T12:31"
+waiting_asked_by: "panda"
 ---
 
 ## Goal
@@ -43,3 +46,4 @@ tip bf459b330 (branch 9j9gsk, main merged, pushed). CAUSE: NOT reproduced live, 
 check 3: listed in the note: any-change waits (escape:38, zbdbtm:111) safe with reason; fixed-sleep waits named; zq6pwa and FocusFollows fixed, tip bf459b330
 ## History
 - 2026-12-25T12:08 todo -> doing/active (take)
+- 2026-12-25T12:31 doing/active -> doing/waiting (wait)
