@@ -142,3 +142,17 @@ func TestAgentNameTakesTheNewestRecord(t *testing.T) {
 		t.Errorf("AgentName = %q, want finch (the newest)", got)
 	}
 }
+
+// A new session in a board has no name yet (hug names it at the first
+// message): its widget is the one line without a name, so the empty session
+// says hug is on.
+func TestUnnamedSessionInABoardDrawsTheLineWithoutAName(t *testing.T) {
+	n := 4000
+	got := SelfLines(SelfInfo{Project: "hug", Model: "deepseek/deepseek-flash", Tokens: &n, Window: 1_000_000}, 80)
+	if want := []string{"hug · deepseek-flash · hug · ctx 4k/1.0M"}; len(got) != 1 || got[0] != want[0] {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if got := SelfLines(SelfInfo{Model: "m"}, 80); got != nil {
+		t.Errorf("no name and no board: want no lines, got %q", got)
+	}
+}
