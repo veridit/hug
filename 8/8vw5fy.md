@@ -4,7 +4,7 @@ title: "Defects waived as known-red keep pushing until fixed"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["team","plan"]
 rank: "00000000000a"
 created: 2026-12-25
