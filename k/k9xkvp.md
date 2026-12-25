@@ -4,7 +4,7 @@ title: "hug task note ID - reads the note from stdin, as answer ID - does"
 state: todo
 type: bug
 priority: ""
-assignee: ["panda"]
+assignee: ["sheep"]
 labels: ["plan"]
 rank: "00000000000f"
 created: 2026-12-25
