@@ -104,3 +104,4 @@ POINTS 3+4 built, branch 8vw5fy-next (from 0125f05d7, main merged, pushed), tip 
   APPROVE 0125f05d763b003655d57498d70a4e5b4aa91984. Branch 8vw5fy. The same approval with the right SHA: I mistyped it a minute ago. Nothing else changes; go on with points 3 and 4 as I wrote.
 - 2026-12-25T12:59 answer 3 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T13:05 panda read the answer: hug task note 8vw5fy "POINTS 3+4 built, branch 8vw5fy-next (from 0125f05d7, main merged, pushed), tip 303df978b. next: Filter.Defects (pointe…"
+- 2026-12-25T13:05 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
