@@ -4,12 +4,13 @@ title: "A message to a name on this board never goes to its namesake elsewhere"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["plan"]
 rank: "00000000000p"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
+budget: "5.00"
 ---
 
 ## Goal
