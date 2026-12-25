@@ -4,11 +4,12 @@ title: "Plain pig asks which role, then joins the hug team"
 state: todo
 type: feature
 priority: ""
-assignee: []
-labels: []
+assignee: ["sheep"]
+labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
+budget: "8.00"
 ---
 
 ## Goal
