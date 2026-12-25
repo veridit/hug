@@ -34,7 +34,7 @@ The picker only chooses: the start is the same code as hug team run ROLE. Runnin
 - [x] Tmux frame at 80 and 120 columns: running members with task and wait, then the roles; j/k or arrows and Enter start the role, Esc starts nothing
 - [x] Test: choosing a role starts the same member as hug team run ROLE, and flags such as --model still count
 - [x] Test: a member whose process has ended is not shown as running
-- [ ] Test: with a foreman running, in pig or in jcode, the picker names it and will not start another; hug team run foreman refuses the same way, with a fix: line
+- [x] Test: with a foreman running, in pig or in jcode, the picker names it and will not start another; hug team run foreman refuses the same way, with a fix: line
 - [ ] Test: without a terminal hug team run refuses as today, with its fix: line
 - [ ] Jørgen: the picker shows me who runs and gets me into the role I pick
 
@@ -52,6 +52,7 @@ handover: ygjs8g on branch ygjs8g (worktree /Users/jhf/Projects/hug/.hug/wt/shee
 check 1: tmux -L sheep-ygjs8g in /Users/jhf/Projects/hug with /tmp/sheep-hug (built from c39048833): hug team run at 80 and 120 columns shows 'Running now' (panda, sheep, crab in jcode, each with task+title), then 'Start a new pig as' with a brief per role; foreman line 'crab is running: end that session first'; cursor starts on architect; 'j j' lands on mechanic (skips foreman); Esc prints 'hug team run: nothing started'. 80 col lines are cut with … and keep their indent (test: TestPickerFramesFitAndBriefsAreShort). Not pressed Enter live (would start a real pig).
 check 2: TestPickerChoiceStartsTheSameMemberAsTeamRunRole: Main run --model anthropic/m-picker --name wren through the picker (choice mechanic) writes the same pig log as Main run mechanic with the same flags; mutant role = engineer in main.go fails it. Would-take line: TestPickerSaysWhichTaskAnEngineerWouldTake (hook Queued = hug task next --mine as the name, run/team.go).
 check 3: TestPickerDoesNotShowAMemberWhoseProcessEnded (live file with pid 4242424 not shown); mutant removing the board filter fails TestPickerLeavesOutMembersOfAnotherBoard. ./huginn/internal/team ok 44.4s at dd880a910.
+check 4: TestPickerNamesARunningForemanAndWillNotStartAnother/pig and /jcode: foreman entry Off with 'crab is running: end that session first', cursor not on it, Enter on it chooses nothing, no key step lands on it; jcode case also r.c.Run(foreman) refuses with 'crab is live already' and a fix: line. Mutants: Off dropped, step skipping Off dropped, Enter guard dropped: each fails it. Not done: a live foreman MEMBER under another name is not refused by hug team run foreman (as before); only the picker disables it.
 ## History
 - 2026-12-25T19:24 todo -> doing/active (take)
 - 2026-12-25T19:26 handover by sheep
