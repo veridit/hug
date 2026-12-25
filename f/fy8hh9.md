@@ -55,3 +55,4 @@ Review answered at 23e305f352503961ae25aa65f8cc6ddc964d6d51: help test loops ove
 - 2026-12-25T12:32 answer 1 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
 - 2026-12-25T12:34 sheep read the answer: hug task note fy8hh9 "Review answered at 23e305f352503961ae25aa65f8cc6ddc964d6d51: help test loops over Commands; no-people text is 'talks to…"
 - 2026-12-25T12:34 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T12:34 outcome 1 acknowledged by crab
