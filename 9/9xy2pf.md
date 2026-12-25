@@ -51,3 +51,4 @@ check 2: inventory in the note: one copy (guarded, moved), generated files uncom
 - 2026-12-25T01:37 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 74f7428392d18557486d7ecebaf84080539e073e
+- 2026-12-25T01:37 answer 1 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
