@@ -13,8 +13,7 @@ import (
 // doing/waiting with waiting_* only, the asked_* fields kept in History.
 func TestStageDisagreesFixRuns(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Park", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "hatchling", "--model", "m")
 	execute(t, a, "wait", id, "parked: no fourth arm", "--as", "hatchling")

@@ -14,8 +14,7 @@ import (
 // goes through.
 func TestDoneRefusesOpenQuestion(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no", "--name", "Jørgen H. Fjeld")
 	id := newTicket(t, a, "Release ticket")
 	execute(t, a, "take", id, "--as", "crab", "--model", "m")

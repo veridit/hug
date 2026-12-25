@@ -12,8 +12,7 @@ import (
 // the dependency as they were, and exits 0. Nobody takes it to ask.
 func TestAskOnBlockedTodoTask(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	blocker := execute(t, a, "new", "Marks", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	id := execute(t, a, "new", "One request for the marked", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "mock reviewed", "--accept", "b", "--dep", blocker)["task"].(Reply)["id"].(string)
 	execute(t, a, "take", blocker, "--as", "macaque", "--model", "m")
@@ -58,8 +57,7 @@ func TestAskOnBlockedTodoTask(t *testing.T) {
 // --mine shows it to them first), and the mirror moves to the next open.
 func TestAnswerOnTodoTaskGoesToAsker(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Todo", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b")["task"].(Reply)["id"].(string)
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "1", "Diamond or star?", "--as", "piglet")
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "2", "Fold headings too?", "--as", "piglet")
@@ -97,8 +95,7 @@ func TestAnswerOnTodoTaskGoesToAsker(t *testing.T) {
 // sees what he waits on).
 func TestTakeCarriesOpenQuestion(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	blocker := execute(t, a, "new", "Marks", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	id := execute(t, a, "new", "One request for the marked", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "mock reviewed", "--dep", blocker)["task"].(Reply)["id"].(string)
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "1", "A or B?", "--as", "piglet")

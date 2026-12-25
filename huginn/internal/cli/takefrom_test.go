@@ -9,8 +9,7 @@ import (
 // write; the header is the taker's, a note names both owners and models.
 func handoverFixture(t *testing.T) (*App, string) {
 	t.Helper()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	a.Env["HUG_USER"], a.Env["HUG_MODEL"] = "", ""
 	id := execute(t, a, "new", "Hand me over", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "wyvern", "--model", "deepseek-v4-pro", "--branch", "wyvern-b", "--worktree", "/w/wyvern")
@@ -132,8 +131,7 @@ func TestTakeFromClearsFormerPlace(t *testing.T) {
 // command that works, never one that sends the reader back.
 func todoHeldFixture(t *testing.T) (*App, string) {
 	t.Helper()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	a.Env["HUG_USER"], a.Env["HUG_MODEL"] = "", ""
 	id := execute(t, a, "new", "Held todo", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	if code, out := runText(a, "set", id, "--assignee", "hugr"); code != 0 {
@@ -180,8 +178,7 @@ func TestTodoTakeFromNamesTheHolderWhenWrong(t *testing.T) {
 // sdcftn review: --from on a todo task nobody holds is refused, never a panic.
 func TestTodoTakeFromWithNoHolderIsRefused(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	a.Env["HUG_USER"], a.Env["HUG_MODEL"] = "", ""
 	id := execute(t, a, "new", "Nobody", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	code, out := runText(a, "take", id, "--from", "hugr", "--reason", "x", "--as", "calf", "--model", "claude-opus-5-5")

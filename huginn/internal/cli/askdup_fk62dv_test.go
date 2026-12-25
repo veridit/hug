@@ -7,8 +7,7 @@ import (
 
 func dupTask(t *testing.T) (*App, string) {
 	t.Helper()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "coordinator", "crab")
 	id := execute(t, a, "new", "Rows", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "one", "--accept", "two")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")

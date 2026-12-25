@@ -12,8 +12,7 @@ import (
 // line runs as printed.
 func TestLintEmptyTagFixRuns(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Empty", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--label", "perf")["task"].(Reply)["id"].(string)
 	execute(t, a, "tags", "add", "perf")
 	m, _ := globID(filepath.Join(a.Cwd, TaskDir), id)
@@ -63,8 +62,7 @@ func TestLintEmptyTagFixRuns(t *testing.T) {
 // h7c6jz check 2: no write path writes an empty or blank tag.
 func TestEmptyTagRefusedOnEveryWritePath(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Blank", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	for _, v := range []string{"", " "} {
 		for _, args := range [][]string{

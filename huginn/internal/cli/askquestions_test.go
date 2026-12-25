@@ -11,8 +11,7 @@ import (
 // stays asked until both are answered. asked_* mirror the oldest open one.
 func TestTwoAsksKeepBothQuestions(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Two", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b", "--accept", "c")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "1", "Is the mark sign right?", "--as", "nautilus")
@@ -61,8 +60,7 @@ func TestTwoAsksKeepBothQuestions(t *testing.T) {
 // that question, and only that one.
 func TestAnswerNAnswersQuestionN(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Two", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--accept", "b", "--accept", "c")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "1", "Is the mark sign right?", "--as", "nautilus")

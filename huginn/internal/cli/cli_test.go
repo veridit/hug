@@ -5,10 +5,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/veridit/hug/huginn/internal/cache"
@@ -24,19 +27,149 @@ func git(t *testing.T, dir string, args ...string) string {
 	}
 	return strings.TrimSpace(string(b))
 }
+
+// The fresh repository every app() starts from (hptg9a): git init, two config
+// lines and one empty commit cost 4 git processes, about 30 ms of CPU, in each
+// of some 900 tests. It is built once per test binary and each test gets its
+// own copy; the template itself is never handed to a test or written to. A
+// plain repository holds no absolute path, so a copy is as good as the
+// original. An empty --template keeps git from copying its sample hooks.
+var (
+	repoTemplateOnce sync.Once
+	repoTemplateDir  string
+	repoTemplateErr  error
+)
+
+func buildRepoTemplate() {
+	repoTemplateDir, repoTemplateErr = os.MkdirTemp("", "hug-cli-template")
+	if repoTemplateErr != nil {
+		return
+	}
+	empty := filepath.Join(repoTemplateDir, "empty-template")
+	if repoTemplateErr = os.Mkdir(empty, 0o755); repoTemplateErr != nil {
+		return
+	}
+	repo := filepath.Join(repoTemplateDir, "repo")
+	if repoTemplateErr = os.Mkdir(repo, 0o755); repoTemplateErr != nil {
+		return
+	}
+	// git init makes .git/hooks even from an empty template: so does the copy.
+	if repoTemplateErr = os.MkdirAll(filepath.Join(repo, ".git", "hooks"), 0o755); repoTemplateErr != nil {
+		return
+	}
+	for _, args := range [][]string{
+		{"init", "-q", "--template=" + empty, "-b", "main"},
+		{"config", "user.name", "Test"},
+		{"config", "user.email", "test@example.invalid"},
+		{"commit", "-q", "--allow-empty", "-m", "init"},
+	} {
+		if b, e := exec.Command("git", append([]string{"-C", repo}, args...)...).CombinedOutput(); e != nil {
+			repoTemplateErr = fmt.Errorf("git %v: %s %v", args, b, e)
+			return
+		}
+	}
+}
+
+// copyRepoTemplate fills the empty folder dir with a copy of the template.
+func copyRepoTemplate(t *testing.T, dir string) {
+	t.Helper()
+	repoTemplateOnce.Do(buildRepoTemplate)
+	if repoTemplateErr != nil {
+		t.Fatal(repoTemplateErr)
+	}
+	copyTree(filepath.Join(repoTemplateDir, "repo"), dir, nil)
+}
+
 func app(t *testing.T) *App {
 	t.Helper()
 	dir := t.TempDir()
-	git(t, dir, "init", "-b", "main")
-	git(t, dir, "config", "user.name", "Test")
-	git(t, dir, "config", "user.email", "test@example.invalid")
-	git(t, dir, "commit", "--allow-empty", "-m", "init")
+	copyRepoTemplate(t, dir)
+	return appIn(dir)
+}
+
+func appIn(dir string) *App {
 	// The App's own environment, never the process's: tests that use app run
 	// in parallel (0sbvnq), which a process-wide setenv rules out.
 	return &App{Cwd: dir, In: strings.NewReader(""), Out: &bytes.Buffer{}, Err: &bytes.Buffer{},
 		// No machine's real session list in tests (v3k6cp stale-owner), nor
 		// the jcode instances its ~/.zshrc names (9ahvgt).
 		Env: map[string]string{"HUG_USER": "tester", "HUG_MODEL": "test-model", "HUG_TEAM_ROLE": "", "JCODE_SESSION_ID": "", "JCODE_HOME": filepath.Join(dir, ".no-jcode"), "HOME": filepath.Join(dir, ".no-home")}}
+}
+
+// boardApp is app(t) followed by execute(t, a, "init"): a repository with its
+// task board. hug task init is 12 git processes; the board is made once per
+// test binary like the repository and copied. A board names its own folder in
+// two files (the tasks worktree's .git file and .git/worktrees/tasks/gitdir):
+// the copy gets them rewritten to its folder.
+var (
+	boardTemplateOnce sync.Once
+	boardTemplateDir  string
+	boardTemplateErr  error
+)
+
+func resolvedPath(p string) string {
+	if r, err := filepath.EvalSymlinks(p); err == nil {
+		return r
+	}
+	return p
+}
+
+func boardApp(t *testing.T) *App {
+	t.Helper()
+	a := app(t)
+	if runtime.GOOS == "windows" { // paths in those files differ in form there: run the command
+		execute(t, a, "init")
+		return a
+	}
+	boardTemplateOnce.Do(func() {
+		repoTemplateOnce.Do(buildRepoTemplate)
+		if repoTemplateErr != nil {
+			boardTemplateErr = repoTemplateErr
+			return
+		}
+		boardTemplateDir = filepath.Join(repoTemplateDir, "board")
+		if boardTemplateErr = os.Mkdir(boardTemplateDir, 0o755); boardTemplateErr != nil {
+			return
+		}
+		copyTree(filepath.Join(repoTemplateDir, "repo"), boardTemplateDir, nil)
+		b := appIn(boardTemplateDir)
+		if _, e := b.Execute(context.Background(), []string{"init"}); e != nil {
+			boardTemplateErr = e
+		}
+	})
+	if boardTemplateErr != nil {
+		t.Fatal(boardTemplateErr)
+	}
+	from, to := resolvedPath(boardTemplateDir), resolvedPath(a.Cwd)
+	rewrite := func(b []byte) []byte { return []byte(strings.ReplaceAll(string(b), from, to)) }
+	copyTree(boardTemplateDir, a.Cwd, rewrite)
+	return a
+}
+
+// copyTree copies the files of src into dst (made as needed); rewrite, when
+// not nil, changes the bytes of the two files that name their folder.
+func copyTree(src, dst string, rewrite func([]byte) []byte) {
+	err := filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(src, p)
+		to := filepath.Join(dst, rel)
+		if d.IsDir() {
+			return os.MkdirAll(to, 0o755)
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		if rewrite != nil && (rel == filepath.Join(".hug", "tasks", ".git") || rel == filepath.Join(".git", "worktrees", "tasks", "gitdir")) {
+			b = rewrite(b)
+		}
+		return os.WriteFile(to, b, 0o644)
+	})
+	if err != nil {
+		panic(err)
+	}
 }
 func execute(t *testing.T, a *App, args ...string) Reply {
 	t.Helper()
@@ -62,8 +195,7 @@ func expectCode(t *testing.T, a *App, want int, args ...string) {
 }
 func TestLifecycleJSONContract(t *testing.T) {
 	today := pinClock(t, lastTick) // the done's note is dated by the board clock (jsyksd)
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	expectCode(t, a, 4, "next")
 	execute(t, a, "rebalance")
 	r := execute(t, a, "new", "API", "--goal", "API works", "--purpose", "P", "--principle", "Q", "--accept", "First", "--accept", "Second", "--type", "bug")
@@ -243,8 +375,7 @@ func TestJSONErrors(t *testing.T) {
 // done short unless --all; the JSON carries the same columns.
 func TestBoardColumns(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	first := execute(t, a, "new", "First quartz", "--goal", "g", "--purpose", "P", "--principle", "Q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "new", "Second quartz", "--goal", "g", "--purpose", "P", "--principle", "Q", "--accept", "a", "--dep", first)
 	for i := 0; i < 7; i++ {
@@ -290,8 +421,7 @@ func TestBoardColumns(t *testing.T) {
 // the task is not blocked.
 func TestLintNextFixesFirstFinding(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	r := execute(t, a, "new", "Recall nudges", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")
 	id := r["task"].(Reply)["id"].(string)
 	other := execute(t, a, "new", "Other", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
@@ -347,8 +477,7 @@ func TestLintNextFixesFirstFinding(t *testing.T) {
 // asking for help, before or after flags. Errors end in a runnable fix.
 func TestLintNeverSilentSummaryCodesHelp(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	run := func(args ...string) (int, string, string) {
 		out, errb := &bytes.Buffer{}, &bytes.Buffer{}
 		a.Out, a.Err = out, errb
@@ -465,8 +594,7 @@ func TestLintBoundedOutput(t *testing.T) {
 // A file hug cannot read as a task still shows: nothing says it is closed.
 func TestLintJudgesOpenTasksOnly(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	run := func(args ...string) string {
 		out := &bytes.Buffer{}
 		a.Out, a.Err = out, &bytes.Buffer{}

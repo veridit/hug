@@ -14,8 +14,7 @@ import (
 // board turn instead of colliding on git's index.lock.
 func TestParallelNotesWithoutRemoteAllLand(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Parallel", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	var wg sync.WaitGroup
 	errs := make(chan error, 20)

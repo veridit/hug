@@ -47,8 +47,7 @@ func TestUpgradeCommitNamesTheMemberAndNextShowsIt(t *testing.T) {
 
 func TestNextDropsTheUpgradeLineAfterADay(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "new", "T", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")
 	board := filepath.Join(a.Cwd, TaskDir)
 	cmd := exec.Command("git", "-C", board, "commit", "-q", "--allow-empty", "-m", "hug upgrade by x: groups become tags in 1 tasks")

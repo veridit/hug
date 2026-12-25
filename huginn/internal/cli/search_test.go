@@ -10,8 +10,7 @@ import (
 // found by the next search; filters narrow it.
 func TestSearchCommand(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	oom := execute(t, a, "new", "Memory limit exit 137 in the worker", "--goal", "Stop the OOM kill", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	logs := execute(t, a, "new", "Logging", "--goal", "exit code 137 means the memory limit was hit", "--purpose", "P", "--principle", "Q", "--accept", "C", "--type", "bug")["task"].(Reply)["id"].(string)
 	code, out := runText(a, "search", "memory limit exit 137")

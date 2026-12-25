@@ -41,8 +41,7 @@ func sessionWriter(t *testing.T, a *App) func(file, status string, ago time.Dura
 // when the coordinator has gone too, stay where they are.
 func TestGoneWorkerHandsToCoordinator(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no", "--name", "Jørgen H. Fjeld")
 	execute(t, a, "coordinator", "crab")
 	session := sessionWriter(t, a)
@@ -148,8 +147,7 @@ func TestBackgroundPassHandsOver(t *testing.T) {
 // gone owner; the same file of another board changes nothing.
 func TestTeamLiveFileKeepsATaskWithItsMember(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "coordinator", "crab")
 	session := sessionWriter(t, a)
 	session("session_orca_1794905151412_33a1.json", "Closed", 3*time.Hour)

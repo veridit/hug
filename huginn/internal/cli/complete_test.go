@@ -27,8 +27,7 @@ func completions(t *testing.T, cwd string, words ...string) ([]string, int) {
 // and the values a flag takes from the model (types, states).
 func TestCompleteTaskTree(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	open := execute(t, a, "new", "Open task", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "one")["task"].(Reply)["id"].(string)
 	closed := execute(t, a, "new", "Closed task", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "one")["task"].(Reply)["id"].(string)
 	execute(t, a, "drop", closed, "not needed")
@@ -91,8 +90,7 @@ func TestCompleteTaskTree(t *testing.T) {
 // its git folder included, changes.
 func TestCompleteNeverWrites(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Before", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "one")["task"].(Reply)["id"].(string)
 	execute(t, a, "ls") // the cache knows the board
 	git(t, a.Cwd, "remote", "add", "origin", filepath.Join(t.TempDir(), "missing.git"))

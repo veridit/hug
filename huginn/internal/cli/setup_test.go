@@ -54,8 +54,7 @@ func TestSetupOffersForbidScratch(t *testing.T) {
 		t.Skip("the fix is a POSIX shell command")
 	}
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	if err := os.MkdirAll(filepath.Join(a.Cwd, ".jcode"), 0o755); err != nil {
 		t.Fatal(err)
 	}

@@ -18,8 +18,7 @@ func TestShowLeadsADatedWaitWithTheDate(t *testing.T) {
 	old := task.Now
 	t.Cleanup(func() { task.Now = old })
 	task.Now = func() time.Time { return time.Date(2026, 11, 18, 5, 8, 0, 0, time.Local) }
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	newTask := func(title string) string {
 		return execute(t, a, "new", title, "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	}

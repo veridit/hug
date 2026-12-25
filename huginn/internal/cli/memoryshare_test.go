@@ -13,8 +13,7 @@ import (
 // lines are kept.
 func TestMemoryShareSettingCommand(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "coordinator", "crab")
 	if r := execute(t, a, "memory"); r["memory"] != "local" || r["next"] == memshare.Fix || !strings.HasSuffix(r["message"].(string), memshare.PersonHint) {
 		t.Fatalf("bare memory on a new board: %v", r)

@@ -13,8 +13,7 @@ import (
 // step due, the first open check.
 func TestBoardStateIsNotLint(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Landed work", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one", "--accept", "two")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--model", "test-model")
 	execute(t, a, "note", id, task.LandedNote(task.Commit{Hash: "61bfb21aaaaaaa", Subject: "hug: work (" + id + ")", Date: "2026-11-17"}, "main"))

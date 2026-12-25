@@ -12,8 +12,7 @@ import (
 // a fix: line.
 func TestFileRenameCommand(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Files", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	file := filepath.Join(t.TempDir(), "paste-1332.txt")
 	if err := os.WriteFile(file, []byte("x\n"), 0o644); err != nil {

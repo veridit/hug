@@ -18,8 +18,7 @@ import (
 // session of another repository with the same name that is live there.
 func TestCoordinatorNextStaleOwnerSessions(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "coordinator", "crab")
 	jh := a.Env["JCODE_HOME"]
 	sessions := filepath.Join(jh, "sessions")
@@ -137,8 +136,7 @@ func TestTakeFromGoneOwner(t *testing.T) {
 // coordinator's next --mine must not say its owner "has had no live session".
 func TestCoordinatorNextPigRunOwnerIsLive(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "coordinator", "crab")
 	sessions := filepath.Join(a.Env["JCODE_HOME"], "sessions")
 	if err := os.MkdirAll(sessions, 0o700); err != nil {
@@ -199,8 +197,7 @@ func TestCoordinatorNextPigRunOwnerIsLive(t *testing.T) {
 // is reported; finch, with a live run, is not.
 func TestCoordinatorNextAllPigRepoReportsGoneOwner(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "coordinator", "crab")
 	pig := t.TempDir()
 	a.PigAgentDirs = []string{pig}
@@ -228,8 +225,7 @@ func TestCoordinatorNextAllPigRepoReportsGoneOwner(t *testing.T) {
 // instance is not reported, one nobody runs still is.
 func TestCoordinatorNextReadsOtherJcodeInstances(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "coordinator", "crab")
 	home := t.TempDir()
 	wd, _ := json.Marshal(a.Cwd)

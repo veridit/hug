@@ -19,8 +19,7 @@ func TestBoardOfAnotherRepoRefused(t *testing.T) {
 		t.Skip("copies the repo with cp -Rp")
 	}
 	t.Parallel()
-	orig := app(t)
-	execute(t, orig, "init")
+	orig := boardApp(t)
 	id := execute(t, orig, "new", "Copied", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	origBoard := filepath.Join(orig.Cwd, TaskDir)
 	origHead := git(t, origBoard, "rev-parse", "HEAD")

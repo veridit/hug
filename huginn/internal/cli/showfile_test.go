@@ -13,8 +13,7 @@ import (
 // next hint; the content was reachable only with --json).
 func TestShowFileText(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	r := execute(t, a, "new", "Files", "--goal", "g", "--purpose", "P", "--principle", "Q", "--accept", "a")
 	id := r["task"].(Reply)["id"].(string)
 	src := filepath.Join(t.TempDir(), "notes.md")

@@ -11,8 +11,7 @@ import (
 // carry no finding text.
 func TestLintOverviewDetailAndSameBlock(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Two problems", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	useEditor(t, a, "## Principle\nQ\n", "")
 	execute(t, a, "edit", id)
@@ -66,8 +65,7 @@ func TestLintOverviewDetailAndSameBlock(t *testing.T) {
 // fkpyg3 check 1 at the CLI: new with only a title names every missing part
 // and gives one fix: line.
 func TestNewNamesEveryMissingFlag(t *testing.T) {
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	code, out := runText(a, "new", "x")
 	want := "incomplete-task: missing Goal; missing section Purpose (why); missing section Principle (how: what we do and do not do); Acceptance requires at least one item\n" +
 		`fix: hug task new "x" --goal "..." --purpose "..." --principle "..." --accept "observable check"` + "\n"

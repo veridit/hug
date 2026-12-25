@@ -61,8 +61,7 @@ func TestReleaseHandsAgentCheckToOwner(t *testing.T) {
 // why; once the dependency is done, its person check is asked.
 func TestShippedDependentAskedWhenDependencyHolds(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no", "--name", "Jørgen H. Fjeld")
 	execute(t, a, "coordinator", "crab")
 	dep := newTicket(t, a, "Calm heading")

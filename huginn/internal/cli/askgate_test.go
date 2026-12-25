@@ -15,8 +15,7 @@ import (
 // them. A wait on a thing (no person) is not held back.
 func TestAskingAPersonRefusesABrokenTask(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Broken", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one", "--accept", "two")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--model", "test-model", "--as", "kestrel")
 	if code, out := runText(a, "wait", id, "CI run 1", "--as", "kestrel"); code != 0 {
@@ -73,8 +72,7 @@ func TestAskingAPersonRefusesABrokenTask(t *testing.T) {
 // (none since fxd9xd: board state is not lint).
 func TestAskAboutTheOpenCheckOfAShippedTask(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	args := []string{"new", "Shipped", "--goal", "G", "--purpose", "P", "--principle", "Q"}
 	for i := 1; i <= 9; i++ {
 		args = append(args, "--accept", "check")
@@ -103,8 +101,7 @@ func TestAskAboutTheOpenCheckOfAShippedTask(t *testing.T) {
 // never reports shipped-not-done (fxd9xd).
 func TestAskSettlesShippedNotDone(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Shipped", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one", "--accept", "two")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--model", "test-model", "--as", "crab")
 	execute(t, a, "note", id, "shipped in v0.7.59 (9349d00aaaa)")
@@ -131,8 +128,7 @@ func TestAskSettlesShippedNotDone(t *testing.T) {
 // and writes nothing.
 func TestAskOnShippedTaskStillRefusesOtherBrokenFindings(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Shipped", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--model", "test-model", "--as", "crab")
 	execute(t, a, "note", id, "shipped in v0.7.59 (9349d00aaaa)")
@@ -161,8 +157,7 @@ func TestAskOnShippedTaskStillRefusesOtherBrokenFindings(t *testing.T) {
 // and lint has no shipped-not-done.
 func TestAskAboutOpenChecksOfAShippedTask(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	args := []string{"new", "Shipped", "--goal", "G", "--purpose", "P", "--principle", "Q"}
 	for i := 1; i <= 5; i++ {
 		args = append(args, "--accept", "check")
@@ -200,8 +195,7 @@ func TestAskAboutOpenChecksOfAShippedTask(t *testing.T) {
 func TestWaitingTaskWithEveryCheckIsAStaleStep(t *testing.T) {
 	start := time.Now().Truncate(time.Minute)
 	staleClock(t, start.Add(-30*time.Hour))
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Parked", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--model", "test-model", "--as", "wyvern")
 	execute(t, a, "check", id, "1", "--as", "wyvern")

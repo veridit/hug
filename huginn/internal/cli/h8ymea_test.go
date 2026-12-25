@@ -13,8 +13,7 @@ import (
 // them the step is done without copying a file.
 func TestSetupFilesStepDoneWhenOnlyCitationsWereLeft(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Has evidence", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	ev := filepath.Join(a.Cwd, "evidence", id, "run")
 	if e := os.MkdirAll(ev, 0o755); e != nil {
@@ -48,8 +47,7 @@ func TestSetupFilesStepDoneWhenOnlyCitationsWereLeft(t *testing.T) {
 // file, and import files says so in its next: line.
 func TestSetupFilesStepConflictIsNotDone(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Has evidence", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	ev := filepath.Join(a.Cwd, "evidence", id)
 	if e := os.MkdirAll(ev, 0o755); e != nil {

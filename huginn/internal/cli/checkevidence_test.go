@@ -17,8 +17,7 @@ func itoaCheck(n int) string { return strconv.Itoa(n) }
 // commit. Plain check ID N still works and writes no note.
 func TestCheckTakesEvidence(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Evidence", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one", "--accept", "two")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--model", "test-model", "--as", "bonehound")
 	commits := git(t, a.Cwd, "rev-list", "--count", TaskBranch)
@@ -57,8 +56,7 @@ func TestCheckTakesEvidence(t *testing.T) {
 // accept --as NAME like take and wait; the evidence or note is kept.
 func TestNoteAndCheckAcceptAs(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Signed", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--model", "test-model", "--as", "bonehound")
 	for _, args := range [][]string{
@@ -80,8 +78,7 @@ func TestNoteAndCheckAcceptAs(t *testing.T) {
 // the bare 'fix: hug task help'.
 func TestWrongArgCountNamesTheCommand(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Arity", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	// Not probed: mcp runs only on its own transport, and the commands
 	// whose extra words are input by design (search WORDS, rebalance IDS,
@@ -109,8 +106,7 @@ func TestWrongArgCountNamesTheCommand(t *testing.T) {
 // fix: line and writes nothing; 8 characters pass.
 func TestCheckRefusesShortEvidence(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Short", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--model", "test-model", "--as", "bonehound")
 	before := taskFile(t, a, id)

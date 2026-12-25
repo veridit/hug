@@ -144,8 +144,7 @@ func (c cancelOnWrite) Write(p []byte) (int, error) { c.cancel(); return len(p),
 // directory" in seid-lang's own checkout).
 func TestSetupInterruptedSaysSo(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	_, e := a.Execute(ctx, []string{"setup"})
@@ -173,8 +172,7 @@ func TestSetupInterruptedSaysSo(t *testing.T) {
 // the board's commit: a new evidence file, or a board commit, is counted.
 func TestSetupFilesStepRemembered(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Has evidence", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	ev := filepath.Join(a.Cwd, "evidence", id)
 	if e := os.MkdirAll(ev, 0o755); e != nil {

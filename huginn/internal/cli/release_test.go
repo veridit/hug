@@ -29,8 +29,7 @@ func stateOf(t *testing.T, a *App, id string) task.Task {
 // keeps its finding; a todo task is never closed.
 func TestReleaseClosesShippedTasks(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	held := newTicket(t, a, "Held")       // checks hold, waiting on landing
 	open := newTicket(t, a, "Open check") // a check still open
 	dep := newTicket(t, a, "Depends")     // checks hold, waits on open

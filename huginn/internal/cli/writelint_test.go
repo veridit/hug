@@ -13,8 +13,7 @@ import (
 // clean task it prints nothing extra.
 func TestEveryWriteEndsWithTheTasksLint(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	dirty := execute(t, a, "new", "Dirty", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one", "--accept", "two", "--accept", "three")["task"].(Reply)["id"].(string)
 	clean := execute(t, a, "new", "Clean", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one", "--accept", "two", "--accept", "three")["task"].(Reply)["id"].(string)
 	useEditor(t, a, "## Principle\nQ\n", "")

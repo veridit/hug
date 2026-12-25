@@ -15,8 +15,7 @@ import (
 // taken by rabbit.
 func personBoard(t *testing.T) (*App, string) {
 	t.Helper()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no", "--name", "Jørgen H. Fjeld")
 	execute(t, a, "people", "add", "erik", "eriksoeb@gmail.com", "--name", "Erik Søberg")
 	execute(t, a, "people", "add", "hhz", "hhz@ssb.no", "--name", "Hedda")

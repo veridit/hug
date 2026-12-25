@@ -17,8 +17,7 @@ import (
 // the same board recalls what the first ran.
 func TestTUIHistorySurvivesReopen(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	execute(t, a, "new", "Alpha", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")
 	session := func(keys ...string) {
 		t.Helper()

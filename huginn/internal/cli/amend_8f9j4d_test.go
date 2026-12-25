@@ -9,8 +9,7 @@ import (
 // task's next: line names the amend, done is refused with a fix: line; a
 // later APPROVE gives done back.
 func TestAmendAnswerNextAndDone(t *testing.T) {
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Reviewed", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--model", "test-model", "--as", "wyvern")
 	execute(t, a, "check", id, "1", "--as", "wyvern")

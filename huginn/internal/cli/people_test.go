@@ -18,8 +18,7 @@ import (
 // lint is quiet after it.
 func TestPeopleAndWaitingFor(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Look", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	execute(t, a, "ask", id, "--to", "jhf", "look at the colours", "--as", "nautilus")
@@ -81,8 +80,7 @@ func TestPeopleAndWaitingFor(t *testing.T) {
 // step.
 func TestPeopleOffersFromCommitLog(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	for _, c := range [][2]string{{"Jørgen H. Fjeld", "jorgen@veridit.no"}, {"Jørgen H. Fjeld", "12345+jhf@users.noreply.github.com"}, {"Ada", "ada@example.org"}} {
 		cmd := exec.Command("git", "-C", a.Cwd, "commit", "-q", "--allow-empty", "-m", "c")
 		cmd.Env = append(os.Environ(), "GIT_AUTHOR_NAME="+c[0], "GIT_AUTHOR_EMAIL="+c[1], "GIT_COMMITTER_NAME="+c[0], "GIT_COMMITTER_EMAIL="+c[1])
@@ -120,8 +118,7 @@ func TestPeopleOffersFromCommitLog(t *testing.T) {
 // entry is still offered.
 func TestPeopleOffersSkipNonPersons(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	commit := func(name, email string) {
 		cmd := exec.Command("git", "-C", a.Cwd, "commit", "-q", "--allow-empty", "-m", "c")
 		cmd.Env = append(os.Environ(), "GIT_AUTHOR_NAME="+name, "GIT_AUTHOR_EMAIL="+email, "GIT_COMMITTER_NAME="+name, "GIT_COMMITTER_EMAIL="+email)
@@ -271,8 +268,7 @@ func TestUpgradeMovesWaitingForFromFile(t *testing.T) {
 // not carry is refused with a fix.
 func TestWaitShowsAPicture(t *testing.T) {
 	t.Parallel()
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	id := execute(t, a, "new", "Look", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	dir := t.TempDir()

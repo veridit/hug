@@ -63,8 +63,7 @@ func TestStaleGateWithoutAnAgentName(t *testing.T) {
 func TestStaleRefusalSaysASharedFixOnce(t *testing.T) {
 	now := time.Now().Truncate(time.Minute)
 	staleClock(t, now.Add(-48*time.Hour))
-	a := app(t)
-	execute(t, a, "init")
+	a := boardApp(t)
 	epic := newStaleTask(t, a, "Epic", "built")
 	kid := newStaleTask(t, a, "Child", "built")
 	execute(t, a, "set", kid, "--parent", epic)
