@@ -47,3 +47,4 @@ siblings of WaitDelay: 3 places set it: gitbranch.go (files since ad62aa), land.
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take with 7s8f61)
 - 2026-12-25T18:57 doing/active -> doing/review (review)
+- 2026-12-25T18:57 review 1 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
