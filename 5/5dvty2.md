@@ -107,3 +107,4 @@ fix: fix the defect on the branch of 5dvty2, push it, then hug land 5dvty2   (a 
 - 2026-12-25T06:53 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 27e0c915717ebb23e09d5143edc7989f7064d35f. Branch 5dvty2: f456ef82e plus one line of mine in a test. Windows 6/8 failed: git prints the top level with /, Find keeps it with \. The value is only the folder a child and git start in, so either form works. Panda: nothing to do.
+- 2026-12-25T06:53 answer 3 delivered to panda (01a2acd1-c1ec-71a1-9cb8-a94c372e7806): hug's PiG extension, pid 79503
