@@ -1,7 +1,7 @@
 ---
 id: 9j9gsk
 title: "TestTmuxGutterFrame takes any screen change for the scroll and can drift"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["panda"]
@@ -9,6 +9,12 @@ labels: ["plan"]
 rank: "000000000009"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-25T12:08"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -31,3 +37,7 @@ huginn/internal/tui/tmux/zq6pwa_tmux_test.go:148-152 sends J until focusRowOf is
 - [ ] A note lists the other tmux tests that wait for any change, fixed or with the reason they are safe
 
 ## Notes
+
+
+## History
+- 2026-12-25T12:08 todo -> doing/active (take)
