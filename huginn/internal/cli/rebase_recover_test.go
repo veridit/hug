@@ -17,6 +17,7 @@ import (
 // rebase autostash (rebase.autoStash, user config), and a smudge filter
 // that fails stops git while it resets that file, where a kill landed.
 func TestWriteEndsInterruptedSyncRebase(t *testing.T) {
+	t.Parallel()
 	a, b, _ := clones(t)
 	id := newTicket(t, a, "Stuck rebase")
 	execute(t, a, "sync")

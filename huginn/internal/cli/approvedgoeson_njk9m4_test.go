@@ -12,6 +12,7 @@ import (
 // main; the member's work is the coordinator's to land (p6t4r8), so it is not
 // the member's active work: take and next go on.
 func TestApprovedMemberTakesNextTask(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	execute(t, f.a, "coordinator", "crab")
 	x, _ := f.task("Approved", "x.txt", "x\n")
@@ -26,6 +27,7 @@ func TestApprovedMemberTakesNextTask(t *testing.T) {
 // hug task next (what the approval's answer sends the member to) and
 // hug task next --mine both leave the approved task out.
 func TestApprovedMemberNextOffersNewTask(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	execute(t, f.a, "coordinator", "crab")
 	x, _ := f.task("Approved", "x.txt", "x\n")

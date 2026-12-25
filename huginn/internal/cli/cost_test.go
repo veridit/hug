@@ -152,6 +152,7 @@ func TestDoneAndLsSayTheCost(t *testing.T) {
 }
 
 func TestCostUnknownTaskNotLostOrConfusedWithFilteredTask(t *testing.T) {
+	t.Parallel()
 	a, _, _ := costBoard(t)
 	root := strings.TrimSpace(git(t, a.Cwd, "rev-parse", "--show-toplevel"))
 	pigSession(t, a.PigAgentDirs[0], root, "extra", "wren", "m", step(1, "hug task note abc123 x"), step(48, ""))

@@ -43,6 +43,7 @@ func (f *landFix) rebased(id, amend, date string) {
 // Check 1: the fail-first commit was rebased before the land: same patch,
 // another SHA. The branch goes and no line says it has newer commits.
 func TestLandRemovesAFailFirstBranchThatWasRebased(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	f.pushRef(old, "ci/"+id+"-failfirst")
@@ -66,6 +67,7 @@ func TestLandRemovesAFailFirstBranchThatWasRebased(t *testing.T) {
 // unrelated content): --amend --no-edit keeps the subject and the author
 // date, so they prove nothing. Every unmatched patch is kept and named.
 func TestLandKeepsAFailFirstBranchWhosePatchChangedInTheRebase(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	f.pushRef(old, "ci/"+id+"-failfirst")
@@ -119,6 +121,7 @@ func (f *landFix) gitFailing(words ...string) {
 // Check 2: a fail-first branch with a commit main lacks stays, and the line
 // names that commit.
 func TestLandKeepsAFailFirstBranchWithACommitMainLacks(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	f.pushRef(old, "ci/"+id+"-failfirst")
@@ -147,6 +150,7 @@ func TestLandKeepsAFailFirstBranchWithACommitMainLacks(t *testing.T) {
 // Check 3: ci/ID-land of an earlier land is removed by hug task done ID,
 // which knows no land ref of its own.
 func TestDoneRemovesTheLandBranchAnEarlierLandLeft(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	if code, out := f.land(id); code != 0 {
@@ -171,6 +175,7 @@ func TestDoneRemovesTheLandBranchAnEarlierLandLeft(t *testing.T) {
 // main; a branch with a commit main lacks may be a land that runs now: it
 // stays and nothing is said about it.
 func TestLandRemovesABatchLandBranchWhoseCommitsAreOnMain(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	f.pushRef(tip, "ci/"+id+"-zzzzzz-land")
@@ -191,6 +196,7 @@ func TestLandRemovesABatchLandBranchWhoseCommitsAreOnMain(t *testing.T) {
 }
 
 func TestLandKeepsARunningBatchBranchAndDoesNotNameIt(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	lgit(t, f.a.Cwd, "checkout", "-q", "-b", "batch", tip)
@@ -218,6 +224,7 @@ func TestLandKeepsARunningBatchBranchAndDoesNotNameIt(t *testing.T) {
 // A merge has no patch id: git cherry prints nothing for it. A fail-first
 // branch whose merge adds a file main lacks is kept and the merge is named.
 func TestLandKeepsAFailFirstBranchWhoseMergeAddsWhatMainLacks(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	f.rebased(id, "", "2001-01-01T00:00:00") // main now holds moved.txt and the task's patch
@@ -248,6 +255,7 @@ func TestLandKeepsAFailFirstBranchWhoseMergeAddsWhatMainLacks(t *testing.T) {
 // more: a string "a b" and "ab" have one patch id. Only a byte-identical
 // record (paths, modes, both blob ids) on main proves a commit landed.
 func TestLandJudgesAFailFirstCommitByItsExactContent(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name                string
 		mainBytes, ffBytes  string
@@ -351,6 +359,7 @@ func TestLandRemovesNoLocalRefWhenTheWorktreeListFails(t *testing.T) {
 
 // B: the local ci/ID-failfirst, judged by the same content test.
 func TestLandRemovesALocalFailFirstBranchThatWasRebased(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	lgit(t, f.a.Cwd, "branch", "ci/"+id+"-failfirst", old)
@@ -365,6 +374,7 @@ func TestLandRemovesALocalFailFirstBranchThatWasRebased(t *testing.T) {
 }
 
 func TestLandKeepsALocalFailFirstBranchWithACommitMainLacks(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	br := "ci/" + id + "-failfirst"
@@ -388,6 +398,7 @@ func TestLandKeepsALocalFailFirstBranchWithACommitMainLacks(t *testing.T) {
 }
 
 func TestLandKeepsALocalFailFirstBranchACheckoutHolds(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	br := "ci/" + id + "-failfirst"
@@ -408,6 +419,7 @@ func TestLandKeepsALocalFailFirstBranchACheckoutHolds(t *testing.T) {
 // An empty commit has the empty record, which every empty commit shares: it
 // proves nothing, so a branch holding one main "has" is kept.
 func TestLandKeepsAFailFirstBranchWithAnEmptyCommit(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	lgit(t, f.other, "pull", "-q", "origin", "main")
@@ -431,6 +443,7 @@ func TestLandKeepsAFailFirstBranchWithAnEmptyCommit(t *testing.T) {
 // A record's last path may end in a space: trimming the output lost it, and
 // "file" and "file " (same bytes) read as one change.
 func TestLandKeepsAFailFirstBranchWhosePathEndsInASpace(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, old := f.task("Feature", "feature.txt", "feature\n")
 	lgit(t, f.other, "pull", "-q", "origin", "main")

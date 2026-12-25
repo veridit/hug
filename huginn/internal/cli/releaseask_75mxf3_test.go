@@ -11,6 +11,7 @@ import (
 // question goes: on the shipped ticket, answered from the release view,
 // never on a release ticket.
 func TestReleaseAskRuleWording(t *testing.T) {
+	t.Parallel()
 	repo, err := os.ReadFile(filepath.Join("..", "..", "..", "AGENTS.md"))
 	if err != nil {
 		t.Fatal(err)

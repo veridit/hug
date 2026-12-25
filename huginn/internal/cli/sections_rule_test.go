@@ -29,6 +29,7 @@ func flatText(s string) string { return strings.Join(strings.Fields(s), " ") }
 // missing-section lint texts say it in the same words (MCP task_new:
 // huginn/internal/mcp, TestTaskNewSaysSectionsRule).
 func TestSectionsRuleWording(t *testing.T) {
+	t.Parallel()
 	repo, err := os.ReadFile(filepath.Join("..", "..", "..", "AGENTS.md"))
 	if err != nil {
 		t.Fatal(err)

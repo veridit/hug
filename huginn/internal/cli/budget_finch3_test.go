@@ -22,6 +22,7 @@ func est3(t *testing.T, a *App, id string) {
 
 // C1: the stopped holder names itself a person, then sets its budget.
 func TestFinch3PeopleAddSelf(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
 	f3(t, a, "check", one, "1", "evidence here")
@@ -36,6 +37,7 @@ func TestFinch3PeopleAddSelf(t *testing.T) {
 
 // C1b: the same for a verified PiG name.
 func TestFinch3PeopleAddSelfVerified(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "80", "--budget", "90", "--model", "m")
@@ -51,6 +53,7 @@ func TestFinch3PeopleAddSelfVerified(t *testing.T) {
 
 // C2: give back, tick while todo, take again (projection stop).
 func TestFinch3GiveBackTickRetake(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "set", one, "--accept", "second item")
 	execute(t, a, "take", one, "--estimate", "50") // $94 spent, 0 of 2: projection pending?
@@ -70,6 +73,7 @@ func TestFinch3GiveBackTickRetake(t *testing.T) {
 
 // C2b: the same over a budget.
 func TestFinch3GiveBackTickBudget(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
 	s0 := f3(t, a, "check", one, "1", "evidence here")
@@ -84,6 +88,7 @@ func TestFinch3GiveBackTickBudget(t *testing.T) {
 
 // C3: a verified agent takes as --model human: never stopped, sets its own budget.
 func TestFinch3AgentSaysHuman(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	tk := f3(t, a, "take", one, "--estimate", "80", "--budget", "90", "--model", "human")
@@ -97,6 +102,7 @@ func TestFinch3AgentSaysHuman(t *testing.T) {
 
 // C4: edit by a past holder / the holder.
 func TestFinch3Edit(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
 	useEditor(t, a, `budget: "90.00"`, `budget: "100000.00"`)
@@ -111,6 +117,7 @@ func TestFinch3Edit(t *testing.T) {
 
 // C5: review by the stopped holder (crab's choice), and other tasks after it.
 func TestFinch3ReviewRefused(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
 	f3(t, a, "review", one, "--by", "wren")
@@ -124,6 +131,7 @@ func TestFinch3ReviewRefused(t *testing.T) {
 
 // C6: held_by survives another's take; set --assignee.
 func TestFinch3Assignee(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
 	f3(t, a, "set", one, "--state", "todo")

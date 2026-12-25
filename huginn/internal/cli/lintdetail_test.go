@@ -65,6 +65,7 @@ func TestLintOverviewDetailAndSameBlock(t *testing.T) {
 // fkpyg3 check 1 at the CLI: new with only a title names every missing part
 // and gives one fix: line.
 func TestNewNamesEveryMissingFlag(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	code, out := runText(a, "new", "x")
 	want := "incomplete-task: missing Goal; missing section Purpose (why); missing section Principle (how: what we do and do not do); Acceptance requires at least one item\n" +

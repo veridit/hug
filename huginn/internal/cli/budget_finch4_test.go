@@ -25,6 +25,7 @@ func file4(t *testing.T, a *App, id string) string {
 
 // D1: tester held one and gave it back; other takes it. Is tester stopped on its own task two?
 func TestFinch4OthersTakeStopsPastHolder(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
 	f3(t, a, "set", one, "--state", "todo")
@@ -44,6 +45,7 @@ func TestFinch4OthersTakeStopsPastHolder(t *testing.T) {
 
 // D2: a verified holder edits model to human: is it still stopped?
 func TestFinch4EditModelHuman(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "80", "--budget", "100", "--model", "m")
@@ -62,6 +64,7 @@ func TestFinch4EditModelHuman(t *testing.T) {
 
 // D3: set --model? set --assignee away then budget.
 func TestFinch4SetModel(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "80", "--budget", "100", "--model", "m")
@@ -75,6 +78,7 @@ func TestFinch4SetModel(t *testing.T) {
 
 // D4: edit that changes budget and held_by away, or breaks the id.
 func TestFinch4EditHeldBy(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "80", "--budget", "100", "--model", "m")
@@ -92,6 +96,7 @@ func TestFinch4EditHeldBy(t *testing.T) {
 
 // D5: a verified holder edits the task's id: the spend stays with the old id.
 func TestFinch4EditID(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "80", "--budget", "100", "--model", "m")
@@ -111,6 +116,7 @@ func TestFinch4EditID(t *testing.T) {
 
 // D6: a person's own take is never stopped; after the person gives it back?
 func TestFinch4PersonGivesBack(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	f3(t, a, "take", one, "--estimate", "80", "--budget", "90", "--model", "human")
 	c0 := f3(t, a, "check", two, "1", "evidence here")

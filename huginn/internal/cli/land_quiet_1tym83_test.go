@@ -10,6 +10,7 @@ import (
 // and fixes with the caller's own model, or MODEL when it has none; never
 // a fixed one.
 func TestLandUsageNamesModel(t *testing.T) {
+	t.Parallel()
 	a := app(t)
 	code, out := runText(a, "land")
 	want := "fix: hug land ID [ID ...] --model test-model\n"
@@ -33,6 +34,7 @@ func TestLandUsageNamesModel(t *testing.T) {
 // 1tym83 check 2: a wait of many looks says the run once, its status once,
 // and 'still STATUS after Nm' once per ten minutes.
 func TestLandCIWaitSaysOnlyChanges(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	now := time.Date(2026, 12, 21, 10, 0, 0, 0, time.UTC)
