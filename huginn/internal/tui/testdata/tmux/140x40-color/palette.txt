@@ -37,4 +37,4 @@ GLOBAL
 
 
 000003 is hidden by the filter state:!done: F clears it
-Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · F1 help                                                                   hug v0.0.0
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                                                    hug v0.0.0

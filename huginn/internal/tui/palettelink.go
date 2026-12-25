@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/veridit/hug/huginn/internal/task"
@@ -79,7 +80,7 @@ func linkSub(m model, t task.Task, rest string) []completion {
 		}
 		return out
 	}
-	return m.valueRows("link "+kind+" ", strings.TrimLeft(typed, " "), m.linkTargets(kind, t), m.taskTitle)
+	return m.idRows("link "+kind+" ", strings.TrimLeft(typed, " "), m.linkTargets(kind, t), nil, m.taskTitle)
 }
 
 func linkArgs(m model, t task.Task, rest string) []string {
@@ -114,14 +115,18 @@ func (m model) unlinkTargets(t task.Task) []string {
 			out = append(out, "dependent "+v.ID)
 		}
 	}
+	// The focused link first (ggy459), the others in the order above.
+	if f := m.focusedLink(t); f != "" {
+		if i := slices.Index(out, f); i > 0 {
+			out = append([]string{f}, slices.Delete(out, i, i+1)...)
+		}
+	}
 	return out
 }
 
 func unlinkSub(m model, t task.Task, rest string) []completion {
-	return m.valueRows("unlink ", rest, m.unlinkTargets(t), func(v string) string {
-		_, id, _ := strings.Cut(v, " ")
-		return m.taskTitle(id)
-	})
+	idOf := func(v string) string { _, id, _ := strings.Cut(v, " "); return id }
+	return m.idRows("unlink ", rest, m.unlinkTargets(t), idOf, func(v string) string { return m.taskTitle(idOf(v)) })
 }
 
 func unlinkArgs(m model, t task.Task, rest string) []string {
