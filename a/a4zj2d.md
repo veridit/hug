@@ -129,6 +129,8 @@ hug land (crab): step: replayed 6edc397965157a4fa902ebaffdd5e159150cd48c as 52ad
 hug land (crab): step: pushed b1fdab15f11b0ecbdf819edab1dbc9f7286bc208 to ci/a4zj2d-0m8tsb-land
 hug land (crab): step: CI run 51766629460 on b1fdab15f11b0ecbdf819edab1dbc9f7286bc208
 hug land (crab): step: local green b1fdab15f11b0ecbdf819edab1dbc9f7286bc208 extras
+hug land (crab): not landed: batch a4zj2d, 0m8tsb: CI run 51766629460 is red: test (windows 7/8)=failure; main unchanged
+fix: fix the defect on the branch of a4zj2d 0m8tsb, push it, then hug land a4zj2d 0m8tsb   (a red job is never rerun)
 ## History
 - 2026-12-10T18:02 todo -> doing/active (take with atbme8)
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T18:02; doing_with: atbme8
