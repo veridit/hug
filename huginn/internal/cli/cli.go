@@ -468,11 +468,17 @@ var readsStdin = []string{"answer", "ask", "check", "note", "request", "resolve"
 // refuseDash is the one place a "-" meant as stdin is refused for a command
 // that does not read it, whatever its text argument or flag is called.
 func refuseDash(cmd string, f flags) error {
-	if slices.Contains(readsStdin, cmd) || cmd == "help" {
+	if cmd == "help" {
 		return nil
 	}
-	dash := slices.Contains(f.args, "-")
-	for _, vs := range f.values {
+	// A command that reads stdin reads it for its text argument only, and for
+	// note's --handover: a "-" in any other flag is refused like elsewhere.
+	reads := slices.Contains(readsStdin, cmd)
+	dash := !reads && slices.Contains(f.args, "-")
+	for k, vs := range f.values {
+		if reads && cmd == "note" && k == "handover" {
+			continue
+		}
 		dash = dash || slices.Contains(vs, "-")
 	}
 	if !dash {
@@ -1980,10 +1986,21 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			if e = f.count(1); e != nil {
 				return nil, e
 			}
-			if strings.TrimSpace(f.get("handover")) == "" {
+			handover := f.get("handover")
+			if handover == "-" {
+				// A handover is a long text: stdin, refused empty before the
+				// session ends (k9xkvp).
+				if handover, e = a.textArg("-"); e != nil {
+					return nil, e
+				}
+				if strings.TrimSpace(handover) == "" {
+					return nil, usage("note --handover - read nothing from stdin, so there is no handover to write and the session goes on", "printf '%s' \"state: ...; next: ...; files: ...\" | hug task note "+f.args[0]+" --handover -")
+				}
+			}
+			if strings.TrimSpace(handover) == "" {
 				return nil, usage("a handover note needs its text: the state, the next step, where your files are", "hug task note "+f.args[0]+` --handover "state: ...; next: ...; files: ..."`)
 			}
-			text, handoverNow = handoverPrefix+strings.TrimSpace(f.get("handover")), true
+			text, handoverNow = handoverPrefix+strings.TrimSpace(handover), true
 		} else {
 			if e = f.count(2); e != nil {
 				return nil, e

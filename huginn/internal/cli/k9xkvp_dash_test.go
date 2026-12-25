@@ -15,6 +15,7 @@ var dashTable = map[string][]string{
 	"done":   {"done", "{id}", "--reflect", "-", "--as", "sheep"},
 	"strike": {"strike", "{id}", "1", "--reason", "-", "--as", "sheep"},
 	"review": {"review", "{id}", "--by", "-", "--as", "sheep"},
+	"drop":   {"drop", "{id}", "-"},
 	"design": {"design", "{id}", "-", "--as", "sheep"},
 	"set":    {"set", "{id}", "--goal", "-"},
 	"take":   {"take", "{id}", "--reason", "-", "--as", "sheep"},
@@ -27,7 +28,7 @@ var dashTable = map[string][]string{
 	"requests": nil, "coordinator": nil, "memory": nil, "plan": nil, "next": nil, "rebalance": nil, "types": nil,
 	"states": nil, "people": nil, "tags": nil, "models": nil, "lint": nil, "sync": nil, "deduce": nil, "land": nil,
 	"import": nil, "board": nil, "tui": nil, "mcp": nil, "install": nil, "uninstall": nil, "upgrade": nil,
-	"drop": nil, "attach": nil, "detach": nil, "file": nil, "reflections": nil, "help": nil,
+	"attach": nil, "detach": nil, "file": nil, "reflections": nil, "help": nil,
 }
 
 func TestEveryCommandIsInTheDashTable(t *testing.T) {
@@ -73,5 +74,50 @@ func TestDashInACommandThatDoesNotReadStdinIsRefusedAndSavesNothing(t *testing.T
 		if after := taskFile(t, a, id); after != before {
 			t.Errorf("hug task %s changed the task although it refused:\n%s", cmd, after)
 		}
+	}
+}
+
+// The flags of the commands that read stdin: a "-" there is refused too; only
+// the text argument and note's --handover read stdin. Built from
+// allowedFlags, so a flag added later is covered by itself.
+func TestDashAsAFlagValueOfAStdinCommandIsRefused(t *testing.T) {
+	t.Parallel()
+	for _, cmd := range readsStdin {
+		for _, flag := range strings.Fields(allowedFlags[cmd]) {
+			if slices.Contains(boolFlags, flag) || cmd == "note" && flag == "handover" {
+				continue
+			}
+			a := boardApp(t)
+			id := newTicket(t, a, "Dash")
+			before := taskFile(t, a, id)
+			a.In = strings.NewReader("TEXT FROM STDIN\n")
+			code, out := runText(a, cmd, id, "--"+flag, "-")
+			if code != 2 || !strings.Contains(out, "hug task "+cmd+" does not read - from stdin") || !strings.Contains(out, "fix: ") {
+				t.Errorf("hug task %s %s --%s -: exit %d, want the refusal:\n%s", cmd, id, flag, code, out)
+			}
+			if after := taskFile(t, a, id); after != before {
+				t.Errorf("hug task %s --%s - changed the task", cmd, flag)
+			}
+		}
+	}
+}
+
+func TestHandoverDashReadsStdinAndRefusesEmpty(t *testing.T) {
+	t.Parallel()
+	a := boardApp(t)
+	id := newTicket(t, a, "Hand")
+	execute(t, a, "take", id, "--as", "sheep", "--model", "m")
+	before := taskFile(t, a, id)
+	a.In = strings.NewReader(" \n")
+	if code, out := runText(a, "note", id, "--handover", "-", "--as", "sheep"); code != 2 || !strings.Contains(out, "fix: ") {
+		t.Errorf("empty stdin: exit %d\n%s", code, out)
+	}
+	if after := taskFile(t, a, id); after != before {
+		t.Errorf("a refused handover wrote something:\n%s", after)
+	}
+	a.In = strings.NewReader("state: x `y`\nnext: z\n")
+	execute(t, a, "note", id, "--handover", "-", "--as", "sheep")
+	if f := taskFile(t, a, id); !strings.Contains(f, "handover: state: x `y`") || strings.Contains(f, "handover: -") {
+		t.Errorf("the handover lost its text:\n%s", f)
 	}
 }
