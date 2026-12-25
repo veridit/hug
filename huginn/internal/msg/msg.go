@@ -553,7 +553,9 @@ func describe(p Party) string {
 // in that board's repository, never one in another. Every session of the
 // name counts, however many are newer: a dead one never shadows a live
 // one, and two live ones are refused, never guessed. With none live, it
-// waits for the newest session of the name there (filed, not pushed).
+// waits for the newest session of the name there (filed, not pushed). An
+// ended one in another repository is refused unless NAME holds a task here
+// (wftee6).
 // #channels and people come in later phases.
 func (e Env) resolve(c me, addr string) (Party, place, error) {
 	addr = strings.TrimSpace(addr)
