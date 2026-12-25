@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzh"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T03:55"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T04:20"
 ---
 
 ## Goal
@@ -53,3 +55,4 @@ Review AMEND answered at 047377a9b99c70e60f6cc787792a444a687ff068 (was 758bf4e8c
 - 2026-12-25T04:20 panda read the answer: hug task note 8svjjp "Review AMEND answered at 047377a9b99c70e60f6cc787792a444a687ff068 (was 758bf4e8c): (1) done: the landing branch now sit…"
 - 2026-12-25T04:20 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T04:20 outcome 1 acknowledged by crab
+- 2026-12-25T04:20 doing/active -> doing/review (review)
