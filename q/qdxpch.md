@@ -36,3 +36,5 @@ crab: goes with kt4t3j, same branch.
 check 1: b00d78e5a on branch kt4t3j (from origin/s2fzxz): red 56ce5e397 TestForkEnvHoldsOneHugUserAndNoCallerTeamVariables 'HUG_USER entries [HUG_USER=crab HUG_USER=wren], want exactly HUG_USER=wren'; green after dropping HUG_USER= and HUG_TEAM_* from the copied env (team.go:311); go test ./huginn/internal/team ok 52s. Mutant = the red state (filter reverted) fails that test.
 
 panda b00d78e5a on kt4t3j (from origin/s2fzxz 88f1859e0, pushed): red 56ce5e397 TestForkEnvHoldsOneHugUserAndNoCallerTeamVariables 'HUG_USER entries [HUG_USER=crab HUG_USER=wren], want exactly HUG_USER=wren'; fix team.go:311 drops HUG_USER= and every HUG_TEAM_* from the copied env; go test ./huginn/internal/team ok 52s; reverting the filter = the red run. Changelog changelog.d/qdxpch.md. hug task take refuses: 'taken by hugr' on a todo task.
+
+check 1: b00d78e5a: TestForkEnvHoldsOneHugUserAndNoCallerTeamVariables red 56ce5e397 (HUG_USER=crab and HUG_USER=wren), green after team.go:311; ./huginn/internal/team ok 52s
