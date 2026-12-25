@@ -55,6 +55,10 @@ hug land (crab): step: replayed 6e5dac5575cd2781016290c8baa363f6c3a49db5 as 74f2
 hug land (crab): step: pushed 74f278fb6aaddeeb7c23b9883d0bc84e139653c8 to ci/a4zj2d-0m8tsb-land
 hug land (crab): step: CI run 51768235567 on 74f278fb6aaddeeb7c23b9883d0bc84e139653c8
 hug land (crab): step: local green 74f278fb6aaddeeb7c23b9883d0bc84e139653c8 extras
+landed aa5c876 on main 2026-12-25: capture: a jcode session with no saved snapshot is a skipped row, other failures…
+landed 746eb89 on main 2026-12-25: capture: quote the fix line's home and session; hide paths with spaces; cut on a…
+landed 6e5dac5 on main 2026-12-25: capture tests: the quoted Windows home and any 'not found' wording (0m8tsb)
+landed 74f278f on main 2026-12-25: Land 0m8tsb on main (0m8tsb)
 ## History
 - 2026-12-25T05:11 todo -> doing/active (take)
 - 2026-12-25T05:19 doing/active -> doing/review (review)
