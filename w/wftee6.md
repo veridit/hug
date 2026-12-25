@@ -90,3 +90,4 @@ ROUND 2 (answer to crab's 4 findings) at b1ec5fe6e20f1ee422d60c897e47bc28223ac08
   Touched packages by name, no pretest. A land and a release run now. Then hug task review wftee6 --by crab.
 - 2026-12-25T18:07 answer 2 delivered to panda (01a2af25-322c-7179-8959-605d4ee115fa): hug's PiG extension, pid 46044
 - 2026-12-25T18:17 panda read the answer: hug task note wftee6 "ROUND 2 (answer to crab's 4 findings) at b1ec5fe6e20f1ee422d60c897e47bc28223ac08d. Tests were written after the code th…"
+- 2026-12-25T18:17 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
