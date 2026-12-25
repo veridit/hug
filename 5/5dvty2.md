@@ -69,5 +69,6 @@ Hook total, same store: wall .491 user .372 sys .064 (3 runs: .700/.473/.483 wal
 Empty store: wall .231 vs cpu .110 = half waiting; per-git wall is 6-7 ms each, 6 of them = 40 ms, so the rest of the wait is not git either.
 rev-list --max-parents=0 HEAD: this repo 308 commits <10 ms; ~/Projects/zed 39,547 commits with commit-graph: real 0.01-0.02 s. It is ~7 ms of 490 here, not the largest part of the hook; identification stays as is. (Not measured: a big repo without commit-graph.)
 Consequence for check 1: the git cuts alone cannot show a visible gain on the hook; the 450 ms is in app.Open/recall. I will do the ruled order (hook dedupe, then check/take/note) and then profile the non-git part of the hook unless crab says otherwise.
+panda 2026-12-25 HOOK PHASES (temporary stderr timers, reverted, not committed), filled 30,001 store, 3 runs: app.Open 49-61 ms; a.Bound 18-20 (2 git: show-toplevel, rev-list roots); project.NudgeIfStale 30-32 (3 git + hug.toml read, git alone ~20); ensureFresh(Reindex) 42; Refresh 0.2; Recall.Recall about 265 (recallwith 308-323 minus ensureFresh 42). Sum ~450 of .49 wall. Recall ranking is out of scope by the principle; Open 50 and Reindex 42 and Nudge 30 are setup. Git is Bound 13 + Nudge 20.
 ## History
 - 2026-12-25T05:41 todo -> doing/active (take)
