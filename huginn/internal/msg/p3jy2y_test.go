@@ -161,3 +161,90 @@ func TestSendToSeveralPrintsOneLinePerRecipient(t *testing.T) {
 		t.Errorf("exit %d, want 1", code)
 	}
 }
+
+// Over MCP the same receipt; a refusal makes the call an error, though the
+// others were sent.
+func TestMCPSendToSeveralReportsSentAndRefused(t *testing.T) {
+	w := newWorld(t)
+	c := w.mcp()
+	alice := w.sessions["alice"]
+	r, isErr, out := c.call(alice, "msg_send", map[string]any{"cwd": w.repoA, "to": "bob,carol", "text": "hello"})
+	if !isErr || len(receipts(r, "sent")) != 1 || len(receipts(r, "refused")) != 1 || str(receipts(r, "refused")[0], "to") != "carol" {
+		t.Fatalf("msg_send bob,carol: isErr %v, want true with one sent (bob) and one refused (carol)\n%s", isErr, out)
+	}
+	r, isErr, out = c.call(alice, "msg_send", map[string]any{"cwd": w.repoA, "to": "bob,alfred", "text": "hello"})
+	if isErr || len(receipts(r, "sent")) != 2 {
+		t.Fatalf("msg_send bob,alfred: isErr %v, want false with two sent\n%s", isErr, out)
+	}
+}
+
+// crab (6a3thy): filed as one send: the three messages are one commit, and
+// their delivered receipts one more, as for a send to one (message, then
+// receipt), not one pair per recipient.
+func TestSendToThreeFilesOneCommitForTheMessages(t *testing.T) {
+	w := newWorld(t)
+	d := w.jcodeDaemon()
+	w.addSession("finn", w.repoB, w.daemon)
+	w.addSession("gus", w.repoB, w.daemon)
+	office := w.clientOffice()
+	// The baseline: a send to one is two commits (message, delivered receipt).
+	before := w.commits(office)
+	if _, code, out := w.cli(w.sessions["alice"], "send", "bob", "one"); code != 0 {
+		t.Fatalf("send bob: exit %d\n%s", code, out)
+	}
+	one := w.commits(office) - before
+	before = w.commits(office)
+	r, code, out := w.cli(w.sessions["alice"], "send", "bob,gus,finn", "three")
+	if code != 0 || len(receipts(r, "sent")) != 3 {
+		t.Fatalf("send bob,gus,finn: exit %d, %d receipts\n%s", code, len(receipts(r, "sent")), out)
+	}
+	if got := w.commits(office) - before; got != one {
+		t.Fatalf("a send to three made %d commits, a send to one makes %d: the messages must be filed together", got, one)
+	}
+	ids := map[string]bool{}
+	for _, s := range receipts(r, "sent") {
+		ids[str(s, "id")] = true
+		if f := w.files(office); !strings.Contains(strings.Join(f, " "), "msg/"+str(s, "id")+".json") {
+			t.Errorf("message %s is not in the office", str(s, "id"))
+		}
+	}
+	for _, n := range []string{"bob", "gus", "finn"} {
+		want := 1
+		if n == "bob" {
+			want = 2 // the baseline send
+		}
+		if len(d.to(w.sessions[n])) != want {
+			t.Errorf("%s got %d pushes, want %d", n, len(d.to(w.sessions[n])), want)
+		}
+	}
+	if len(ids) != 3 {
+		t.Errorf("%d distinct ids, want 3", len(ids))
+	}
+}
+
+// crab (6a3thy): board@team is the live team files and the board's
+// coordinator, a jcode session with no team file; never the sender.
+func TestSendToTheBoardIncludesTheCoordinator(t *testing.T) {
+	w := newWorld(t)
+	w.jcodeDaemon()
+	w.addSession("wren", w.repoA, w.daemon)
+	setCoordinator(t, w.repoA, "wren")
+	w.teamLiveFile("panda", w.repoA)
+	r, code, out := w.cli(w.sessions["alice"], "send", "board@team", "freeze")
+	var names []string
+	for _, s := range receipts(r, "sent") {
+		names = append(names, str(s, "to", "name"))
+	}
+	if code != 0 || strings.Join(names, ",") != "panda,wren" {
+		t.Fatalf("exit %d, reached %v, want [panda wren]\n%s", code, names, out)
+	}
+	// The coordinator sending to the board does not send to itself.
+	r, code, out = w.cli(w.sessions["wren"], "send", "board@team", "freeze")
+	names = nil
+	for _, s := range receipts(r, "sent") {
+		names = append(names, str(s, "to", "name"))
+	}
+	if code != 0 || strings.Join(names, ",") != "panda" {
+		t.Fatalf("coordinator's send: exit %d, reached %v, want [panda]\n%s", code, names, out)
+	}
+}
