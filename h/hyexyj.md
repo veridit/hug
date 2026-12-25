@@ -11,12 +11,15 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:42"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+waiting_on: "CI run 51865986276"
+waiting_since: "2026-12-25T19:44"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -30,6 +33,7 @@ Show it on a Windows CI runner first, then fix. Not a guess at one shell: find o
 
 ## Depends on
 
+- when ci run 51865986276 finished
 ## Acceptance
 - [ ] A Windows test runs a printed fix line with $HOME and a backtick in Git Bash and in PowerShell and shows what each receives
 - [ ] The same test passes with the text arriving unchanged, or a note says which shell cannot be served and what hug prints instead
@@ -45,3 +49,4 @@ Crab: base on origin/main. First show the fault on a real Windows machine: a bra
 d899aa5fd: test only, huginn/internal/cli/shellquote_shells_test.go TestShellQuoteDeliversTheTextToEachShell. Runs the line shellQuote makes in bash, pwsh and powershell (Windows requires all three) with the test binary as the receiving program, 9 texts incl $HOME, backtick, it's, say "x", a backslash path, $(whoami). Local mac: bash passes 9/9 (go test -run ... -v: PASS 0.30s); repocheck ok; GOOS=windows go vet clean. Pushed to ci/hyexyj only (run 1 of at most 2). Waiting on its windows jobs; next: read what each shell received, then design in five lines to crab.
 ## History
 - 2026-12-25T19:42 todo -> doing/active (take)
+- 2026-12-25T19:44 doing/active -> doing/waiting (wait)
