@@ -60,3 +60,4 @@ Review answers at bae416bcf: 1 done (TestRunStaysWhenTheInstalledHugHangs: scrip
 - 2026-12-25T04:05 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE bae416bcf0a380836f1c60ee810c0836bc8c5660
+- 2026-12-25T04:05 answer 2 delivered to sheep (01a2ac0f-e08d-7584-869b-37c6e6d2fd55): hug's PiG extension, pid 65366
