@@ -5,10 +5,11 @@ state: todo
 type: chore
 priority: ""
 assignee: []
-labels: []
+labels: ["memory"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
+parent: "ezjqqz"
 ---
 
 ## Goal
