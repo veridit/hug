@@ -3,11 +3,13 @@ package run
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/config"
@@ -112,5 +114,38 @@ func TestManualCaptureOfAMissingSessionStillFails(t *testing.T) {
 	c.SetArgs([]string{"--harness", "jcode", "--jcode-home", home, "--session", "session_eel_1_aa"})
 	if err := c.Execute(); err == nil || !strings.Contains(err.Error(), "no such file") {
 		t.Fatalf("manual capture of a missing session: %v", err)
+	}
+}
+
+// A home with a space or a quote gives a fix line a shell can run.
+func TestFixLineQuotesAHomeWithASpace(t *testing.T) {
+	for home, want := range map[string]string{
+		"/x/My Projects/.jcode": "--jcode-home '/x/My Projects/.jcode' --session s",
+		"/x/it's/.jcode":        "--jcode-home '/x/it'\\''s/.jcode' --session s",
+		"/x/plain/.jcode":       "--jcode-home /x/plain/.jcode --session s",
+	} {
+		if got := captureFix("jcode", home, "s"); !strings.HasSuffix(got, want) {
+			t.Errorf("home %q: %q; want it to end %q", home, got, want)
+		}
+	}
+}
+
+// A path with spaces leaves nothing of itself in the row, the home and the
+// data folder come out as <home> and <data>, and the cut keeps whole runes.
+func TestWhatFailedHidesPathsWithSpaces(t *testing.T) {
+	home := "/Users/x/My Projects/a b/.jcode"
+	data := config.DataDir()
+	got := whatFailed(errors.New("open "+home+"/sessions/s.json and "+data+"/muninn.db and /other dir/z/y.db failed"), home)
+	for _, bad := range []string{"My Projects", "a b", "sessions", "other dir", data} {
+		if strings.Contains(got, bad) {
+			t.Errorf("%q holds %q", got, bad)
+		}
+	}
+	if !strings.Contains(got, "<home>") || !strings.Contains(got, "<data>") {
+		t.Errorf("%q lacks <home> or <data>", got)
+	}
+	long := whatFailed(errors.New(strings.Repeat("é", 300)), home)
+	if !utf8.ValidString(long) || utf8.RuneCountInString(long) != 200 {
+		t.Errorf("cut: %d runes, valid %v", utf8.RuneCountInString(long), utf8.ValidString(long))
 	}
 }
