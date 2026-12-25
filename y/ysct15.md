@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T03:17"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+waiting_on: "the next release"
+waiting_since: "2026-12-25T05:35"
 ---
 
 ## Goal
@@ -76,3 +78,4 @@ hug land (crab): on main 3e3cc7c096790d9c888c42339902db945df22d5b (CI RUN 517602
   > review by crab
   APPROVE 07d1d23495911863b5a60d62f3c3cbd332a93002. Branch ysct15.
 - 2026-12-25T03:45 answer 2 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
+- 2026-12-25T05:35 doing/active -> doing/waiting (wait)
