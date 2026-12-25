@@ -11,12 +11,14 @@ created: 2026-12-19
 updated: 2026-12-19
 parent: "ezjqqz"
 doing_since: "2026-12-25T00:53"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T00:56"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Promoted from item 4 of task:cqhn4m.
 ## Depends on
 
 ## Acceptance
-- [ ] A reviewer started on a task whose branch is checked out elsewhere gets a detached worktree command
+- [x] A reviewer started on a task whose branch is checked out elsewhere gets a detached worktree command
 
 ## Notes
 
@@ -44,5 +46,7 @@ crab: for sheep, with mmmpk9 on one branch (tykdwy) from origin/main. First chec
 
 
 sheep: check 1 holds NOT before (team.go worktreeCommand ignored the role: an architect/reviewer got 'worktree add wt ID'). Red 87247ed59 (TestReviewerWorktreeCommandIsDetachedWhenTheBranchIsCheckedOutElsewhere): "fatal: 'rv1' is already used by worktree at .../sheep-rv1". Fix: worktreeCommand(repo,name,role,task); role architect gets reviewWorktreeShell: worktree add --detach at origin/ID, else local ID, else origin/main; engineer unchanged. Mutants killed: role check off -> both new tests FAIL; local-first instead of origin/ID -> FAIL (local has an unpushed commit); fallback HEAD instead of origin/main -> TestReviewerWorktreeCommandWithoutABranch FAIL. Ran: go test ./internal/repocheck ./huginn/internal/team ok (35s); go vet ok. Not run: scripts/pretest, hug land does. Branch tykdwy 535426d00, changelog.d/tykdwy.md. mmmpk9 (same branch) next.
+check 1: TestReviewerWorktreeCommandIsDetachedWhenTheBranchIsCheckedOutElsewhere + ...WithoutABranch; red at 87247ed59, green on tip; mutants in note
 ## History
 - 2026-12-25T00:53 todo -> doing/active (take)
+- 2026-12-25T00:56 doing/active -> doing/review (review: sheep ticked the last own check)
