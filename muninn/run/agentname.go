@@ -22,6 +22,10 @@ var deliverMsgAgy = huginn.DeliverMsgAgy
 // of its name while it was starting (h98fb0); a test replaces it.
 var deliverMsgTeam = huginn.DeliverMsgTeam
 
+// deliverMsgHolder is deliverMsgTeam for the other harnesses (wftee6); a test
+// replaces it.
+var deliverMsgHolder = huginn.DeliverMsgHolder
+
 // agentSeen reports whether hug's hook has recorded agy, the process that
 // runs conv now. A record of another agy is stale: agy --conversation=C
 // resumes C in a new agy and fires no SessionStart then (j2ks7d).
