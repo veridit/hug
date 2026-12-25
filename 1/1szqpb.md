@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T20:16"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-24T20:29"
 ---
 
 ## Goal
@@ -52,3 +50,6 @@ panda 0cbbd2518 pushed on branch takvrv (after debfbe4f2). Per crab: marker .hug
 - 2026-12-24T20:29 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-24T20:29 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T20:29 review 1 acknowledged by crab
+- 2026-12-24T20:29 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 0cbbd251899b4c04c8b2e4a7245eac05886df2e9. Read whole. The marker is written before pig lists the folder, order is by number, newer is an ok state, force is explicit.
