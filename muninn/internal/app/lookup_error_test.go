@@ -77,11 +77,12 @@ func TestSharedPrefixResolvesToTheVisibleMemory(t *testing.T) {
 	f := scopetest.New(t)
 	b := f.Bind(t, "client")
 	vis, hid := f.Units["ClientNote"], f.Units["OutsideNote"]
-	if _, err := f.App.DB.Exec(`UPDATE units SET sid=? WHERE id=?`, vis.SID[:4]+"zz", hid.ID); err != nil {
-		t.Fatal(err)
+	hidden := vis.SID[:4] + "zz" // sids are random: this one may be the visible memory's own
+	if hidden == vis.SID {
+		hidden = vis.SID[:4] + "aa"
 	}
-	if vis.SID[:4]+"zz" == vis.SID {
-		t.Skip("fixture sid collides with the chosen hidden sid")
+	if _, err := f.App.DB.Exec(`UPDATE units SET sid=? WHERE id=?`, hidden, hid.ID); err != nil {
+		t.Fatal(err)
 	}
 	got, err := b.Resolve(f.App, vis.SID[:4])
 	if err != nil || got.SID != vis.SID {
@@ -90,9 +91,6 @@ func TestSharedPrefixResolvesToTheVisibleMemory(t *testing.T) {
 	out, err := b.Forget(context.Background(), f.App, vis.SID[:4])
 	if err != nil || out.ID != vis.SID {
 		t.Fatalf("forget by prefix: %+v %v", out, err)
-	}
-	if strings.Contains(out.ID, "zz") {
-		t.Fatal("answered with the hidden memory")
 	}
 }
 
