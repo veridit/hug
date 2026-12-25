@@ -171,8 +171,28 @@ func find(dir string, create bool) (Project, error) {
 	if ok && (valid && c.state == state || !valid && c.state == "" && findNow().Sub(c.at) < findFor) {
 		return c.p, nil
 	}
+	// One lookup per folder at a time: the hook's binding and its nudge ask
+	// together, both missed the memo, and both started git. The second waits
+	// for the first and takes its answer (bkeg94-search).
+	findMu.Lock()
+	if other, ok := findFlights[key]; ok {
+		findMu.Unlock()
+		findWaits.Add(1)
+		<-other.done
+		return other.p, other.err
+	}
+	call := &findCall{done: make(chan struct{})}
+	findFlights[key] = call
+	findMu.Unlock()
+	defer func() {
+		findMu.Lock()
+		delete(findFlights, key)
+		findMu.Unlock()
+		close(call.done)
+	}()
 	findHook()
 	p, err := findUncached(abs, create)
+	call.p, call.err = p, err
 	if err == nil {
 		f := foundAt{p: p, at: findNow()}
 		if valid {
@@ -183,6 +203,13 @@ func find(dir string, create bool) (Project, error) {
 		findMu.Unlock()
 	}
 	return p, err
+}
+
+// findCall is a lookup in flight.
+type findCall struct {
+	done chan struct{}
+	p    Project
+	err  error
 }
 
 // One command asks for the same folder's project several times (4vd1mz: a
@@ -269,6 +296,8 @@ func gitState(dir string) (state string, ok bool) {
 var (
 	findMu   sync.Mutex
 	findMemo = map[findKey]foundAt{}
+	// findFlights holds the lookups in flight, by folder.
+	findFlights = map[findKey]*findCall{}
 )
 
 // forgetFinds drops the memo (tests that change a repository in place).
