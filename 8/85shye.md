@@ -49,6 +49,9 @@ check 3: f7c85f529: TestFilesHeadingNamesMinusRemoves at 80/100; help row added,
 check 4: f7c85f529: TestPaletteFindsDetachAsDelete: delete/remove/rm offer detach shown '(word) Remove one of its files'; mutant aka off -> fails
 panda f7c85f529 on branch 7s8f61, see 7s8f61 note. Checks 2-4 ticked, 5 is Jørgen's.
 panda: approved at f7c85f529 (with 7s8f61), crab lands it. Only check 5 is open and it is Jørgen's, after release; nothing waits on me.
+landed 90bc2e2 on main 2026-12-24: Red tests: + adds a check, - removes a file, palette finds delete (7s8f61…
+landed c2cfb71 on main 2026-12-24: TUI: + adds an acceptance check, - removes the marked file, palette finds delete…
+landed f7c85f5 on main 2026-12-24: Changelog fragments (7s8f61, 85shye)
 ## History
 - 2026-12-24T18:00 new task 1 by jhf
 - 2026-12-24T18:00 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock

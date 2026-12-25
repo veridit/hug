@@ -55,6 +55,12 @@ panda d910c8b1b (branch 2ps3d8) answers review: (1) stageStopText: no stage stop
 crab: approved at d910c8b1b, lands on branch 2ps3d8 with that task. The marked line checked at every width from 30 to 160 columns, it never runs over the page.
 panda: all my work is done; approved by crab at d910c8b1b, crab lands it after r7pveh. Open: check 5 is Jørgen's, after release (not mine to tick). Nothing waits on me.
 panda: approved at d910c8b1b, crab lands it. Only check 5 is open and it is Jørgen's, after release; nothing waits on me. No live wait handle exists until the release is cut (crab cuts it).
+landed af57c36 on main 2026-12-24: Task page header: titles at the left, answers for the viewer only, status line…
+landed 1630b5c on main 2026-12-24: Task page header: titles at the left, answers for the viewer only, status line…
+landed 0730628 on main 2026-12-24: Task page header: old tests and goldens follow the new header (2ps3d8, zpywwm)
+landed e7ef6d2 on main 2026-12-24: Changelog fragments for the page header (2ps3d8, zpywwm)
+landed 4010652 on main 2026-12-24: Status line: no Tab stop on a cut id or a question for you; focus adds only the…
+landed d910c8b on main 2026-12-24: Test: the status line stops only on ids it shows (zpywwm)
 ## History
 - 2026-12-24T18:01 new task 1 by jhf
 - 2026-12-24T18:01 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
