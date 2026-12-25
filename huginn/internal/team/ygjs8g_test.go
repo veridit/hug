@@ -203,8 +203,11 @@ func TestPickerNamesARunningForemanAndWillNotStartAnother(t *testing.T) {
 			if got := press(m, "enter").chosen; got != nil {
 				t.Fatalf("Enter on a running foreman chose %+v", got)
 			}
-			if moved := press(m, "j", "j", "j", "j", "j", "k", "k", "k", "k", "k", "k"); moved.entries[moved.cur].Off {
-				t.Fatalf("the cursor stands on a line that cannot be chosen")
+			m = r.c.pickerModel(80)
+			for _, k := range []string{"j", "j", "j", "j", "j", "k", "k", "k", "k", "k", "k", "down", "up"} {
+				if m = press(m, k); m.entries[m.cur].Off {
+					t.Fatalf("after %q the cursor stands on %q, which cannot be chosen", k, m.entries[m.cur].Arg)
+				}
 			}
 			if where == "jcode" {
 				r.c.Name = ""
@@ -291,5 +294,19 @@ func TestPickerSaysWhichTaskAnEngineerWouldTake(t *testing.T) {
 	r.c.Task = "def456"
 	if got := r.c.wouldTake(); got != "takes task def456" {
 		t.Fatalf("--task: %q", got)
+	}
+}
+
+// A member of another repository's board is not running here.
+func TestPickerLeavesOutMembersOfAnotherBoard(t *testing.T) {
+	r := newRig(t)
+	r.writeLive("otter", "engineer", os.Getpid())
+	other := r.c
+	other.Board = filepath.Join(filepath.Dir(r.c.Board), "elsewhere", ".git")
+	raw, _ := json.Marshal(Live{Name: "heron", Pid: os.Getpid(), Role: "mechanic", Board: other.Board, Started: "2030-01-02T03:04:00Z"})
+	os.WriteFile(other.livePath("heron"), raw, 0o644)
+	lines := strings.Join(r.c.runningLines(), "\n")
+	if !strings.Contains(lines, "otter") || strings.Contains(lines, "heron") {
+		t.Fatalf("running here: %q", lines)
 	}
 }
