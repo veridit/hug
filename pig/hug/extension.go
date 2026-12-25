@@ -215,6 +215,13 @@ func Extension() *sdk.Extension {
 		return nil, nil
 	})
 	compactor := &piginbox.Compactor{}
+	e.OnEvent("turn_start", func(ctx sdk.Context, _ map[string]any) (any, error) {
+		if _, ok := piginbox.TeamMember(os.Getenv); ok {
+			sid, _ := ctx.GetSessionID()
+			afters.TurnStart(sid)
+		}
+		return nil, nil
+	})
 	e.OnEvent("agent_end", func(ctx sdk.Context, data map[string]any) (any, error) {
 		showWho(ctx)
 		member, ok := piginbox.TeamMember(os.Getenv)
@@ -255,6 +262,9 @@ func Extension() *sdk.Extension {
 		}
 		agentDir, _ := sdk.AgentDir()
 		sid, _ := ctx.GetSessionID()
+		// A size read from a call sent before the compaction ended is not the
+		// size after it: unknown until a later call measures it (e4wde3).
+		usage.Tokens = afters.Usable(sid, usage.Tokens)
 		role, model := piginbox.TeamRole(os.Getenv), ctx.ModelQualified()
 		// The thresholds are read at every run's end, so a change in hug's
 		// settings (config.json, team.compact) applies at the next one, with
@@ -290,6 +300,11 @@ func Extension() *sdk.Extension {
 					d.Status = "done"
 					log(d)
 					afters.Mark(sid)
+					// Tell the member, with no model call (a message that starts
+					// no turn), so it does not stop believing its context is full.
+					if text, ok := piginbox.CompactNotice(d.Status, d.Before); ok {
+						ctx.SendMessage("hug.compacted", text, true, sdk.SendMessageOptions{TriggerTurn: sdk.Bool(false)})
+					}
 				},
 				OnError: func(err error) {
 					done()

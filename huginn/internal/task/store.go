@@ -518,7 +518,7 @@ func (s *Store) CheckWith(ref string, n int, evidence string) (Result, error) {
 // Strike strikes acceptance item n of ref out as not relevant, with the
 // reason and who decided, dated today (sfa8w4); undo restores it.
 func (s *Store) Strike(ref string, n int, reason, who string, undo bool) (Result, error) {
-	d, _, e := s.load(ref)
+	d, ts, e := s.load(ref)
 	if e != nil {
 		return Result{}, e
 	}
@@ -527,6 +527,23 @@ func (s *Store) Strike(ref string, n int, reason, who string, undo bool) (Result
 		e = d.Unstrike(n)
 	} else {
 		e = d.Strike(n, reason, who, Now().Format("2006-01-02"))
+		// A struck check needs no answer (23hnb9): the open question that asks
+		// about it is withdrawn in the same step, and stays in the history.
+		// Questions on other checks, or on none, stay open.
+		for i := 0; e == nil && i < 100; i++ {
+			var q *AskedQuestion
+			for _, x := range OpenQuestions(d.Task) {
+				if x.Check == n {
+					x := x
+					q = &x
+					break
+				}
+			}
+			if q == nil {
+				break
+			}
+			e = withdrawIn(d, ts, *q, "check "+strconv.Itoa(n)+" struck out by "+strings.TrimSpace(who))
+		}
 	}
 	if e != nil {
 		return Result{}, e
