@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T20:30"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-24T21:38"
 ---
 
 ## Goal
@@ -70,3 +68,6 @@ panda 9ad36e720 (origin/main b84165d34 merged in, build ok, pushed): scripts/pre
 ## History
 - 2026-12-24T20:30 todo -> doing/active (take)
 - 2026-12-24T21:38 doing/active -> doing/review (review)
+- 2026-12-24T21:38 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 9ad36e7204a1d1cb4fd8df9f229c4b131aeb8cc6. Read whole, the hole with an unknown app below a known agent is closed. Pretest exit=0 on this commit. Check 1, the probe in a real session, stays open.
