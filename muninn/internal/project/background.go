@@ -94,7 +94,7 @@ func PrepareNudge(dir string) *PreparedNudge {
 	if len(Spawn) == 0 {
 		return nil
 	}
-	top, e := git(dir, "rev-parse", "--show-toplevel")
+	top, e := knownTop(dir)
 	if e != nil || top == "" || !nudgeWanted(top) {
 		return nil
 	}
@@ -164,4 +164,18 @@ func BackgroundPass(p Project, nativePath string, sync func() error) error {
 		}
 		return gitbranch.State{Fetched: true, Pushed: true}
 	})
+}
+
+// knownTop is dir's checkout top level. Find kept it while the checkout is
+// unchanged (gitState, read from files: never stale), so a hook that found
+// the project asks git nothing more; otherwise git is asked. A project whose
+// root has no .git of its own (an id file in a plain folder) is not a
+// checkout top level, so git decides.
+func knownTop(dir string) (string, error) {
+	if p, err := find(dir, false); err == nil && p.Root != "" {
+		if _, e := os.Lstat(filepath.Join(p.Root, ".git")); e == nil {
+			return p.Root, nil
+		}
+	}
+	return git(dir, "rev-parse", "--show-toplevel")
 }

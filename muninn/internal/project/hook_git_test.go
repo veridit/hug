@@ -81,3 +81,31 @@ func TestNudgeAfterFindAsksOnlyWhatFindDidNot(t *testing.T) {
 		t.Errorf("the pass check after Find starts %d git processes, want %d (remote, hug.toml): %q", len(nudge), want, nudge)
 	}
 }
+
+// The top level taken from Find is the one git names: in a linked worktree
+// its own folder, not the main checkout's; and outside a repository no pass.
+func TestNudgeTopLevelInWorktreeAndOutsideARepo(t *testing.T) {
+	dir := sharingCheckout(t)
+	old := Spawn
+	Spawn = []string{"hug-test-never-run"}
+	t.Cleanup(func() { Spawn = old })
+	sharing(t, localDefault)
+	linked := filepath.Join(t.TempDir(), "linked")
+	gitIn(t, dir, "worktree", "add", "-q", "-b", "side", linked)
+	forgetFinds()
+	if _, err := Find(linked, false); err != nil {
+		t.Fatal(err)
+	}
+	want, err := git(linked, "rev-parse", "--show-toplevel")
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := PrepareNudge(linked)
+	if n == nil || n.top != want {
+		t.Errorf("PrepareNudge in a linked worktree: %+v, want top %q", n, want)
+	}
+	plain := t.TempDir()
+	if n := PrepareNudge(plain); n != nil {
+		t.Errorf("PrepareNudge outside a repository = %+v, want nil", n)
+	}
+}

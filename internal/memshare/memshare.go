@@ -71,9 +71,8 @@ func Shares(dir string) (bool, error) {
 // Config returns hug.toml as committed on hug/tasks (or origin/hug/tasks
 // before this clone has its own), and false when there is none.
 func Config(dir string) ([]byte, bool) {
-	if exec.Command(gitbin.Path(), "-C", dir, "rev-parse", "--git-dir").Run() != nil {
-		return nil, false
-	}
+	// No rev-parse --git-dir first (5dvty2): outside a repository the
+	// cat-file below fails the same way, for one git process less.
 	for _, ref := range []string{"refs/heads/" + taskBranch, "refs/remotes/origin/" + taskBranch} {
 		out, err := exec.Command(gitbin.Path(), "-C", dir, "cat-file", "blob", ref+":"+configName).Output()
 		if err != nil {
