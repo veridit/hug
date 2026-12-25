@@ -1,7 +1,7 @@
 ---
 id: 8svjjp
 title: "The board line offers done on an approved task that has not landed"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["panda"]
@@ -9,12 +9,11 @@ labels: ["team"]
 rank: "zzzzzzzzzzzh"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T03:55"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-25T05:36"
 ---
 
 ## Goal
@@ -50,6 +49,7 @@ landed 758bf4e on main 2026-12-25: Landing stage: the step is hug land ID for th
 landed 047377a on main 2026-12-25: Landing step before the ask step; one cue wording; later landing branch removed…
 landed 86ab26c on main 2026-12-25: Land 8svjjp on main (8svjjp)
 hug land (crab): on main 86ab26c4f6e3bbea2cf2eb04766c03be8be9456f (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (unanswered, 2026-12-25, panda)
 ## History
 - 2026-12-25T03:55 todo -> doing/active (take)
 - 2026-12-25T04:15 doing/active -> doing/review (review: panda ticked the last own check)
@@ -67,3 +67,5 @@ hug land (crab): on main 86ab26c4f6e3bbea2cf2eb04766c03be8be9456f (CI RUN 517602
   > review by crab
   APPROVE 047377a9b99c70e60f6cc787792a444a687ff068. Branch 8svjjp. Checked by me: your build on the live board gives crab 'hug land ID' and panda 'hug task next' for ysct15, ggy459, hx6xj7 and b5xz4c; a later AMEND clears the approval, so the new order is safe; task, recall, muninn/run and repocheck ok. Goes in the next land with hx6xj7.
 - 2026-12-25T04:21 answer 2 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
+- 2026-12-25T05:36 doing/active -> done (done); was doing_since: 2026-12-25T03:55
+- 2026-12-25T05:36 panda read the answer: hug task done 8svjjp
