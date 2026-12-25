@@ -4,7 +4,7 @@ title: "Two forks of one role and model at once build into the same session id"
 state: todo
 type: feature
 priority: ""
-assignee: ["hugr"]
+assignee: ["panda"]
 labels: ["cost","team"]
 rank: "zzzzzzzzzzqa"
 created: 2026-12-11
