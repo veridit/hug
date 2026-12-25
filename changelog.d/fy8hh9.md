@@ -1,0 +1,1 @@
+- The role texts hug gives team members name the owner of the board from hug.toml [people] (the owner when there is none), not a person built into hug; help examples name an invented person.

@@ -20,13 +20,15 @@ type watcher struct {
 	c Config
 	// CI waits (ci.go): when gh was last asked, and since when each run has
 	// been unreadable, and whether the coordinator was told.
-	lastCI      time.Time
-	unknown     map[string]time.Time
-	unknownTold map[string]bool
-	wakeTold    map[string]bool  // a wake that failed, told once (1qy8cq)
-	runs        map[string]ciRun // what gh last said of each run a wait names (pg9hn8 reads it)
-	live        liveState
-	lastReview  time.Time // when the waiting reviews were last looked at (review.go)
+	lastCI       time.Time
+	unknown      map[string]time.Time
+	unknownTold  map[string]bool
+	wakeTold     map[string]bool  // a wake that failed, told once (1qy8cq)
+	runs         map[string]ciRun // what gh last said of each run a wait names (pg9hn8 reads it)
+	live         liveState
+	lastReview   time.Time // when the waiting reviews were last looked at (review.go)
+	foremanState string    // the waiting things the foreman was last poked for (foreman.go)
+	foremanPoked time.Time
 }
 
 // tell says text to the board's coordinator; a failure is said in the pane.

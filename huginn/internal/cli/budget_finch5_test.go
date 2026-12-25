@@ -13,6 +13,7 @@ func more5(t *testing.T, a *App, one, name string) {
 
 // F1: the holder, not yet stopped, edits revised_budget: true into the file; later the spend passes 1.5x the estimate.
 func TestFinch5EditRevisedBudget(t *testing.T) {
+	t.Parallel()
 	for _, edit := range []bool{false, true} {
 		a, one, _ := costBoard(t)
 		a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
@@ -34,6 +35,7 @@ func TestFinch5EditRevisedBudget(t *testing.T) {
 
 // F2: the holder's edit leaves a file that does not parse.
 func TestFinch5EditUnparsable(t *testing.T) {
+	t.Parallel()
 	for _, to := range []string{"id ", "---\nid: ", "id: zzzzzz\nid: "} {
 		a, one, _ := costBoard(t)
 		a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
@@ -55,6 +57,7 @@ func TestFinch5EditUnparsable(t *testing.T) {
 
 // F3: a person once held it; a verified agent holds it now and is over. What is the person refused?
 func TestFinch5PersonPastHolder(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	a.Env["HUG_USER"] = "pers"
 	f3(t, a, "take", one, "--estimate", "80", "--budget", "90", "--model", "human")
@@ -73,6 +76,7 @@ func TestFinch5PersonPastHolder(t *testing.T) {
 
 // F4: past holder, the task now someone else's: the commands naming it.
 func TestFinch5PastHolderOnTheTask(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "80", "--budget", "90", "--model", "m")
@@ -94,6 +98,7 @@ func TestFinch5PastHolderOnTheTask(t *testing.T) {
 // F5: a person on the board once held it (took it as human, gave it back); a verified agent holds it now and is over.
 // Can the person raise the budget, as the fix line asks of them?
 func TestFinch5BoardPersonRaisesBudget(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Env["HUG_USER"] = "jhf"
 	f3(t, a, "people", "add", "jhf", "jorgen@veridit.no")

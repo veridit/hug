@@ -1,0 +1,1 @@
+- (test only) The tmux J-scroll tests wait for the page to scroll and the frame to settle, not for any change of the screen.

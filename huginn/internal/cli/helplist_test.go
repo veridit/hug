@@ -10,6 +10,7 @@ import (
 // help did not list it; 16 commands were missing, and attach and detach had
 // no usage at all.
 func TestHelpListsEveryCommand(t *testing.T) {
+	t.Parallel()
 	listed := map[string]bool{}
 	for _, line := range strings.Split(Help, "\n") {
 		if f := strings.Fields(line); len(f) > 1 && strings.HasPrefix(line, "  ") && strings.HasSuffix(f[0], ":") {
@@ -32,6 +33,7 @@ func TestHelpListsEveryCommand(t *testing.T) {
 
 // Help never names a flag the command refuses.
 func TestHelpNamesNoRemovedFlag(t *testing.T) {
+	t.Parallel()
 	if h := commandHelp("upgrade"); strings.Contains(h, "--dry-run") {
 		t.Errorf("hug task help upgrade names --dry-run, which upgrade refuses:\n%s", h)
 	}

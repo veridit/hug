@@ -4,6 +4,7 @@ import "testing"
 
 // C1c: stopped; give back; name yourself a person; set the budget; take again.
 func TestFinch3PeopleAfterGiveBack(t *testing.T) {
+	t.Parallel()
 	for _, verified := range []bool{false, true} {
 		a, one, _ := costBoard(t)
 		if verified {
@@ -26,6 +27,7 @@ func TestFinch3PeopleAfterGiveBack(t *testing.T) {
 
 // C1d: not stopped yet: the holder names itself a person and raises its budget.
 func TestFinch3PeopleBeforeStop(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "200", "--budget", "95", "--model", "m")
@@ -40,6 +42,7 @@ func TestFinch3PeopleBeforeStop(t *testing.T) {
 
 // C2c: stopped by projection; give back; tick the rest while todo; take; done.
 func TestFinch3GiveBackTickDone(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "set", one, "--accept", "second item")
 	execute(t, a, "take", one, "--estimate", "100")
@@ -58,6 +61,7 @@ func TestFinch3GiveBackTickDone(t *testing.T) {
 
 // C4b: the holder, not yet stopped, raises the budget with edit.
 func TestFinch3EditBeforeStop(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "200", "--budget", "95", "--model", "m")

@@ -51,6 +51,7 @@ func TestLandRecordsThePassOnTheExactShaBeforeMainMoves(t *testing.T) {
 // One rule, not only when macOS ran here: a land whose jobs all ran on GitHub
 // records its run too.
 func TestLandRecordsThePassWhenGitHubRanEverything(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	code, out := f.land(id)
@@ -64,6 +65,7 @@ func TestLandRecordsThePassWhenGitHubRanEverything(t *testing.T) {
 }
 
 func TestLandThatStopsRecordsNoPass(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.setView(viewRed)
@@ -78,6 +80,7 @@ func TestLandThatStopsRecordsNoPass(t *testing.T) {
 }
 
 func TestLandWhereMainMovedRecordsNoPass(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.onWait = func(n int) {
@@ -97,6 +100,7 @@ func TestLandWhereMainMovedRecordsNoPass(t *testing.T) {
 }
 
 func TestLandGoesOnWhenTheStatusCannotBeWritten(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.write("status-fail", "")

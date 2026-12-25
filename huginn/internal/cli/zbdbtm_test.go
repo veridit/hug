@@ -14,6 +14,7 @@ import (
 const attachRule = "A document for one task: hug task attach ID FILE; repo docs hold only decisions."
 
 func TestAgentsSayTaskDocumentsAreAttached(t *testing.T) {
+	t.Parallel()
 	repo, err := os.ReadFile(filepath.Join("..", "..", "..", "AGENTS.md"))
 	if err != nil {
 		t.Fatal(err)

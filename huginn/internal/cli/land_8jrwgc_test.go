@@ -36,6 +36,7 @@ func (f *landFix) replayPwd(cache string) string {
 }
 
 func TestReplayFolderIsUnderTheCacheOnePerRepository(t *testing.T) {
+	t.Parallel()
 	cache, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
 		t.Fatal(err)
@@ -59,6 +60,7 @@ func TestReplayFolderIsUnderTheCacheOnePerRepository(t *testing.T) {
 // An older hug left its replay folder in .git/hug-land: the next land removes
 // it and git has no dead entry for it.
 func TestLandRemovesTheOldReplayFolderInGit(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	old := filepath.Join(f.a.Cwd, ".git", "hug-land", "replay")
 	if err := os.MkdirAll(filepath.Dir(old), 0o755); err != nil {

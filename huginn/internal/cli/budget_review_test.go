@@ -23,6 +23,7 @@ func allowed(t *testing.T, a *App, args ...string) {
 
 // M2: the holder cannot raise its own budget; another user can.
 func TestBudgetHolderCannotRaiseItsOwn(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "set", one, "--accept", "second item")
 	execute(t, a, "take", one, "--estimate", "100", "--budget", "100")
@@ -51,6 +52,7 @@ func TestBudgetHolderCannotRaiseItsOwn(t *testing.T) {
 
 // finch's call 2: what a stopped holder may still do.
 func TestBudgetStoppedHolderMayHandOver(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
 	allowed(t, a, "show", two)
@@ -69,6 +71,7 @@ func TestBudgetStoppedHolderMayHandOver(t *testing.T) {
 // finch's call 3: a stopped task parked with wait (or a question) no
 // longer blocks the holder; Z11: the printed fix line itself runs.
 func TestBudgetParkedTaskDoesNotBlock(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
 	stopped(t, a, "next")
@@ -78,6 +81,7 @@ func TestBudgetParkedTaskDoesNotBlock(t *testing.T) {
 }
 
 func TestBudgetWaitUnblocks(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
 	allowed(t, a, "wait", one, "the answer on the budget")
@@ -86,6 +90,7 @@ func TestBudgetWaitUnblocks(t *testing.T) {
 
 // Z8: a person's own take is never stopped.
 func TestBudgetPersonNeverStopped(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	a.Env["HUG_MODEL"] = "" // a person has no harness model (33320s)
 	execute(t, a, "take", one, "--model", "human", "--estimate", "80", "--budget", "90")
@@ -94,6 +99,7 @@ func TestBudgetPersonNeverStopped(t *testing.T) {
 
 // Z9: a struck check is not progress and not work left.
 func TestBudgetProjectionSkipsStruckChecks(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "set", one, "--accept", "second item")
 	execute(t, a, "take", one, "--estimate", "100")
@@ -107,6 +113,7 @@ func TestBudgetProjectionSkipsStruckChecks(t *testing.T) {
 
 // Z10: a revised budget still stops a projection over it.
 func TestBudgetRevisedStillStopsOverIt(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "set", one, "--accept", "second item")
 	execute(t, a, "take", one, "--estimate", "100")
@@ -119,6 +126,7 @@ func TestBudgetRevisedStillStopsOverIt(t *testing.T) {
 
 // Z12: a task no longer doing stops nobody.
 func TestBudgetDoneTaskStopsNobody(t *testing.T) {
+	t.Parallel()
 	a, one, two := costBoard(t)
 	execute(t, a, "take", one, "--budget", "200")
 	execute(t, a, "check", one, "1", "evidence here")
@@ -133,6 +141,7 @@ func TestBudgetDoneTaskStopsNobody(t *testing.T) {
 
 // Z13: the line is 1.5x the estimate, not more.
 func TestBudgetProjectionLineIsOneAndAHalf(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		estimate string
 		stop     bool
@@ -151,6 +160,7 @@ func TestBudgetProjectionLineIsOneAndAHalf(t *testing.T) {
 
 // Z14: a budget set before the take is the plan, not a revision.
 func TestBudgetSetBeforeTakeIsNoRevision(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "set", one, "--accept", "second item")
 	execute(t, a, "set", one, "--budget", "1000")
@@ -161,6 +171,7 @@ func TestBudgetSetBeforeTakeIsNoRevision(t *testing.T) {
 
 // Z15: the estimate is fixed at the first take.
 func TestBudgetEstimateOnlyAtFirstTake(t *testing.T) {
+	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one)
 	if code, out := runText(a, "take", one, "--estimate", "5"); code == 0 || !strings.Contains(out, "estimate is fixed at first take") {

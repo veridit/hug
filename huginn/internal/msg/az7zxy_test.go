@@ -46,7 +46,7 @@ func inboxIDs(t *testing.T, w *world, p *pigRun) []string {
 func TestPickedNameDoesNotInheritTheEarlierHoldersMessages(t *testing.T) {
 	w := newWorld(t)
 	next, id := wrenSucceeded(t, w)
-	if err := fresh.Mark(filepath.Join(w.home, "fresh"), "wren", canonical(w.repoA), w.clock.Add(time.Minute)); err != nil {
+	if err := fresh.Mark(filepath.Join(w.home, "fresh"), "wren", canonical(w.repoA), w.at().Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
 	if got := inboxIDs(t, w, next); len(got) != 0 {
@@ -77,7 +77,7 @@ func TestNameWithoutMarkTakesOverUnreadMessages(t *testing.T) {
 func TestPickedNameGetsMessagesSentAfterThePick(t *testing.T) {
 	w := newWorld(t)
 	next, _ := wrenSucceeded(t, w)
-	if err := fresh.Mark(filepath.Join(w.home, "fresh"), "wren", canonical(w.repoA), w.clock.Add(-time.Hour)); err != nil {
+	if err := fresh.Mark(filepath.Join(w.home, "fresh"), "wren", canonical(w.repoA), w.at().Add(-time.Hour)); err != nil {
 		t.Fatal(err)
 	}
 	if got := inboxIDs(t, w, next); len(got) != 1 {
