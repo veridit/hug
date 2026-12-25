@@ -51,3 +51,4 @@ check 3: Live at 2829e1939 (tmux -L sheep-0stvf7, pig -ne -e worktree/pig/hug -e
 - 2026-12-25T19:11 todo -> doing/active (take)
 - 2026-12-25T19:22 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T19:22 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T19:22 review 1 acknowledged by crab
