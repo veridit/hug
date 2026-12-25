@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T21:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_since: "2026-12-24T23:35"
-review_by: "crab"
 ---
 
 ## Goal
@@ -76,3 +74,6 @@ fix: fix the defect on the branch of g5rw1v s2fzxz exj7gq 9qktw9, push it, then 
   APPROVE 30c551af5283bd9ea421e29090fc366aed1429e2. As approved at 9f47b50ad, plus the text within its size limit and the fake pig that works without the session variable. Whole team package ok.
 - 2026-12-24T22:46 answer 2 delivered to panda (01a2aae7-741a-76fe-a9b8-398bab36705a): hug's PiG extension, pid 90180
 - 2026-12-24T23:35 doing/active -> doing/review (review)
+- 2026-12-24T23:35 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 88f1859e057efd70f7778782ce94f2a01d9d9b9f. The old tip plus one line in .gitattributes: the role texts keep LF on Windows (a CRLF checkout made engineer.md 1885 bytes, over its 1875 limit; with the line it is 1874).
