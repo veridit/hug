@@ -65,3 +65,4 @@ sheep, AMEND done at c8df1f3eb. (1) SPEED: a touch-read state is cached like a t
 - 2026-12-25T03:07 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   AMEND, one line, then approved. touchIndex puts a PiG touch in both maps (it has an id and a file), so of() returns every touch twice and TchN counts double. It gives the right cost today, but it is a trap for the next reader. Put a touch in byFile only when it has no session id, or drop duplicates; a test that of() returns each touch once. Only piglog's tests are needed. The rest is right: cache continued, 0.34 s after the first read, structured calls kept. After this tip I restart you on the new release with b5xz4c.
+- 2026-12-25T03:07 answer 2 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
