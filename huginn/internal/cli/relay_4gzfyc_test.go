@@ -46,3 +46,21 @@ func TestAgentSectionSaysRequestsArriveInCommandOutput(t *testing.T) {
 		}
 	}
 }
+
+// 4gzfyc check 3: today's agent section is the last text in the list of
+// shipped ones, so the hook can tell an older one. Changing agentSection fails
+// this until its hash is appended; the older hashes stay.
+func TestShippedSectionHashesEndWithToday(t *testing.T) {
+	h := task.ShippedSectionHashes
+	today := task.SectionHash(agentSection)
+	if len(h) == 0 || h[len(h)-1] != today {
+		t.Fatalf("agentSection changed: append %q to ShippedSectionHashes in huginn/internal/task/agentsection_hashes.go (keep every hash already there)", today)
+	}
+	seen := map[string]bool{}
+	for _, x := range h {
+		if seen[x] {
+			t.Fatalf("hash %s is in ShippedSectionHashes twice", x)
+		}
+		seen[x] = true
+	}
+}

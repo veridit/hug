@@ -682,3 +682,31 @@ func TestBoardOutcomeToldOnce(t *testing.T) {
 		t.Fatalf("unacknowledged answer not said again after 25 h: %q", kind)
 	}
 }
+
+// 4gzfyc check 3: a repo whose '## Tasks: hug' section is an older text than
+// this hug's is told once per session, first, in one line with the fix.
+func TestBoardCueSaysTheAgentSectionIsOlder(t *testing.T) {
+	now := time.Date(2026, 12, 25, 10, 0, 0, 0, time.UTC)
+	req := []recall.BoardRequest{{N: 1, By: "jhf", At: "2026-12-25T09:58", Text: "shorter title"}}
+	held := recall.BoardTask{ID: "6ephqk", Title: "tags", State: "doing", Assignee: []string{"nautilus"}, Checks: 2, Open: 1, Requests: req}
+	in := recall.BoardInput{Tasks: []recall.BoardTask{held}, Self: recall.BoardSelf{Name: "nautilus"}, OlderInstructions: []string{"AGENTS.md"}}
+	e := boardEngine(t)
+	line, kind := e.BoardCue("s", "go on", "", now, src(in))
+	want := "Task board: AGENTS.md has an older hug task section than this hug: its instructions lack rules added since (how requests reach you, among them). fix: hug task setup"
+	if kind != "instructions" || line != want {
+		t.Fatalf("first line: got %q %q, want %q", kind, line, want)
+	}
+	// Once: the next line is the request, and the instructions line is not said again.
+	line, kind = e.BoardCue("s", "go on", "", now.Add(time.Minute), src(in))
+	if kind != "request" {
+		t.Fatalf("second line: got %q %q, want the request", kind, line)
+	}
+	if line, kind = e.BoardCue("s", "go on", "", now.Add(2*time.Minute), src(in)); kind == "instructions" {
+		t.Fatalf("said twice: %q", line)
+	}
+	// A repo with nothing older hears nothing of it.
+	in.OlderInstructions = nil
+	if line, kind = boardEngine(t).BoardCue("t", "go on", "", now, src(in)); kind == "instructions" {
+		t.Fatalf("said with nothing older: %q", line)
+	}
+}
