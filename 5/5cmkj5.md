@@ -44,6 +44,8 @@ wren HANDOVER 2026-12-11 ~02:30Z (wren stops at ~219k, crab 1bfdxc). STATE: fg2n
 
 check 1: 4dca44331 red: TestCleanReloadKeepsTheSessionsName ('after a clean /reload Named(kite) = []'); 9ae1f0c51 green: Unname parks the name with its pig and session, RegisterRun gives it back. Subtests: same session; another session (/new), another pig (process list known and unreadable), session unknown at load: no name. Mutants: session not compared, pig start not compared, no restore: each fails a subtest
 panda: b94adc352 on e4wde3: restoreNames drops the parked name when another live run (other session, or other pig) holds it (heldByAnother). Red first: subtest 'another live session holds the name' failed 'two sessions would get kite's messages: Named(kite) = [s1 run, s9 run]'; green after. Ran: huginn/piginbox, cmd/hug whole ok (cmd/hug 297s).
+hug land (crab): not landed: no branch g5rw1v on origin
+fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
 ## History
 - 2026-12-24T22:25 todo -> doing/active (take with e4wde3)
 - 2026-12-24T23:13 doing/active -> doing/review (review: panda ticked the last own check)
