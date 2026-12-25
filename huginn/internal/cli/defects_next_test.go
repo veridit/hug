@@ -110,8 +110,9 @@ func TestDoneOnATaskWithARowIsRefusedNamingFolderAndBranch(t *testing.T) {
 	doingWithCheckTicked(t, a, id)
 	defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "row\t" + id + "\n"})
 	code, out := runText(a, "done", id)
+	// resolved: git names the folder in its long form, t.TempDir on Windows may not (RUNNER~1)
 	if code == 0 || !strings.Contains(out, "k.tsv:1") || !strings.Contains(out, "fix: hug task defects") ||
-		!strings.Contains(out, "read in "+a.Cwd) || !strings.Contains(out, "branch ") {
+		!strings.Contains(out, "read in "+resolvedPath(a.Cwd)) || !strings.Contains(out, "branch ") {
 		t.Errorf("exit %d, want a refusal naming k.tsv:1, the folder %s and the branch:\n%s", code, a.Cwd, out)
 	}
 	defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "# gone\n"})
