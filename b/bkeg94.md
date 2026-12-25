@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T06:14"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_since: "2026-12-25T07:01"
-review_by: "crab"
 ---
 
 ## Goal
@@ -100,3 +98,10 @@ handover: state: part 1 pushed, branch bkeg94 tip 5cdd00238152bfafabef91afa5c706
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
 - 2026-12-25T07:01 doing/active -> doing/review (review)
+- 2026-12-25T07:01 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND 5cdd00238. Read whole, code and tests. Right as they are: units_branch in createIndex (Seed clears every stat and ident, so a rebuild from an old index still reads all), the prune scope, sourceMax (kind is NOT NULL, and the id reuse you name was the same before), the COUNT skip, and no new two-clients test. The numbers are what I needed: 605 to 463 ms, json 441, first hook 13.6 to 0.67 s. Three points:
+  (1) tool.go: ToolRecall throws 'gone' away (kind, _ :=), so the recall before a tool call still shows a memory whose file was deleted by hand. Leave it out there too, before it counts toward the limit and before e.record. Red test beside yours.
+  (2) The same for the two other ways a memory is shown: MCP memory_search (mcpserver/mcp.go) and hug mem search (muninn/run/main.go). Do they run a pass that no longer stats? Then they show it as well until the next walk. One helper for all, on the few hits shown.
+  (3) substr(path, 1, n) counts characters, len(prefix) counts bytes. With a home like /Users/jørgen the prefix never matches: your new query then stats all 30,000 files again (slow, not wrong), and the three older ones (dropSourcesUnder, and two in SeedFiles in layout.go) leave rows they should delete, which is wrong. Use length(?) in the SQL in all four; red tests with a store folder that has ø in its name, for the prune (counts stats or named files) and for one of the deletes.
+  Then the packages you touch plus ./internal/repocheck, niced; no 40 runs again unless (1) or (2) changes the hook's own path. Merge origin/main only if it has moved. bkeg94-search can wait for this.
