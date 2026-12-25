@@ -33,12 +33,13 @@ Look at: go test -json times per test, how many git processes one test starts an
 ## Depends on
 
 ## Acceptance
-- [ ] Note: the 20 slowest tests and the share of time spent in git processes, before
+- [x] Note: the 20 slowest tests and the share of time spent in git processes, before
 - [ ] Two runs before and two after on this Mac in a note, after at most half; the list of tests is the same (go test -list compared)
 
 ## Notes
 
 
 BEFORE (origin/main 8230a5bea, worktree sheep-hptg9a, GOMAXPROCS=2 nice 19, real git first on PATH): run 1 go test -json -count=1: ok 846.4 s (/tmp/sheep/before1.json). 660 top-level tests (list in /tmp/sheep/list-before.txt, 663 names), sum of elapsed 1028 s, 89 over 3 s. 20 slowest: LandJudgesAFailFirstCommitByItsExactContent 17.8, LandKeepsWhatWouldLoseWork 10.3, SettledWaitsForSlowChild 9.3, LandOtherRedRunsAreNeverRerun 8.4, SetupReadsNoBacklogFileAfterImport 7.8, BackgroundSyncBurstIsBatched 7.6, LandPushRetriesNetworkErrorsForThirtyMinutes 6.8, LandEmptiedReplayFolderIsRebuiltAndLands 6.7, DeliveryInstructionsMatchCode 6.7, OrdinarySyncScalarFieldsKeepBoardAndReportLocal 6.7, DoneRefusedForUnlandedSecondRound 6.7, CoordinatorApprovalStillSaysHugLand 6.4, BackgroundSyncSameTaskAppendsConvergeAfterUpgrade 6.3, DoneRefusedBeforeLand 5.9, LandAuthErrorsAreNeverRetried 5.7, RequestReachesPigSession 5.7, LandWaitsOnReleaseForPersonChecks 5.5, OrdinarySyncDisjointScalarLinesNeverFormHybrid 5.5, MemoryLayoutUnbornRefusesNameWithCommits 5.5, CatchUpWhenBothClonesMoved 5.1 (flat tail). GIT SHARE: run 2 with a Go shim first on PATH (/tmp/sheep/shim, logs wall and CPU of every git): 63,037 git processes, 661 s git CPU of 1112 s total (user 461 + sys 652, wall 1111 s, shim overhead included so an upper bound) = at most 59%; avg 10.5 ms CPU per git, median 7.7. Average use is about 1 core. Not yet: per-subcommand split (shim logged -c values, not subcommands) and clean second before run.
+check 1: note above: 20 slowest from /tmp/sheep/before1.json (846.4 s run); git 63,037 processes, <=59% of CPU (shim run)
 ## History
 - 2026-12-25T04:06 todo -> doing/active (take)
