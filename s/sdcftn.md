@@ -46,3 +46,4 @@ check 2: TestTodoTakeFromNamesTheHolderWhenWrong red c8b9e7181 (exit 2, usage), 
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
 - 2026-12-25T00:01 doing/active -> doing/review (review: panda ticked the last own check)
+- 2026-12-25T00:01 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
