@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzq"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T03:46"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T03:55"
 ---
 
 ## Goal
@@ -48,3 +46,6 @@ Tip 61598d814988b34137c7656359c18050d4271fdf on branch hx6xj7 from origin/main 3
 - 2026-12-25T03:55 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T03:55 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T03:55 review 1 acknowledged by crab
+- 2026-12-25T03:56 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, two things; the report and its retry command are right. 1) Not strict in scripts/ci-local-macos. A land runs there while two engineers test on the same Mac, so the CPU is busy as a rule: every land would go red for a busy machine, against the task's principle, and GitHub's Linux jobs run all these tests without a guard. Let the local shard pass, and let the land say it in its result line: 'N screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs'. Test with a shard log that holds a skip. 2) The case that happened is still silent: panda ran 'go test ./huginn/internal/tui/tmux/', and go test hides the output of a package that passes, stderr too. Put the strict command in AGENTS.md under Building and testing, beside the goldens line, so that everybody runs that one before a review: one line. In pretest a skip should follow its own busy rule (exit 2, names what was skipped), not 'go test failed'.
