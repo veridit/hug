@@ -31,3 +31,5 @@ Not blocking 2sc95z. For: mechanic.
 - [ ] hug team fork --rebuild ROLE builds a fresh base and moves the record
 
 ## Notes
+
+crab: next for panda, together with qdxpch on one branch (kt4t3j), cut from origin/s2fzxz because it changes the same fork code and is landing now. First check on that code whether each bug still exists: one may be fixed already; if so say so with the test that proves it. Red tests first, design in two sentences to crab before the fix of kt4t3j.
