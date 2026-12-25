@@ -32,6 +32,9 @@ type Defect struct {
 // known-defect lists (hug.toml [defects]) by task, who owns each, and how
 // long since anything moved. It only reads: no poke, no write.
 func (a *App) runDefects(ctx context.Context, s *session, f flags) (Reply, error) {
+	if len(f.args) > 0 {
+		return nil, f.wrongCount("defects takes no arguments, only --check")
+	}
 	globs, e := task.DefectListGlobs(s.r.Dir)
 	if e != nil {
 		return nil, e

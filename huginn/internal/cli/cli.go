@@ -52,7 +52,7 @@ Every command:
   work:   next take show check strike note attach detach file done reflections
   people: wait ask resume review design answer request requests resolve coordinator memory
   shape:  new edit set dep promote move drop rebalance plan
-  find:   ls search board types states people tags models lint deduce
+  find:   ls search board types states people tags models defects lint deduce
   repo:   setup init sync land import upgrade tui mcp install uninstall version help
 New flags: --dep ID (repeatable), --label LABEL (a tag), --tag NAME (repeatable), --top, --after ID.
 Details: hug task help COMMAND (for every flag and examples).
