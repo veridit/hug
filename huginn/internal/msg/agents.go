@@ -842,6 +842,9 @@ const agyNextTurnFix = "hug msg sent (shows when it was read); for live pushes a
 // conversation failed because hug cannot know its server: the only kind
 // the conversation's next turn hands over (DeliverAgy).
 func waitingPath(id string, to Party) string {
+	if to.Session == "" && to.Harness == hTeam {
+		return "receipt/" + id + "/waiting-team-" + safe(to.Name) + ".json"
+	}
 	return "receipt/" + id + "/waiting-" + safe(to.Session) + ".json"
 }
 

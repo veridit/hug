@@ -841,6 +841,14 @@ func runHook(name string, budget time.Duration) error {
 			// and who the coordinator is, before the upgrade line and the
 			// recall block.
 			resp.Block = withStaleMCP(agentNameStep("pig", in.SessionID, strings.TrimSpace(os.Getenv("HUG_USER")), in.Cwd, true), resp.Block)
+			// h98fb0: what was filed for this team member while it was
+			// starting comes with its first turn, once.
+			if msgs, err := deliverMsgTeam(in.SessionID, strings.TrimSpace(os.Getenv("HUG_USER")), in.Cwd); len(msgs) > 0 {
+				resp.Block = strings.Join(msgs, "\n\n") + "\n\n" + resp.Block
+				logHook("pig %s: delivered %d filed team messages", short(in.SessionID), len(msgs))
+			} else if err != nil {
+				logHook("pig %s: team messages: %v", short(in.SessionID), err)
+			}
 		}
 		if resp.Block != "" {
 			fmt.Fprintln(os.Stdout, resp.Block)
