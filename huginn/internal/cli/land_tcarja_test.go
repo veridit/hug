@@ -750,6 +750,7 @@ func TestLandRefusesConflictMarkersInTheMerge(t *testing.T) {
 // only A; hug land A puts the tip on main, B gets the landed note with the
 // approved SHA and nobody is told to land it.
 func TestLandCarriesAnotherTaskApprovedAtTheSameTip(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	a, tip := f.task("Carrier", "carried.txt", "x\n")
 	b := newTicket(t, f.a, "Carried")
@@ -773,6 +774,7 @@ func TestLandCarriesAnotherTaskApprovedAtTheSameTip(t *testing.T) {
 
 // 9xmegg: approved on a commit that is not on main, a task stays in landing.
 func TestLandedNoteNeedsTheApprovedCommitOnMain(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	a, _ := f.task("Carrier", "carried.txt", "x\n")
 	other, otherTip := f.task("Other", "other.txt", "y\n")
@@ -804,6 +806,7 @@ func stageOf(t *testing.T, a *App, id string) string {
 // must give B 'shipped in TAG (approved7)' and close it, and a task approved
 // at a commit that is not in the tag gets nothing.
 func TestLandCarriedTaskIsShippedByTheReleaseThatHoldsItsCommit(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	lgit(t, f.a.Cwd, "tag", "v0.1.0")
 	deduced(t, f.a) // the first pass records where the tags are
@@ -847,6 +850,7 @@ func taskState(t *testing.T, a *App, id string) string {
 // 9xmegg review: a carried task closed before the release gets done_release
 // by the same note, as a task named by a subject does.
 func TestLandCarriedDoneTaskGetsDoneRelease(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	lgit(t, f.a.Cwd, "tag", "v0.1.0")
 	deduced(t, f.a)

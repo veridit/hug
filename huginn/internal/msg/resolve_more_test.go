@@ -107,7 +107,7 @@ func TestNameNewestInReachWhenNoneLive(t *testing.T) {
 func TestBoardCoordinatorNeverASelfNamedAgent(t *testing.T) {
 	w := newWorld(t)
 	setCoordinator(t, w.repoD, "wolf")
-	must(t, agents.Save(w.agentsDir, agents.Agent{Name: "wolf", Harness: agents.Pig, ID: "pig-wolf-gone", PID: deadPID, Folder: w.repoE, At: w.clock}))
+	must(t, agents.Save(w.agentsDir, agents.Agent{Name: "wolf", Harness: agents.Pig, ID: "pig-wolf-gone", PID: deadPID, Folder: w.repoE, At: w.at()}))
 	r, code, out := w.cli(w.sessions["dave"], "send", "board@coordinator", "status?")
 	refused(t, w, r, code, out, "wolf has no jcode session in "+w.repoD)
 	noneFiled(t, w)
@@ -243,7 +243,7 @@ func TestSendNameAgentInAnotherClientRefused(t *testing.T) {
 func TestBoardCoordinatorAgentNotLiveInRepoFiled(t *testing.T) {
 	w := newWorld(t)
 	setCoordinator(t, w.repoD, "wolf")
-	must(t, agents.Save(w.agentsDir, agents.Agent{Name: "wolf", Harness: agents.Pig, ID: "pig-wolf-gone", PID: deadPID, Folder: w.repoD, At: w.clock}))
+	must(t, agents.Save(w.agentsDir, agents.Agent{Name: "wolf", Harness: agents.Pig, ID: "pig-wolf-gone", PID: deadPID, Folder: w.repoD, At: w.at()}))
 	r, code, out := w.cli(w.sessions["dave"], "send", "board@coordinator", "status?")
 	if code != 0 || str(r, "to", "session") != "pig-wolf-gone" || str(r, "office") != "repo" || str(r, "pushed") != "false" {
 		t.Fatalf("board@coordinator: to %q office %q pushed %q, want filed for the PiG wolf (pig-wolf-gone) in repoD, repo office, not pushed (exit %d)\n%s",
