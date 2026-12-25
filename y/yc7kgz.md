@@ -35,7 +35,7 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 ## Acceptance
 - [x] Test with a fake server per provider: right rows from recorded answers without personal data, and a 401, 403, 429, broken JSON and no network each give the row the old code gives
 - [x] Test: no token in the cache file, an error or a rendered line, and a redirect to another host gets no token
-- [ ] Test: ten sessions starting together make one read per account
+- [x] Test: ten sessions starting together make one read per account
 - [ ] Test: turned off in hug's settings, there is no request, no footer part and no /usage
 - [ ] Live: a pig with only hug's extension shows the same rows as kite's (both captures in a note, e-mail addresses removed)
 - [ ] Crab: the old folder is out of the way after the release, and one usage line is shown, not two
@@ -84,5 +84,6 @@ Check 5 live (tmux -L panda-yc7kgz, pig -ne -e WORKTREE/pig/hug vs pig -ne -e a 
 
 check 1: go test ./huginn/pigusage: TestEachProvidersAnswerGivesItsRows, TestFailuresGiveTheRowTheOldCodeGives (7 failures x 4 providers; red at babe13d7a, green at 221e2146fec71f51d960695f3eb5d57f2d3c2d71)
 check 2: TestNoTokenInCacheErrorOrLine, TestTokenGoesToItsOwnHostOnly, TestRedirectToAnotherHostGetsNoToken (301/302/307/308); mutants killed
+check 3: TestTenSessionsStartingTogetherMakeOneRead: 10 sessions, 1 request per account path, 9 told busy; mutant without O_EXCL killed; -race -count=5 ok
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
