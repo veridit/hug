@@ -429,16 +429,16 @@ func TestAWakeSetFromAWorktreeThatIsGoneFindsTheRestartedName(t *testing.T) {
 	w := newWorld(t)
 	d := w.jcodeDaemon()
 	zed := w.addSession("zed", w.worktreeA, w.daemon)
-	if _, code, out := w.cli(zed, "send", "alice", "from a worktree", "--at", "+2h"); code != 0 {
+	if _, code, out := w.cli(zed, "send", "alfred", "from a worktree", "--at", "+2h"); code != 0 {
 		t.Fatalf("send: %s", out)
 	}
-	w.close(w.sessions["alice"])
+	w.close(w.sessions["alfred"])
 	w.close(zed)
 	git(t, w.repoA, "worktree", "remove", "--force", w.worktreeA)
-	fresh := w.addSession("alice", w.repoA, w.daemon)
+	fresh := w.addSession("alfred", w.repoA, w.daemon)
 	w.pastDue(3 * time.Hour)
 	w.env(w.repoC).FireDue()
 	if got := d.to(fresh); len(got) != 1 || !strings.Contains(got[0], "from a worktree") {
-		t.Errorf("the restarted alice was pushed %v, want the wake", got)
+		t.Errorf("the restarted alfred was pushed %v, want the wake", got)
 	}
 }
