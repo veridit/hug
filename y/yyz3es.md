@@ -45,6 +45,7 @@ check 3: TestLandRefusedBatchSendsOneMessage red 6786daff4 (3 messages); green: 
 panda 3cb797fad: AMEND answered. (1) TestLandRefusedBatchMessageSaysReasonAndFixOnce: one message 'hug land A B C: not landed: REASON' + one fix line; mutant (old per-task text) fails it. (2) TestLandBatchWithASharedTipResumes: the cause was the parent check in resumable (a dup's land commit is its predecessor's, so its parent is not shas[k-1]); fixed by skipping tasks whose tip repeats an earlier one (resilience.go); mutant without the skip in the parent check fails the test. (3) TestLandSharedBranchCleanupRemovesItOnceAndQuietly: passes on the code as it was (no red): branch, worktree, local, ci/-land gone, no 'kept'/error line. Whole ./huginn/internal/cli ok 954s, land, repocheck ok.
 hug land (crab): step: replayed 3cb797fadc0cef7c6a401c73d035d5392626d8fc as 58d4bdf825ce5339a722803688dda1021f0ddb17 onto origin/main 24ff89e683aced981264d4a52a22415cc2bd3c62
 hug land (crab): step: pushed c7e2f0b68ac6d1581b6868b3ac1af3c56ff6f65e to ci/yyz3es-8jrwgc-ywbp42-tykdwy-xf91ra-land
+hug land (crab): step: CI run 51731709463 on c7e2f0b68ac6d1581b6868b3ac1af3c56ff6f65e
 ## History
 - 2026-12-25T00:04 todo -> doing/active (take)
 - 2026-12-25T00:23 doing/active -> doing/review (review: panda ticked the last own check)
