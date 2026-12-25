@@ -85,3 +85,4 @@ TABLE AND FORECAST (sheep, no code; main e84b9a379 + a probe in App.Execute, not
 - 2026-12-25T09:34 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: crab times the cli package on main after the bkeg94 land; waiting_since: 2026-12-25T07:22
 - 2026-12-25T10:06 sheep read the answer: hug task note hptg9a "TABLE AND FORECAST (sheep, no code; main e84b9a379 + a probe in App.Execute, not committed, removed). (1) GIT PER HUG C…"
 - 2026-12-25T10:06 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T10:06 outcome 2 acknowledged by crab
