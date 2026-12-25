@@ -169,6 +169,8 @@ type landTree struct {
 	err        error
 }
 
+// landTreeFor is the one place a test of the package writes landTrees, under
+// its mutex: not a seam.
 func landTreeFor(t *testing.T, pretest, proj, root string) {
 	t.Helper()
 	landTrees.Lock()
@@ -359,6 +361,7 @@ func (f *landFix) moveMain(file, content string) {
 // Check 1: an approved task with a green CI lands by fast-forward and gets
 // the on-main note; the caller gets one message.
 func TestLandApprovedGreenFastForwards(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	before := f.mainSHA()
@@ -401,6 +404,7 @@ func TestLandApprovedGreenFastForwards(t *testing.T) {
 // Check 2: a red job stops the land with the job's name in a note, no rerun,
 // main unchanged.
 func TestLandRedJobStopsNoRerun(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	before := f.mainSHA()
@@ -429,6 +433,7 @@ func TestLandRedJobStopsNoRerun(t *testing.T) {
 
 // A run whose head is not the pushed SHA is not the land's run.
 func TestLandRunOfAnotherShaIsRefused(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	before := f.mainSHA()
@@ -444,6 +449,7 @@ func TestLandRunOfAnotherShaIsRefused(t *testing.T) {
 // Check 5: a code conflict on the replay stops with the file list and a fix:
 // line; nothing is pushed.
 func TestLandCodeConflictStopsWithFiles(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Edits base", "base.txt", "branch\n")
 	f.moveMain("base.txt", "main\n")
@@ -465,6 +471,7 @@ func TestLandCodeConflictStopsWithFiles(t *testing.T) {
 
 // Check 5: a branch that edits CHANGELOG.md is refused; the fix names the fragment.
 func TestLandRefusesChangelogEdit(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Edits changelog", "CHANGELOG.md", "# Changelog\n\n- mine\n")
 	code, out := f.land(id)
@@ -478,6 +485,7 @@ func TestLandRefusesChangelogEdit(t *testing.T) {
 
 // Rule 2: the newest review answer must start APPROVE and name the tip.
 func TestLandRefusesWithoutApproveOfTheTip(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	// A later AMEND is the newest answer: not approved.
@@ -515,6 +523,7 @@ func TestLandRefusesWithoutApproveOfTheTip(t *testing.T) {
 
 // Rule 2: a task with no review answer at all.
 func TestLandRefusesTaskNeverReviewed(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id := newTicket(t, f.a, "Unreviewed")
 	if code, out := f.land(id); code == 0 || !strings.Contains(out, id+" has no APPROVE") || !strings.Contains(out, "fix: hug task review "+id) {
@@ -525,6 +534,7 @@ func TestLandRefusesTaskNeverReviewed(t *testing.T) {
 // Rule 4: the repo's pretest runs on the replay; a FAIL stops with its first
 // failing line, exit 2 stops unless --allow-skip.
 func TestLandPretestFailStops(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, `echo "ok   pkg/a 0.1s"; echo "FAIL pkg/b 0.2s"; echo "FAIL pkg/c 0.3s"; exit 1`)
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	code, out := f.land(id)
@@ -540,6 +550,7 @@ func TestLandPretestFailStops(t *testing.T) {
 }
 
 func TestLandPretestSkippedStopsUnlessAllowed(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, `echo "skipped pkg/a (load)"; case "$1" in --allow-skip) exit 0;; esac; exit 2`)
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	code, out := f.land(id)
@@ -556,6 +567,7 @@ func TestLandPretestSkippedStopsUnlessAllowed(t *testing.T) {
 
 // land.pretest in hug.toml on the board replaces scripts/pretest.
 func TestLandPretestFromBoardConfig(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	if err := os.WriteFile(filepath.Join(f.a.Cwd, ".hug", "tasks", "hug.toml"), []byte("[land]\npretest = \"echo FAIL from-config; exit 1\"\n"), 0o644); err != nil {
@@ -569,6 +581,7 @@ func TestLandPretestFromBoardConfig(t *testing.T) {
 // Rule 6: main moved while CI ran: replay again once on the new main, run CI
 // on that SHA, then promote. The old run is not the new SHA's.
 func TestLandMainMovedReplaysOnce(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.pending(701, 1)
@@ -601,6 +614,7 @@ func TestLandMainMovedReplaysOnce(t *testing.T) {
 
 // Rule 6: main moving again after the one replay stops the land.
 func TestLandMainMovedTwiceStops(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.pending(701, 1)
@@ -642,6 +656,7 @@ done
 }
 
 func TestLandPushRetriesNetworkErrorsThreeTimes(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	f.failMainPushes(2, "fatal: unable to access 'https://example.invalid/': Could not resolve host")
@@ -655,6 +670,7 @@ func TestLandPushRetriesNetworkErrorsThreeTimes(t *testing.T) {
 
 // Rule 8: one land per repo; a second waits for the lock and says so.
 func TestLandWaitsForTheLock(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	common := filepath.Join(f.a.Cwd, ".git")
@@ -681,6 +697,7 @@ func TestLandWaitsForTheLock(t *testing.T) {
 
 // A lock whose pid is gone is not a holder.
 func TestLandTakesOverADeadHoldersLock(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	c := exec.Command("true")
@@ -702,6 +719,7 @@ func TestLandTakesOverADeadHoldersLock(t *testing.T) {
 
 // Rule 2: the branch is the one recorded at take, not always the id.
 func TestLandUsesTheBranchRecordedAtTake(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.prefix = "topic-"
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
@@ -715,6 +733,7 @@ func TestLandUsesTheBranchRecordedAtTake(t *testing.T) {
 
 // A conflict marker that git did not write stays out of main as well.
 func TestLandRefusesConflictMarkersInTheMerge(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Marked", "marked.txt", "a\n<<<<<<< ours\nb\n=======\nc\n>>>>>>> theirs\n")
 	code, out := f.land(id)
@@ -731,6 +750,7 @@ func TestLandRefusesConflictMarkersInTheMerge(t *testing.T) {
 // only A; hug land A puts the tip on main, B gets the landed note with the
 // approved SHA and nobody is told to land it.
 func TestLandCarriesAnotherTaskApprovedAtTheSameTip(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	a, tip := f.task("Carrier", "carried.txt", "x\n")
 	b := newTicket(t, f.a, "Carried")
@@ -754,6 +774,7 @@ func TestLandCarriesAnotherTaskApprovedAtTheSameTip(t *testing.T) {
 
 // 9xmegg: approved on a commit that is not on main, a task stays in landing.
 func TestLandedNoteNeedsTheApprovedCommitOnMain(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	a, _ := f.task("Carrier", "carried.txt", "x\n")
 	other, otherTip := f.task("Other", "other.txt", "y\n")
@@ -785,6 +806,7 @@ func stageOf(t *testing.T, a *App, id string) string {
 // must give B 'shipped in TAG (approved7)' and close it, and a task approved
 // at a commit that is not in the tag gets nothing.
 func TestLandCarriedTaskIsShippedByTheReleaseThatHoldsItsCommit(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	lgit(t, f.a.Cwd, "tag", "v0.1.0")
 	deduced(t, f.a) // the first pass records where the tags are
@@ -828,6 +850,7 @@ func taskState(t *testing.T, a *App, id string) string {
 // 9xmegg review: a carried task closed before the release gets done_release
 // by the same note, as a task named by a subject does.
 func TestLandCarriedDoneTaskGetsDoneRelease(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	lgit(t, f.a.Cwd, "tag", "v0.1.0")
 	deduced(t, f.a)
@@ -862,6 +885,7 @@ func TestLandCarriedDoneTaskGetsDoneRelease(t *testing.T) {
 // lines of the other side as the branch's own edit of CHANGELOG.md. Either side
 // may be the release.
 func TestLandSeveralMergeBasesAreNotAChangelogEdit(t *testing.T) {
+	t.Parallel()
 	for _, releaseOn := range []string{"a1", "b1"} {
 		t.Run("release on "+releaseOn, func(t *testing.T) {
 			f := newLandFix(t, "")
@@ -901,6 +925,7 @@ func TestLandSeveralMergeBasesAreNotAChangelogEdit(t *testing.T) {
 
 // e0b12p: an edit of CHANGELOG.md inside a merged side branch is still refused.
 func TestLandRefusesChangelogEditInsideAMerge(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.taskWith("Merges an edit", func() {
 		br := lgit(t, f.a.Cwd, "rev-parse", "--abbrev-ref", "HEAD")
@@ -926,6 +951,7 @@ func TestLandRefusesChangelogEditInsideAMerge(t *testing.T) {
 // refused, its member runs the line as printed (git checkout origin/main --
 // CHANGELOG.md, commit, push), and it lands.
 func TestLandChangelogFixLineLetsTheBranchLand(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Edits changelog", "CHANGELOG.md", "# Changelog\n\n- mine\n")
 	if code, out := f.land(id); code == 0 || !strings.Contains(out, "git checkout origin/main -- CHANGELOG.md") {
@@ -954,6 +980,7 @@ func TestLandChangelogFixLineLetsTheBranchLand(t *testing.T) {
 // e0b12p review: a conflict in CHANGELOG.md is the changelog refusal, not the
 // general conflict text, and nothing is pushed.
 func TestLandChangelogConflictIsTheChangelogRefusal(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Edits changelog", "CHANGELOG.md", "# Changelog\n\n- mine\n")
 	f.moveMain("CHANGELOG.md", "# Changelog\n\n## v2\n")

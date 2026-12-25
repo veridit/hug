@@ -57,6 +57,7 @@ func TestLintGoalTooLongCLI(t *testing.T) {
 // writes, and this repository's AGENTS.md state the one-sentence Goal in
 // the same words.
 func TestGoalRuleWording(t *testing.T) {
+	t.Parallel()
 	const rule = "The Goal is one sentence of at most 140 characters; detail goes in Details."
 	if task.GoalRule != rule {
 		t.Fatalf("GoalRule %q", task.GoalRule)

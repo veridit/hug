@@ -30,7 +30,7 @@ func wakeWorld(t *testing.T) (*world, *jcodeDaemon, string) {
 	return w, d, str(r, "id")
 }
 
-func (w *world) pastDue(h time.Duration) { w.clock = w.clock.Add(h) }
+func (w *world) pastDue(h time.Duration) { w.advance(h) }
 
 func TestAWakeIsFiledNotPushedAndNotInTheInboxBeforeItIsDue(t *testing.T) {
 	w, d, id := wakeWorld(t)

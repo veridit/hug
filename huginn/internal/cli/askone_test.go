@@ -8,6 +8,7 @@ import (
 // q2adr8 check 5: the ask/answer help and the agent instructions say one
 // question per ask, and answer's help names answer ID N.
 func TestHelpAndInstructionsSayOneQuestionPerAsk(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct{ where, text string }{
 		{"help ask", commandHelp("ask")},
 		{"help answer", commandHelp("answer")},

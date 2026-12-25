@@ -11,6 +11,7 @@ import (
 // repository's own block, name the command for a question to a person, so an
 // agent that has one puts it on a ticket, not in chat.
 func TestAskRuleWording(t *testing.T) {
+	t.Parallel()
 	repo, err := os.ReadFile(filepath.Join("..", "..", "..", "AGENTS.md"))
 	if err != nil {
 		t.Fatal(err)

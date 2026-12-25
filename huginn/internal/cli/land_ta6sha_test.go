@@ -52,6 +52,7 @@ func (f *landFix) taskFiles(title string, files ...string) (id string) {
 // result is its own commit after the land commit, main gets it, and the
 // note names the file.
 func TestLandRegeneratesAGeneratedFileThatConflicts(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.boardRegen("**/testdata/**", "echo regenerated > testdata/g.golden")
 	id := f.taskFiles("Adds golden", "testdata/g.golden", "from branch\n")
@@ -77,6 +78,7 @@ func TestLandRegeneratesAGeneratedFileThatConflicts(t *testing.T) {
 // Check 2: a conflict in a file hug.toml does not list stops with today's
 // message, naming every conflicting file, and nothing is pushed.
 func TestLandConflictInAnUnlistedFileStillStops(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.boardRegen("**/testdata/**", "echo regenerated > testdata/g.golden")
 	id := f.taskFiles("Edits both", "testdata/g.golden", "from branch\n", "base.txt", "branch\n")
@@ -95,6 +97,7 @@ func TestLandConflictInAnUnlistedFileStillStops(t *testing.T) {
 // Check 2: [land] generated without regenerate (or no [land] at all): a
 // golden conflict stops as before.
 func TestLandGoldenConflictWithoutRegenerateStops(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	if err := os.WriteFile(filepath.Join(f.a.Cwd, ".hug", "tasks", "hug.toml"), []byte("[land]\ngenerated = [\"**/testdata/**\"]\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -110,6 +113,7 @@ func TestLandGoldenConflictWithoutRegenerateStops(t *testing.T) {
 // Check 2: regenerate that changes a file hug.toml does not list stops the
 // land and names that file.
 func TestLandRegenerateTouchingAnUnlistedFileStops(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.boardRegen("**/testdata/**", "echo regenerated > testdata/g.golden; echo oops > stray.txt")
 	id := f.taskFiles("Adds golden", "testdata/g.golden", "from branch\n")
@@ -137,6 +141,7 @@ func (f *landFix) moveMainDir(file, content string) {
 // testdata) must not silently keep main's version and lose the branch's
 // change: the land stops naming it, nothing pushed.
 func TestLandRegenerateThatDoesNotWriteAConflictedFileStops(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	f.boardRegen("**/testdata/**", "echo regenerated > testdata/other.golden")
 	id := f.taskFiles("Edits hand-written", "testdata/hand.tsv", "from branch\n")

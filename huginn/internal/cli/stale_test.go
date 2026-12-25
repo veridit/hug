@@ -263,6 +263,7 @@ func TestNextMineListsStaleTasksFirst(t *testing.T) {
 // fxd9xd (crab's ruling): next --mine for a taker with no stale task reads
 // exactly as before (a guard: green before and after the change).
 func TestNextMineUnchangedWithoutStaleTasks(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	id := newStaleTask(t, a, "Mine", "C")
 	execute(t, a, "take", id)

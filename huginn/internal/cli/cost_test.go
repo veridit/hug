@@ -62,10 +62,10 @@ func step(cost float64, cmd string) [2]any { return [2]any{cost, cmd} }
 // finch (Fable) reviews one from a worktree of the repository.
 func costBoard(t *testing.T) (a *App, one, two string) {
 	t.Helper()
-	a = app(t)
-	execute(t, a, "init")
-	one = execute(t, a, "new", "First", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
-	two = execute(t, a, "new", "Second", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
+	a, ids := boardWithTasks(t,
+		[]string{"First", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a"},
+		[]string{"Second", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a"})
+	one, two = ids[0], ids[1]
 	root := strings.TrimSpace(git(t, a.Cwd, "rev-parse", "--show-toplevel"))
 	wt := filepath.Join(t.TempDir(), "wt")
 	git(t, a.Cwd, "worktree", "add", "-q", "--detach", wt)
@@ -152,6 +152,7 @@ func TestDoneAndLsSayTheCost(t *testing.T) {
 }
 
 func TestCostUnknownTaskNotLostOrConfusedWithFilteredTask(t *testing.T) {
+	t.Parallel()
 	a, _, _ := costBoard(t)
 	root := strings.TrimSpace(git(t, a.Cwd, "rev-parse", "--show-toplevel"))
 	pigSession(t, a.PigAgentDirs[0], root, "extra", "wren", "m", step(1, "hug task note abc123 x"), step(48, ""))

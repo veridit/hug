@@ -26,6 +26,7 @@ func TestHarnessEnvClearedWhateverTheCaller(t *testing.T) {
 }
 
 func TestHarnessEnvChild(t *testing.T) {
+	t.Parallel()
 	if os.Getenv("CLI_TEST_HARNESS_CHILD") == "" {
 		t.Skip("run by TestHarnessEnvClearedWhateverTheCaller")
 	}

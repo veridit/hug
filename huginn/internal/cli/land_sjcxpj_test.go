@@ -88,6 +88,7 @@ func TestLandMacPretestWithoutExtrasFlagRunsWhole(t *testing.T) {
 
 // Where the macOS run is not used the order stays: pretest whole, then push.
 func TestLandNotMacPretestRunsWholeBeforeThePush(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, pretestLog(""))
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	if code, out := f.land(id); code != 0 {
