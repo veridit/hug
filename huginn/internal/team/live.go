@@ -92,19 +92,22 @@ func (c Config) liveFiles() []Live {
 	return out
 }
 
-// liveOf is the file of member name in this repository, and failing that one
-// of another repository's (a4zj2d).
+// liveOf is the run of member name in this repository, and failing that a
+// living run of another repository's (a4zj2d). A pid is judged as Stop
+// judges it: a living run is preferred over a dead file of this repository,
+// and a dead file elsewhere is no run at all.
 func (c Config) liveOf(name string) (mine, other *Live) {
 	for _, l := range c.liveFiles() {
 		l := l
 		if l.Name != name {
 			continue
 		}
+		alive := pidAlive(l.Pid)
 		if c.here(l.Board) {
-			if mine == nil {
+			if mine == nil || (alive && !pidAlive(mine.Pid)) {
 				mine = &l
 			}
-		} else if other == nil {
+		} else if alive && other == nil {
 			other = &l
 		}
 	}
@@ -289,6 +292,16 @@ func (c Config) register(role string) (Config, func(), error) {
 		fresh.Clear(c.freshDir(), c.Name, repo)
 	}
 	b, _ := json.Marshal(Live{Name: c.Name, Pid: os.Getpid(), Role: role, Board: c.Board, Pane: c.Pane, Socket: c.Socket, Started: c.now().UTC().Format(time.RFC3339)})
+	// A run that replaced itself with the installed hug (b5xz4c) keeps its
+	// pid, and the hug before wrote NAME.json: that file is this run's own,
+	// so it goes, and the member is listed once.
+	old := filepath.Join(c.liveDir(), c.Name+".json")
+	if ob, err := os.ReadFile(old); err == nil && c.boardKey() != "" {
+		var ol Live
+		if json.Unmarshal(ob, &ol) == nil && ol.Pid == os.Getpid() && c.here(ol.Board) {
+			os.Remove(old)
+		}
+	}
 	p := c.livePath(c.Name)
 	if err := os.WriteFile(p, append(b, '\n'), 0o644); err != nil {
 		return c, nil, refuse("cannot write "+p+": "+err.Error(), "chmod u+w "+c.liveDir())

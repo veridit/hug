@@ -3,8 +3,11 @@
 package team
 
 import (
+	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -215,5 +218,165 @@ func TestLsListsTheProjectsMembers(t *testing.T) {
 	}
 	if strings.Index(out, "\nfox ") > strings.Index(out, "\nwren ") {
 		t.Errorf("members are not sorted:\n%s", out)
+	}
+}
+
+// b5xz4c takeover: the run replaces itself with the installed hug and keeps
+// its pid. The old hug wrote live/NAME.json; the new one registers
+// NAME.KEY.json. One file must be left, one row in ls, no refusal.
+func TestTakeoverLeavesOneLiveFileForTheMember(t *testing.T) {
+	r := newStopRig(t)
+	a, _ := twoRepos(t)
+	r.c.Procs = procsOf(map[int]string{os.Getpid(): "/opt/bin/hug team run engineer --name fox"})
+	os.MkdirAll(r.c.liveDir(), 0o755)
+	write := func(file, board string, pid int) {
+		raw, _ := json.Marshal(Live{Pid: pid, Role: "engineer", Board: board})
+		if err := os.WriteFile(filepath.Join(r.c.liveDir(), file), raw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("fox.json", a, os.Getpid())   // this run, as v46 wrote it
+	write("owl.json", a, os.Getpid()+1) // another member of this repository: stays
+	registerIn(t, r, a, "fox")
+	ents, _ := os.ReadDir(r.c.liveDir())
+	var files []string
+	for _, e := range ents {
+		if strings.HasSuffix(e.Name(), ".json") {
+			files = append(files, e.Name())
+		}
+	}
+	if len(files) != 2 || files[0] == "fox.json" || files[1] == "fox.json" {
+		t.Fatalf("live files after the takeover: %v; want fox's new one and owl.json", files)
+	}
+	r.c.Board = a
+	r.c.Out.(*bytes.Buffer).Reset()
+	r.c.Ls()
+	if !strings.Contains(r.out.String(), "engineer  1 live: fox\n") {
+		t.Fatalf("ls: %q; want fox once", r.out.String())
+	}
+}
+
+// The same pid under the same name in ANOTHER repository's old file is not
+// this run's: it stays.
+func TestTakeoverKeepsAnOldFileOfAnotherRepository(t *testing.T) {
+	r := newStopRig(t)
+	a, b := twoRepos(t)
+	os.MkdirAll(r.c.liveDir(), 0o755)
+	raw, _ := json.Marshal(Live{Pid: os.Getpid(), Role: "engineer", Board: b})
+	os.WriteFile(filepath.Join(r.c.liveDir(), "fox.json"), raw, 0o644)
+	registerIn(t, r, a, "fox")
+	if _, err := os.Stat(filepath.Join(r.c.liveDir(), "fox.json")); err != nil {
+		t.Fatalf("a run in repo a removed repo b's old file: %v", err)
+	}
+}
+
+// The old session's restart marker is restart/NAME.json. By the takeover it
+// has been taken (the run reads it before it decides to continue and carries
+// Task and Next over); a file left at that path belongs to no new run: it is
+// not read by a member of that name in any repository.
+func TestAnOldFormRestartMarkerIsNotAnotherReposFinishedTask(t *testing.T) {
+	r := newRig(t)
+	old := filepath.Join(r.c.DataDir, "team", "restart", "wren.json")
+	os.MkdirAll(filepath.Dir(old), 0o755)
+	os.WriteFile(old, []byte(`{"member":"wren","task":"abc123","at":"2030-01-02T03:04:05Z"}`+"\n"), 0o644)
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.exec) != 1 {
+		t.Fatalf("%d forks; want 1: another repository's old marker must not restart this member", len(r.exec))
+	}
+}
+
+// The takeover hands a finished task and a handover over: the run takes the
+// marker before it decides, so the old path holds nothing at the exec.
+func TestTakeoverHasTakenTheMarkerAndCarriesIt(t *testing.T) {
+	r, calls, _ := takeoverRig(t, func(p string) { fakeHug(t, p, "v2.0.0") })
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(*calls) != 1 {
+		t.Fatalf("%d takeovers", len(*calls))
+	}
+	for _, p := range []string{r.c.MarkerPath(), filepath.Join(r.c.DataDir, "team", "restart", "wren.json")} {
+		if _, err := os.Stat(p); err == nil {
+			t.Fatalf("marker %s is still there at the takeover", p)
+		}
+	}
+}
+
+// liveOf judges the pid (crab's review of 34c6d9d84).
+func TestStopIgnoresADeadFileOfAnotherRepository(t *testing.T) {
+	r := newStopRig(t)
+	a, b := twoRepos(t)
+	dead := exec.Command("true")
+	dead.Run()
+	cb := r.c
+	cb.Board = b
+	os.MkdirAll(r.c.liveDir(), 0o755)
+	raw, _ := json.Marshal(Live{Pid: dead.ProcessState.Pid(), Role: "engineer", Board: b})
+	os.WriteFile(cb.livePath("fox"), raw, 0o644)
+	r.c.Board = a
+	err := r.c.Stop("fox")
+	if err == nil || strings.Contains(err.Error(), "another repository") || !strings.Contains(err.Error(), "fix: hug team ls") {
+		t.Fatalf("Stop = %v; a dead run elsewhere is no 'runs in another repository'", err)
+	}
+}
+
+func TestStopPrefersTheLivingFileOfThisRepository(t *testing.T) {
+	for _, deadIsOld := range []bool{true, false} {
+		r := newStopRig(t)
+		a, _ := twoRepos(t)
+		m := startMember(t, r.dir, "fox")
+		dead := exec.Command("true")
+		dead.Run()
+		os.MkdirAll(r.c.liveDir(), 0o755)
+		r.c.Board = a
+		for _, f := range []struct {
+			file string
+			pid  int
+		}{{"fox.json", m.run}, {filepath.Base(r.c.livePath("fox")), dead.ProcessState.Pid()}} {
+			if deadIsOld {
+				if f.file == "fox.json" {
+					f.pid = dead.ProcessState.Pid()
+				} else {
+					f.pid = m.run
+				}
+			}
+			raw, _ := json.Marshal(Live{Pid: f.pid, Role: "engineer", Board: a})
+			os.WriteFile(filepath.Join(r.c.liveDir(), f.file), raw, 0o644)
+		}
+		if err := r.c.Stop("fox"); err != nil {
+			t.Fatalf("deadIsOld=%v: %v", deadIsOld, err)
+		}
+		<-m.gone
+	}
+}
+
+// Stop from A ends A's fox and stop from B ends B's, whatever order the
+// files come in.
+func TestStopEndsItsOwnRepositorysMemberFromEitherRepository(t *testing.T) {
+	for _, from := range []int{0, 1} {
+		r := newStopRig(t)
+		boards := make([]string, 2)
+		boards[0], boards[1] = twoRepos(t)
+		ms := []*member{startMember(t, r.dir, "fox"), startMember(t, t.TempDir(), "fox")}
+		os.MkdirAll(r.c.liveDir(), 0o755)
+		for i := range ms {
+			c := r.c
+			c.Board = boards[i]
+			raw, _ := json.Marshal(Live{Pid: ms[i].run, Role: "engineer", Board: boards[i]})
+			os.WriteFile(c.livePath("fox"), raw, 0o644)
+		}
+		r.c.Board = boards[from]
+		if err := r.c.Stop("fox"); err != nil {
+			t.Fatal(err)
+		}
+		if want := fmt.Sprintf("ended fox (pid %d,", ms[from].run); !strings.Contains(r.out.String(), want) {
+			t.Fatalf("stop from repo %d said %q; want %q", from, r.out.String(), want)
+		}
+		<-ms[from].gone
+		if o := ms[1-from]; !o.alive(o.run) {
+			t.Fatalf("stop from repo %d ended the member of repo %d", from, 1-from)
+		}
 	}
 }
