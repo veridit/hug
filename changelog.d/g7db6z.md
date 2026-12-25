@@ -1,0 +1,1 @@
+- hug records each successful `hug task` command that changed a task as a touch (time, member, PiG session id and file, task, command) in one file per month under hug's data folder (one append, no lock, 13 months kept); `hug task ls --cost` reads a PiG session that has touches from them, not from command text. Older sessions read as before.

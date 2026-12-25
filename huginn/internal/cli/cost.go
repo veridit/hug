@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"time"
 
 	"github.com/veridit/hug/huginn/piglog"
+	"github.com/veridit/hug/huginn/touch"
 )
 
 // What a task cost (fg2ngt): the tokens and money PiG logged for the calls
@@ -23,7 +25,13 @@ func (a *App) spends(s *session) []piglog.Spend {
 	if len(folders) == 0 {
 		folders = []string{s.r.Root}
 	}
-	return piglog.Folders(dirs, folders)
+	// What hug recorded (g7db6z) decides the sessions that have it; the others read as before.
+	var ts []touch.Touch
+	if d := a.touchDir(); d != "" {
+		now := time.Now()
+		ts, _ = touch.Read(d, now.AddDate(0, -touch.KeepMonths, 0), now.Add(time.Hour))
+	}
+	return piglog.FoldersWith(dirs, folders, ts)
 }
 
 // costReply is the JSON form of spends: one row per member and model.

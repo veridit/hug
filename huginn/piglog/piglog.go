@@ -27,6 +27,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/veridit/hug/huginn/touch"
 )
 
 // Tokens is pig's usage of one or more calls: the fields pig's session
@@ -119,15 +121,37 @@ type cache struct {
 // Folders reads the sessions of folders under agentDirs: the spends of
 // every file, merged. Each file is read on from where the last read
 // stopped (CacheFile); a file that cannot be read is skipped.
-func Folders(agentDirs, folders []string) []Spend {
+func Folders(agentDirs, folders []string) []Spend { return FoldersWith(agentDirs, folders, nil) }
+
+// FoldersWith is Folders where a session that has touches (g7db6z: what hug
+// recorded, found by the session id or the session file) is read from them
+// and not from command text. Such a file is read whole and kept out of the
+// cache, which holds text readings only.
+func FoldersWith(agentDirs, folders []string, ts []touch.Touch) []Spend {
 	var all []Spend
 	for _, a := range agentDirs {
-		all = append(all, folder(a, folders)...)
+		all = append(all, folder(a, folders, ts)...)
 	}
 	return Merge(all)
 }
 
-func folder(agentDir string, folders []string) []Spend {
+// touchesOf are the touches of the session in file f, in time order.
+func touchesOf(f string, ts []touch.Touch) []touch.Touch {
+	id := strings.TrimSuffix(filepath.Base(f), ".jsonl")
+	if i := strings.LastIndex(id, "_"); i >= 0 {
+		id = id[i+1:]
+	}
+	var out []touch.Touch
+	for _, t := range ts {
+		if t.SessionFile == f || t.Session != "" && t.Session == id {
+			out = append(out, t)
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].At.Before(out[j].At) })
+	return out
+}
+
+func folder(agentDir string, folders []string, ts []touch.Touch) []Spend {
 	fs := files(agentDir, folders)
 	if len(fs) == 0 {
 		return nil
@@ -142,6 +166,12 @@ func folder(agentDir string, folders []string) []Spend {
 	changed := false
 	var all []Spend
 	for _, f := range fs {
+		if mine := touchesOf(f, ts); len(mine) > 0 {
+			if sp, err := readWithTouches(f, mine); err == nil {
+				all = append(all, sp...)
+			}
+			continue
+		}
 		st, rest, moved, err := readOn(f, c.Files[f])
 		if err != nil {
 			continue
@@ -551,9 +581,24 @@ func resultText(raw json.RawMessage) string {
 	return b.String()
 }
 
+func readWithTouches(path string, ts []touch.Touch) ([]Spend, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return ReadWith(f, ts)
+}
+
 // Read reads one pig session's entries, in file order.
-func Read(r io.Reader) ([]Spend, error) {
-	var st state
+func Read(r io.Reader) ([]Spend, error) { return ReadWith(r, nil) }
+
+// ReadWith is Read for a session with touches (g7db6z), in time order: a
+// call is the task of the last touch at or before it. A command's text is
+// read as a touch only before the first touch (a log from before hug
+// recorded them reads as it did).
+func ReadWith(r io.Reader, ts []touch.Touch) ([]Spend, error) {
+	st := state{tch: ts}
 	rest, err := st.feed(r)
 	if err != nil {
 		return nil, err
@@ -574,11 +619,39 @@ type state struct {
 	Fallback string              `json:"fallback"`
 	Pending  map[string][]string `json:"pending,omitempty"` // tool call id -> its touches
 	Sums     []Spend             `json:"sums"`              // Member "" until spends
+
+	tch []touch.Touch // the session's touches, in time order; never cached
+	ti  int           // tch[:ti] have taken effect
+}
+
+// follow takes the touches at or before stamp into effect.
+func (st *state) follow(stamp string) {
+	if len(st.tch) == 0 {
+		return
+	}
+	at, err := time.Parse(time.RFC3339Nano, stamp)
+	if err != nil {
+		return
+	}
+	for st.ti < len(st.tch) && !st.tch[st.ti].At.After(at) {
+		st.Task = st.tch[st.ti].Task
+		st.ti++
+	}
+}
+
+// touched says whether a touch precedes stamp: the text is read no more.
+func (st *state) touched(stamp string) bool {
+	if len(st.tch) == 0 {
+		return false
+	}
+	at, err := time.Parse(time.RFC3339Nano, stamp)
+	return err == nil && !st.tch[0].At.After(at)
 }
 
 // Replay copied history for attribution, but bill only calls from this fork.
 // Missing timestamps are not evidence of a copy.
 func (st *state) add(stamp, model string, u *usage) {
+	st.follow(stamp)
 	if !st.ForkedAt.IsZero() {
 		if at, err := time.Parse(time.RFC3339Nano, stamp); err == nil && at.Before(st.ForkedAt) {
 			return
@@ -606,6 +679,14 @@ func (st *state) entry(line []byte) {
 	switch e.Type {
 	case "session":
 		st.Session = e.ID
+		// Touches of another session (ReadWith is given them all) are none of this one's.
+		kept := st.tch[:0:0]
+		for _, t := range st.tch {
+			if t.Session == e.ID || t.SessionFile != "" {
+				kept = append(kept, t)
+			}
+		}
+		st.tch = kept
 		if e.ParentSession != "" {
 			st.ForkedAt, _ = time.Parse(time.RFC3339Nano, e.Timestamp)
 		}
@@ -648,7 +729,7 @@ func (st *state) entry(line []byte) {
 			if ids, ok := st.Pending[m.ToolCallID]; ok {
 				delete(st.Pending, m.ToolCallID)
 				text := resultText(m.Content)
-				if !refused(text) {
+				if !refused(text) && !st.touched(e.Timestamp) {
 					no := refusedIDs(text)
 					for i := len(ids) - 1; i >= 0; i-- {
 						if !no[ids[i]] {
@@ -689,6 +770,7 @@ func (st *state) feed(r io.Reader) (rest []byte, err error) {
 // clone is a copy of st that shares nothing it changes.
 func (st *state) clone() *state {
 	c := *st
+	c.tch, c.ti = st.tch, st.ti
 	c.Sums = append([]Spend(nil), st.Sums...)
 	c.Pending = make(map[string][]string, len(st.Pending))
 	for k, v := range st.Pending {
