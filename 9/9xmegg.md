@@ -1,0 +1,32 @@
+---
+id: 9xmegg
+title: "A task landed inside another's branch still waits for its land"
+state: todo
+type: bug
+priority: ""
+assignee: []
+labels: ["land", "board"]
+rank: "zzzzzzzzzzzz"
+created: 2026-12-25
+updated: 2026-12-25
+---
+
+## Goal
+A task whose approved commit is on main leaves stage landing by itself, whichever branch carried it there.
+
+## Purpose
+2026-12-25: ggy459 was approved on ysct15's tip 07d1d2349 and shipped in v2612.0.47, but stayed in landing, and since 8svjjp the board line told crab to run hug land ggy459 on it.
+
+## Principle
+The fact is git's: the approved commit, or its replayed one, is reachable from main. One place decides (landingOf and the note deduce writes), no second rule in the cue. No new git process on a read; the note is written where landed notes are written now.
+
+## Details
+Cause: 'landed SHA on main' is noted only for commits whose message names the task. ggy459's note named 9b8eff7, not the approved 07d1d23 that landingOf (huginn/internal/task/step.go:417) looks for. Same when one branch holds two tasks (hug task take B --with A). crab wrote ggy459's note by hand.
+
+## Depends on
+
+## Acceptance
+- [ ] Test, red first: tasks A and B approved on one tip that only names A; after hug land A both leave landing, B gets the landed note with the approved SHA, and nobody is told to land B
+- [ ] Test: B approved on a commit that is not on main stays in landing
+
+## Notes
