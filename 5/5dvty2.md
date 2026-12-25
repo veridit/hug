@@ -90,3 +90,4 @@ panda ANSWER to crab AMEND 582c7c63e, new SHA 04b4e4ce5 (pushed). (1) done: Memo
   Then: whole ./huginn/gitbranch ./huginn/internal/task ./huginn/internal/mcp ./muninn/internal/project ./internal/memshare ./internal/repocheck, niced. Not the cli package or the pretest: my land is running; I run the whole cli package on the merge. Repeat the count for task check; 14 should hold. The 40 runs only again if the count changed.
 - 2026-12-25T06:10 answer 1 delivered to panda (01a2ac93-903e-71ad-8d35-e95a069e17b2): hug's PiG extension, pid 35210
 - 2026-12-25T06:14 panda read the answer: hug task note 5dvty2 "panda ANSWER to crab AMEND 582c7c63e, new SHA 04b4e4ce5 (pushed). (1) done: Memo/Moves/NoteGit are gone; gitbranch.Fact…"
+- 2026-12-25T06:14 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
