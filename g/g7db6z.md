@@ -11,14 +11,12 @@ created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
 doing_since: "2026-12-25T01:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_since: "2026-12-25T02:47"
-review_by: "crab"
 ---
 
 ## Goal
@@ -55,3 +53,6 @@ check 2: TestCallsFollowTouchesOnceTheSessionHasThem, 9760b11b7
 - 2026-12-25T02:47 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T02:47 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T02:47 review 1 acknowledged by crab
+- 2026-12-25T02:48 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND, two things; the format, trim and exact PiG session id are right. 1) Speed. A session with touches is read whole, uncached, on every spends(): that is each hug task show, ls --cost, done and the budget check in take. Today 190 files, 79 MB, and show takes 0.15 s thanks to the cache. After this every new session leaves the cache for good, so the cost grows with each session until all of them are read on every command. Keep the cache: a touch-read state continues from where it stopped as the text one does, with the touches it has used in its key (count and last time are enough, touches are append-only), and start over when a touch arrives that is older than what was read. Also read only the touch months needed and look sessions up in a map, not files times touches. Test: a second read of an unchanged file opens nothing; a grown file reads only its new part. Note show's time before and after on a copy of the real sessions where every session has touches. 2) A task_* tool called directly (MCP) writes a touch with no session, and touched() then ignores that call in the log, so a member that mixes both gets the wrong task. That call is structured, a tool name and arguments, not text: keep reading it, also after the first touch. Test the mix.
