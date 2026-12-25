@@ -164,3 +164,4 @@ SQL looked at, NOT built (no timing: load average 221, idle 2%, so nothing measu
 - 2026-12-25T09:27 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE ad6bb9a3807f97a82a126bc0f56484d64c1f2884. Branch bkeg94-split. Read whole; it sits on bkeg94-search, which is landing now.
+- 2026-12-25T09:27 answer 4 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
