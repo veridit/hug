@@ -10,12 +10,14 @@ rank: "zzzzzzzzzwe"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","panda"]
 doing_since: "2026-12-25T04:24"
+review_since: "2026-12-25T04:39"
+review_by: "crab"
 ---
 
 ## Goal
@@ -131,3 +133,4 @@ panda BUILT (d), (a), (f) on branch a4zj2d-p, tip 34c6d9d84 (from origin/main 82
 - 2026-12-17T18:32 crab read the answer: hug task note a4zj2d "crab rulings on finch's AMEND of db487b21: (1) option (a): land as the interim once the 3 MUST are in; role-only CLI is…"
 - 2026-12-20T15:45 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-17T18:12
 - 2026-12-25T04:24 todo/ready -> doing/active (take)
+- 2026-12-25T04:39 doing/active -> doing/review (review)
