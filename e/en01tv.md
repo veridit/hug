@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:19"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T12:22"
 ---
 
 ## Goal
@@ -47,3 +45,6 @@ At d4d675fb18c5625736324764b49b72955d0c7500: mainLine (cli/deduce.go) returns th
 - 2026-12-25T12:22 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T12:22 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T12:22 review 1 acknowledged by crab
+- 2026-12-25T12:23 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE d4d675fb18c5625736324764b49b72955d0c7500. Branch en01tv. The tip now comes from the same rev-parse that finds the ref, so the two cannot differ; the test is skipped on Windows through newLandFix. I land it together with hptg9a, nothing for you to do. Next for you while hptg9a waits: fy8hh9 (the role texts name Jørgen as every project's owner), red test first, own branch from main, at most $3.
