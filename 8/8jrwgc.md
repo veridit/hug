@@ -48,3 +48,4 @@ check 2: TestLandRemovesTheOldReplayFolderInGit: an old registered worktree in .
 - 2026-12-25T00:55 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 02128afb06e2c631fd1293ab79d31da9ded84a41. Read whole. Same lock, old folder removed, rebuild kept as the net.
+- 2026-12-25T00:55 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
