@@ -1,10 +1,12 @@
 package tui
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 func betaTask(m model) (id string) {
@@ -154,4 +156,79 @@ func TestQuestionMarkIsTextInFreeTextRows(t *testing.T) {
 	if checked < 4 {
 		t.Errorf("only %d free-text rows were checked", checked)
 	}
+}
+
+// ggy459 check 1: with a dependency focused, ":" offers "unlink dependency
+// ID" first, highlighted, and "unlink " lists the focused one before the
+// parent and the other dependencies.
+func TestFocusedDependencyIsOfferedFirstToUnlink(t *testing.T) {
+	m := fixture(t)
+	m.width, m.height = 100, 40
+	a, b := alphaTask(m), betaTask(m)
+	c, err := m.store.New(task.NewOptions{Title: "Gamma task", Goal: "g", Acceptance: []string{"a"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	d, _ := m.store.Get(a.ID)
+	raw := strings.Replace(string(d.Bytes()), "## Acceptance", "## Depends on\n- "+b+"\n- "+c.Task.ID+"\n\n## Acceptance", 1)
+	if err := task.AtomicWrite(filepath.Join(m.store.Root, a.Path), []byte(raw)); err != nil {
+		t.Fatal(err)
+	}
+	m.refresh(a.Path)
+	m = press(m, "enter")
+	if len(alphaTask(m).Dependencies) != 2 {
+		t.Fatalf("setup: dependencies %+v", alphaTask(m).Dependencies)
+	}
+	m.detailPane, m.dependency = focusDeps, 1 // the second dependency, c
+	m = press(m, ":")
+	cs := m.completions()
+	first := -1
+	for i, x := range cs {
+		if x.group != "CHECK" {
+			first = i
+			break
+		}
+	}
+	if first < 0 || cs[first].value != "unlink dependency "+c.Task.ID || m.completion != 0 {
+		t.Fatalf("first TASK row = %+v (completion %d), want 'unlink dependency %s'", cs[first], m.completion, c.Task.ID)
+	}
+	m = press(m, "unlink ")
+	rows := m.completions()
+	if len(rows) < 2 || rows[0].value != "unlink dependency "+c.Task.ID {
+		t.Fatalf("unlink lists %v first, want dependency %s", rows, c.Task.ID)
+	}
+}
+
+// ggy459 check 2: a focused file puts detach and rename first; a focused
+// check keeps the CHECK group first.
+func TestFocusedFileAndCheckPutTheirActionsFirst(t *testing.T) {
+	m, _ := filesModel(t)
+	m = openTask(t, m, "000001")
+	m.detailPane, m.file = focusFiles, 1
+	m = press(m, ":")
+	cs := m.completions()
+	if len(cs) == 0 || !strings.HasPrefix(cs[0].value, "detach") && !strings.HasPrefix(cs[0].value, "rename") {
+		t.Fatalf("a focused file: first row %+v, want detach or rename", cs[0])
+	}
+	m = press(m, "detach ")
+	rows := m.completions()
+	files := m.filesOf(m.mustSubject(t))
+	if len(rows) < 2 || rows[0].value != "detach "+files[1] {
+		t.Fatalf("detach lists %v first, want the focused file %s", rows, files[1])
+	}
+	m = press(m, "esc", "esc")
+	m.detailPane = focusAcceptance
+	m = press(m, ":")
+	if cs := m.completions(); len(cs) == 0 || cs[0].group != "CHECK" {
+		t.Fatalf("a focused check: first row %+v, want the CHECK group", cs[0])
+	}
+}
+
+func (m model) mustSubject(t *testing.T) task.Task {
+	t.Helper()
+	s, ok := m.subject()
+	if !ok {
+		t.Fatal("no subject")
+	}
+	return s
 }

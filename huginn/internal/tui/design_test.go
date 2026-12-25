@@ -262,7 +262,7 @@ func TestEscAtEveryLevel(t *testing.T) {
 // (t64v7d).
 func TestInputsNeverSwallowHelpOrQuit(t *testing.T) {
 	t.Parallel()
-	for _, prefix := range [][]string{{":"}, {"/"}, {"#"}, {"N"}, {"f", "l"}} {
+	for _, prefix := range [][]string{{":", "new "}, {"/"}, {"#"}, {"N"}, {"f", "l"}} {
 		m := press(manyModel(t), prefix...)
 		m = press(m, "a?q", "f1")
 		if !m.help || !strings.HasSuffix(m.input.Value(), "a?q") {

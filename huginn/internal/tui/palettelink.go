@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/veridit/hug/huginn/internal/task"
@@ -112,6 +113,12 @@ func (m model) unlinkTargets(t task.Task) []string {
 	for _, v := range m.all {
 		if v.ID != t.ID && dependsOn(v, t.ID) {
 			out = append(out, "dependent "+v.ID)
+		}
+	}
+	// The focused link first (ggy459), the others in the order above.
+	if f := m.focusedLink(t); f != "" {
+		if i := slices.Index(out, f); i > 0 {
+			out = append([]string{f}, slices.Delete(out, i, i+1)...)
 		}
 	}
 	return out

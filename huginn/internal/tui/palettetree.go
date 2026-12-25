@@ -213,7 +213,12 @@ func contextItemList() []ctxItem {
 		{name: "detach", verb: "detach", desc: "Remove one of its files", aka: []string{"delete", "remove", "rm"}, arg: "name",
 			avail: func(m model, t task.Task) bool { return len(m.filesOf(t)) > 0 },
 			sub: func(m model, t task.Task, rest string) []completion {
-				return m.valueRows("detach ", rest, m.filesOf(t), nil)
+				files := m.filesOf(t)
+				if m.detail && m.detailPane == focusFiles && m.file > 0 && m.file < len(files) {
+					// The marked file first (ggy459).
+					files = append([]string{files[m.file]}, slices.Delete(slices.Clone(files), m.file, m.file+1)...)
+				}
+				return m.valueRows("detach ", rest, files, nil)
 			},
 			args: text("detach")},
 		{name: "rename", verb: "edit", desc: "Rename the file marked in FILES", keyTask: "m", arg: "name", optional: true,
@@ -380,7 +385,63 @@ func (m model) contextCompletions(value string) []completion {
 			}
 		}
 	}
+	if !hasArg {
+		out = m.focusedFirst(t, name, out)
+	}
 	return out
+}
+
+// focusedLink is the link the page marks now, as unlink's "kind id": the
+// parent, a dependency or a dependent in focus (ggy459), else "".
+func (m model) focusedLink(t task.Task) string {
+	if !m.detail {
+		return ""
+	}
+	stops := m.idStops(t)
+	k := m.idAtFocus(stops)
+	if k < 0 {
+		return ""
+	}
+	switch s := stops[k]; s.where {
+	case stopParent:
+		return "parent " + s.target.ID
+	case stopDeps:
+		return "dependency " + s.target.ID
+	case stopDependents:
+		return "dependent " + s.target.ID
+	}
+	return ""
+}
+
+// focusedFirst puts what the focused item can do before the other TASK
+// rows (ggy459): a marked link offers its unlink, a marked file detach and
+// rename. The CHECK group already leads for a check. Each keeps the order
+// it had.
+func (m model) focusedFirst(t task.Task, typed string, rows []completion) []completion {
+	var mine []string
+	var lead []completion
+	switch {
+	case m.focusedLink(t) != "":
+		link := m.focusedLink(t)
+		_, id, _ := strings.Cut(link, " ")
+		if strings.HasPrefix("unlink", typed) {
+			lead = append(lead, completion{value: "unlink " + link, description: m.taskTitle(id), group: "TASK"})
+		}
+	case m.detail && m.detailPane == focusFiles && len(m.filesOf(t)) > 0:
+		mine = []string{"detach", "rename"}
+	}
+	var checks, first, rest []completion
+	for _, c := range rows {
+		switch {
+		case c.group == "CHECK":
+			checks = append(checks, c)
+		case slices.Contains(mine, strings.TrimSpace(c.value)):
+			first = append(first, c)
+		default:
+			rest = append(rest, c)
+		}
+	}
+	return append(append(append(checks, lead...), first...), rest...)
 }
 
 // contextReady says whether the typed line is a whole context action.
