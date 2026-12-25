@@ -28,7 +28,7 @@ func TestNextOffersAListedDefectAfterThePlanAndBeforeTheRest(t *testing.T) {
 	}
 }
 
-func TestNextCostsNothingWithoutDefectsAndOneLsFilesWith(t *testing.T) {
+func TestNextCostsNothingWithoutDefectsAndTwoQuickGitCallsWith(t *testing.T) {
 	a := boardApp(t)
 	id := newTicket(t, a, "Held")
 	var calls [][]string
@@ -41,8 +41,8 @@ func TestNextCostsNothingWithoutDefectsAndOneLsFilesWith(t *testing.T) {
 	defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "row\t" + id + "\n"})
 	calls = nil
 	nextID(t, a)
-	if len(calls) != 1 || calls[0][0] != "ls-files" {
-		t.Errorf("with [defects], next started %v, want one ls-files and no history log", calls)
+	if len(calls) != 2 || calls[0][0] != "rev-parse" || calls[1][0] != "ls-files" {
+		t.Errorf("with [defects], next started %v, want one rev-parse and one ls-files, no history log", calls)
 	}
 }
 

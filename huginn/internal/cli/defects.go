@@ -401,15 +401,29 @@ func (a *App) defectTasks(ctx context.Context, s *session, tasks []task.Task) ma
 	if cwd == "" {
 		cwd = "."
 	}
-	out, e := gitIn(ctx, cwd, "rev-parse", "--show-toplevel")
+	out, e := defectGit(ctx, cwd, "rev-parse", "--show-toplevel")
 	if e != nil {
 		return nil
 	}
 	top := filepath.Clean(strings.TrimSpace(out))
-	files, _, e := defectFiles(ctx, top, globs)
+	// Tracked lists only, one git call for all patterns: --others walks the
+	// whole tree (50 ms on Seid under load) and next runs often.
+	args := []string{"ls-files", "-z", "--cached", "--"}
+	for _, g := range globs {
+		args = append(args, ":(glob)"+g)
+	}
+	args = append(args, ":(exclude).hug", ":(exclude).git")
+	listing, e := defectGit(ctx, top, args...)
 	if e != nil {
 		return nil
 	}
+	var files []string
+	for _, f := range strings.Split(listing, "\x00") {
+		if _, e := os.Stat(filepath.Join(top, f)); f != "" && e == nil {
+			files = append(files, f)
+		}
+	}
+	sort.Strings(files)
 	rows, e := task.ReadRows(top, files)
 	if e != nil {
 		return nil
