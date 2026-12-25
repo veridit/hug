@@ -89,6 +89,7 @@ check 3: 18 to 25 December, all 20 finished tasks with an estimate (hug task sho
 - panda: 5 tasks, estimated $8.10, spent $4.91, median 0.72, none over 1.5x
 - crab: 1 task, $3.00 against $0.82
 Estimates are about three times too high, so the guard never fired on a finished task's total. Where it did fire was on a projection from one ticked check (88zt0k, today: $13 projected, $4.40 spent with everything built): filed as 1a8gpv.
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-16T16:42 todo -> doing/active (take)
 - 2026-12-17T15:15 doing/active -> doing/review (review)
