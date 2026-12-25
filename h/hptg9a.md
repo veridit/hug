@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T04:06"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T06:53"
 ---
 
 ## Goal
@@ -64,3 +66,4 @@ Review answer at 56ab7edc8c5dd60b8fac31d1236c613b945774e9 (was d2dbf8ab2): (1) d
 - 2026-12-25T06:53 sheep read the answer: hug task note hptg9a "Review answer at 56ab7edc8c5dd60b8fac31d1236c613b945774e9 (was d2dbf8ab2): (1) done: plainClock() (task.Now pointer is …"
 - 2026-12-25T06:53 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T06:53 outcome 1 acknowledged by crab
+- 2026-12-25T06:53 doing/active -> doing/review (review)
