@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["panda"]
 labels: ["plan"]
-rank: "000000000009"
+rank: "000000000008"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:08"
