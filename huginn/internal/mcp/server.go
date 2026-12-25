@@ -92,7 +92,7 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 		return map[string]any{"type": "string", "enum": all, "description": "A value, or !value: every task but those"}
 	}
 	filters := func() map[string]any {
-		return map[string]any{"type": negatable("feature", "bug", "chore", "spike", "docs"), "priority": str("Priority label, or !label: all but those"), "label": str("Label filter, or !label: all but those"), "group": str("Gone: groups are tags now; use label"), "epic": str("Epic id: that epic and its children"), "mine": map[string]any{"type": "boolean"}}
+		return map[string]any{"type": negatable("feature", "bug", "chore", "spike", "docs"), "priority": str("Priority label, or !label: all but those"), "label": str("Label filter, or !label: all but those"), "tag": str("Tag filter, the one name for label: or !tag, all but those"), "group": str("Gone: groups are tags now; use label"), "epic": str("Epic id: that epic and its children"), "mine": map[string]any{"type": "boolean"}}
 	}
 	add := func(name, desc string, props map[string]any, required []string, build func(map[string]any) ([]string, error)) {
 		schema := map[string]any{"type": "object", "properties": props, "additionalProperties": false}
@@ -203,7 +203,7 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 	p["cost"] = map[string]any{"type": "boolean", "description": "Add each task's cost from PiG's session logs (cost: per member and model) and the unattributed calls"}
 	p["to"] = str("With asked: whose questions; default you")
 	add("list", "List tasks in rank order, including done and dropped unless filtered. With asked: the open questions waiting for you (to: for someone else), one per question.", p, nil, func(m map[string]any) ([]string, error) {
-		return flags([]string{"ls"}, m, "asked", "to", "cost", "type", "priority", "label", "epic", "mine", "state"), nil
+		return flags([]string{"ls"}, m, "asked", "to", "cost", "type", "priority", "label", "tag", "epic", "mine", "state"), nil
 	})
 	sp := filters()
 	// hbgybn: the open requests on the board, oldest first, each with its
@@ -219,7 +219,7 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 	sp["query"] = str("Words to find, e.g. memory limit 137 or STATBUS-402; every word must match")
 	sp["limit"] = map[string]any{"type": "integer", "minimum": 1}
 	add("search", "Find tasks by words, best first (BM25 over id, aliases, title, goal, description, acceptance, notes; id, aliases and title count most). Each result has id, state, title, the field that matched and a snippet. Filters as in list.", sp, []string{"query"}, func(m map[string]any) ([]string, error) {
-		args := flags([]string{"search"}, m, "type", "priority", "label", "epic", "mine", "state")
+		args := flags([]string{"search"}, m, "type", "priority", "label", "tag", "epic", "mine", "state")
 		if n, ok := m["limit"].(float64); ok {
 			args = append(args, "--limit", fmt.Sprint(int(n)))
 		}
@@ -557,7 +557,7 @@ func Register(s *sdk.Server, e Executor, prefix string) {
 		return args, nil
 	})
 	add("next", "Find the highest-ranked available task or your doing task with combined filters. With mine, your doing tasks untouched for 24 hours come first (stale, each with its fix; next is the first fix), as task_take refuses them.", filters(), nil, func(m map[string]any) ([]string, error) {
-		return flags([]string{"next"}, m, "type", "priority", "label", "epic", "mine"), nil
+		return flags([]string{"next"}, m, "type", "priority", "label", "tag", "epic", "mine"), nil
 	})
 	for _, cmd := range []string{"lint", "sync", "types"} {
 		add(cmd, map[string]string{"lint": "Report what needs fixing in open task files (todo, doing): malformed files, dependencies on no task, Depends on lines that are not dependencies, cycles; each finding has a code and a fix command. Where work stands (untouched, finished, shipped) is not lint: it is a step of the holder's next take. Done and dropped tasks are not judged.", "sync": "Commit local edits, rebase and push the task branch only.", "types": "List the five supported task types and their meanings."}[cmd], map[string]any{}, nil, func(map[string]any) ([]string, error) { return []string{cmd}, nil })

@@ -13,7 +13,7 @@ func commandHelp(command string) string {
 		"setup":     "setup",
 		"uninstall": "uninstall jcode [--all-instances | --jcode-home PATH] [--dry-run] | uninstall commit-msg [--dry-run]",
 		"init":      "init", "new": `new "title" --goal "outcome" --accept "observable check" [flags]`,
-		"search": `search WORDS [--state STATE] [--type TYPE] [--epic EPIC] [--label LABEL] [--mine] [--limit N]`, "ls": "ls [--state todo|doing|done|dropped] [--type TYPE] [--priority LABEL] [--label LABEL] [--epic EPIC] [--mine] [--asked [--to NAME]] [--cost] [--jsonl]",
+		"search": `search WORDS [--state STATE] [--type TYPE] [--epic EPIC] [--tag TAG] [--mine] [--limit N]`, "ls": "ls [--state todo|doing|done|dropped] [--type TYPE] [--priority LABEL] [--tag TAG] [--epic EPIC] [--mine] [--asked [--to NAME]] [--cost] [--jsonl]",
 		"show": "show ID", "edit": "edit ID", "move": "move ID (--before ID | --after ID | --top)",
 		"take": "take ID --model MODEL [--as NAME] [--with ACTIVE] [--estimate USD] [--budget USD]", "done": `done ID [--reflect "TEXT"]`, "reflections": "reflections [--all] [--by-instruction] | reflections resolve ID N applied|dismissed", "check": `check ID N ["evidence"] [--as NAME]`, "strike": `strike ID N --reason "why"`, "promote": "promote ID N", "note": `note ID "text" [--as NAME] | note ID --handover "text"`,
 		"set":  `set ID [--budget USD] [--title "title"] [--type TYPE] [--priority LABEL] [--label LABEL] [--tag NAME|OLD=NEW|OLD=]... [--state STATE] [--assignee NAME] [--parent EPIC|none] [--goal TEXT] [--purpose TEXT] [--principle TEXT] [--details TEXT] [--accept TEXT]... | set ID --move-check N --to M --expect TEXT`,
