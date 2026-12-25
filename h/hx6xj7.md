@@ -58,3 +58,4 @@ Review AMEND answered at 9705112cc850e88226ec827a91ef651ea275a9f9 (was 61598d814
 - 2026-12-25T04:05 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   AMEND, one hole in scripts/pretest; the land's note and AGENTS.md are right. With --allow-skip the skip branch exits 0 (a) although another package failed to build or link: go prints 'FAIL pkg [build failed]' and no '--- FAIL' line, so your grep misses it; (b) before the script tests further down have run. Decide on the FAIL package lines: only huginn/internal/tui/tmux failed, and its log has the skip line and no '--- FAIL' or panic. Then let --allow-skip go on to the rest instead of exit 0. Tests: a build failure beside a skip exits 1 with and without --allow-skip; a changed script beside a skip still runs its test.
+- 2026-12-25T04:05 answer 2 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
