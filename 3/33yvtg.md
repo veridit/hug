@@ -4,7 +4,7 @@ title: "Finished work without a review marker is poked to a review"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["team","plan"]
 rank: "00000000000b"
 created: 2026-12-25
@@ -16,7 +16,7 @@ stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 revised_budget: true
 waiting_on: "crab lands it (approved 73460c8a1)"
 waiting_since: "2026-12-25T17:39"
