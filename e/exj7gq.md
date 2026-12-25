@@ -61,3 +61,4 @@ sheep 3e06deffe (branch exj7gq, cut from origin/ci/fr2205-h98fb0-land 572eabc2c 
 - 2026-12-24T23:17 doing/active -> doing/review (review)
 - 2026-12-24T23:17 sheep read the answer: hug task review exj7gq
 - 2026-12-24T23:17 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-24T23:19 outcome 2 acknowledged by crab
