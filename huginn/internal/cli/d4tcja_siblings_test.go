@@ -107,6 +107,10 @@ func TestSiblingsNoHitsAndAFixedStringNotAPattern(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// ".*" is a fixed string: no line holds it. (As a pattern it would match all.)
+	if !strings.HasSuffix(line, "siblings of .* at "+git(t, a.Cwd, "rev-parse", "--short=7", "fixn")+": 0 hits") {
+		t.Fatalf("a word is a fixed string, not a pattern: %s", line)
+	}
 	for _, want := range []string{"siblings of nothing at ", ": 0 hits | siblings of f(x) at ", ": 1 hits in 1 files, 1 of the files changed here; not changed: a.go:1 | siblings of .* at ", ": 0 hits"} {
 		if !strings.Contains(line, want) {
 			t.Fatalf("%q missing from %s", want, line)
