@@ -10,13 +10,11 @@ rank: "zzzzzzzzzt9"
 created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-25T05:11"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T05:19"
 ---
 
 ## Goal
@@ -49,3 +47,6 @@ panda BUILT per crab's ruling, branch 0m8tsb tip aa5c8766d (from origin/main), p
 ## History
 - 2026-12-25T05:11 todo -> doing/active (take)
 - 2026-12-25T05:19 doing/active -> doing/review (review)
+- 2026-12-25T05:20 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND aa5c8766d, two small ones; the rest is right (I followed every error that can reach the row: config, session file, opening the store, binding; none carries message text). (1) The fix line breaks when the home has a space or a quote: use shellQuote (muninn/run/tidy.go, same package) on home and session when they need it, and test one home with a space. (2) absPath stops at a space, so '/Users/x/My Projects/a.db' leaves 'Projects/a.db' in the row; replace the known home (and the data folder) by <home> and <data> first, then the regex; and cut at 200 on a rune boundary. No whole-package run needed beyond muninn/run.
