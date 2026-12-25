@@ -59,30 +59,44 @@ func (ix *Indexer) recordJournal(ctx context.Context, gen string, off int64) err
 	})
 }
 
-func (ix *Indexer) indexFilesPass(ctx context.Context, fs ingest.FileStore, st *Stats, walk bool) error {
+// indexFilesPass is the files part of a pass: a walk, or the files the
+// journal names.
+//
+// It returns what a prune after it must check (bkeg94): after a walk every
+// source, otherwise the sources that are not memory files and the files the
+// journal named. A file removed by hand is left to the next walk.
+func (ix *Indexer) indexFilesPass(ctx context.Context, fs ingest.FileStore, st *Stats, walk bool) (prune pruneScope, err error) {
 	have, off := ix.FilesConsumed()
 	// The journal position is read before anything is indexed: a line added
 	// while the pass runs is read by the next one.
 	gen, ids, next, err := fs.JournalFrom(off)
 	if err != nil {
-		return err
+		return pruneScope{}, err
 	}
+	scope := pruneScope{skipUnder: fs.Root + string(os.PathSeparator)}
 	if !walk && gen == "" && have == noJournal {
-		return nil
+		return scope, nil
 	}
 	if walk || have == "" || (gen != have && have != noJournal) {
 		if _, _, err := ix.IndexFiles(ctx, fs, st); err != nil {
-			return err
+			return pruneScope{}, err
 		}
 		if gen == "" {
 			gen, next = noJournal, 0
 		}
-		return ix.recordJournal(ctx, gen, next)
+		return pruneScope{}, ix.recordJournal(ctx, gen, next)
 	}
 	if _, _, err := ix.indexIDs(ctx, fs, ids, st); err != nil {
-		return err
+		return pruneScope{}, err
 	}
-	return ix.recordJournal(ctx, gen, next)
+	seen := map[string]bool{}
+	for _, id := range ids {
+		if path, err := fs.Path(id); err == nil && !seen[path] {
+			seen[path] = true
+			scope.named = append(scope.named, path)
+		}
+	}
+	return scope, ix.recordJournal(ctx, gen, next)
 }
 
 // indexIDs indexes the memory files of ids, each as a pass does; an id with

@@ -217,6 +217,17 @@ func TestApplyFilesAfterTheExportWritesNothingToTheOtherIndex(t *testing.T) {
 		t.Fatal(err)
 	}
 	fs := ingest.FileStore{Root: filepath.Join(filepath.Dir(app.NativePath()), "memories")}
+	// The file must differ from what the index holds, or the call has nothing
+	// to write and nothing to refuse (bkeg94: a built files index keeps its
+	// file stats, so an unchanged file is skipped).
+	alpha, err := fs.Read("mem_fx_alpha")
+	if err != nil {
+		t.Fatal(err)
+	}
+	alpha.Content += " changed after the index was built"
+	if err := fs.Write(alpha); err != nil {
+		t.Fatal(err)
+	}
 	if err := a.Indexer.ApplyFiles(ctx, fs, []string{"mem_fx_alpha"}, nil); !errors.Is(err, index.ErrModeChanged) {
 		t.Fatalf("ApplyFiles after the export: %v", err)
 	}

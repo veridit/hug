@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"runtime/pprof"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -311,6 +312,7 @@ func searchCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
+				res = search.DropGone(a.DB, res)
 				if asJSON {
 					out := memoriesJSON{Memories: []memoryJSON{}}
 					for _, r := range res {
@@ -1147,7 +1149,7 @@ func jcodeRecall(ctx context.Context, a *app.App, jh, sid, msg string) (recall.R
 		act, _ := harness.JcodeActivity(sessions, sid, since)
 		return act
 	})
-	resp, err := hookRecallWith(ctx, a, "jcode", sid, msg, binding, bs)
+	resp, err := hookRecallWith(ctx, a, "jcode", sid, msg, binding, bs, nil)
 	if resp.BoardKind != "" {
 		logHook("jcode[%s] %s: board=%s", inst.Name, short(sid), resp.BoardKind)
 	}
@@ -1380,6 +1382,13 @@ var toolSimilar = func(a *app.App) func(context.Context, string, []int64) (map[i
 }
 
 func hookRecall(ctx context.Context, harnessName, session, msg, cwd string) (recall.Response, error) {
+	// Each prompt (and so each session start) brings in other clones'
+	// project memories when the last pass is stale; never waits (0hkaa5).
+	// It needs only cwd and touches no store, so it runs beside the open, the
+	// binding and the index pass; the hook joins it before it reads
+	// (jpt1cq: no child starts once recall reads), and however it ends.
+	nudge := startNudge(cwd)
+	defer nudge.wait()
 	a, err := app.Open(ctx)
 	if err != nil {
 		return recall.Response{}, err
@@ -1389,15 +1398,14 @@ func hookRecall(ctx context.Context, harnessName, session, msg, cwd string) (rec
 	if b.Err != nil {
 		return recall.Response{}, b.Err
 	}
-	// Each prompt (and so each session start) brings in other clones'
-	// project memories when the last pass is stale; never waits (0hkaa5).
-	project.NudgeIfStale(cwd)
-	return hookRecallWith(ctx, a, harnessName, session, msg, b, nil)
+	return hookRecallWith(ctx, a, harnessName, session, msg, b, nil, nudge)
 }
 
 // hookRecallBoard is hookRecall for a Claude Code / Codex payload, with the
 // board nudge reading tool calls from the payload's transcript (qawmnb).
 func hookRecallBoard(ctx context.Context, harnessName string, in harness.PromptHookInput) (recall.Response, error) {
+	nudge := startNudge(in.Cwd) // as hookRecall (0hkaa5)
+	defer nudge.wait()
 	a, err := app.Open(ctx)
 	if err != nil {
 		return recall.Response{}, err
@@ -1414,19 +1422,85 @@ func hookRecallBoard(ctx context.Context, harnessName string, in harness.PromptH
 			return act
 		})
 	}
-	project.NudgeIfStale(in.Cwd) // as hookRecall (0hkaa5)
-	resp, err := hookRecallWith(ctx, a, harnessName, in.SessionID, in.Prompt, b, bs)
+	resp, err := hookRecallWith(ctx, a, harnessName, in.SessionID, in.Prompt, b, bs, nudge)
 	if resp.BoardKind != "" {
 		logHook("%s %s: board=%s", harnessName, short(in.SessionID), resp.BoardKind)
 	}
 	return resp, err
 }
 
-func hookRecallWith(ctx context.Context, a *app.App, harnessName, session, msg string, b app.Binding, board recall.BoardSource) (recall.Response, error) {
+// nudger is a nudge whose questions were asked: Stale says whether a pass is
+// due, Fire starts it.
+type nudger interface {
+	Stale() bool
+	Fire()
+}
+
+// prepareNudge and hookOverlap are what a test swaps: how the nudge asks its
+// questions (nil: no pass wanted), and whether the hook overlaps its waits at
+// all (so a test can compare the output).
+var (
+	prepareNudge = func(cwd string) nudger {
+		if n := project.PrepareNudge(cwd); n != nil {
+			return n
+		}
+		return nil
+	}
+	hookOverlap = true
+)
+
+// hookNudge is the project sync nudge of a hook. Its questions (git, reads
+// only) are asked beside the store's open and the index pass; the pass is
+// started by fire, once the binding was accepted and just before recall reads
+// (jpt1cq: no child starts after that), so a hook that is refused or fails
+// starts no sync. wait joins the questions, any number of times.
+type hookNudge struct {
+	done chan struct{}
+	n    nudger
+	once sync.Once
+}
+
+func startNudge(cwd string) *hookNudge {
+	h := &hookNudge{done: make(chan struct{})}
+	if !hookOverlap {
+		h.n = prepareNudge(cwd)
+		close(h.done)
+		return h
+	}
+	go func() {
+		defer close(h.done)
+		h.n = prepareNudge(cwd)
+	}()
+	return h
+}
+
+func (h *hookNudge) wait() { <-h.done }
+
+// fire starts the pass when one is due. At most once.
+func (h *hookNudge) fire() {
+	h.wait()
+	h.once.Do(func() {
+		if h.n != nil && h.n.Stale() {
+			h.n.Fire()
+		}
+	})
+}
+
+// hookRecallWith runs the index pass and then recall. nudge (nil: none) is
+// fired after the pass and before recall reads the store, and the prompt's
+// embedding, when the embedder only waits for an answer, starts before the
+// pass and is stopped when the hook ends (bkeg94-search).
+func hookRecallWith(ctx context.Context, a *app.App, harnessName, session, msg string, b app.Binding, board recall.BoardSource, nudge *hookNudge) (recall.Response, error) {
+	if hookOverlap {
+		defer a.Recall.Prefetch(ctx, recall.Request{Message: msg})()
+	}
 	if _, err := ensureFresh(ctx, a); err != nil {
 		logHook("reindex: %v", err)
 	}
 	b = b.Refresh(a)
+	if nudge != nil {
+		nudge.fire()
+	}
 	return a.Recall.Recall(ctx, recall.Request{Session: harnessName + ":" + session, Harness: harnessName, Message: msg, Scopes: b.Scopes, ScopeFor: b.ScopeFor, DreamOpen: func() int { return b.OpenDreamCount(a) }, Board: board})
 }
 

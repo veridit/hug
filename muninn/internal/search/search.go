@@ -19,9 +19,11 @@ import (
 	"database/sql"
 	"fmt"
 	"math"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/veridit/hug/muninn/internal/embed"
 	"github.com/veridit/hug/muninn/internal/index"
@@ -83,6 +85,9 @@ func (r Result) Explain() string {
 type Searcher struct {
 	DB       *store.DB
 	Embedder embed.Embedder // nil = keyword-only
+
+	pmu     sync.Mutex
+	pending *prefetch // the prompt's embedding started by PrefetchQuery
 }
 
 type acc struct {
@@ -289,14 +294,11 @@ func (s *Searcher) Search(ctx context.Context, query string, o Options) ([]Resul
 		(!o.DocumentQuery || s.DB.GetMeta("pipeline_hash") == index.PipelineHash(s.Embedder.Model())) {
 		// Embed the query the way the active pipeline's documents were
 		// embedded (mid-migration that may be the previous prompt recipe).
-		qtext := embed.Query(s.Embedder, query)
-		if o.DocumentQuery {
-			qtext = embed.Documents(s.Embedder, []string{index.EmbeddingText("", query)})[0]
+		qtext := s.queryText(query, o)
+		vecs, err := s.takePrefetch(qtext)
+		if vecs == nil && err == nil {
+			vecs, err = s.Embedder.Embed(ctx, []string{qtext})
 		}
-		if !o.DocumentQuery && s.DB.GetMeta("pipeline_hash") != index.PipelineHash(s.Embedder.Model()) {
-			qtext = s.DB.GetMeta("pipeline_query_prefix") + query
-		}
-		vecs, err := s.Embedder.Embed(ctx, []string{qtext})
 		if err == nil && len(vecs) == 1 {
 			semOn = true
 			if err := s.semantic(ctx, vecs[0], o, sem); err != nil {
@@ -454,44 +456,8 @@ func (s *Searcher) semantic(ctx context.Context, q []float32, o Options, out map
 	}
 	// Candidates: active units in scope with a vector, read from the narrow
 	// sketches table (scope and kind filters apply before any vector work).
-	qs := embed.Sketch(q)
-	type hd struct {
-		id int64
-		d  int
-	}
-	var all []hd
-	where, args := scopeSQL("u.scope", o.Scopes)
-	if o.ScopeFor != nil {
-		where, args = "1", nil
-	}
-	rows, err := s.DB.QueryContext(ctx, `SELECT u.id, u.source_id, u.scope, u.kind, s.sketch FROM units u JOIN sketches s
-	  ON s.content_hash=u.content_hash AND s.pipeline_hash=? WHERE u.active=1 AND (`+where+`)`, append([]any{pipeline}, args...)...)
+	all, err := s.sketchDistances(ctx, pipeline, embed.Sketch(q), o)
 	if err != nil {
-		return err
-	}
-	for rows.Next() {
-		var id int64
-		var sourceID int64
-		var scope, kind string
-		var sk []byte
-		if err := rows.Scan(&id, &sourceID, &scope, &kind, &sk); err != nil {
-			rows.Close()
-			return err
-		}
-		if o.ScopeFor != nil {
-			var ok bool
-			scope, ok = o.ScopeFor(store.Unit{ID: id, SourceID: sourceID, Scope: scope})
-			if !ok {
-				continue
-			}
-		}
-		if !allowed(scope, o.Scopes) || !allowed(kind, o.Kinds) {
-			continue
-		}
-		all = append(all, hd{id, embed.Hamming(qs, sk)})
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
 		return err
 	}
 	// Measured on 5000 random 768-d vectors: keep 256 -> recall@5 0.83,
@@ -529,6 +495,88 @@ func (s *Searcher) semantic(ctx context.Context, q []float32, o Options, out map
 		}
 	}
 	return nil
+}
+
+// hd is a unit and its sketch Hamming distance to the query.
+type hd struct {
+	id int64
+	d  int
+}
+
+// sketchDistances is the Hamming distance of every active unit in scope to the
+// query sketch qs, in the order the units table yields them.
+func (s *Searcher) sketchDistances(ctx context.Context, pipeline string, qs []byte, o Options) ([]hd, error) {
+	// Two plain scans joined here by content hash: the join in SQL was one
+	// primary-key lookup per unit (113-137 ms on 30,000 units, 70 as two scans).
+	// The units query keeps the old WHERE and no ORDER BY, so its rows reach
+	// the unstable sort in the order they did (ties at the cut-off). Both reads
+	// share one read snapshot (a plain BEGIN: the pool's BeginTx is immediate,
+	// a writer), so a write between them cannot pair a unit with other sketches.
+	conn, err := s.DB.Conn(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer conn.Close()
+	if _, err := conn.ExecContext(ctx, `BEGIN`); err != nil {
+		return nil, err
+	}
+	defer conn.ExecContext(context.WithoutCancel(ctx), `ROLLBACK`)
+	sketches := map[string][]byte{}
+	srows, err := conn.QueryContext(ctx, `SELECT content_hash, sketch FROM sketches WHERE pipeline_hash=?`, pipeline)
+	if err != nil {
+		return nil, err
+	}
+	for srows.Next() {
+		var h string
+		var sk []byte
+		if err := srows.Scan(&h, &sk); err != nil {
+			srows.Close()
+			return nil, err
+		}
+		sketches[h] = sk
+	}
+	srows.Close()
+	if err := srows.Err(); err != nil {
+		return nil, err
+	}
+	var all []hd
+	where, args := scopeSQL("u.scope", o.Scopes)
+	if o.ScopeFor != nil {
+		where, args = "1", nil
+	}
+	rows, err := conn.QueryContext(ctx, `SELECT u.id, u.source_id, u.scope, u.kind, u.content_hash FROM units u WHERE u.active=1 AND (`+where+`)`, args...)
+	if err != nil {
+		return nil, err
+	}
+	for rows.Next() {
+		var id int64
+		var sourceID int64
+		var scope, kind, hash string
+		if err := rows.Scan(&id, &sourceID, &scope, &kind, &hash); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		sk, ok := sketches[hash]
+		if !ok {
+			continue // the join left out a unit with no sketch too
+		}
+		if o.ScopeFor != nil {
+			var ok bool
+			scope, ok = o.ScopeFor(store.Unit{ID: id, SourceID: sourceID, Scope: scope})
+			if !ok {
+				continue
+			}
+		}
+		if !allowed(scope, o.Scopes) || !allowed(kind, o.Kinds) {
+			continue
+		}
+		all = append(all, hd{id, embed.Hamming(qs, sk)})
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return all, nil
 }
 
 // Similarities is the cosine between query and each unit's stored vector,
@@ -734,4 +782,106 @@ func (s *Searcher) bm25(ctx context.Context, words []string, o Options, get func
 		}
 	}
 	return nil
+}
+
+// SourceKind is the kind of a source and whether it is a memory file that is
+// gone: a pass does not stat every memory file (bkeg94), so a file removed by
+// hand stays indexed until the next walk, and is not shown meanwhile.
+func SourceKind(db *store.DB, id int64) (kind string, gone bool) {
+	var path string
+	db.QueryRow(`SELECT kind, path FROM sources WHERE id=?`, id).Scan(&kind, &path)
+	if kind == "native" && strings.HasSuffix(path, ".md") {
+		_, err := os.Stat(path)
+		return kind, os.IsNotExist(err)
+	}
+	return kind, false
+}
+
+// DropGone leaves out the results whose memory file is gone. Callers pass the
+// few results they are about to show, never the whole corpus.
+func DropGone(db *store.DB, res []Result) []Result {
+	kept := make([]Result, 0, len(res))
+	for _, r := range res {
+		if _, gone := SourceKind(db, r.Unit.SourceID); !gone {
+			kept = append(kept, r)
+		}
+	}
+	return kept
+}
+
+// queryText is the text Search sends to the embedder for query: the way the
+// active pipeline's documents were embedded (mid-migration that may be the
+// previous prompt recipe).
+func (s *Searcher) queryText(query string, o Options) string {
+	qtext := embed.Query(s.Embedder, query)
+	if o.DocumentQuery {
+		qtext = embed.Documents(s.Embedder, []string{index.EmbeddingText("", query)})[0]
+	}
+	if !o.DocumentQuery && s.DB.GetMeta("pipeline_hash") != index.PipelineHash(s.Embedder.Model()) {
+		qtext = s.DB.GetMeta("pipeline_query_prefix") + query
+	}
+	return qtext
+}
+
+// prefetch is one embedding of a query text, started beside other work.
+type prefetch struct {
+	qtext  string
+	done   chan struct{}
+	vecs   [][]float32
+	err    error
+	cancel context.CancelFunc
+}
+
+// PrefetchQuery starts embedding query now, for the Search that follows with
+// the same query and options, when the embedder only waits for an answer
+// over a socket (embed.NetworkBound) and Search would embed at all. Search
+// uses the answer when the text it would send is the same (the pipeline may
+// have changed meanwhile), and embeds as before when not; a failure is the
+// same failure Search's own call would have had. The goroutine only calls
+// Embed: it never reads or writes the store. stop cancels it and waits for
+// it, and is safe to call twice.
+func (s *Searcher) PrefetchQuery(ctx context.Context, query string, o Options) (stop func()) {
+	nb, ok := s.Embedder.(embed.NetworkBound)
+	if !ok || !nb.NetworkBound() || o.Embedded || o.DocumentQuery || strings.TrimSpace(query) == "" {
+		return func() {}
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	p := &prefetch{qtext: s.queryText(query, o), done: make(chan struct{}), cancel: cancel}
+	s.pmu.Lock()
+	s.pending = p
+	s.pmu.Unlock()
+	go func() {
+		defer close(p.done)
+		p.vecs, p.err = s.Embedder.Embed(ctx, []string{p.qtext})
+	}()
+	return func() {
+		cancel()
+		<-p.done
+		s.pmu.Lock()
+		if s.pending == p {
+			s.pending = nil
+		}
+		s.pmu.Unlock()
+	}
+}
+
+// takePrefetch is the prefetched answer for qtext, waiting for it, or
+// (nil, nil) when none was started for exactly this text. It is used once.
+func (s *Searcher) takePrefetch(qtext string) ([][]float32, error) {
+	s.pmu.Lock()
+	p := s.pending
+	if p != nil && p.qtext == qtext {
+		s.pending = nil
+	} else {
+		p = nil
+	}
+	s.pmu.Unlock()
+	if p == nil {
+		return nil, nil
+	}
+	<-p.done
+	if p.err != nil {
+		return nil, p.err
+	}
+	return p.vecs, nil
 }

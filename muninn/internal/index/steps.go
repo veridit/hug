@@ -509,9 +509,13 @@ func (ix *Indexer) embedSteps(ctx context.Context, st *Stats) error {
 	if err := rows.Err(); err != nil {
 		return err
 	}
-	var total int
-	ix.DB.QueryRow(`SELECT COUNT(DISTINCT content_hash) FROM units`).Scan(&total)
-	st.EmbedReused = total - len(jobs)
+	// Only `hug mem index` shows the reuse count; a hook (MaxEmbed > 0) skips
+	// the COUNT(DISTINCT) over every unit.
+	if ix.MaxEmbed == 0 {
+		var total int
+		ix.DB.QueryRow(`SELECT COUNT(DISTINCT content_hash) FROM units`).Scan(&total)
+		st.EmbedReused = total - len(jobs)
+	}
 	// A hook must answer in milliseconds: it embeds at most MaxEmbed texts and
 	// leaves the rest (e.g. a full re-embed after a model change) to
 	// `hug mem index` or `hug mem serve`. Search keeps using the previous

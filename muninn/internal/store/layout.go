@@ -988,7 +988,15 @@ func createIndex(file string) error {
 	}
 	db := sql.OpenDB(sc)
 	defer db.Close()
-	_, err = db.Exec(indexSchema)
+	if _, err = db.Exec(indexSchema); err != nil {
+		return err
+	}
+	// A generation built by this hug has the columns and fills them as it
+	// reads: it is not an index "from before units had branch and repo", for
+	// which the units_branch step forgets every stat and the journal position
+	// and the next pass reads every memory file (bkeg94: 13-18 s in the first
+	// hook after hug mem store --migrate).
+	_, err = db.Exec(`INSERT OR IGNORE INTO index_meta(key, value) VALUES('units_branch', '1')`)
 	return err
 }
 
@@ -1063,8 +1071,8 @@ func (b *Build) SeedFiles(live, pipeline string, paths map[string]string) error 
 	}
 	if prefix != "" {
 		steps = append(steps,
-			`DELETE FROM main.units WHERE source_id IN (SELECT id FROM main.sources WHERE kind='native' AND substr(path, 1, `+strconv.Itoa(len(prefix))+`)=`+sqlQuote(prefix)+`)`,
-			`DELETE FROM main.sources WHERE kind='native' AND substr(path, 1, `+strconv.Itoa(len(prefix))+`)=`+sqlQuote(prefix))
+			`DELETE FROM main.units WHERE source_id IN (SELECT id FROM main.sources WHERE kind='native' AND substr(path, 1, length(`+sqlQuote(prefix)+`))=`+sqlQuote(prefix)+`)`,
+			`DELETE FROM main.sources WHERE kind='native' AND substr(path, 1, length(`+sqlQuote(prefix)+`))=`+sqlQuote(prefix))
 	}
 	steps = append(steps,
 		`CREATE TEMP TABLE IF NOT EXISTS file_map(key TEXT PRIMARY KEY, path TEXT NOT NULL) WITHOUT ROWID`,
