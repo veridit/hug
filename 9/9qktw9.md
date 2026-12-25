@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T22:58"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-24T23:04"
 ---
 
 ## Goal
@@ -32,10 +34,12 @@ muninn/internal/index/pipeline.go removeSources (keepEdges=true): prunedSources 
 ## Depends on
 
 ## Acceptance
-- [ ] Test: remove one memory file (and one markdown source), run a pass: no list names the gone unit, and the lists equal a from-scratch build
+- [x] Test: remove one memory file (and one markdown source), run a pass: no list names the gone unit, and the lists equal a from-scratch build
 
 ## Notes
 
 
+check 1: TestDeletedMemoryFileDetachesItsEdges: red at 00efb32b3 ('round 0: stale list for inactive/removed unit 257'), green at d8a02b0ea (pass removes 1 unit, CheckNeighbors from-scratch equal). Fix: removeSources no longer sets keepEdges; the field is gone.
 ## History
 - 2026-12-24T22:58 todo -> doing/active (take)
+- 2026-12-24T23:04 doing/active -> doing/review (review: sheep ticked the last own check)
