@@ -23,8 +23,8 @@ func TestBuiltInTextsNameTheBoardsOwner(t *testing.T) {
 		{"one person with a long name", co + "[people.mia]\nname = \"Mia Holt\"\nemail = [\"mia@example.org\"]\n", "talks to Mia Holt, who owns the board"},
 		{"one person, short name only", co + "[people.mia]\nemail = [\"mia@example.org\"]\n", "talks to mia, who owns the board"},
 		{"two people", co + "[people.mia]\nname = \"Mia Holt\"\n[people.sam]\nname = \"Sam Roe\"\n", "talks to Mia Holt and Sam Roe, who own the board"},
-		{"none", co, "talks to the owner, who owns the board"},
-		{"no hug.toml", "", "talks to the owner, who owns the board"},
+		{"none", co, "talks to the owner of the board."},
+		{"no hug.toml", "", "talks to the owner of the board."},
 	} {
 		r := newRig(t)
 		repoWithPeople(t, r, tc.toml)

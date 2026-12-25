@@ -9,7 +9,7 @@ import (
 func TestHelpNamesNoRealPerson(t *testing.T) {
 	t.Parallel()
 	for _, n := range []string{"Jørgen", "jhf", "Fjeld", "jorgen"} {
-		for _, cmd := range []string{"wait", "ask", "deduce", "review", "set", "new", "take", "done"} {
+		for _, cmd := range Commands {
 			if strings.Contains(commandHelp(cmd), n) {
 				t.Errorf("hug task %s --help names %q: use an invented person (Mia Holt, mia)", cmd, n)
 			}
