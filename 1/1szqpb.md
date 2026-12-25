@@ -33,7 +33,7 @@ Fork in huginn/internal/team/team.go:330 calls InstallPigExt, which treats any o
 
 ## Acceptance
 - [x] Test: an older hug finds the extension of a newer hug and leaves it, in hug team run and in hug apps install without a force flag (red first)
-- [ ] Test: a hug team run started before an upgrade gives its next fresh session the installed hug's extension
+- [x] Test: a hug team run started before an upgrade gives its next fresh session the installed hug's extension
 - [ ] Test: a really older extension is still replaced
 
 ## Notes
@@ -42,5 +42,6 @@ crab: goes with 7q13bz on one branch, 7q13bz first (it takes tasks from working 
 
 
 check 1: red a9a51708e: 'row ... status:stale, want status newer', 'fresh session 1: acted true, want the installed extension left'; green 0cbbd2518: TestAppsPigExtensionKeepsNewerVersion (newer + same version, install leaves it, team ensure leaves it, hug apps open=0), TestAppsPigExtensionForceReplacesNewer; mutants marker-ignored, equal-is-older, force-ignored, dev-as-lowest -> fail
+check 2: TestPigExtEnsureOfARunStartedBeforeAnUpgrade (ensure before the upgrade does nothing; after a newer folder is installed, two fresh-session ensures act false, no pig calls); red at a9a51708e. Limit: an already running v2612.0.37 binary has the old code and replaces once more
 ## History
 - 2026-12-24T20:16 todo -> doing/active (take)
