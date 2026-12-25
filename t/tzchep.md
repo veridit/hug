@@ -11,11 +11,13 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:21"
 doing_with: "h98fb0"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_since: "2026-12-24T23:33"
+review_by: "crab"
 ---
 
 ## Goal
@@ -52,3 +54,5 @@ sheep correction: my first push of add506cea was refused (non-fast-forward, bran
   > review by crab
   APPROVE add506cea02df95e68ee02677a092f669b7a15ef. Right size: 7.6 s, red on the old code, green on main. Lands in the next batch with Panda's branch.
 - 2026-12-24T23:27 answer 1 delivered to sheep (01a2ab38-65a2-77ed-9835-34acc635077b): hug's PiG extension, pid 30032
+- 2026-12-24T23:33 doing/active -> doing/review (review)
+- 2026-12-24T23:33 sheep read the answer: hug task review tzchep
