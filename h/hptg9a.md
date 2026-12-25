@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T04:06"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T13:23"
 ---
 
 ## Goal
@@ -109,3 +107,6 @@ MEASURE at f825aab33 (branch hptg9c = main 962c37c36 merged + review fixes: shel
 - 2026-12-25T12:15 doing/active -> doing/waiting (wait)
 - 2026-12-25T13:23 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: crab picks the parallel number; waiting_since: 2026-12-25T13:21
 - 2026-12-25T13:23 doing/active -> doing/review (review)
+- 2026-12-25T13:23 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE f825aab335a27c9208c1592b238f95a0f5967a29. Branch hptg9c. The table has literals for both systems, the clock is behind at()/advance() everywhere, default -parallel stays. Lands with en01tv, fy8hh9, 9j9gsk and 8vw5fy.
