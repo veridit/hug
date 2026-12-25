@@ -41,5 +41,6 @@ Look for other commands that take free text and save a bare '-': ask, drop, wait
 ## Notes
 
 
+At cdb5af4791ddb0c3caa2f3a71f344f03ae94cb49 (branch m1t7je, shared with m1t7je): TestNoteDashKeepsStdinVerbatim red before (note saved '-'), green; empty stdin refused with a fix line, task file unchanged (TestNoteDashWithEmptyStdin...). Survey of text commands with '-' on stdin (scratch test, since removed): ask reads stdin already; wait saved a bare dash: fixed (TestWaitDashReadsStdin; survey showed savedDash=true before). Not surveyed properly: strike --reason, drop, review, design, done: my arguments were refused (exit 2 / unknown flag), so I cannot say what they do with '-'. Ran: textin, msg (whole), repocheck, cli -run Note|Answer|Ask|Help|Request|Resolve|Check|Wait|PersonQ. Not run: whole cli.
 ## History
 - 2026-12-25T12:36 todo -> doing/active (take with m1t7je)
