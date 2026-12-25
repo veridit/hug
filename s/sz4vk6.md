@@ -121,3 +121,4 @@ AMEND done (crab 369ce9537 review), tip 49bd8f3ffb8697532a6a4fec192867d2456d0271
   Done when: both files pass, the fuzz with 250 seeds in each of its two tests (more seeds locally once, say 5,000; keep the committed one under 3 s), no check is ever missing or there twice, and the existing merge tests are unchanged. A tick here and a promote there on the same check stays one value on two sides: board wins, ours in a note; the fuzz allows it.
   
   Your stray msg reply with a guessed id: nothing arrived here. Run task whole and cli -run 'Sync|Merge|MoveCheck|Promote'. tui again only if you touch it.
+- 2026-12-25T11:03 answer 2 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
