@@ -468,7 +468,7 @@ func (a *App) envName() string {
 // readsStdin are the commands whose free text may be "-", read from stdin by
 // textArg (a.textArg). Any other command given a "-" as an argument or a flag
 // value refuses it in refuseDash: it would save a bare dash (k9xkvp).
-var readsStdin = []string{"answer", "ask", "check", "note", "request", "resolve", "wait"}
+var readsStdin = []string{"answer", "ask", "check", "design", "note", "request", "resolve", "wait"}
 
 // refuseDash is the one place a "-" meant as stdin is refused for a command
 // that does not read it, whatever its text argument or flag is called.

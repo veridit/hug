@@ -16,13 +16,12 @@ var dashTable = map[string][]string{
 	"strike": {"strike", "{id}", "1", "--reason", "-", "--as", "sheep"},
 	"review": {"review", "{id}", "--by", "-", "--as", "sheep"},
 	"drop":   {"drop", "{id}", "-"},
-	"design": {"design", "{id}", "-", "--as", "sheep"},
 	"set":    {"set", "{id}", "--goal", "-"},
 	"take":   {"take", "{id}", "--reason", "-", "--as", "sheep"},
 	"search": {"search", "-"},
 	"dep":    {"dep", "{id}", "--add", "-"},
 	// the commands that read stdin: "-" is theirs
-	"answer": nil, "ask": nil, "check": nil, "note": nil, "request": nil, "resolve": nil, "wait": nil,
+	"answer": nil, "ask": nil, "check": nil, "design": nil, "note": nil, "request": nil, "resolve": nil, "wait": nil,
 	// no free text: a "-" is not a text argument of theirs
 	"setup": nil, "init": nil, "ls": nil, "show": nil, "edit": nil, "move": nil, "promote": nil, "resume": nil,
 	"requests": nil, "coordinator": nil, "memory": nil, "plan": nil, "next": nil, "rebalance": nil, "types": nil,
