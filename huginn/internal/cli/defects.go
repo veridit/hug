@@ -388,22 +388,37 @@ func (a *App) defectMoves(ctx context.Context, top string, files []string, tasks
 	return out, ok
 }
 
-// defectTasks is, per task a listed row names, where its rows are
-// ("file:line"), for next, plan and done: no [defects] is no work at all, and
-// with one it is one rev-parse and one ls-files, no history. Best effort: a
-// list that cannot be read is no list here (hug task defects says why).
+// defectTasks is best effort, for next and plan: a list that cannot be read
+// is no list there (hug task defects says why).
 func (a *App) defectTasks(ctx context.Context, s *session, tasks []task.Task) map[string][]string {
+	m, _, _ := a.defectTasksStrict(ctx, s, tasks)
+	return m
+}
+
+// defectTasksStrict is, per task a listed row names, where its rows are
+// ("file:line"), and the folder they were read in. No [defects] is no work
+// at all (nil, nil); with one it is one rev-parse and one ls-files over the
+// tracked lists, no history. Any git or file failure is returned: done is a
+// gate, and a list that cannot be read is not "no rows".
+func (a *App) defectTasksStrict(ctx context.Context, s *session, tasks []task.Task) (map[string][]string, string, error) {
 	globs, e := task.DefectListGlobs(s.r.Dir)
-	if e != nil || len(globs) == 0 {
-		return nil
+	if e != nil {
+		return nil, "", e
+	}
+	if len(globs) == 0 {
+		return nil, "", nil
 	}
 	cwd := a.Cwd
 	if cwd == "" {
 		cwd = "."
 	}
+	fail := func(e error) (map[string][]string, string, error) {
+		return nil, "", &OperationError{Problem: "hug cannot read the known-defect lists to check done: " + e.Error(),
+			Fix: "hug task defects  (shows what is wrong; correct it or the [defects] table in hug.toml, then run done again)"}
+	}
 	out, e := defectGit(ctx, cwd, "rev-parse", "--show-toplevel")
 	if e != nil {
-		return nil
+		return fail(e)
 	}
 	top := filepath.Clean(strings.TrimSpace(out))
 	// Tracked lists only, one git call for all patterns: --others walks the
@@ -415,10 +430,11 @@ func (a *App) defectTasks(ctx context.Context, s *session, tasks []task.Task) ma
 	args = append(args, ":(exclude).hug", ":(exclude).git")
 	listing, e := defectGit(ctx, top, args...)
 	if e != nil {
-		return nil
+		return fail(e)
 	}
 	var files []string
 	for _, f := range strings.Split(listing, "\x00") {
+		// Deleted in the tree but not yet committed: gone, not a failure.
 		if _, e := os.Stat(filepath.Join(top, f)); f != "" && e == nil {
 			files = append(files, f)
 		}
@@ -426,7 +442,7 @@ func (a *App) defectTasks(ctx context.Context, s *session, tasks []task.Task) ma
 	sort.Strings(files)
 	rows, e := task.ReadRows(top, files)
 	if e != nil {
-		return nil
+		return fail(e)
 	}
 	found := map[string][]string{}
 	for _, l := range task.LinkRows(rows, tasks) {
@@ -434,12 +450,14 @@ func (a *App) defectTasks(ctx context.Context, s *session, tasks []task.Task) ma
 			found[l.Task] = append(found[l.Task], l.Row.File+":"+strconv.Itoa(l.Row.Line))
 		}
 	}
-	return found
+	return found, top, nil
 }
 
-// refuseDoneWhileRowsStand refuses done on an epic while a row of a project
-// list belongs to it or to one of its children (8vw5fy): the epic would
-// close over a known defect.
+// refuseDoneWhileRowsStand refuses done on a task a row of a project list
+// names, or an epic one of whose tasks has a row (8vw5fy): done would close
+// over a known defect, which then stands as "done, unowned". An unreadable
+// list refuses too. The refusal names the folder and branch the rows were
+// read in: the checkout may be an old one.
 func (a *App) refuseDoneWhileRowsStand(ctx context.Context, s *session, ref string) error {
 	ts, e := s.s.Tasks()
 	if e != nil {
@@ -449,26 +467,29 @@ func (a *App) refuseDoneWhileRowsStand(ctx context.Context, s *session, ref stri
 	if e != nil {
 		return nil
 	}
-	kids := task.Children(t, ts)
-	if len(kids) == 0 {
-		return nil
+	listed, top, e := a.defectTasksStrict(ctx, s, ts)
+	if e != nil {
+		return e
 	}
-	listed := a.defectTasks(ctx, s, ts)
 	var where []string
-	for _, id := range append([]string{t.ID}, func() []string {
-		var ids []string
-		for _, k := range kids {
-			ids = append(ids, k.ID)
-		}
-		return ids
-	}()...) {
-		for _, w := range listed[id] {
-			where = append(where, w+" ("+id+")")
+	for _, w := range listed[t.ID] {
+		where = append(where, w)
+	}
+	for _, k := range task.Children(t, ts) {
+		for _, w := range listed[k.ID] {
+			where = append(where, w+" ("+k.ID+")")
 		}
 	}
 	if len(where) == 0 {
 		return nil
 	}
-	return &OperationError{Problem: t.ID + " is an epic and " + strconv.Itoa(len(where)) + " row(s) of the known-defect lists belong to it or its tasks: " + strings.Join(where, ", "),
-		Fix: "hug task defects  (fix the defects and remove their rows, then hug task done " + t.ID + ")"}
+	branch, _ := defectGit(ctx, top, "rev-parse", "--abbrev-ref", "HEAD")
+	branch = strings.TrimSpace(branch)
+	who := t.ID + " has"
+	if len(task.Children(t, ts)) > 0 && len(listed[t.ID]) == 0 {
+		who = t.ID + " is an epic and its tasks have"
+	}
+	return &OperationError{Problem: who + " " + strconv.Itoa(len(where)) + " row(s) in the known-defect lists: " + strings.Join(where, ", ") +
+		" (read in " + top + ", branch " + branch + "; in another checkout the rows may already be gone)",
+		Fix: "hug task defects  (fix the defect and remove its rows, then hug task done " + t.ID + ")"}
 }
