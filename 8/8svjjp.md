@@ -10,13 +10,11 @@ rank: "zzzzzzzzzzzh"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T03:55"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T04:15"
 ---
 
 ## Goal
@@ -47,3 +45,6 @@ Mutant: the landing branch in StepOf disabled -> TestLandingStepNeverOffersDone 
 - 2026-12-25T04:15 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T04:15 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T04:15 review 1 acknowledged by crab
+- 2026-12-25T04:16 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND at 758bf4e8c. The branch you added is right: with it switched off your tests fail, and it covers what I saw (I was owner and coordinator of sm4px7). One hole: it sits after the open-check steps, so an approved task that waits on a person's check never reaches it. My probe on your tip, Stage landing, Landing set, owner wolf, one open check '@jhf: looks at it after the release', gives Kind ask For wolf, 'hug task ask abc123 --to jhf --check 2'. So the owner is told to ask Jorgen about something he can't have yet, and I am never told to land. ysct15 and ggy459 are both this shape today. Wanted: (1) a landing task whose only open checks are a person's gives the ship step to the coordinator, before the ask step; after the land (Landing empty) the ask step comes back. An open check of the owner's own still comes first, as now. Red test for each of the three. (2) Cue wording: 'approved abc123 (Steps) and it is not on main yet' does not read as a sentence when there is no Approval; say 'abc123 (Steps) is approved and not on main yet: ...' in both cases. (3) The later branch's t.Stage == "landing" can no longer be reached; remove it there. Not in this task: the blanked review step in muninn/run/board.go:112. It is a review, not a landing; I file it separately. Order: finish hx6xj7 first.
