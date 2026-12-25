@@ -12,11 +12,13 @@ updated: 2026-12-17
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T11:24"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T11:37"
 ---
 
 ## Goal
@@ -80,3 +82,4 @@ BUILT, branch qsv5yk tip 7ac603ee3 (main merged, pushed). Msg: huginn/internal/m
 - 2026-12-25T11:24 todo -> doing/active (take)
 - 2026-12-25T11:26 doing/active -> doing/waiting (wait)
 - 2026-12-25T11:28 doing/waiting -> doing/active (resume); was waiting_asked_by: panda; waiting_on: design note sent to crab, waiting for go; waiting_since: 2026-12-25T11:26
+- 2026-12-25T11:37 doing/active -> doing/review (review)
