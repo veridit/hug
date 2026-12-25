@@ -26,6 +26,10 @@ import (
 // PokeCap is how many pokes one unchanged state gets (crab's ruling on xkc80k).
 const PokeCap = 2
 
+// ReviewPokeCap is how many pokes for a missing review one state gets
+// (33yvtg): the review is what the work waits for, so one more than the rest.
+const ReviewPokeCap = 3
+
 // Poker decides, at each turn end of a team member, whether hug pokes it on.
 // It lives as long as the session: its count is the session's own.
 type Poker struct {
@@ -45,11 +49,15 @@ type TurnEnd struct {
 }
 
 type pokeRow struct {
-	ID         string `json:"id"`
-	Stage      string `json:"stage"`
-	Notes      string `json:"notes"`
-	Worktree   string `json:"worktree"`
-	Acceptance []struct {
+	ID       string `json:"id"`
+	Stage    string `json:"stage"`
+	Notes    string `json:"notes"`
+	Worktree string `json:"worktree"`
+	// ReviewCover and ReviewTip are what hug task ls says of the reviews
+	// (33yvtg): covered, older or none, and the commit it asked about.
+	ReviewCover string `json:"review_cover"`
+	ReviewTip   string `json:"review_tip"`
+	Acceptance  []struct {
 		Text  string `json:"text"`
 		State string `json:"state"`
 	} `json:"acceptance"`
@@ -109,18 +117,22 @@ func (p *Poker) Poke(row []byte, head, dead string) (text string, capped bool) {
 	if state := fmt.Sprintf("%x", sum); state != p.state {
 		p.state, p.pokes = state, 0
 	}
-	if p.pokes >= PokeCap {
+	limit := PokeCap
+	if dead == "" && reviewPoke(r) {
+		limit = ReviewPokeCap
+	}
+	if p.pokes >= limit {
 		return "", true
 	}
 	p.pokes++
 	if dead != "" {
 		return fmt.Sprintf("hug: %s is still doing and its wait is over, but nothing woke you (poke %d of %d for this state): %s\n"+
 			"Classify where you are as one of: progress (name the note, tick or commit it made), a verified wait (name the live handle: hug task wait %s --ci RUN, or --until DATE), or no progress. Then continue: hug task resume %s ends the recorded wait.",
-			r.ID, p.pokes, PokeCap, dead, r.ID, r.ID), false
+			r.ID, p.pokes, limit, dead, r.ID, r.ID), false
 	}
 	return fmt.Sprintf("hug: your turn ended with %s still doing and no wait recorded (poke %d of %d for this state): %s\n"+
 		"Classify your last turn as one of: progress (name the note, tick or commit it made), a verified wait (name the live handle: hug task wait %s --ci RUN, or --until DATE), or no progress. A restated status counts as no progress. Then continue.",
-		r.ID, p.pokes, PokeCap, reason, r.ID), false
+		r.ID, p.pokes, limit, reason, r.ID), false
 }
 
 // activeRow is the first doing task in rows whose stage is active.
@@ -185,10 +197,39 @@ func pokeReason(r pokeRow) string {
 		return "open: " + strings.Join(open, "; ") + `.` + "\nfix: hug task check " + r.ID + ` N "evidence" when it holds, or hug task note ` + r.ID + ` "what is open"`
 	case len(bare) > 0:
 		return strings.Join(bare, ", ") + " ticked without evidence.\nfix: hug task note " + r.ID + ` "check N: the command and what it printed"`
+	case own > 0 && settled == own && r.ReviewCover != "":
+		return reviewReason(r)
 	case own > 0 && settled == own:
 		return "all your checks are ticked and the task is not in review.\nfix: hug task review " + r.ID + " --by NAME (the reviewer; hug task coordinator names the board's)"
 	}
 	return ""
+}
+
+// reviewPoke says the row's poke is about the review (33yvtg): its checks
+// are all done and hug says what the reviews cover.
+func reviewPoke(r pokeRow) bool {
+	return r.ReviewCover == "none" || r.ReviewCover == "older"
+}
+
+// reviewReason is what a task whose checks are all ticked is told, from
+// what hug says its reviews cover: the commit, the next command, and what the
+// reviewer reads (the goal, the checks, the diff, the evidence).
+func reviewReason(r pokeRow) string {
+	tip := r.ReviewTip
+	if len(tip) > 12 {
+		tip = tip[:12]
+	}
+	at := ""
+	if tip != "" {
+		at = " (last commit " + tip + ")"
+	}
+	switch r.ReviewCover {
+	case "covered":
+		return "a review by another session covers the last commit" + at + ".\nfix: hug task done " + r.ID
+	case "older":
+		return "all your checks are ticked and a commit" + at + " is newer than the last review.\nfix: hug task review " + r.ID + " --by NAME (the reviewer; hug task coordinator names the board's); it reads hug task show " + r.ID + " and git diff origin/main...origin/" + r.ID
+	}
+	return "all your checks are ticked and no review covers it" + at + ".\nfix: hug task review " + r.ID + " --by NAME (the reviewer; hug task coordinator names the board's); it reads hug task show " + r.ID + " and git diff origin/main...origin/" + r.ID
 }
 
 // TaskHead is the head that says whether the member committed: the tip of

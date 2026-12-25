@@ -180,8 +180,6 @@ type NewTask struct {
 	By      string  `json:"by"`
 	At      string  `json:"at"`
 	Receipt Receipt `json:"receipt"`
-	// Typed: a review asked by hug task review, not by a tick (33yvtg).
-	Typed bool `json:"-"`
 }
 
 // Open says whether the coordinator has yet to act on the new task.

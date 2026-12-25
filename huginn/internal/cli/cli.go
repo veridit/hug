@@ -713,6 +713,11 @@ func taskJSON(t task.Task, root string, ts []task.Task) Reply {
 		acceptance = append(acceptance, a)
 	}
 	out["acceptance"] = acceptance
+	// A finished task no separate review counted (33yvtg): hug says it, and
+	// refuses nothing.
+	if task.NotReviewed(t) {
+		out["not_reviewed"] = true
+	}
 	// ticked/total, struck checks not counted (apqx10): ls, show and MCP say it.
 	if done, total := t.Progress(); total > 0 {
 		out["progress"] = fmt.Sprintf("%d/%d", done, total)
@@ -1276,6 +1281,11 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 				continue
 			}
 			tj := taskJSON(t, s.r.Dir, ts)
+			// What the reviews cover costs git; only the machine reading
+			// (hug team run's poke) asks for it.
+			if f.has("jsonl") {
+				coverFields(tj, s.r.Dir, t)
+			}
 			if f.has("cost") {
 				tj["cost"] = costReply(piglog.Of(spends, t.ID))
 			}
@@ -2689,6 +2699,9 @@ func (a *App) Run(ctx context.Context, args []string) int {
 			by := ""
 			if who := takenBy(t, main); who != "" && t["state"] == "doing" {
 				by = "  [" + who + "]"
+			}
+			if t["not_reviewed"] == true {
+				by += "  (not reviewed)"
 			}
 			// Acceptance progress, ticked/total (d8yx7y); "-" without checks.
 			// After type, so the id stays field 1.
