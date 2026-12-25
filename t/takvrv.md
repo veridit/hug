@@ -1,0 +1,34 @@
+---
+id: takvrv
+title: "The PiG widget shows an old task and context during a long turn"
+state: todo
+type: bug
+priority: "high"
+assignee: []
+labels: ["team"]
+rank: "zzzzzzzzzzzy"
+created: 2026-12-24
+updated: 2026-12-24
+---
+
+## Goal
+The PiG widget shows the task a member holds now, and its context use, also in the middle of a long turn.
+
+## Purpose
+Seen 2026-12-25 00:03Z on v2612.0.37: panda took 7q13bz at 23:57, and six minutes later its widget still said 'no task taken, ctx 6k'. Jørgen is asked to approve this widget (r7pveh check 1), and a member's first turn is often the longest.
+
+## Principle
+Redraw when something changed or at a calm interval, never on every token. Hug calls stay off the handler path.
+
+## Details
+The extension redraws at load, before_agent_start and agent_end only (r7pveh notes). A tool call that ran hug task take, set, check or done is the moment the task changes. Look at which events the PiG SDK offers for a finished tool call and for usage.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: after a hug task take inside a running turn the widget shows that task before the turn ends (red first)
+- [ ] Test: context use is not older than one finished tool call or 30 seconds
+- [ ] Test: no redraw and no hug call when nothing changed
+- [ ] Frame: a real member's widget in the middle of its first turn
+
+## Notes
