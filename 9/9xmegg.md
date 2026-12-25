@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T07:31"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T07:57"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ Cause: 'landed SHA on main' is noted only for commits whose message names the ta
 ## Acceptance
 - [x] Test, red first: tasks A and B approved on one tip that only names A; after hug land A both leave landing, B gets the landed note with the approved SHA, and nobody is told to land B
 - [x] Test: B approved on a commit that is not on main stays in landing
-- [ ] Test: after a release tag holds the approved commit of a task no commit subject names, the task gets its shipped note and closes when every check holds
+- [x] Test: after a release tag holds the approved commit of a task no commit subject names, the task gets its shipped note and closes when every check holds
 
 ## Notes
 
@@ -45,6 +47,7 @@ check 1: TestLandCarriesAnotherTaskApprovedAtTheSameTip: red at the test commit 
 check 2: TestLandedNoteNeedsTheApprovedCommitOnMain green; mutant (is-ancestor guard off) fails it
 At 8fe2c2a58161b7320248e2b091cd428599f3b12c: task.PlanApproved (deduce.go) + planDeductions asks one merge-base --is-ancestor per landing task; cli land.go landCarried runs one deduce pass after a successful land. Ran: ./huginn/internal/task, repocheck, cli '^(TestLand|TestDeduce)' ok 396 s, vet. changelog.d/9xmegg.md.
 Review answered at 4cb4835ea48d0b74f02419964241e43600eed2f8 (was 8fe2c2a58; tests-first commit before it, red: 'B has no shipped note'). Task.ApprovedSHA (json:-) is set at parse; PlanShipped(tag, cs, get, carried) also ships a doing or done task whose approved SHA is among the tag's commits, once per tag (seen with the subject-named ones); the note is ShippedNote(tag, approved commit); ApplyDeductions then closes it / sets done_release as before. No new git process (cs is already read). Tests: TestLandCarriedTaskIsShippedByTheReleaseThatHoldsItsCommit (B shipped and done; C approved at a commit not in the tag gets nothing), TestLandCarriedDoneTaskGetsDoneRelease. Mutant (match always true) fails the first. Ran: ./huginn/internal/task, repocheck, cli '^(TestLand|TestDeduce)' ok 350 s.
+check 3: TestLandCarriedTaskIsShippedByTheReleaseThatHoldsItsCommit + TestLandCarriedDoneTaskGetsDoneRelease at 4cb4835ea48d0b74f02419964241e43600eed2f8
 ## History
 - 2026-12-25T07:31 todo -> doing/active (take)
 - 2026-12-25T07:48 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -56,3 +59,4 @@ Review answered at 4cb4835ea48d0b74f02419964241e43600eed2f8 (was 8fe2c2a58; test
 - 2026-12-25T07:49 answer 1 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
 - 2026-12-25T07:57 sheep read the answer: hug task note 9xmegg "Review answered at 4cb4835ea48d0b74f02419964241e43600eed2f8 (was 8fe2c2a58; tests-first commit before it, red: 'B has n…"
 - 2026-12-25T07:57 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T07:57 doing/active -> doing/review (review: sheep ticked the last own check)
