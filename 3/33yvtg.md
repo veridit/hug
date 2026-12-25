@@ -12,11 +12,13 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "8.00"
 doing_since: "2026-12-25T13:47"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T14:27"
 ---
 
 ## Goal
@@ -82,3 +84,4 @@ STEP A at 705203a32 (branch 33yvtg, pushed, main merged: origin/main had SchemaV
 - 2026-12-25T13:47 todo -> doing/active (take)
 - 2026-12-25T13:53 doing/active -> doing/waiting (wait)
 - 2026-12-25T13:53 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: a moment: crab approves 3cxk52; waiting_since: 2026-12-25T13:53
+- 2026-12-25T14:27 doing/active -> doing/review (review)
