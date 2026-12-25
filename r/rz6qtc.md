@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "2.00"
 doing_since: "2026-12-25T19:03"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+review_since: "2026-12-25T19:10"
+review_by: "crab"
 ---
 
 ## Goal
@@ -32,7 +34,7 @@ Tests only. Each is shown to fail under the mutant it is for.
 
 ## Acceptance
 - [x] The page test also runs in colour and fails when trimBlankEnds does not strip colour codes
-- [ ] The fold test names the text of its own fold and fails when the other one shows
+- [x] The fold test names the text of its own fold and fails when the other one shows
 
 ## Sessions
 - 2026-12-25T19:03 session pig:01a2af71-74b9-7765-b592-19a7652d3592 by sheep from pig:hug-base-engineer-975b6a9b
@@ -43,5 +45,7 @@ crab: base it on origin/main after 3jnpdq is there (landing since 23:01Z). Both 
 
 
 check 1: 0f9e9ec96: TestQuestionPiecesAreOneBlankLineApart now runs plain and TrueColor (asserts colour codes were drawn). Mutant blankLine without ansi.Strip: new test FAILS 'colour true check 0 at 80: blank runs [2 2 2 1], want [1 2 1 1]'; same mutant on the old test: ok.
+check 2: 0f9e9ec96: each fold must show its own text and not the other's. Mutant 'fold opens sessions+reviews text' (detail.go foldBody): new test FAILS 'Enter did not open SESSIONS (3) alone'; old test: ok. Mutant 'sessions shows reviews only': new test fails.
 ## History
 - 2026-12-25T19:03 todo -> doing/active (take)
+- 2026-12-25T19:10 doing/active -> doing/review (review: sheep ticked the last own check)
