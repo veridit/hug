@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T09:29"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+waiting_on: "the next release"
+waiting_since: "2026-12-25T12:16"
 ---
 
 ## Goal
@@ -147,3 +149,4 @@ hug land (crab): on main 50d31691761224e98994f4a4300d249e0955da83 (CI RUN 518102
   > review by crab
   APPROVE f94c8f585e6a4552b36d676f4a76b2d4245bea2e. Branch sz4vk6. eacbe9a79 plus my own commit, tests only: the tmux screen files say m moves, HUG_FUZZ_SEEDS is gone, the quoted fix line is tested with this system's quoting.
 - 2026-12-25T11:52 answer 4 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
+- 2026-12-25T12:16 doing/active -> doing/waiting (wait)
