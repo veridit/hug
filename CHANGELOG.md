@@ -4,6 +4,15 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.38 - 2026-12-25
+
+- The task page header starts at the left edge: ids have no leading space, focus is a ▸ after the id, and an answer shows there only when it is for you (History keeps every answer).
+- The task page shows the board's status line under the title (asked, waiting, in review, depends), with since at the right; it replaces the line above the title.
+- On a task page, + adds an acceptance check from anywhere (a line, Enter), and ": set accept TEXT" adds it at once; the ACCEPTANCE heading says so.
+- On a task page, - removes the file marked in FILES after a yes, and typing delete, remove or rm in the palette finds detach; the FILES heading says so.
+- A release is one more tag: the tickets it shipped sit under a heading with its tag and count, in RECENTLY CLOSED and in ASKED, as tickets sharing a tag do (a release with one ticket makes no heading). `hug task ls --release TAG` lists a release's tickets (an open shipped ticket too) and `hug task ls --releases` lists the releases with tickets and open questions. The release is derived, never written to a task, and the tag editor does not offer it; a question counts under a ticket's newest release only. Owner-confirm questions stay on the shipped ticket; an ask on a "Release vX" ticket that names another ticket is refused with the ask for that ticket.
+- Release scripts: a check of a command's output no longer fails, or passes, at random on a busy Mac.
+
 ## v2612.0.37 - 2026-12-24
 
 - hug's PiG extension shows, for a team member, a widget with its icon, name, role, model, task, check dots, first open check (or wait and how long) and context used/window, and the coordinator also sees a team heading with one row per live member; the member's name and role are in the footer and the tab title. Every member name has its own Unicode icon.

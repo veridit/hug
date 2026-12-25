@@ -1,1 +1,0 @@
-- On a task page, - removes the file marked in FILES after a yes, and typing delete, remove or rm in the palette finds detach; the FILES heading says so.
