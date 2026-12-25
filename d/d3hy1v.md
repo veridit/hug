@@ -41,5 +41,6 @@ One way to run git and read its answer, the one gitbranch has. No longer delay, 
 
 check 1: TestGitThatSucceededIsNoFailureWhileItsOutputIsHeld at e36c643a9ed2c71d46c09be62a5212c8755ba75d; red before the fix: 'a git init that exited 0: git init -q: '
 check 2: TestASilentGitFailureSaysHowItEnded at e36c643a9ed2c71d46c09be62a5212c8755ba75d: exit status 3, signal: killed; red before. Land tests of cli three times ok (820 s), gitbranch, land, repocheck ok, vet for windows ok
+siblings of WaitDelay: 3 places set it: gitbranch.go (files since ad62aa), land.go (this fix), none other. ghrun and cleanup.go run git with pipes and no WaitDelay: they wait, they do not fail.
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take with 7s8f61)
