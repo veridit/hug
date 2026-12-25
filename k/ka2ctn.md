@@ -50,6 +50,7 @@ hug land (crab): step: local green 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 maco
 landed 54dbaab on main 2026-12-25: Screen tests: wait for the screen after Escape before the next key (ka2ctn)
 landed 3eea52c on main 2026-12-25: Screen tests: every Escape goes through escape(), which waits for a settled…
 landed 0eabe83 on main 2026-12-25: Land ka2ctn on main (ka2ctn)
+hug land (crab): on main 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 (CI RUN 51760258364, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T04:41 todo -> doing/active (take with z64afg)
 - 2026-12-25T04:45 doing/active -> doing/review (review)
