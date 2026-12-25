@@ -44,6 +44,8 @@ crab: next for panda, together with qdxpch on one branch (kt4t3j), cut from orig
 check 1: b00d78e5a: no bug on s2fzxz: forkArgs holds flock BuildDir()+'.lock' around the build and record read; TestConcurrentForksBuildTheBaseOnce (base_race_test.go, fake pig fails on overlap) -> 1 build, 2 forks; ok in go test ./huginn/internal/team (52s)
 
 
+hug land (crab): not landed: no branch g5rw1v on origin
+fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
 - 2026-12-24T23:44 doing/active -> doing/review (review)
