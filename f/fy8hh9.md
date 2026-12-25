@@ -44,6 +44,7 @@ origin/main 50d316917: huginn/internal/team/texts/common.md lines 1 (twice, and 
 
 check 1: TestBuiltInTextsNameTheBoardsOwner at 4a6083dedbad4c2400d7fb02efd0218ab4c0c577: one person (long, short name), two, none, no hug.toml: no Jørgen/jhf/placeholder, right owner phrase; red before (all cases failed), green after
 check 2: TestShippedTextsNameNoPerson, TestHelpNamesNoRealPerson at 4a6083dedbad4c2400d7fb02efd0218ab4c0c577; mutant: Jørgen put back in architect.md failed the owner test (shipped-text test itself not run as a mutant)
+At 4a6083dedbad4c2400d7fb02efd0218ab4c0c577: {owner}/{owns} in team.go builtIn from hug.toml [people] (long name, else short; 'A, B and C'; none: 'the owner'); texts: common.md 1,6, engineer.md 7, architect 2,9; help.go lines 47,48,70 now Mia/mia. Ran team (ok), repocheck, cli -run Help|Setup|Wait|Ask|Deduce|Review ok. Engineer text size guard (1875) forced '({co}, owner)'. Not run: whole cli package.
 ## History
 - 2026-12-25T12:24 todo -> doing/active (take)
 - 2026-12-25T12:32 doing/active -> doing/review (review: sheep ticked the last own check)
