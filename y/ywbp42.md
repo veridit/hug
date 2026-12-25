@@ -50,6 +50,7 @@ hug land (crab): not landed: batch yyz3es, 8jrwgc, ywbp42, tykdwy, xf91ra: CI ru
 fix: fix the defect on the branch of yyz3es 8jrwgc ywbp42 tykdwy xf91ra, push it, then hug land yyz3es 8jrwgc ywbp42 tykdwy xf91ra   (a red job is never rerun)
 hug land (crab): step: replayed 4b74019ff678a0c83fbff596e7f1378ece0b5159 as ccea11a23c25cedde80f92beb60f964da4c02e93 onto origin/main e97d5de170b2fce41262c6b5da4a2faa7a7623e3
 hug land (crab): step: pushed 63cbca3ef686b4a1db912cc615917e8f12e344f1 to ci/yyz3es-8jrwgc-ywbp42-tykdwy-xf91ra-p3jy2y-9xy2pf-land
+hug land (crab): step: CI run 51733204806 on 63cbca3ef686b4a1db912cc615917e8f12e344f1
 ## History
 - 2026-12-24T23:34 todo -> doing/active (take)
 - 2026-12-25T00:50 doing/active -> doing/review (review: sheep ticked the last own check)
