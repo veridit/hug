@@ -165,13 +165,40 @@ func find(dir string, create bool) (Project, error) {
 	}
 	key := findKey{abs, create}
 	state, valid := gitState(abs)
+	// One lookup per folder and checkout state at a time: the hook's binding
+	// and its nudge ask together, both missed the memo, and both started git.
+	// The second waits for the first and takes its answer. The state is in
+	// the flight's key, as the memo checks it: a caller that has seen a newer
+	// state (a commit just made) never takes an answer begun under the old
+	// one. The memo and the flights are read in one section, and the memo is
+	// written before the flight is deleted, so a lookup that finishes never
+	// leaves neither (bkeg94-search).
+	fk := flightKey{key, state, valid}
 	findMu.Lock()
 	c, ok := findMemo[key]
-	findMu.Unlock()
 	if ok && (valid && c.state == state || !valid && c.state == "" && findNow().Sub(c.at) < findFor) {
+		findMu.Unlock()
 		return c.p, nil
 	}
+	if other, ok := findFlights[fk]; ok {
+		findMu.Unlock()
+		findWaits.Add(1)
+		<-other.done
+		return other.p, other.err
+	}
+	// If the lookup panics and a caller recovers, its waiters get this.
+	call := &findCall{done: make(chan struct{}), err: errors.New("hug: the project lookup did not finish\nfix: run the command again")}
+	findFlights[fk] = call
+	findMu.Unlock()
+	defer func() {
+		findMu.Lock()
+		delete(findFlights, fk)
+		findMu.Unlock()
+		close(call.done)
+	}()
+	findHook()
 	p, err := findUncached(abs, create)
+	call.p, call.err = p, err
 	if err == nil {
 		f := foundAt{p: p, at: findNow()}
 		if valid {
@@ -184,6 +211,20 @@ func find(dir string, create bool) (Project, error) {
 	return p, err
 }
 
+// flightKey is a lookup in flight: a folder at one checkout state.
+type flightKey struct {
+	findKey
+	state string
+	valid bool
+}
+
+// findCall is a lookup in flight.
+type findCall struct {
+	done chan struct{}
+	p    Project
+	err  error
+}
+
 // One command asks for the same folder's project several times (4vd1mz: a
 // forget resolved its binding three times, two git processes each, ~150 ms
 // of ~1.6 s). In a git checkout a found project is kept while gitState, read
@@ -192,6 +233,9 @@ func find(dir string, create bool) (Project, error) {
 // footprint). Anywhere else, where finding starts no git, it is kept for
 // findFor. Failures are never kept.
 const findFor = 2 * time.Second
+
+// findHook runs where a find starts looking (tests hold one there).
+var findHook = func() {}
 
 // findNow is the memo's clock (tests move it).
 var findNow = time.Now
@@ -265,6 +309,8 @@ func gitState(dir string) (state string, ok bool) {
 var (
 	findMu   sync.Mutex
 	findMemo = map[findKey]foundAt{}
+	// findFlights holds the lookups in flight, by folder.
+	findFlights = map[flightKey]*findCall{}
 )
 
 // forgetFinds drops the memo (tests that change a repository in place).
@@ -403,3 +449,6 @@ func git(dir string, args ...string) (string, error) {
 	out, err := cmd.Output()
 	return strings.TrimSpace(string(out)), err
 }
+
+// findWaits counts finds that waited for another lookup of the same folder.
+var findWaits atomic.Int64
