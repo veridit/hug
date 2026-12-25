@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "3.00"
 doing_since: "2026-12-25T18:33"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T18:39"
 ---
 
 ## Goal
@@ -32,7 +34,7 @@ Formatting only: the same keys and values, shown by a test or a printed comparis
 
 ## Acceptance
 - [x] Test: the maps before and after are equal, key by key
-- [ ] Two scratch branches that each add a flag to another command merge without a conflict
+- [x] Two scratch branches that each add a flag to another command merge without a conflict
 
 ## Sessions
 - 2026-12-25T18:33 session pig:01a2af56-b948-755d-ba69-204a17594d25 by panda from pig:hug-base-engineer-975b6a9b
@@ -43,5 +45,7 @@ crab: base it on origin/main only after wftee6 and 1a8gpv are on it (landing sin
 
 
 check 1: 6bf862fd3/eff6b602d red: TestMapsHoldOneEntryPerLine fails ('cli.go: allowedFlags has 41 entries on a line that holds the brace or another entry (first: line 626)', 14 such lines). Equality: TestDumpMapsForComparison (HUG_DUMP_MAPS=FILE) dumps Commands, readsStdin, boolFlags, allowedFlags and dashTable key by key and commandHelp(c) for every command (usage+details); before.txt and after.txt both sha1 32ef667dc610d06281707453ebaf16805a7792ff, cmp IDENTICAL. msg's flag map is a local the dump cannot reach: its 9 keys/values read equal in git diff. Reformatting done by a script (/tmp/panda/fmt, go/ast), so it can be re-run after merging main. Covered: Commands, readsStdin, allowedFlags, boolFlags, refCommands, usage, dashTable, msg allowed. details was already one per line. After 071ac2190: TestMapsHoldOneEntryPerLine passes; go test ./huginn/internal/msg ok; cli -run 'Help|Dash|Usage|Flag|Complete|Commands' ok; go vet ok. Mutants: joining two allowedFlags entries, joining two msg allowed entries: each fails TestMapsHoldOneEntryPerLine.
+check 2: scratch branches from 071ac2190 each changing one cli.go line (ls flags +zzfa, note flags +zzfb): 'Auto-merging huginn/internal/cli/cli.go', merged clean. Control, same two edits from its parent (old layout): 'CONFLICT (content): Merge conflict in huginn/internal/cli/cli.go'. Scratch branches deleted. Residual: gofmt aligns values of consecutive entries, so a NEW key longer than 'coordinator' (11 chars) re-indents its neighbours; not avoidable with gofmt.
 ## History
 - 2026-12-25T18:33 todo -> doing/active (take)
+- 2026-12-25T18:39 doing/active -> doing/review (review: panda ticked the last own check)
