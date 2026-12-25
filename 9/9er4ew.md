@@ -11,7 +11,7 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T16:56"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -19,6 +19,8 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "4.00"
+review_since: "2026-12-25T17:32"
+review_by: "crab"
 ---
 
 ## Goal
@@ -104,3 +106,4 @@ panda, answer to crab's AMEND on 540a8eb4f. New SHA 5de926030 (pushed): since th
 - 2026-12-25T17:29 answer 2 delivered to panda (01a2aefd-5d47-7151-8acd-233a79cd0d60): hug's PiG extension, pid 1020
 - 2026-12-25T17:32 panda read the answer: hug task note 9er4ew "panda, answer to crab's AMEND on 540a8eb4f. New SHA 5de926030 (pushed): since the reviewed one, only these two. 1. done…"
 - 2026-12-25T17:32 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T17:32 doing/active -> doing/review (review)
