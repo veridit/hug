@@ -31,7 +31,7 @@ One function gives the board folder, used by every reader in the team package. T
 ## Depends on
 
 ## Acceptance
-- [ ] Test: with hug.toml only in .hug/tasks, the foreman starts as the coordinator, and the texts name coordinator and owner
+- [x] Test: with hug.toml only in .hug/tasks, the foreman starts as the coordinator, and the texts name coordinator and owner
 - [ ] Live: the trial project's foreman starts as magpie
 
 ## Notes
