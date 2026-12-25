@@ -34,7 +34,7 @@ Measure real hook events and Git processes first. No stale scope cache, no skipp
 ## Depends on
 
 ## Acceptance
-- [ ] Interleaved matched builds with at least 40 runs each show lower median setup and total time, recording Git invocations, p95 and machine load.
+- [x] Interleaved matched builds with at least 40 runs each show lower median setup and total time, recording Git invocations, p95 and machine load.
 - [ ] Fail-first tests cover fresh and stale projects, worktrees and no repo, preserving hook output, scope and refresh behaviour.
 
 ## Notes
@@ -71,5 +71,6 @@ rev-list --max-parents=0 HEAD: this repo 308 commits <10 ms; ~/Projects/zed 39,5
 Consequence for check 1: the git cuts alone cannot show a visible gain on the hook; the 450 ms is in app.Open/recall. I will do the ruled order (hook dedupe, then check/take/note) and then profile the non-git part of the hook unless crab says otherwise.
 panda 2026-12-25 HOOK PHASES (temporary stderr timers, reverted, not committed), filled 30,001 store, 3 runs: app.Open 49-61 ms; a.Bound 18-20 (2 git: show-toplevel, rev-list roots); project.NudgeIfStale 30-32 (3 git + hug.toml read, git alone ~20); ensureFresh(Reindex) 42; Refresh 0.2; Recall.Recall about 265 (recallwith 308-323 minus ensureFresh 42). Sum ~450 of .49 wall. Recall ranking is out of scope by the principle; Open 50 and Reindex 42 and Nudge 30 are setup. Git is Bound 13 + Nudge 20.
 panda 4442df88e (tests first da81852c5, red: 'second ask: ... 3 git processes; want ... 0'). Cuts: (a) gitbranch.Memo + Moves: read-only git answers (origin/HEAD default branch, rev-parse origin/main, merge-base --is-ancestor per sha) are asked once per process; any git command not on a read-only list (gitbranch runAt, land.Env.git, cli gitIn) bumps Moves before and after, so the answer is asked again. (b) gitbranch.WhereContext: take reads top level and worktree list from LocateContext, saves rev-parse --show-toplevel and worktree list. Evidence on the 870-task fixture, steady run: task check 17 -> 14 git (.372 -> .323 wall), task note 8 -> 8 (its rest is the sync with origin: status, 2 merge-base, rev-list, rebase, push; necessary), take pinned 9 -> 7 in huginn/internal/cli TestGitProcessesPerCommand. Mutants (each fails the named test): Moves never bumps -> TestUnlandedApprovalSeesARefThisProcessMoved; Memo never hits -> TestUnlandedApprovalAsksGitOncePerProcess; update-ref listed as read-only -> TestUnlandedApprovalSeesARefThisProcessMoved; take back to Where -> TestGitProcessesPerCommand 'take starts 9, want 7'. Not mutant-tested: land.Env.git and cli gitIn calling NoteGit. Next: the hook (one rev-parse for top, git-dir; count test), then the 40 interleaved runs.
+check 1: 40 interleaved runs per build (A origin/main 7498e8918, B 08c2f65da), load avg about 10 on a busy Mac, 870-task fixture: task check median 257.5 -> 235.8 ms (p95 277.9 -> 252.5), git 17 -> 14; mem hook (filled 30,001 store) median 450.8 -> 433.8 ms (p95 473.5 -> 462.9), git 6 -> 4. Script /tmp/panda-5dvty2/ab.pl. Honest: hook gain ~4%, the rest is inside hug (own task).
 ## History
 - 2026-12-25T05:41 todo -> doing/active (take)
