@@ -102,6 +102,9 @@ func TestForemanDoneInItsSessionRestartsNothing(t *testing.T) {
 	rec := r.c.Exec
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
 		rec(p, a, d, env)
+		if len(r.exec) > 1 {
+			return nil
+		}
 		// hug task done in the session: whatever marker it leaves
 		os.MkdirAll(filepath.Dir(r.c.MarkerPath()), 0o755)
 		os.WriteFile(r.c.MarkerPath(), []byte(`{"member":"wren","task":"abc123","at":"2030-01-02T03:04:05Z"}`+"\n"), 0o644)
