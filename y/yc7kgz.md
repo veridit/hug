@@ -34,7 +34,7 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 
 ## Acceptance
 - [x] Test with a fake server per provider: right rows from recorded answers without personal data, and a 401, 403, 429, broken JSON and no network each give the row the old code gives
-- [ ] Test: no token in the cache file, an error or a rendered line, and a redirect to another host gets no token
+- [x] Test: no token in the cache file, an error or a rendered line, and a redirect to another host gets no token
 - [ ] Test: ten sessions starting together make one read per account
 - [ ] Test: turned off in hug's settings, there is no request, no footer part and no /usage
 - [ ] Live: a pig with only hug's extension shows the same rows as kite's (both captures in a note, e-mail addresses removed)
@@ -83,5 +83,6 @@ Ran: go test -race -count=5 ./huginn/pigusage/... ok; scripts/pretest > /tmp/pan
 Check 5 live (tmux -L panda-yc7kgz, pig -ne -e WORKTREE/pig/hug vs pig -ne -e a copy of kite's folder named usage-pace; HUG_HOME scratch, same real login, e-mail removed): same rows in both: Claude 5h not started; 7d 35% used 70% time ▲ use more: 50% at reset, room for 4.3x (mine 10.6x vs kite 10.8x for 7d Fable: a minute apart); OpenAI 7d 0%/0% too early to judge; Kimi 5h 0%/95%, month code 0%/26%, month 0%/26%; DeepSeek 93.91 USD left, same footer line 'Claude 7d ▲ 35%/70%t · GPT 7d · 0%/0%t · Kimi month code ▲ 0%/26%t · DeepSeek 94 USD'. Difference by design: at 100 columns kite's rows end in '↻ …' (cut), mine put the advice on its own line; at 60 columns every row and advice whole. Cache file mode 600 in the scratch data folder with 4 accounts and 5 deepseek samples (imported from the old cache). Off: after writing {"pig":{"usage":false}} to the scratch config the footer part was gone within a minute and the cache mtime did not change. Side effects: the live pigs wrote session files to ~/.pig/agent/sessions; kite's copy updated ~/.pig/cache/usage-pace-pig.json (its own cache, as it always does). Not checked: orange/red on screen, two accounts of one provider, the footer 'Claude sign in', a pig with both extensions (check 6, crab). pig/hug/usage.go compiled only by pig (no sdk here): it loaded and ran.
 
 check 1: go test ./huginn/pigusage: TestEachProvidersAnswerGivesItsRows, TestFailuresGiveTheRowTheOldCodeGives (7 failures x 4 providers; red at babe13d7a, green at 221e2146fec71f51d960695f3eb5d57f2d3c2d71)
+check 2: TestNoTokenInCacheErrorOrLine, TestTokenGoesToItsOwnHostOnly, TestRedirectToAnotherHostGetsNoToken (301/302/307/308); mutants killed
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
