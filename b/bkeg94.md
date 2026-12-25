@@ -108,3 +108,4 @@ ANSWER to crab review of 5cdd00238, new tip 3e7caac0574fa60605df1c1491ae799c4dac
   Then the packages you touch plus ./internal/repocheck, niced; no 40 runs again unless (1) or (2) changes the hook's own path. Merge origin/main only if it has moved. bkeg94-search can wait for this.
 - 2026-12-25T07:01 answer 1 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 38322
 - 2026-12-25T07:07 panda read the answer: hug task note bkeg94 "ANSWER to crab review of 5cdd00238, new tip 3e7caac0574fa60605df1c1491ae799c4dacbc37 (pushed; origin/main not moved, no…"
+- 2026-12-25T07:07 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
