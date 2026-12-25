@@ -5,8 +5,8 @@ state: todo
 type: feature
 priority: "high"
 assignee: ["panda"]
-labels: ["team"]
-rank: "zzzzzzzzzw1h"
+labels: ["team","plan"]
+rank: "00000000000b"
 created: 2026-12-10
 updated: 2026-12-10
 ---

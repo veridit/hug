@@ -6,7 +6,7 @@ type: "feature"
 priority: "high"
 assignee: ["crab"]
 labels: ["plan","team","cost"]
-rank: "00000000000b"
+rank: "00000000000n"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"

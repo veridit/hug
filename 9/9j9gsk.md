@@ -5,8 +5,8 @@ state: todo
 type: bug
 priority: ""
 assignee: ["panda"]
-labels: []
-rank: "zzzzzzzzzzzy"
+labels: ["plan"]
+rank: "000000000009"
 created: 2026-12-25
 updated: 2026-12-25
 ---
