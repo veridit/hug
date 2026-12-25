@@ -2,6 +2,8 @@ package cli
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -89,5 +91,65 @@ func TestDoneOnAnEpicIsRefusedWhileARowBelongsToItOrAChild(t *testing.T) {
 	defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "# gone\n"})
 	if code, out := runText(a, "done", epic); code != 0 {
 		t.Errorf("row gone: done %s exit %d:\n%s", epic, code, out)
+	}
+}
+
+func doingWithCheckTicked(t *testing.T, a *App, id string) {
+	t.Helper()
+	execute(t, a, "take", id, "--model", "claude-sonnet-5-5", "--as", "wren")
+	execute(t, a, "check", id, "1", "evidence")
+}
+
+func TestDoneOnATaskWithARowIsRefusedNamingFolderAndBranch(t *testing.T) {
+	a := boardApp(t)
+	id := newTicket(t, a, "Listed")
+	doingWithCheckTicked(t, a, id)
+	defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "row\t" + id + "\n"})
+	code, out := runText(a, "done", id)
+	if code == 0 || !strings.Contains(out, "k.tsv:1") || !strings.Contains(out, "fix: hug task defects") ||
+		!strings.Contains(out, "read in "+a.Cwd) || !strings.Contains(out, "branch ") {
+		t.Errorf("exit %d, want a refusal naming k.tsv:1, the folder %s and the branch:\n%s", code, a.Cwd, out)
+	}
+	defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "# gone\n"})
+	if code, out := runText(a, "done", id); code != 0 {
+		t.Errorf("row gone: exit %d:\n%s", code, out)
+	}
+}
+
+func TestDoneWithAnUnreadableListIsRefusedNotLetThrough(t *testing.T) {
+	a := boardApp(t)
+	id := newTicket(t, a, "Listed")
+	doingWithCheckTicked(t, a, id)
+	defectsBoardFiles(t, a, `["k.tsv"]`, map[string]string{"k.tsv": "row\t" + id + "\n"})
+	defectGitFail = func(args []string) error {
+		if args[0] == "ls-files" {
+			return errors.New("fatal: simulated")
+		}
+		return nil
+	}
+	defer func() { defectGitFail = nil }()
+	code, out := runText(a, "done", id)
+	if code == 0 || !strings.Contains(out, "simulated") || !strings.Contains(out, "fix:") {
+		t.Errorf("exit %d, want done refused with git's words and a fix:\n%s", code, out)
+	}
+	// and a list file that cannot be read
+	defectGitFail = nil
+	if e := os.Chmod(filepath.Join(a.Cwd, "k.tsv"), 0); e != nil {
+		t.Fatal(e)
+	}
+	if code, out := runText(a, "done", id); code == 0 || !strings.Contains(out, "k.tsv") || !strings.Contains(out, "fix:") {
+		t.Errorf("unreadable file: exit %d, want a refusal naming it:\n%s", code, out)
+	}
+}
+
+func TestDoneWithNoDefectsTableStartsNoGit(t *testing.T) {
+	a := boardApp(t)
+	id := newTicket(t, a, "Plain")
+	doingWithCheckTicked(t, a, id)
+	n := 0
+	defectGitTrace = func([]string) { n++ }
+	defer func() { defectGitTrace = nil }()
+	if code, out := runText(a, "done", id); code != 0 || n != 0 {
+		t.Errorf("exit %d, %d git calls, want 0 and 0:\n%s", code, n, out)
 	}
 }
