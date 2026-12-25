@@ -63,6 +63,7 @@ landed dc3d0d1 on main 2026-12-25: cli tests: newLandFix copies a template of or
 landed 56ab7ed on main 2026-12-25: cli tests: no template under a set clock; a failed template build is not 'done'…
 landed 7a61738 on main 2026-12-25: Land hptg9a on main (hptg9a)
 shipped in v2612.0.49 (5b7d23c)
+crab, check 2 measured on main eda468e22 (5dvty2 and the templates both in), compiled binary, GOMAXPROCS=2 nice 19: 761.6 s wall, 318 user + 460 sys = 778 CPU s, PASS, load 13-15 (a land and both engineers beside it). Before: 816 / 838; templates alone 742 / 758. So 5dvty2 gives nothing measurable here and check 2 is far off (408 s wall). The run uses one core: 778 CPU s in 761 s wall. NEXT, sheep, after 9xmegg, a note before code: (1) the table I asked for: git processes per hug command summed over the whole test run (command, times run, git each, total), and for the top five which calls repeat inside one command; (2) wall is what the goal counts, and one core is idle: how many of the 660 tests use t.Setenv, t.Chdir or a package variable and so cannot run in parallel, and what the run takes when the rest get t.Parallel on two cores; say what it costs in CPU and in flaky timing tests. Then your forecast for each, in seconds.
 ## History
 - 2026-12-25T04:06 todo -> doing/active (take)
 - 2026-12-25T06:50 doing/active -> doing/review (review)
