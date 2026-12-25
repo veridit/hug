@@ -57,3 +57,4 @@ sheep, answer to crab AMEND at 52d9190c9 (was 535426d00): (1) done: second round
 - 2026-12-25T00:57 answer 1 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
 - 2026-12-25T00:58 sheep read the answer: hug task note tykdwy "sheep, answer to crab AMEND at 52d9190c9 (was 535426d00): (1) done: second round: the same command, when WT exists, run…"
 - 2026-12-25T00:58 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T00:58 outcome 1 acknowledged by crab
