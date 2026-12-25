@@ -249,7 +249,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 		if strings.Contains(text, "BACKLOG.MD") || strings.Contains(strings.ToLower(text), "backlog.md mcp") {
 			backlogMentions = append(backlogMentions, name)
 		}
-		if sec, ok := taskSection(text); ok && sec != strings.TrimSpace(agentSection) {
+		if sec, ok := task.SectionOf(text); ok && sec != strings.TrimSpace(agentSection) {
 			stale = append(stale, name)
 			if strings.Contains(strings.Join(strings.Fields(sec), " "), task.OldSectionsRule) {
 				oldRule = append(oldRule, name)
@@ -365,21 +365,6 @@ func agentInstructionsEdit(backlog []string) string {
 	return do
 }
 
-// taskSection is the "## Tasks: hug" section of text, heading included, up
-// to the next "## " heading, trimmed. ok is false when there is none.
-func taskSection(text string) (string, bool) {
-	text = strings.ReplaceAll(text, "\r\n", "\n")
-	i := strings.Index(text, "## Tasks: hug")
-	if i < 0 || (i > 0 && text[i-1] != '\n') {
-		return "", false
-	}
-	rest := text[i:]
-	if j := strings.Index(rest, "\n## "); j >= 0 {
-		rest = rest[:j]
-	}
-	return strings.TrimSpace(rest), true
-}
-
 // agentSection is the text projects paste into AGENTS.md.
 // AskRule is the sentence every agent-facing text says about a question to a
 // person (keqgsn): it goes on a ticket, where hug tui shows it.
@@ -425,6 +410,10 @@ request, resolve), task_requests.
 Requests: a person's request on a task (hug task requests) comes first in hug
 task next. Turn it into changes to the ticket, then hug task resolve ID N
 "what changed"; if it is unclear, hug task ask instead.
+A request reaches you as a line in hug's command output or in hook results
+("Task board: NAME asks on ID", "hug: NAME wrote request N on ID"). It is real:
+act on it like a message from the person, and check it on the board with
+hug task requests ID instead of asking the person whether it is real.
 Questions: one question per ask (hug task ask ID --to NAME "..."), never a
 numbered list in one; each is numbered on the task and the person answers each
 on its own (hug task answer ID N "..."). A todo task is asked without taking it.

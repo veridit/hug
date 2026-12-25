@@ -139,6 +139,10 @@ type BoardInput struct {
 	// the coordinator's cue on old ones (rk5q7r). Read only at a break, for
 	// the coordinator; nil: none.
 	Reflections func() []string
+	// OlderInstructions are the instruction files of the repository (AGENTS.md,
+	// CLAUDE.md) whose '## Tasks: hug' section is a text an earlier hug shipped
+	// (4gzfyc): said once, first, with hug task setup as the fix.
+	OlderInstructions []string
 }
 
 // BoardSource yields the input for actions after since. It returns nil when
@@ -286,6 +290,20 @@ var (
 	ReflectEvery = 24 * time.Hour
 )
 
+// coordinatorLive reports whether the board has a coordinator whose session
+// has not gone (Gone nil or not knowing the name: it counts as live).
+func coordinatorLive(in *BoardInput) bool {
+	c := strings.ToLower(strings.TrimSpace(in.Coordinator))
+	if c == "" {
+		return false
+	}
+	if in.Gone == nil {
+		return true
+	}
+	gone, known := in.Gone(c, time.Now())
+	return !known || !gone
+}
+
 // isCoordinator reports whether the session is the board's coordinator.
 func isCoordinator(in *BoardInput) bool {
 	self := strings.TrimSpace(in.Self.Name)
@@ -333,6 +351,7 @@ type detection struct {
 	steps   []BoardTask // a review or ship step due for the session (erv680)
 	owned   []BoardTask // doing, worked by the session, assigned to another name (v3k6cp)
 	self    string      // the session's name, from the harness
+	older   []string    // instruction files with an older hug section (4gzfyc)
 	working []BoardTask // todo tasks the session checked or noted
 	named   []BoardTask // todo tasks named by the message, commands or commits
 	matched *BoardTask  // todo task whose title matches the work
@@ -369,6 +388,12 @@ func (d detection) candidates(editTurns int64, model string) []candidate {
 		model = "MODEL"
 	}
 	var out []candidate
+	// The instructions themselves are older than this hug (4gzfyc): the first
+	// line, once. A session that does not know how requests reach it cannot be
+	// told the rest.
+	if len(d.older) > 0 {
+		out = append(out, candidate{"instructions", strings.Join(d.older, "+"), "Task board: " + strings.Join(d.older, " and ") + " has an older hug task section than this hug: its instructions lack rules added since (how requests reach you, among them). fix: hug task setup"})
+	}
 	// A person's answer to this session's question comes first: it is the
 	// newest thing anyone said to it (3jtfw9). The id carries the answer's
 	// time, so a later answer on the same task is not held back.
@@ -391,7 +416,7 @@ func (d detection) candidates(editTurns int64, model string) []candidate {
 				out = append(out, candidate{"request", fmt.Sprintf("%s#%d", t.ID, r.N), fmt.Sprintf("Task board: request %d on %s went to %s, who acts on it; nothing for you to do. hug task show %s", r.N, t.ID, r.WentTo, t.ID)})
 				continue
 			}
-			out = append(out, candidate{"request", fmt.Sprintf("%s#%d", t.ID, r.N), fmt.Sprintf("Task board: %s asks on %s: \"%s\" (request %d). Act on it, then: hug task resolve %s %d \"what changed\"", r.By, t.ID, Truncate(oneLine(r.Text), 300), r.N, t.ID, r.N)})
+			out = append(out, candidate{"request", fmt.Sprintf("%s#%d", t.ID, r.N), fmt.Sprintf("Task board: %s asks on %s (written %s): \"%s\" (request %d; on the board: hug task requests %s). Act on it, then: hug task resolve %s %d \"what changed\"", r.By, t.ID, cueTime(r.At), Truncate(oneLine(r.Text), 300), r.N, t.ID, t.ID, r.N)})
 		}
 	}
 	// A step another role waits on (erv680): the review for the reviewer,
@@ -524,6 +549,12 @@ func (e *Engine) detect(session, msg string, in *BoardInput) detection {
 		}
 	}
 	d.self = self.Name
+	// Many sessions share the repository, each in its own worktree, all editing
+	// AGENTS.md: with a live coordinator only it hears of an older section;
+	// with none, whoever starts.
+	if len(in.OlderInstructions) > 0 && (isCoordinator(in) || !coordinatorLive(in)) {
+		d.older = in.OlderInstructions
+	}
 	// A step due for another role than the owner's (erv680): the review
 	// for its reviewer, ship it for the coordinator. Said to that session
 	// only, by its name.
@@ -950,4 +981,13 @@ func requestFor(t BoardTask, who, coordinator string) bool {
 		return false
 	}
 	return coordinator == "" || strings.EqualFold(coordinator, who)
+}
+
+// cueTime is a board timestamp as a reader says it: "2026-11-18 00:58".
+func cueTime(at string) string {
+	at = strings.Replace(at, "T", " ", 1)
+	if len(at) > 16 {
+		at = at[:16]
+	}
+	return at
 }
