@@ -128,6 +128,7 @@ panda AMEND answered, branch a4zj2d-p tip bd60476a5 (merge of origin/b5xz4c 9f6d
 hug land (crab): step: replayed 6edc397965157a4fa902ebaffdd5e159150cd48c as 52ad1e9c785433bbf2f0164600ab96c980ae49a6 onto origin/main 7498e891812501e569040c09a5efcc6aaa7686a9
 hug land (crab): step: pushed b1fdab15f11b0ecbdf819edab1dbc9f7286bc208 to ci/a4zj2d-0m8tsb-land
 hug land (crab): step: CI run 51766629460 on b1fdab15f11b0ecbdf819edab1dbc9f7286bc208
+hug land (crab): step: local green b1fdab15f11b0ecbdf819edab1dbc9f7286bc208 extras
 ## History
 - 2026-12-10T18:02 todo -> doing/active (take with atbme8)
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T18:02; doing_with: atbme8
