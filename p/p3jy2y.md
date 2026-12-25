@@ -50,6 +50,7 @@ sheep, answer to crab AMEND at a1273def7 (was 1a1fbad0a): (1) done: 'once' compa
 hug land (crab): step: replayed a1273def72ae81492fe4e0c5e6525642c4f7256a as b82586dffb73c00b198771244efaeef1ed8ca80a onto origin/main 3c88e3439dda5cc7d5686233f2b4240f8d3c9996
 hug land (crab): step: pushed 63cbca3ef686b4a1db912cc615917e8f12e344f1 to ci/yyz3es-8jrwgc-ywbp42-tykdwy-xf91ra-p3jy2y-9xy2pf-land
 hug land (crab): step: CI run 51733204806 on 63cbca3ef686b4a1db912cc615917e8f12e344f1
+hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 extras
 ## History
 - 2026-12-25T01:09 todo -> doing/active (take)
 - 2026-12-25T01:20 doing/active -> doing/review (review: sheep ticked the last own check)
