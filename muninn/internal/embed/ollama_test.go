@@ -147,8 +147,8 @@ func TestOllamaUnavailableIsFast(t *testing.T) {
 		if took := time.Since(start); took != 1500*time.Millisecond {
 			t.Fatalf("Available gave up on a hung server after %v, want its own 1.5s timeout", took)
 		}
-		if asked != "/api/tags" {
-			t.Fatalf("Available asked %q, want /api/tags", asked)
+		if asked != "/api/version" {
+			t.Fatalf("Available asked %q, want /api/version (the hung server leaves no time to ask /api/tags)", asked)
 		}
 	})
 }
