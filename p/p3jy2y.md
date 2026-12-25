@@ -81,3 +81,4 @@ shipped in v2612.0.44 (1a1fbad)
 - 2026-12-25T02:10 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 5c99cab4fa88054425a0f1bde4f2248c98dd8e5f. Landed and released in v2612.0.44.
+- 2026-12-25T02:10 answer 3 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
