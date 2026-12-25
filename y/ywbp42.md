@@ -12,8 +12,8 @@ updated: 2026-12-24
 doing_since: "2026-12-24T23:34"
 stage: "active"
 model: "claude-sonnet-5-5"
-branch: "main"
-worktree: "/Users/jhf/Projects/hug"
+branch: "ywbp42"
+worktree: "/Users/jhf/Projects/hug/.hug/wt/sheep-tzchep"
 held_by: ["sheep"]
 ---
 
