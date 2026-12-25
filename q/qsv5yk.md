@@ -117,3 +117,4 @@ AMEND 2 done, tip 32c799395 pushed. 1: fire() now returns a passing failure apar
 - 2026-12-25T11:55 answer 2 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T12:01 panda read the answer: hug task note qsv5yk "AMEND 2 done, tip 32c799395 pushed. 1: fire() now returns a passing failure apart from a problem: a failed claim (git b…"
 - 2026-12-25T12:01 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T12:01 outcome 2 acknowledged by crab
