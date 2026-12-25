@@ -32,9 +32,13 @@ type Binding struct {
 	writeScopes   []string
 	sourceClients map[int64]string
 	sourceScopes  map[int64]string
-	legacyOwn     map[string]string
-	legacyAll     bool
-	context       *bindingContext
+	// sourceMax is the highest source id the snapshot covers. A source above it
+	// is unknown (hidden until Refresh); one at or below it that sourceClients
+	// does not list is native, which needs no per-source entry.
+	sourceMax int64
+	legacyOwn map[string]string
+	legacyAll bool
+	context   *bindingContext
 	// global is how the global binding hides scopes by folder, so a write
 	// is refused before it lands where this binding cannot see it (5kn3n7).
 	global  *globalView
@@ -108,7 +112,7 @@ func (b Binding) Refresh(a *App) Binding {
 
 func (b Binding) withSources(a *App) Binding {
 	if b.Err == nil && a.DB != nil {
-		b.sourceClients, b.sourceScopes, b.Err = a.sourceClients(b.Client, b.legacyAll, b.legacyOwn)
+		b.sourceClients, b.sourceScopes, b.sourceMax, b.Err = a.sourceClients(b.Client, b.legacyAll, b.legacyOwn)
 	}
 	return b
 }
@@ -661,10 +665,16 @@ type sourceBoundary struct {
 
 // Cache filesystem ancestry only in this process, never in the index. Native
 // storage pools many scopes, so only non-native paths carry source provenance.
-func (a *App) sourceClients(client string, all bool, own map[string]string) (map[int64]string, map[int64]string, error) {
-	rows, err := a.DB.Query(`SELECT id,path,kind FROM sources`)
+func (a *App) sourceClients(client string, all bool, own map[string]string) (map[int64]string, map[int64]string, int64, error) {
+	// Native sources (one per memory file on a files store: tens of thousands)
+	// are not listed: every id up to max that is not listed is native.
+	var max int64
+	if err := a.DB.QueryRow(`SELECT COALESCE(MAX(id),0) FROM sources`).Scan(&max); err != nil {
+		return nil, nil, 0, err
+	}
+	rows, err := a.DB.Query(`SELECT id,path,kind FROM sources WHERE kind != 'native' AND id <= ?`, max)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, 0, err
 	}
 	type source struct {
 		id         int64
@@ -675,14 +685,14 @@ func (a *App) sourceClients(client string, all bool, own map[string]string) (map
 		var s source
 		if err := rows.Scan(&s.id, &s.path, &s.kind); err != nil {
 			rows.Close()
-			return nil, nil, err
+			return nil, nil, 0, err
 		}
 		sources = append(sources, s)
 	}
 	err = rows.Err()
 	rows.Close()
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, 0, err
 	}
 	a.sourceMu.Lock()
 	defer a.sourceMu.Unlock()
@@ -720,7 +730,7 @@ func (a *App) sourceClients(client string, all bool, own map[string]string) (map
 			}
 		}
 	}
-	return out, scopes, nil
+	return out, scopes, max, nil
 }
 
 // ScopeFor overlays a physical client's scope without changing stored ids,
@@ -732,7 +742,10 @@ func (b Binding) ScopeFor(u store.Unit) (string, bool) {
 	if b.sourceClients != nil {
 		client, known := b.sourceClients[u.SourceID]
 		if !known {
-			return "", false
+			if u.SourceID > b.sourceMax {
+				return "", false
+			}
+			client = "!native"
 		}
 		if client == "!native" {
 			return u.Scope, true
@@ -786,15 +799,10 @@ func (b Binding) SQL(scopeCol, sourceCol string) (string, []any) {
 	// A concurrent indexer may register a source after this snapshot. Unknown
 	// provenance is invisible until the next refresh, just like ScopeFor.
 	if b.sourceClients != nil {
-		var known []string
-		for id := range b.sourceClients {
-			known = append(known, strconv.FormatInt(id, 10))
-		}
-		if len(known) == 0 {
+		if b.sourceMax == 0 {
 			return "0", nil
 		}
-		sort.Strings(known)
-		where = "(" + where + ") AND " + sourceCol + " IN (" + strings.Join(known, ",") + ")"
+		where = "(" + where + ") AND " + sourceCol + " <= " + strconv.FormatInt(b.sourceMax, 10)
 	}
 	var hidden []int64
 	for id, c := range b.sourceClients {

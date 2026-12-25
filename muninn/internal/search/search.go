@@ -19,6 +19,7 @@ import (
 	"database/sql"
 	"fmt"
 	"math"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -734,4 +735,29 @@ func (s *Searcher) bm25(ctx context.Context, words []string, o Options, get func
 		}
 	}
 	return nil
+}
+
+// SourceKind is the kind of a source and whether it is a memory file that is
+// gone: a pass does not stat every memory file (bkeg94), so a file removed by
+// hand stays indexed until the next walk, and is not shown meanwhile.
+func SourceKind(db *store.DB, id int64) (kind string, gone bool) {
+	var path string
+	db.QueryRow(`SELECT kind, path FROM sources WHERE id=?`, id).Scan(&kind, &path)
+	if kind == "native" && strings.HasSuffix(path, ".md") {
+		_, err := os.Stat(path)
+		return kind, os.IsNotExist(err)
+	}
+	return kind, false
+}
+
+// DropGone leaves out the results whose memory file is gone. Callers pass the
+// few results they are about to show, never the whole corpus.
+func DropGone(db *store.DB, res []Result) []Result {
+	kept := make([]Result, 0, len(res))
+	for _, r := range res {
+		if _, gone := SourceKind(db, r.Unit.SourceID); !gone {
+			kept = append(kept, r)
+		}
+	}
+	return kept
 }

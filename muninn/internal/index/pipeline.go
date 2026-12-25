@@ -545,8 +545,10 @@ func (ix *Indexer) sources(ctx context.Context, o Options, st *Stats, phase func
 	if err := o.modeStill(); err != nil {
 		return err
 	}
+	var scope pruneScope
 	if o.FilesRoot != "" {
-		if err := ix.indexFilesPass(ctx, ingest.FileStore{Root: o.FilesRoot}, st, o.FilesWalk); err != nil {
+		var err error
+		if scope, err = ix.indexFilesPass(ctx, ingest.FileStore{Root: o.FilesRoot}, st, o.FilesWalk); err != nil {
 			return err
 		}
 	} else if o.NativePath != "" {
@@ -571,7 +573,7 @@ func (ix *Indexer) sources(ctx context.Context, o Options, st *Stats, phase func
 			return err
 		}
 	}
-	if err := ix.prunedSources(ctx, st); err != nil {
+	if err := ix.prunedSources(ctx, st, scope); err != nil {
 		return err
 	}
 	if ix.DB.GetMeta("anchor_recipe") != anchor.Recipe {
@@ -683,31 +685,54 @@ func BackfillAnchors(db *store.DB) (int, error) {
 	return len(us), db.SetMeta("anchor_recipe", anchor.Recipe)
 }
 
+// pruneScope says which sources a prune stats. The zero value is all of them.
+// With skipUnder set, the memory files below it are stat'ed only when named:
+// a pass that is not a walk does not stat 30,000 files (bkeg94).
+type pruneScope struct {
+	skipUnder string
+	named     []string // paths of memory files the journal named
+}
+
 // prunedSources removes units of sources that no longer exist on disk, in
 // short write steps; the source row goes in the last one.
-func (ix *Indexer) prunedSources(ctx context.Context, st *Stats) error {
-	rows, err := ix.DB.Query(`SELECT id, path FROM sources`)
-	if err != nil {
-		return err
-	}
+func (ix *Indexer) prunedSources(ctx context.Context, st *Stats, scope pruneScope) error {
 	var gone []prunedSource
-	for rows.Next() {
-		var s prunedSource
-		if err := rows.Scan(&s.id, &s.path); err != nil {
-			rows.Close()
+	check := func(rows *sql.Rows, err error) error {
+		if err != nil {
 			return err
 		}
-		if _, err := os.Stat(s.path); os.IsNotExist(err) {
-			gone = append(gone, s)
+		defer rows.Close()
+		for rows.Next() {
+			var s prunedSource
+			if err := rows.Scan(&s.id, &s.path); err != nil {
+				return err
+			}
+			if _, err := os.Stat(s.path); os.IsNotExist(err) {
+				gone = append(gone, s)
+			}
+		}
+		return rows.Err()
+	}
+	if scope.skipUnder == "" {
+		if err := check(ix.DB.Query(`SELECT id, path FROM sources`)); err != nil {
+			return err
+		}
+	} else {
+		if err := check(ix.DB.Query(`SELECT id, path FROM sources WHERE substr(path, 1, length(?1))<>?1`, scope.skipUnder)); err != nil {
+			return err
+		}
+		for _, p := range scope.named {
+			if err := check(ix.DB.Query(`SELECT id, path FROM sources WHERE path=?`, p)); err != nil {
+				return err
+			}
 		}
 	}
-	rows.Close()
 	return ix.removeSources(ctx, gone, st)
 }
 
 // dropSourcesUnder removes every source whose path is under prefix, with its units.
 func (ix *Indexer) dropSourcesUnder(ctx context.Context, prefix string, st *Stats) error {
-	rows, err := ix.DB.Query(`SELECT id, path FROM sources WHERE substr(path, 1, ?)=?`, len(prefix), prefix)
+	rows, err := ix.DB.Query(`SELECT id, path FROM sources WHERE substr(path, 1, length(?1))=?1`, prefix)
 	if err != nil {
 		return err
 	}

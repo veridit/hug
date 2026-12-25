@@ -14,6 +14,7 @@ import (
 	"github.com/veridit/hug/internal/callerdir"
 	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/recall"
+	"github.com/veridit/hug/muninn/internal/search"
 	"github.com/veridit/hug/muninn/internal/trigger"
 )
 
@@ -195,7 +196,7 @@ func RegisterLazy(s *mcp.Server, open Opener) {
 				return nil, hitsOut{}, err
 			}
 			out := hitsOut{Results: []hit{}}
-			for _, r := range res {
+			for _, r := range search.DropGone(a.DB, res) {
 				h := hit{ID: r.Unit.SID, Text: r.Unit.Body, Kind: r.Unit.Kind, Scope: r.Unit.Scope, Score: r.Total}
 				if in.Explain {
 					h.Why = r.Explain()
