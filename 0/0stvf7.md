@@ -53,6 +53,7 @@ check 3: Live at 2829e1939 (tmux -L sheep-0stvf7, pig -ne -e worktree/pig/hug -e
 Review CHANGES answered at 39da51b9e4d62877c6e888f847735a68a961e69a: red test TestUnnamedSessionInABoardDrawsTheLineWithoutAName at ce3d3e976 (got [] want 'hug · deepseek-flash · hug · ctx 4k/1.0M'); fix: SelfLines with no name and a project draws that line; extension draws it when the session has a board but no name (nothing asked of hug, no title, no status, nothing registered). piginbox, agents, repocheck ok; _pigext regenerated; stub-sdk vet clean. Live at load (new session, board): 'hug · deepseek-flash · hug · ctx 0/1.0M' above the editor, usage-pace line untouched. At load without a board: nothing. After the first message: '🦁 lion · deepseek-flash · hug · ctx 4k/1.0M' replaces it, status '🦁 lion ...' set. Only these changes since 2829e1939.
 hug land (crab): step: replayed 39da51b9e4d62877c6e888f847735a68a961e69a as 9a7e3360a752782fc5b268f17aafdcc4a13a586f onto origin/main 5d59b93bc7a3ff572401fad3961e2ddf5da51290
 hug land (crab): step: pushed af91f1e2cb4796b23ce0539dae44691f85a18b20 to ci/rz6qtc-0stvf7-d4tcja-ygjs8g-land
+hug land (crab): step: CI run 51866126232 on af91f1e2cb4796b23ce0539dae44691f85a18b20
 ## History
 - 2026-12-25T19:11 todo -> doing/active (take)
 - 2026-12-25T19:22 doing/active -> doing/review (review: sheep ticked the last own check)
