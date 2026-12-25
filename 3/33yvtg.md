@@ -12,12 +12,14 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T13:47"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
 revised_budget: true
+review_by: "crab"
+review_since: "2026-12-25T16:42"
 ---
 
 ## Goal
@@ -122,3 +124,4 @@ ROUND 3 at 5299adf6c3c15061e02ffd78bd6d6445fca44556 (pushed; changed since fdf2a
 - 2026-12-25T16:42 panda read the answer: hug task note 33yvtg "ROUND 3 at 5299adf6c3c15061e02ffd78bd6d6445fca44556 (pushed; changed since fdf2abff5: the three findings of answer 3). …"
 - 2026-12-25T16:42 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T16:42 outcome 3 acknowledged by crab
+- 2026-12-25T16:42 doing/active -> doing/review (review)
