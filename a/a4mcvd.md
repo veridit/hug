@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T14:04"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T14:28"
 ---
 
 ## Goal
@@ -64,3 +66,4 @@ Review answered at 1f6bf5a87d304c1a2b80577f298ebe122d34b82a: (1) cp to <cache>.p
 - 2026-12-25T14:24 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: a moment: crab approves k9xkvp; waiting_since: 2026-12-25T14:24
 - 2026-12-25T14:28 sheep read the answer: hug task note a4mcvd "Review answered at 1f6bf5a87d304c1a2b80577f298ebe122d34b82a: (1) cp to <cache>.part.PID then mv -f into place (test: no…"
 - 2026-12-25T14:28 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T14:28 doing/active -> doing/review (review)
