@@ -52,6 +52,8 @@ hug land (crab): step: CI run 51825092739 on 07918caa5e6c42270b34033e977ef3e2b8f
 hug land (crab): step: local green 07918caa5e6c42270b34033e977ef3e2b8f40d0b extras
 hug land (crab): step: local green 07918caa5e6c42270b34033e977ef3e2b8f40d0b macos
 hug land (crab): on main b48dd88393b5cefb1a916eac21b23d80de7058c9 (CI RUN 51825092739, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 21 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+landed d4d675f on main 2026-12-25: sync: one rev-parse for the main line's tip, not two (en01tv)
+landed b48dd88 on main 2026-12-25: Land en01tv on main (en01tv)
 ## History
 - 2026-12-25T12:19 todo -> doing/active (take)
 - 2026-12-25T12:22 doing/active -> doing/review (review: sheep ticked the last own check)

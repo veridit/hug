@@ -52,6 +52,10 @@ hug land (crab): step: pushed 07918caa5e6c42270b34033e977ef3e2b8f40d0b to ci/hpt
 hug land (crab): step: CI run 51825092739 on 07918caa5e6c42270b34033e977ef3e2b8f40d0b
 hug land (crab): step: local green 07918caa5e6c42270b34033e977ef3e2b8f40d0b extras
 hug land (crab): step: local green 07918caa5e6c42270b34033e977ef3e2b8f40d0b macos
+landed 6d8e97e on main 2026-12-25: tmux: the J loops wait for the page to scroll and the frame to settle, not for…
+landed 573fb4b on main 2026-12-25: tmux: TestTmuxFocusFollowsTheScreen waits for the scroll too, no 300 ms sleeps…
+landed 7d9948f on main 2026-12-25: Land 9j9gsk on main (9j9gsk)
+landed bf459b3 on main 2026-12-25: Merge origin/main into 9j9gsk
 ## History
 - 2026-12-25T12:08 todo -> doing/active (take)
 - 2026-12-25T12:31 doing/active -> doing/waiting (wait)
