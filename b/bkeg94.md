@@ -149,3 +149,4 @@ REVIEW bkeg94-search: branch bkeg94-search, tip e47a6782d6d542189bae0f687c368566
 - 2026-12-25T07:57 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE e47a6782d6d542189bae0f687c3685662672a477. Branch bkeg94-search. Read whole at b76133480; this tip is that merged with v2612.0.49.
+- 2026-12-25T07:57 answer 3 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 38322
