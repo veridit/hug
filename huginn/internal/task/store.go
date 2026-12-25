@@ -713,6 +713,9 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 		if d.Task.State != "doing" && d.Task.State != "todo" { // sdcftn: a todo held by an ended member too
 			return Result{}, usageErr(d.Task.ID, "--from hands over a doing or todo task, and this one is "+d.Task.State, "hug task take "+d.Task.ID+" --model MODEL")
 		}
+		if len(d.Task.Assignee) == 0 { // a todo nobody holds: nothing to hand over
+			return Result{}, usageErr(d.Task.ID, "--from "+at.From+" names a holder, and nobody holds it", "hug task take "+d.Task.ID+" --model MODEL")
+		}
 		if !contains(d.Task.Assignee, at.From) {
 			holder := strings.Join(d.Task.Assignee, ", ")
 			fix := "hug task take " + d.Task.ID + " --from " + d.Task.Assignee[0] + " --reason " + strconv.Quote(at.Reason) + " --as " + user + " --model " + model
