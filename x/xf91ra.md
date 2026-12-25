@@ -61,6 +61,7 @@ landed 878ea2b on main 2026-12-25: Red tests: the picture stays drawn while the 
 landed 6c7a0b9 on main 2026-12-25: The picture stays drawn, fitted to the rows above the request box (xf91ra)
 landed 2c57ca9 on main 2026-12-25: Changelog fragment (xf91ra)
 landed 3c88e34 on main 2026-12-25: Land xf91ra on main (xf91ra)
+hug land (crab): on main 3c88e3439dda5cc7d5686233f2b4240f8d3c9996 (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T00:55 todo -> doing/active (take)
 - 2026-12-25T01:05 doing/active -> doing/review (review: panda ticked the last own check)
