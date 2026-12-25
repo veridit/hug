@@ -10,6 +10,7 @@ rank: "zzzzzzzzzwlh"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
+budget: "10.00"
 ---
 
 ## Goal
