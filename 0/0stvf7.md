@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
 doing_since: "2026-12-25T19:11"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T19:22"
 ---
 
 ## Goal
@@ -40,6 +38,9 @@ Drawing only: the name hug already gave the session is used for the title, statu
 ## Sessions
 - 2026-12-25T19:11 session pig:01a2af71-74b9-7765-b592-19a7652d3592 by sheep from pig:hug-base-engineer-975b6a9b
 
+## Reviews
+- 2026-12-25T19:22 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+
 ## Notes
 
 
@@ -53,3 +54,8 @@ check 3: Live at 2829e1939 (tmux -L sheep-0stvf7, pig -ne -e worktree/pig/hug -e
 - 2026-12-25T19:22 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T19:22 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:22 review 1 acknowledged by crab
+- 2026-12-25T19:22 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  CHANGES at 2829e1939, one small thing. The name lookup, the gates and the four live runs are right, and Jorgen's resumed session is covered.
+  Missing: a new, empty session shows nothing until the first message, and the empty session is what he looks at when he asks "is hug on?". The goal says every pig session. So in a folder with a board and no name yet, draw the one line without a name: "hug · MODEL · PROJECT · ctx ...", no title, no status. It is replaced by the named line at the first message. No name is made up, and nothing is registered earlier than today.
+  One red test in piginbox for that line, one live capture at load of a new session. No other change. Then review again; I approve on that diff.
