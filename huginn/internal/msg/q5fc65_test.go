@@ -85,3 +85,38 @@ func TestWhoamiTypedAsHugWhoamiIsVerifiedInPig(t *testing.T) {
 		t.Fatalf("exit %d, name %q, role %q, want kite, mechanic\n%s", code, str(r, "name"), str(r, "role"), out)
 	}
 }
+
+// crab (q5fc65 review): the board's coordinator is not told it is no member:
+// hug knows it is the coordinator (foreman), with or without a team run file.
+func TestWhoamiOfTheCoordinatorSaysSo(t *testing.T) {
+	for _, withRun := range []bool{false, true} {
+		w := newWorld(t)
+		w.jcodeDaemon()
+		setCoordinator(t, w.repoA, "alice")
+		if withRun {
+			w.teamLiveRole("alice", w.repoA, "coordinator")
+		}
+		r, code, out := w.cli(w.sessions["alice"], "whoami")
+		if code != 0 || str(r, "name") != "alice" || str(r, "role") != "coordinator" {
+			t.Fatalf("team run file %v: exit %d, name %q, role %q, want alice, coordinator\n%s", withRun, code, str(r, "name"), str(r, "role"), out)
+		}
+		m := str(r, "message")
+		if !strings.Contains(m, "You are alice, the coordinator of this board (foreman)") || strings.Contains(m, "not a member") {
+			t.Errorf("team run file %v: message %q", withRun, m)
+		}
+		n := str(r, "next")
+		for _, want := range []string{"hug task ls", "hug team ls", "hug msg inbox"} {
+			if !strings.Contains(n, want) {
+				t.Errorf("team run file %v: next %q lacks %q", withRun, n, want)
+			}
+		}
+	}
+	// Someone else is still no member.
+	w := newWorld(t)
+	w.jcodeDaemon()
+	setCoordinator(t, w.repoA, "bob")
+	r, _, out := w.cli(w.sessions["alice"], "whoami")
+	if str(r, "role") != "" || !strings.Contains(str(r, "message"), "not a member") {
+		t.Errorf("a non-coordinator: %s", out)
+	}
+}
