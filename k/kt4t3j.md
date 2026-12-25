@@ -50,3 +50,4 @@ check 1: b00d78e5a: no bug on s2fzxz: forkArgs holds flock BuildDir()+'.lock' ar
 - 2026-12-24T23:44 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE b00d78e5a6a889eab689ee7f644f43c7cd1bd281. Read whole. Every HUG_TEAM_ variable is one hug sets for the member itself, so nothing a person sets is lost. kt4t3j needs no code: the build lock covers it.
+- 2026-12-24T23:44 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
