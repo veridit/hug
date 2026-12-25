@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T14:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T14:28"
 ---
 
 ## Goal
@@ -68,3 +66,6 @@ Review answered at 1f6bf5a87d304c1a2b80577f298ebe122d34b82a: (1) cp to <cache>.p
 - 2026-12-25T14:28 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T14:28 doing/active -> doing/review (review)
 - 2026-12-25T14:28 outcome 2 acknowledged by crab
+- 2026-12-25T14:28 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 1f6bf5a87d304c1a2b80577f298ebe122d34b82a. Branch a4mcvd-archive, all three steps. Check 1 is ticked from the first release built with it.
