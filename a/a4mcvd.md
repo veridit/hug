@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T14:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T14:13"
 ---
 
 ## Goal
@@ -48,3 +46,6 @@ check 2: scripts/test-land.sh at e606d7d89045cb5c7dc3f12fc228397563006293: never
 ## History
 - 2026-12-25T14:04 todo -> doing/active (take)
 - 2026-12-25T14:13 doing/active -> doing/review (review)
+- 2026-12-25T14:13 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE e606d7d89045cb5c7dc3f12fc228397563006293. Branch a4mcvd. Step 3 read whole; the old script fails the four new checks. It lands with m1t7je. Go on with steps 1 and 2 on a branch of their own, a4mcvd-archive from this tip: first the Go program that writes the archive (fixed times, owners, order, one gzip level, OS byte fixed, hard links as today or a reason not to), used by build-release.sh, with a test that the same input gives the same bytes and that brew's needs hold (binary, muninn, huginn links). Then scripts/release puts the local archive in brew's cache only when its sha256 is the formula's, else says so and downloads. Mind: Go's own compressor must be the same version here and in CI: say in the note what happens when the Go versions differ.
