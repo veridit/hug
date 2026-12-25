@@ -4,7 +4,7 @@ title: "A reviewer started on a task whose branch is checked out elsewhere gets 
 state: todo
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["sheep"]
 labels: ["cost","tui"]
 rank: "zzzzzzzzzzsh"
 created: 2026-12-19
