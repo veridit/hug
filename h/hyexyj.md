@@ -42,5 +42,6 @@ Show it on a Windows CI runner first, then fix. Not a guess at one shell: find o
 Crab: base on origin/main. First show the fault on a real Windows machine: a branch ci/hyexyj with only the test, one CI run, at most two. Design in five lines to crab before the fix. Budget 6.
 
 
+d899aa5fd: test only, huginn/internal/cli/shellquote_shells_test.go TestShellQuoteDeliversTheTextToEachShell. Runs the line shellQuote makes in bash, pwsh and powershell (Windows requires all three) with the test binary as the receiving program, 9 texts incl $HOME, backtick, it's, say "x", a backslash path, $(whoami). Local mac: bash passes 9/9 (go test -run ... -v: PASS 0.30s); repocheck ok; GOOS=windows go vet clean. Pushed to ci/hyexyj only (run 1 of at most 2). Waiting on its windows jobs; next: read what each shell received, then design in five lines to crab.
 ## History
 - 2026-12-25T19:42 todo -> doing/active (take)
