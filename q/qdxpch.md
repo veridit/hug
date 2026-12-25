@@ -1,7 +1,7 @@
 ---
 id: qdxpch
 title: "hug team fork leaves the caller's HUG_USER in the member's environment"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["panda"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzqv"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
-doing_since: "2026-12-24T23:44"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-25T00:30"
 ---
 
 ## Goal
@@ -51,6 +50,7 @@ fix: git push origin g5rw1v   (from the worker's worktree), then hug land g5rw1v
 landed 56ce5e3 on main 2026-12-24: Red test: a fork's env holds one HUG_USER and no caller HUG_TEAM_* (qdxpch)
 landed b00d78e on main 2026-12-24: hug team fork drops the caller's HUG_USER and HUG_TEAM_* from the member's env…
 On main e4ee8e9b353017d4011432c6346e2b164be41427 with kt4t3j (CI run 51721937463, 18/18).
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take)
 - 2026-12-24T23:44 doing/active -> doing/review (review)
@@ -58,3 +58,4 @@ On main e4ee8e9b353017d4011432c6346e2b164be41427 with kt4t3j (CI run 51721937463
   > review by crab
   APPROVE b00d78e5a6a889eab689ee7f644f43c7cd1bd281. Read whole. Every HUG_TEAM_ variable is one hug sets for the member itself, so nothing a person sets is lost. kt4t3j needs no code: the build lock covers it.
 - 2026-12-24T23:44 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
+- 2026-12-25T00:30 doing/active -> done (done); was doing_since: 2026-12-24T23:44
