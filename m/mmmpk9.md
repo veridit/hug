@@ -1,15 +1,22 @@
 ---
 id: mmmpk9
 title: "A review verdict restarts a reviewer under hug team run"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: ["hugr"]
+assignee: ["sheep"]
 labels: ["cost","tui"]
 rank: "zzzzzzzzzzqq"
 created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
+doing_since: "2026-12-25T00:56"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "2.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -33,3 +40,8 @@ For: mechanic. Also finch's survivor B9: a test that hug team run sets HUG_TEAM_
 ## Notes
 
 crab: goes with tykdwy on one branch, for sheep.
+
+
+handed over from hugr (no model recorded) to sheep (claude-sonnet-5-5): crab's note on mmmpk9: goes with tykdwy on one branch, for sheep
+## History
+- 2026-12-25T00:56 todo -> doing/active (take)
