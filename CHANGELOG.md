@@ -4,6 +4,13 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.45 - 2026-12-25
+
+- A person's request that hug relays into an agent's session now says who wrote it, when, and the command that shows it on the board (hug task requests ID), and the agent instructions hug setup installs say such lines are real requests, to act on like a message from the person.
+- A session whose AGENTS.md or CLAUDE.md still holds an older hug task section (a text an earlier hug shipped) is told once, in its first board line, to run hug task setup.
+- `scripts/land` and `scripts/release` fetch only main, the branch (or SHA) they use and the tags; `hug/tasks` is tried once and a failed fetch of it is a warning, so a push or lock on it no longer stops a land or a release ("cannot lock ref").
+- hug whoami (and the msg_whoami MCP tool) tells an agent its verified name, harness, role, board, coordinator, its role's brief and its first steps, so a new team member starts from it alone.
+
 ## v2612.0.44 - 2026-12-25
 
 - hug land names the branch that is missing and its task, lands tasks that share one branch together, and sends a refused batch one message instead of one per task.
