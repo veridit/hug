@@ -33,12 +33,13 @@ Seen 2026-11-20 12:23Z (a1dx7s request 3): seid-lang's agent got 'jorgen asks on
 ## Depends on
 
 ## Acceptance
-- [ ] A relayed request line names who wrote it, when, and the command that shows it on the board (golden)
+- [x] A relayed request line names who wrote it, when, and the command that shows it on the board (golden)
 - [ ] The agent section hug setup installs says a person's requests arrive in hug's command output and hook results and are acted on like a message from the person (test pins the wording)
 - [ ] When a repo's '## Tasks: hug' section is older than the installed hug, the first board line in a session says so with fix: hug task setup (test)
 
 ## Notes
 
 
+check 1: red 9813e01db (TestRelayedRequestNamesWhoWhenAndHowToCheck lacks '2026-11-20 13:17' and 'hug task requests am8zx0'; TestBoardRequestRouting golden in muninn/internal/recall); green 84646d686: deliver.go adds 'Written by NAME at WHEN; it is on the board: hug task requests ID' (one line), boardcue.go:394 says '(written WHEN)' and '(request N; on the board: hug task requests ID)'. cli, mcp, repocheck, recall ok
 ## History
 - 2026-12-25T01:09 todo -> doing/active (take)
