@@ -335,7 +335,7 @@ type Task struct {
 	Approval *Approval `json:"approval,omitempty"`
 	// ApprovedSHA is the SHA that answer approves with, "" when it names none
 	// (9xmegg: a release ships the task whose approved commit it holds).
-	ApprovedSHA string `json:"-"`
+	ApprovedSHA string `json:"approved_sha,omitempty"`
 	// Amend is the reviewer's answer that asked for changes (8f9j4d: it
 	// starts AMEND or BLOCK), nil before one or after a new review: its
 	// next step is the amend, never done. Read from History, never written.

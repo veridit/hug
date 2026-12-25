@@ -113,20 +113,12 @@ func planDeductions(ctx context.Context, dir string, s *task.Store, since string
 		}
 		plan = append(plan, task.PlanLanded(cs, name, get)...)
 	}
-	// 9xmegg: the tasks a release can ship by their approved commit.
-	var carried []*task.Document
-	if ts, e := s.Tasks(); e == nil {
-		for _, t := range ts {
-			if (t.State == "doing" || t.State == "done") && t.ApprovedSHA != "" {
-				if d := get(t.ID); d != nil {
-					carried = append(carried, d)
-				}
-			}
-		}
-	}
+	// 9xmegg: one read of the board's tasks for the whole pass; a task is
+	// loaded only when its approved commit is on main or in a new tag.
+	ts, _ := s.Tasks()
 	// 9xmegg: a landing task whose approved commit is on main, whichever
 	// branch carried it there. One git call per landing task.
-	if ts, e := s.Tasks(); e == nil {
+	{
 		var landing []*task.Document
 		for _, t := range ts {
 			if t.State == "doing" && t.Landing != "" {
@@ -193,6 +185,22 @@ func planDeductions(ctx context.Context, dir string, s *task.Store, since string
 		cs, e := commitsIn(ctx, dir, rng...)
 		if e != nil {
 			return none, e
+		}
+		// 9xmegg: match the approved SHAs against the tag's commits first,
+		// load only the tasks that match.
+		var carried []*task.Document
+		for _, t := range ts {
+			if (t.State != "doing" && t.State != "done") || t.ApprovedSHA == "" {
+				continue
+			}
+			for _, c := range cs {
+				if strings.HasPrefix(c.Hash, t.ApprovedSHA) || strings.HasPrefix(t.ApprovedSHA, c.Hash) {
+					if d := get(t.ID); d != nil {
+						carried = append(carried, d)
+					}
+					break
+				}
+			}
 		}
 		plan = append(plan, task.PlanShipped(tag, cs, get, carried)...)
 	}
