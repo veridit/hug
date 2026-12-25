@@ -50,6 +50,7 @@ fix: hug task review a4mcvd --by NAME
 hug land (crab): step: replayed 1f6bf5a87d304c1a2b80577f298ebe122d34b82a as 30b41942a39944d06ae43330b7aaa3f974986f28 onto origin/main d979a2f2325bf5896953a4cf20bcf2f1f722f32f
 hug land (crab): step: pushed 0c78fb1c704cd270ba74d9378c9a46be7b60d342 to ci/m1t7je-k9xkvp-a4mcvd-49ckmt-6v5d64-land
 hug land (crab): step: CI run 51835499225 on 0c78fb1c704cd270ba74d9378c9a46be7b60d342
+hug land (crab): step: local green 0c78fb1c704cd270ba74d9378c9a46be7b60d342 extras
 ## History
 - 2026-12-25T14:04 todo -> doing/active (take)
 - 2026-12-25T14:13 doing/active -> doing/review (review)
