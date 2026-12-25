@@ -36,17 +36,42 @@ func NewOllama(url, model string, delay time.Duration) *Ollama {
 
 func (o *Ollama) Model() string { return o.Name }
 
-// Available reports whether the server answers quickly.
+// Available reports whether the server answers quickly. It asks Ollama's own
+// GET /api/version first, which answers at once; only a 200 with a JSON body
+// naming a version counts. Anything else that is not a transport failure (a
+// 404 from an old or compatible server, a 200 of something else) is judged by
+// GET /api/tags as before, which makes Ollama list its models and costs
+// 38-40 ms on a small install (bkeg94-split). One 1.5 s limit covers both.
 func (o *Ollama) Available(ctx context.Context) bool {
 	ctx, cancel := context.WithTimeout(ctx, 1500*time.Millisecond)
 	defer cancel()
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, o.URL+"/api/tags", nil)
-	resp, err := o.HTTP.Do(req)
+	resp, err := o.get(ctx, "/api/version")
+	if err != nil {
+		return false
+	}
+	var v struct {
+		Version string `json:"version"`
+	}
+	ok := resp.StatusCode == http.StatusOK &&
+		json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&v) == nil && v.Version != ""
+	resp.Body.Close()
+	if ok {
+		return true
+	}
+	resp, err = o.get(ctx, "/api/tags")
 	if err != nil {
 		return false
 	}
 	resp.Body.Close()
 	return resp.StatusCode == http.StatusOK
+}
+
+func (o *Ollama) get(ctx context.Context, path string) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, o.URL+path, nil)
+	if err != nil {
+		return nil, err
+	}
+	return o.HTTP.Do(req)
 }
 
 // BatchSize bounds texts per /api/embed call.
