@@ -12,13 +12,11 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "8.00"
 doing_since: "2026-12-25T13:47"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T14:27"
 ---
 
 ## Goal
@@ -85,3 +83,11 @@ STEP A at 705203a32 (branch 33yvtg, pushed, main merged: origin/main had SchemaV
 - 2026-12-25T13:53 doing/active -> doing/waiting (wait)
 - 2026-12-25T13:53 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: a moment: crab approves 3cxk52; waiting_since: 2026-12-25T13:53
 - 2026-12-25T14:27 doing/active -> doing/review (review)
+- 2026-12-25T14:28 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND 705203a326a9616dec58e967e1962a3fb5a50284 (branch 33yvtg), 4 findings. The format, the sources, ContextOf, the merge and the parked review are right, read in full.
+  1. A person's review in hug tui does not count. tui/actions.go:519 calls store.AnswerQuestion, and the tui's Store never gets SessionOf or Model (only cli.go:1025 sets them), so it records session unknown, context unknown. That is where the owner answers. Fix: the tui sets SessionOf to person:ME (Person true) and Model human; hug tui is run by a person. Test through the tui's own answer key, not the store. Look for siblings: every other place that builds a task.Store and can answer or write as a holder (mcp, the wake, land's own notes): say in the note which ones exist and what each records.
+  2. Counting refuses a name in HeldBy also when the record says context separate. The design (point 2) says a fresh session of the same name counts; names come back all the time here (a member is restarted, the coordinator once held most tasks), so real reviews would be poked again. Rule: with a record, only the CURRENT assignee's name is refused, for the rest the context decides; HeldBy stays for an old APPROVE without a record. Change the test case "a name that once held the task" and add one with context separate that counts.
+  3. Cost: every write by a holder now runs Agents.Caller, Checkouts and a listing of all pig session files, also when the session is already on the task. Read the id first, return if it is recorded, and only then look for ancestors. Give the time of `hug task note` from your pig session before and after, five runs each, on a scratch board.
+  4. A parked task under review: show with tests what `hug task resume` and a wake (waiting_until passed) do before the reviewer has answered. The review must stay (review_by kept, stage review), not be lost. If it already holds, just the tests.
+  Touched packages plus the cli tests by name are enough for this round; the whole cli runs in the land. Step B: start it on the same branch when these are pushed, without waiting for me.
