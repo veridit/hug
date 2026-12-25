@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T14:04"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T14:13"
 ---
 
 ## Goal
@@ -45,3 +47,4 @@ Facts for steps 1-2 (measured on this Mac, no download, no brew upgrade): brew -
 check 2: scripts/test-land.sh at e606d7d89045cb5c7dc3f12fc228397563006293: never runs brew update (fake brew log), env HOMEBREW_NO_AUTO_UPDATE=1 on every upgrade, tap pulled; old script fails the 4 new checks
 ## History
 - 2026-12-25T14:04 todo -> doing/active (take)
+- 2026-12-25T14:13 doing/active -> doing/review (review)
