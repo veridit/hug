@@ -59,3 +59,4 @@ panda AMEND answered, tip 746eb8993 (branch 0m8tsb, pushed; amend diff = aa5c876
 - 2026-12-25T05:22 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 746eb89935fbddbeee622bffeabf81f49fd0d015. Branch 0m8tsb. Both points are right and tested. Goes in the next land with a4zj2d. Check 2 is mine, a day after its release: rows with 'capture failed before' and rows skipped 'no saved session'.
+- 2026-12-25T05:22 answer 2 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
