@@ -11,12 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T03:17"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T03:39"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
 ## Acceptance
 - [x] footer reads like 'a row with › has more choices: Enter shows them' and the no-choices line names ? (golden)
 - [x] ? in the palette opens help; F1 still works (test)
-- [ ] '74ct' offers hd74ct; a prefix match is listed first (test)
+- [x] '74ct' offers hd74ct; a prefix match is listed first (test)
 - [ ] @jhf: link dependency 74ct finds hd74ct, and ? shows help
 
 ## Notes
@@ -44,5 +46,7 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
 
 check 1: footer 'Palette · N choices, ID's first · type to narrow · › has more choices: Enter shows them · ? help', 80 cols '› more: Enter · ? help'; TestPaletteFooterSaysWhatTheChevronMeans, TestPaletteFooterFitsTheWidth (100/80/60); goldens testdata/palette updated; 1f89db633
 check 2: TestQuestionMarkInThePaletteOpensHelp (? and f1 keep input), TestQuestionMarkIsTextInFreeTextRows (new, note, set goal/accept and every item with an argument and no choices type ?); t64v7d and design tests moved to the 'new ' row
+check 3: TestLinkAndGotoFindAnyPartOfAnId, TestValueRowsListPrefixBeforeInfix; one idRows (palettetree.go) used by goto, link, unlink, dep. Not changed: filter epic values (ID title) still prefix only
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
+- 2026-12-25T03:39 doing/active -> doing/review (review: panda ticked the last own check)
