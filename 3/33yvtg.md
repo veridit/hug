@@ -12,13 +12,11 @@ updated: 2026-12-25
 parent: "g681hf"
 budget: "8.00"
 doing_since: "2026-12-25T13:47"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T14:39"
 ---
 
 ## Goal
@@ -101,3 +99,6 @@ STEP B part 1 at 75c85cfe32545ae643511eaf3e9d34686e7dbf45 (crab gnz6ay): a typed
 - 2026-12-25T14:39 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T14:39 doing/active -> doing/review (review)
 - 2026-12-25T14:41 outcome 1 acknowledged by crab
+- 2026-12-25T15:16 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND 75c85cfe32545ae643511eaf3e9d34686e7dbf45: step A is right (round 2 read in full), step B is still to do: the poke, 'not reviewed' on the page and in ls, the limits, Counting wired to git. A fresh session takes it from the handover note, on the same branch 33yvtg.
