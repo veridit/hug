@@ -1,0 +1,1 @@
+- A tmux screen test that the CPU load guard skipped is now said at the end of the run, and scripts/pretest and the local macOS shards fail on it (HUG_TMUX_STRICT=1) instead of reading as a pass.

@@ -44,6 +44,12 @@ func TestMain(m *testing.M) {
 	restore := homeguard.ClearHarnessVars()
 	code := m.Run()
 	restore()
+	// A skipped screen test is said where go test would hide it (hx6xj7).
+	skipped := theLoadGate.skippedTests()
+	if report := skipReport(skipped); report != "" {
+		fmt.Fprintln(os.Stderr, report)
+	}
+	code = strictExit(code, skipped, os.Getenv("HUG_TMUX_STRICT") == "1")
 	builds.Lock()
 	if builds.dir != "" {
 		os.RemoveAll(builds.dir)

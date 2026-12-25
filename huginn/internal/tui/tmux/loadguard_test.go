@@ -91,3 +91,41 @@ func TestLoadGuardReadsTheSharedHelper(t *testing.T) {
 		t.Fatalf("readIdle() = %v, %v; want 45 from HUG_CPU_IDLE via internal/cpuidle", v, err)
 	}
 }
+
+// hx6xj7 check 1: a gate that gives up remembers which tests it skipped; the
+// strict run (the review command) then exits non-zero and names them with the
+// command that retries only those, and an idle CPU leaves the exit as it was.
+func TestStrictRunFailsWhenScreenTestsWereSkipped(t *testing.T) {
+	g := &loadGate{}
+	guarded(t, g, 5) // gives up: this test is recorded as skipped
+	names := g.skippedTests()
+	if len(names) != 1 || names[0] != t.Name() {
+		t.Fatalf("skippedTests() = %v, want [%s]", names, t.Name())
+	}
+	report := skipReport(names)
+	for _, want := range []string{"1 screen test skipped: CPU busy", t.Name(), "go test ./huginn/internal/tui/tmux/ -run '^(" + t.Name() + ")$'"} {
+		if !strings.Contains(report, want) {
+			t.Errorf("report lacks %q:\n%s", want, report)
+		}
+	}
+	if !strings.Contains(report, "fix:") {
+		t.Errorf("report has no fix: line:\n%s", report)
+	}
+	if got := strictExit(0, names, true); got != 1 {
+		t.Errorf("strict run with skips exits %d, want 1", got)
+	}
+	if got := strictExit(0, names, false); got != 0 {
+		t.Errorf("ordinary run with skips exits %d, want 0 (a busy machine is not a defect)", got)
+	}
+	if got := strictExit(0, nil, true); got != 0 {
+		t.Errorf("strict run with no skips exits %d, want 0", got)
+	}
+	if got := strictExit(1, nil, false); got != 1 {
+		t.Errorf("a failing run exits %d, want 1", got)
+	}
+	idle := &loadGate{}
+	guarded(t, idle, 45)
+	if got := idle.skippedTests(); len(got) != 0 {
+		t.Errorf("an idle CPU skipped %v", got)
+	}
+}

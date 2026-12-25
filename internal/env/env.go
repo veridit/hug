@@ -84,6 +84,7 @@ var Known = []Var{
 	{"HUG_BENCH", Test, "1", "run the benchmark tests"},
 	{"HUG_OLD_HUG", Test, "/path/to/hug", "an older hug binary: the tests that run it beside this version (fr2205); unset skips them"},
 	{"HUG_UPDATE_GOLDEN", Test, "1", "rewrite golden files"},
+	{"HUG_TMUX_STRICT", Test, "1", "a tmux screen test the CPU load guard skipped makes the test run exit 1; scripts/pretest and scripts/ci-local-macos set it, so a skip is not read as a pass (hx6xj7)"},
 	{"HUG_CPU_IDLE", Test, "5", "the idle CPU share in percent that scripts/pretest and the tmux tests' load guard see, to show their waits and skips (r1vgmr)"},
 	{"HUG_REAL_BOARD", Test, "", "a board's tasks folder the ask replay probe reads (q2adr8)"},
 	{"HUG_TUI_ARTIFACTS", Test, "", "also save TUI captures in this folder"},

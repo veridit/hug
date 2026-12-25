@@ -17,7 +17,7 @@
 # (and scripts/test-pretest.sh when this script or its test changed); a change to
 # go.mod or go.sum runs every package.
 # It prints the package list, then go test's ok/FAIL lines, from
-#   GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -timeout 30m PACKAGES
+#   HUG_TMUX_STRICT=1 GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -timeout 30m PACKAGES
 # Busy CPU: the tmux guard's rule (huginn/internal/tui/tmux/tmux_test.go), both
 # reading internal/cpuidle (r1vgmr): when under 20% of the CPU is idle it waits
 # up to 3 minutes, then prints each package it skipped and exits 2, unless
@@ -189,7 +189,7 @@ rc=0
 if [ -n "$pkgs" ]; then
   log="$WT/.pretest.log"
   # shellcheck disable=SC2086
-  GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -timeout 30m $(printf '%s\n' "$pkgs" | tr '\n' ' ') >"$log" 2>&1 || rc=1
+  HUG_TMUX_STRICT=1 GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test -timeout 30m $(printf '%s\n' "$pkgs" | tr '\n' ' ') >"$log" 2>&1 || rc=1
   grep -E '^(ok|FAIL|\?|--- FAIL|panic)' "$log"
   if [ "$rc" = 1 ]; then echo "$ME: go test failed; its full output:"; cat "$log"; fi
 fi
