@@ -31,7 +31,7 @@ Drawing only: the name hug already gave the session is used for the title, statu
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a session without HUG_USER, named by hug, gets title, status and widget; one without a name or a board gets none
+- [x] Test: a session without HUG_USER, named by hug, gets title, status and widget; one without a name or a board gets none
 - [ ] Test: that session is not compacted, poked or restarted as a team member
 - [ ] Live: plain pig in this project with usage-pace loaded shows both lines (capture in a note)
 
@@ -41,5 +41,6 @@ Drawing only: the name hug already gave the session is used for the title, statu
 ## Notes
 
 
+check 1: 1029bd2d3: TestShownNameOfAPlainSession, TestBoardRootIsFoundFromAFolderBelow, TestPlainSessionWidgetIsOneLineWithoutATask (huginn/piginbox/shown_test.go), red first at 8670ee683 (undefined Shown/BoardRoot/Project). Mutants killed: no board guard -> 'named, but no board: Shown = kite'; plain treated as member -> 'Shown = kite, true; want false'; no one-line gate -> 'got [kite, no task taken]'.
 ## History
 - 2026-12-25T19:11 todo -> doing/active (take)
