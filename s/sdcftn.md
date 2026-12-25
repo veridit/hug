@@ -11,11 +11,13 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:44"
 doing_with: "qdxpch"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_since: "2026-12-25T00:01"
+review_by: "crab"
 ---
 
 ## Goal
@@ -34,11 +36,13 @@ huginn/internal/task/store.go, the at.From block. Way around until then: hug tas
 
 ## Acceptance
 - [x] Test: take without --from on a todo task held by another is refused, and running its fix line takes the task (red first)
-- [ ] Test: take --from with a name that is not the holder is refused and names the holder
+- [x] Test: take --from with a name that is not the holder is refused and names the holder
 
 ## Notes
 
 
 check 1: red c8b9e7181 TestTodoHeldByAnotherIsTakenByItsFixLine: 'the fix line was refused: usage: --from hands over a doing task, and this one is todo'; green 047af5f6d (store.go: --from accepted on todo); ./huginn/internal/cli ok 875s
+check 2: TestTodoTakeFromNamesTheHolderWhenWrong red c8b9e7181 (exit 2, usage), green 047af5f6d: 'held by hugr, not otter' + fix naming hugr; task, repocheck ok. Mutant: the old condition is the red run.
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
+- 2026-12-25T00:01 doing/active -> doing/review (review: panda ticked the last own check)
