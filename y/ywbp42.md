@@ -10,11 +10,13 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T23:34"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "ywbp42"
 worktree: "/Users/jhf/Projects/hug/.hug/wt/sheep-tzchep"
 held_by: ["sheep","crab"]
+review_by: "crab"
+review_since: "2026-12-25T01:32"
 ---
 
 ## Goal
@@ -58,3 +60,4 @@ fix: fix the defect on the branch of yyz3es 8jrwgc ywbp42 tykdwy xf91ra, push it
   APPROVE 68e0f23d885693d357b336e71dc349a4d65f7b68. Read whole. One place decides the stage and every reader follows; the kept exceptions are right.
 - 2026-12-25T00:50 answer 1 delivered to sheep (01a2ab38-65a2-77ed-9835-34acc635077b): hug's PiG extension, pid 30032
 - 2026-12-25T00:50 handed to crab: sheep's session went silent (last seen 2026-12-04 21:08)
+- 2026-12-25T01:32 doing/active -> doing/review (review)
