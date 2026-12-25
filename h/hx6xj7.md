@@ -45,6 +45,7 @@ Review AMEND answered at 9705112cc850e88226ec827a91ef651ea275a9f9 (was 61598d814
 Review AMEND #2 answered at 7d9411986a28c34c2b85c88913994aaedb2841fc (was the previous tip): scripts/pretest decides on the FAIL lines: the skip branch applies only when every 'FAIL pkg' line is huginn/internal/tui/tmux and the log has the skip line and no '--- FAIL'/panic; it then sets skipped=1 and goes on to test-land.sh and test-pretest.sh; exit is at the end (rc 1 first, else 2, or 0 with --allow-skip saying NOT run). scripts/test-pretest.sh 17d (build failure + skip: exit 1), 17e (same with --allow-skip: exit 1, no 'NOT run'), 17f (changed script beside a skip: its test runs, exit 2), 17g (same with --allow-skip: runs, exit 0); 60 cases 0 failed. Mutant: the FAIL-package condition removed -> 17d and 17e fail. Only scripts changed since the reviewed tip; no Go run.
 hug land (crab): step: replayed 7d9411986a28c34c2b85c88913994aaedb2841fc as 4085382371a7c4b21e848e208a73dec6717cb9b8 onto origin/main 6d67af2ada8b276f61af7730beeb29ddda7f9cd4
 hug land (crab): step: pushed 0eabe83d59a0bcfcc84bf86a2543291b0db5e790 to ci/ysct15-b5xz4c-hx6xj7-8svjjp-69gmye-ka2ctn-land
+hug land (crab): step: CI run 51760258364 on 0eabe83d59a0bcfcc84bf86a2543291b0db5e790
 ## History
 - 2026-12-25T03:46 todo -> doing/active (take)
 - 2026-12-25T03:55 doing/active -> doing/review (review: panda ticked the last own check)
