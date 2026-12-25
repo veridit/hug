@@ -70,3 +70,4 @@ Review 2 answered at 98c95ac0222cf5b56ea9eb9c83c38300c38c1966 (was 4cb4835ea): (
   Then run ./huginn/internal/cache and ./huginn/board whole too: a change to Task touches both.
 - 2026-12-25T07:58 answer 2 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
 - 2026-12-25T08:06 sheep read the answer: hug task note 9xmegg "Review 2 answered at 98c95ac0222cf5b56ea9eb9c83c38300c38c1966 (was 4cb4835ea): (1) SchemaVersion 52 + fingerprint entry…"
+- 2026-12-25T08:06 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
