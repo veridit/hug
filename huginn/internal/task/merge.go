@@ -55,6 +55,8 @@ type mergeDoc struct {
 	preamble []string            // body lines before the first heading
 	headings []string
 	sections map[string][]string // heading -> its lines, heading line excluded
+	// renumberOnly: the questions whose "check N" alignChecks rewrites.
+	renumberOnly map[int]bool
 }
 
 func splitForMerge(path string, raw []byte) (*mergeDoc, error) {
@@ -147,6 +149,9 @@ func MergeTask(path string, base, ours, theirs []byte, side MergeSide) ([]byte, 
 	var kept []Kept
 	keep := func(field string, ov, tv []string, whole bool) {
 		kept = append(kept, Kept{ID: id, Field: field, Ours: shown(ov, whole), Theirs: shown(tv, whole)})
+	}
+	if b.present && o.present && t.present {
+		alignChecks(b, o, t, keep) // a check moved on one side (sz4vk6)
 	}
 	nl := t.newline
 	var out []string

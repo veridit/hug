@@ -46,7 +46,32 @@ func (d *Document) MoveCheck(n, to int, expect, who string) error {
 	if n == to {
 		return nil
 	}
-	// The file's check lines, in their slots, in the new order.
+	// Each check is a block: its "- [ ]" line and the lines that continue it,
+	// up to the next check or the end of the section (the blank lines that
+	// end the section stay at the end). The blocks swap places whole.
+	sec, ok := d.sections["Acceptance"]
+	if !ok {
+		return &Error{Kind: "broken-file", ID: d.Task.ID, Fix: "hug task lint " + d.Task.ID}
+	}
+	end := sec[1]
+	for end > items[len(items)-1].Line && strings.TrimSpace(d.lines[end-1]) == "" {
+		end--
+	}
+	blocks := make([][]string, len(items))
+	for i, it := range items {
+		stop := end
+		if i+1 < len(items) {
+			stop = items[i+1].Line - 1
+		}
+		blocks[i] = append([]string(nil), d.lines[it.Line-1:stop]...)
+	}
+	// The file may end inside the last check with no newline: every block
+	// ends with one while they move, and the new last block loses it again.
+	noEOL := !strings.HasSuffix(blocks[len(blocks)-1][len(blocks[len(blocks)-1])-1], "\n")
+	if noEOL {
+		last := blocks[len(blocks)-1]
+		last[len(last)-1] += d.newline
+	}
 	order := make([]int, len(items))
 	for i := range order {
 		order[i] = i
@@ -54,10 +79,17 @@ func (d *Document) MoveCheck(n, to int, expect, who string) error {
 	moved := order[n-1]
 	order = append(order[:n-1], order[n:]...)
 	order = append(order[:to-1], append([]int{moved}, order[to-1:]...)...)
-	lines := append([]string(nil), d.lines...)
-	for slot, from := range order {
-		lines[items[slot].Line-1] = d.lines[items[from].Line-1]
+	var rebuilt []string
+	for _, from := range order {
+		rebuilt = append(rebuilt, blocks[from]...)
 	}
+	if noEOL {
+		rebuilt[len(rebuilt)-1] = strings.TrimSuffix(strings.TrimSuffix(rebuilt[len(rebuilt)-1], "\n"), "\r")
+	}
+	first := items[0].Line - 1
+	lines := append([]string(nil), d.lines[:first]...)
+	lines = append(lines, rebuilt...)
+	lines = append(lines, d.lines[end:]...)
 	d.replace(lines)
 	// follow maps a check's old number to its new one.
 	follow := func(old int) int {
