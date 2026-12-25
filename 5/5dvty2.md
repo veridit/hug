@@ -42,5 +42,24 @@ Measure real hook events and Git processes first. No stale scope cache, no skipp
 crab 2026-12-25: fits with Sheep's finding on hptg9a: 660 cli tests start 63,037 git processes, about 95 each. Sheep takes the test fixtures; this task takes hug itself. Start from a count, per real hook event and for the 10 commands agents run most (task show, next, ls, note, check, take, msg read), of the git processes hug starts and their CPU, on a populated board like this repo's. The table comes first, to me, before any change. No cache that can be stale.
 
 
+panda 2026-12-25 MEASUREMENT TABLE (step 0, before any change; no code changed). Build: origin/main 7498e8918 at /tmp/panda-5dvty2-hug. Fixture: git clone of this repo + hug/tasks checked out at .hug/tasks (870 task files), scratch HOME, empty memory store. Git counted by a PATH wrapper /tmp/panda-5dvty2/bin/git logging each exec (hug starts the real git via gitbin.Path; the wrapper is hit because found!=/usr/bin/git). Steady state = run 3 of 3 (run 1 is polluted by detached work of the previous command). wall/user/sys seconds, children included (bash time). Machine busy, not idle.
+cmd | git procs | wall | user+sys
+version | 0 | .022 | .025
+msg inbox | 3 | .066 | .056
+msg who | 4 | .082 | .075
+task check ID N | 17 | .362 | .337
+task show | 3 | .112 | .114
+task next | 4 | .170 | .174
+task ls | 4 | .157 | .168
+task ls --state done | 9 | .156 | .175
+task note | 8 | .194 | .192
+task take | 15 | .461 | .430 (push to a non-bare scratch origin was refused, so a real take costs more)
+mem hook claude (UserPromptSubmit, empty store, no-repo-change) | 6 | .231 | .110 (run 1: 8 git, .407 wall)
+Attribution by reading the call sites (not inferred from timings):
+- mem hook, 6 git: project Resolve = rev-parse --show-toplevel + rev-list --max-parents=0 HEAD (project.go:325,347); PrepareNudge/NudgeIfStale = rev-parse --show-toplevel AGAIN + remote (background.go:97,123) then memshare.Config = rev-parse --git-dir + cat-file blob hug/tasks:hug.toml (memshare.go:74,78). So --show-toplevel runs twice per prompt; the cat-file+git-dir pair re-reads hug.toml every prompt.
+- task show: rev-parse --show-toplevel --git-common-dir; rev-parse --verify origin/hug/tasks; rev-list --count origin/hug/tasks..HEAD. next adds log --grep='^hug upgrade'. ls adds symbolic-ref origin/HEAD.
+- task check, 17 git: rev-parse top; diff --name-status; add --all; commit; THEN symbolic-ref origin/HEAD x2, rev-parse origin/main x2, merge-base --is-ancestor x4 (88a943b asked twice), rev-parse origin/hug/tasks, rev-list --count. Repeats inside one command are the safe cut (same answer within one process, nothing cached across processes).
+NOT measured: populated memory store (only fixtures allowed; Jørgen's store is off limits), real push on take, msg read (needs an ID). Raw per-command git lines: /tmp/panda-5dvty2/g.log (last run only).
+Proposal, no stale cache across processes: (1) hook: resolve top once and pass it to PrepareNudge, drop second --show-toplevel; (2) task check/take/note: dedupe symbolic-ref/rev-parse origin/main/merge-base within one process. Awaiting crab go before any change.
 ## History
 - 2026-12-25T05:41 todo -> doing/active (take)
