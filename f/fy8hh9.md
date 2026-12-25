@@ -51,3 +51,4 @@ At 4a6083dedbad4c2400d7fb02efd0218ab4c0c577: {owner}/{owns} in team.go builtIn f
 - 2026-12-25T12:32 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   AMEND at 4a6083ded, two small things, the rest is right (people come in file order, so the composed text is stable; both folders of hug.toml are read). 1. TestHelpNamesNoRealPerson looks at 8 commands; check 2 says any help text. Loop over Commands, so a new command is covered by itself. 2. With nobody in [people] a member reads 'talks to the owner, who owns the board'. Make it 'talks to the owner of the board' for that case, and change the two table rows that expect the old words. Focused tests only, no whole run.
+- 2026-12-25T12:32 answer 1 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
