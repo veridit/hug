@@ -27,6 +27,7 @@ import (
 	"github.com/veridit/hug/huginn/internal/editor"
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/task"
+	"github.com/veridit/hug/huginn/internal/textin"
 	"github.com/veridit/hug/huginn/piginbox"
 	"github.com/veridit/hug/huginn/piglog"
 	"github.com/veridit/hug/internal/cond"
@@ -459,6 +460,34 @@ func (a *App) envName() string {
 	return harnessName(a.getenv("JCODE_SESSION_ID"))
 }
 
+// readsStdin are the commands whose free text may be "-", read from stdin by
+// textArg (a.textArg). Any other command given a "-" as an argument or a flag
+// value refuses it in refuseDash: it would save a bare dash (k9xkvp).
+var readsStdin = []string{"answer", "ask", "check", "note", "request", "resolve", "wait"}
+
+// refuseDash is the one place a "-" meant as stdin is refused for a command
+// that does not read it, whatever its text argument or flag is called.
+func refuseDash(cmd string, f flags) error {
+	if cmd == "help" {
+		return nil
+	}
+	// A command that reads stdin reads it for its text argument only, and for
+	// note's --handover: a "-" in any other flag is refused like elsewhere.
+	reads := slices.Contains(readsStdin, cmd)
+	dash := !reads && slices.Contains(f.args, "-")
+	for k, vs := range f.values {
+		if reads && cmd == "note" && k == "handover" {
+			continue
+		}
+		dash = dash || slices.Contains(vs, "-")
+	}
+	if !dash {
+		return nil
+	}
+	return usage("hug task "+cmd+" does not read - from stdin: it would save a bare dash, so nothing was done and nothing was saved",
+		"hug task "+cmd+" --help (write the text as the argument; hug task note ID - < FILE keeps a long text on the task)")
+}
+
 // textArg is a text argument as given, or, when it is "-", the text read
 // from stdin (41hhgn: an answer or a question spanning lines, pasted or
 // piped, kept verbatim).
@@ -466,14 +495,12 @@ func (a *App) textArg(arg string) (string, error) {
 	if arg != "-" {
 		return arg, nil
 	}
-	if a.In == nil {
-		return "", usage("- reads the text from stdin, and there is none", `echo "the text" | hug task answer ID -`)
+	text, err := textin.Stdin(a.In, `printf '%s' "the text" | hug task answer ID -`)
+	var p *textin.Problem
+	if errors.As(err, &p) {
+		return "", usage(p.Problem, p.Fix)
 	}
-	b, e := io.ReadAll(a.In)
-	if e != nil {
-		return "", e
-	}
-	return string(b), nil
+	return text, err
 }
 
 // actor is the name a command writes as, as take records it, without
@@ -895,6 +922,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	if slices.Contains(noArgs, cmd) && len(f.args) == 1 && f.args[0] == "help" {
 		f.args = nil
 		f.values["help"] = []string{"true"}
+	}
+	if e = refuseDash(cmd, f); e != nil {
+		return nil, e
 	}
 	bareRefs(cmd, &f)
 	// In an agy shell, any command binds its conversation to its server
@@ -1683,7 +1713,11 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = f.count(2); e != nil {
 			return nil, e
 		}
-		r, e = s.s.WaitUntil(f.args[0], f.args[1], strings.TrimSpace(f.get("until")), a.whoTakes(f).assignee())
+		var waitOn string
+		if waitOn, e = a.textArg(f.args[1]); e != nil {
+			return nil, e
+		}
+		r, e = s.s.WaitUntil(f.args[0], waitOn, strings.TrimSpace(f.get("until")), a.whoTakes(f).assignee())
 	case "ask":
 		if len(f.args) > 0 && f.args[0] == "order" {
 			// hug task ask order --to NAME [--top] ID[#N] ...: the order the
@@ -1970,15 +2004,31 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			if e = f.count(1); e != nil {
 				return nil, e
 			}
-			if strings.TrimSpace(f.get("handover")) == "" {
+			handover := f.get("handover")
+			if handover == "-" {
+				// A handover is a long text: stdin, refused empty before the
+				// session ends (k9xkvp).
+				if handover, e = a.textArg("-"); e != nil {
+					return nil, e
+				}
+				if strings.TrimSpace(handover) == "" {
+					return nil, usage("note --handover - read nothing from stdin, so there is no handover to write and the session goes on", "printf '%s' \"state: ...; next: ...; files: ...\" | hug task note "+f.args[0]+" --handover -")
+				}
+			}
+			if strings.TrimSpace(handover) == "" {
 				return nil, usage("a handover note needs its text: the state, the next step, where your files are", "hug task note "+f.args[0]+` --handover "state: ...; next: ...; files: ..."`)
 			}
-			text, handoverNow = handoverPrefix+strings.TrimSpace(f.get("handover")), true
+			text, handoverNow = handoverPrefix+strings.TrimSpace(handover), true
 		} else {
 			if e = f.count(2); e != nil {
 				return nil, e
 			}
-			text = f.args[1]
+			if text, e = a.textArg(f.args[1]); e != nil {
+				return nil, e
+			}
+			if f.args[1] == "-" && strings.TrimSpace(text) == "" {
+				return nil, usage("note - read nothing from stdin, so there is no note to write", "hug task note "+f.args[0]+" - < FILE")
+			}
 		}
 		if e = a.agentCheck(ctx, "note", f.args[0]); e != nil {
 			return nil, e
