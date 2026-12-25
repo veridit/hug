@@ -46,6 +46,7 @@ crab: base it on origin/main after 3jnpdq is there (landing since 23:01Z). Both 
 
 check 1: 0f9e9ec96: TestQuestionPiecesAreOneBlankLineApart now runs plain and TrueColor (asserts colour codes were drawn). Mutant blankLine without ansi.Strip: new test FAILS 'colour true check 0 at 80: blank runs [2 2 2 1], want [1 2 1 1]'; same mutant on the old test: ok.
 check 2: 0f9e9ec96: each fold must show its own text and not the other's. Mutant 'fold opens sessions+reviews text' (detail.go foldBody): new test FAILS 'Enter did not open SESSIONS (3) alone'; old test: ok. Mutant 'sessions shows reviews only': new test fails.
+0f9e9ec96, test-only (page_records_3jnpdq_test.go), branch rz6qtc pushed. Based on origin/3jnpdq tip 3ff251b18 because 3jnpdq is not on main yet (stage landing); rebase onto main when it lands. Ran: go test ./huginn/internal/tui ./internal/repocheck -count=1: ok 317.9s / ok 1.5s. No changelog fragment (tests only).
 ## History
 - 2026-12-25T19:03 todo -> doing/active (take)
 - 2026-12-25T19:10 doing/active -> doing/review (review: sheep ticked the last own check)
