@@ -52,6 +52,7 @@ na3xd0 ○ a check · ctx 3k/1.0M
 Not checked: a control run with the old extension showing 'no task taken'; context-only redraw (ctx stayed 3k in the frames). Scratch: auth.json copy deleted, tmux server ended; /tmp/panda-takvrv-live has the rest.
 hug land (crab): not landed: the APPROVE on takvrv names debfbe4f2d578b34e56762321a6140f783fdd340, but the tip of origin/takvrv is 0cbbd251899b4c04c8b2e4a7245eac05886df2e9: the branch changed after the approval
 fix: hug task review takvrv --by NAME
+hug land (crab): step: replayed 0cbbd251899b4c04c8b2e4a7245eac05886df2e9 as af725db724b2e324d2024842afe097bb68f3f4d7 onto origin/main 170a404b57dfb099ba4eaf80f22028645ba8cffc
 ## History
 - 2026-12-24T20:04 todo -> doing/active (take)
 - 2026-12-24T20:16 doing/active -> doing/review (review: panda ticked the last own check)
