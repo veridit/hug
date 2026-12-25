@@ -280,3 +280,67 @@ func refusedFix(t *testing.T, r map[string]any, code int, out, want string) {
 		t.Errorf("want a refusal saying %q with a fix, got exit %d:\n%s", want, code, out)
 	}
 }
+
+// Check 3: hug task commands from a Claude Code or Codex shell find the
+// session the same way: AgentCaller gives its recorded name, and refuses a
+// session hug does not know, with the fix that registers it. A name a person
+// gave with HUG_USER is the name (not refused, not picked).
+func TestAgentCallerKnowsClaudeAndCodexSessions(t *testing.T) {
+	w := newWorld(t)
+	call := func(parent int, folder string, env map[string]string) (string, string, string, bool, error) {
+		hug := w.newPID()
+		w.parents[hug] = parent
+		saved := w.getenv
+		w.getenv = env
+		defer func() { w.getenv = saved }()
+		e := w.env(folder)
+		e.PID = hug
+		return e.AgentCaller("", nil)
+	}
+	for _, app := range []string{"claude", "codex"} {
+		s := w.ccSession(app, w.repoB)
+		s.id = s.id[:len(s.id)-1] + map[string]string{"claude": "3", "codex": "4"}[app]
+		// not registered yet: refused, never the person or the model
+		if _, _, _, ok, err := call(s.shellBelow(), s.folder, s.env()); ok || err == nil || !strings.Contains(err.Error(), "does not know") {
+			t.Errorf("%s: unknown session: ok %v err %v, want refused", app, ok, err)
+		} else if me, isMsg := err.(*Error); !isMsg || !strings.Contains(me.Fix, "hug mem install "+app) {
+			t.Errorf("%s: refusal %#v, want a fix naming hug mem install %s", app, err, app)
+		}
+		name, _, err := s.hook()
+		if err != nil {
+			t.Fatal(err)
+		}
+		h, id, got, ok, err := call(s.shellBelow(), s.folder, s.env())
+		if err != nil || !ok || h != app || id != s.id || got != name {
+			t.Errorf("%s: AgentCaller = %q %q %q %v %v, want %s %s %s", app, h, id, got, ok, err, app, s.id, name)
+		}
+	}
+	// no agent: a terminal
+	if _, _, _, ok, err := call(w.newPID(), w.repoB, map[string]string{"USER": "jhf"}); ok || err != nil {
+		t.Errorf("terminal: ok %v err %v, want no agent", ok, err)
+	}
+}
+
+// HUG_USER on a session's hook is the name when free; hug picks when it is
+// refused, and says why.
+func TestClaudeHugUserIsTheNameWhenFree(t *testing.T) {
+	w := newWorld(t)
+	s := w.ccSession("claude", w.repoB)
+	saved := w.getenv
+	w.getenv = map[string]string{"HUG_USER": "lark"}
+	name, told, err := s.hook()
+	if err != nil || name != "lark" || told != "" {
+		t.Errorf("HUG_USER=lark: %q %q %v, want lark, nothing told", name, told, err)
+	}
+	if a, _ := agents.Of(w.agentsDir, "claude", s.id); a.Given {
+		t.Error("a name a person gave is marked as given by hug")
+	}
+	t2 := w.ccSession("claude", w.repoB)
+	t2.id = "019b0000-0000-7000-8000-aaaaaaaaaaaa"
+	w.getenv = map[string]string{"HUG_USER": "claude"}
+	name, told, err = t2.hook()
+	if err != nil || name == "claude" || name == "" || !strings.Contains(told, "HUG_USER=claude is not used") {
+		t.Errorf("HUG_USER=claude: %q %q %v, want a pick and the why", name, told, err)
+	}
+	w.getenv = saved
+}

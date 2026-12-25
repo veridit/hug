@@ -1119,8 +1119,19 @@ func (e Env) cliCaller(cmd string, args []string) (me, error) {
 			return me{}, err
 		}
 		return e.agentMe(ref)
+	case hClaude, hCodex:
+		ref, err := e.verifyCC(n)
+		if err != nil {
+			return me{}, err
+		}
+		return e.agentMe(ref)
 	}
 	sid := strings.TrimSpace(e.Getenv("JCODE_SESSION_ID"))
+	// A Claude Code or Codex agent hug does not know is never the person
+	// at the terminal (ykxvxk); nearer than a jcode daemon above it.
+	if h := e.ccUnknown(anc, sid == ""); h != "" {
+		return me{}, refuseCCUnknown(h)
+	}
 	if sid == "" {
 		daemons := daemonPIDs(e.JcodeHomes)
 		for _, p := range anc {
@@ -1343,12 +1354,4 @@ func pigFix(getenv func(string) string, retry string) string {
 // inPig: hug runs in a PiG session (its shell, or the hug mcp pig started).
 func inPig(getenv func(string) string) bool {
 	return getenv("PI_SESSION_ID") != "" || getenv("PI_SESSION_FILE") != "" || getenv("PI_CODING_AGENT") != ""
-}
-
-// EnsureAgentSession is the hook of a Claude Code or Codex session (ykxvxk):
-// it records that session id of harnessName runs as process pid in folder
-// (a resumed session: the new pid replaces the old) and names the session
-// when it has no name, as EnsureAgentName does. Stub: not built yet.
-func (e Env) EnsureAgentSession(harnessName, id string, pid int, folder string) (name, told string, err error) {
-	return "", "", refuse("EnsureAgentSession is not built", "ykxvxk")
 }

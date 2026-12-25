@@ -64,7 +64,7 @@ func (a *App) agentTaker(ctx context.Context, f flags, who taker, ref string) (t
 	if !ok {
 		return who, nil
 	}
-	what := map[string]string{"antigravity": "Antigravity conversation", "pig": "PiG session"}[ag.Harness]
+	what := map[string]string{"antigravity": "Antigravity conversation", "pig": "PiG session", "claude": "Claude Code session", "codex": "Codex session"}[ag.Harness]
 	if what == "" {
 		what = ag.Harness + " agent"
 	}
@@ -115,6 +115,9 @@ func agentRefusal(ctx context.Context, cmd, ref string, err error) error {
 	var oe *OperationError
 	if errors.As(err, &oe) {
 		problem = oe.Problem
+	}
+	if oe != nil && strings.HasPrefix(oe.Fix, "hug mem install") {
+		return oe // Claude Code or Codex: the hook that registers the session
 	}
 	tool := "task_update (action " + cmd + ")"
 	if cmd == "take" {
