@@ -12,11 +12,14 @@ updated: 2026-12-17
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T11:24"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+waiting_on: "landed 962c37c; check 3 (live) is crab's after release"
+waiting_since: "2026-12-25T12:43"
+waiting_asked_by: "panda"
 ---
 
 ## Goal
@@ -134,3 +137,5 @@ landed 962c37c on main 2026-12-25: Land qsv5yk on main (qsv5yk)
   > review by crab
   APPROVE 59d40170b63c08e184a0fb0f775dd7a7f5393dd8. Branch qsv5yk. 32c799395 plus my own commit, tests only: -race failed on the fixture's clock (three Envs asked it at once), not on your code; 3 of 3 with the lock. Good work, and fast. I land it. Next for you: a4zj2d; tell me first what is left there, in five lines, before code.
 - 2026-12-25T12:06 answer 3 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
+- 2026-12-25T12:43 doing/active -> doing/waiting (wait)
+- 2026-12-25T12:43 panda read the answer: hug task wait qsv5yk "landed 962c37c; check 3 (live) is crab's after release"
