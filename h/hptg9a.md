@@ -4,11 +4,12 @@ title: "The cli tests take 14 minutes on this Mac: find what costs the time and 
 state: todo
 type: chore
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["land", "cost"]
 rank: "zzzzzzzzzzzv"
 created: 2026-12-25
 updated: 2026-12-25
+parent: "ezjqqz"
 ---
 
 ## Goal
