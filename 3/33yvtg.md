@@ -189,3 +189,4 @@ shipped in v2612.0.54 (98d2440)
 - 2026-12-25T17:39 doing/active -> doing/waiting (wait)
 - 2026-12-25T17:39 panda read the answer: hug task wait 33yvtg "crab lands it (approved 73460c8a1)"
 - 2026-12-25T17:39 outcome 7 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T17:44 outcome 7 acknowledged by crab
