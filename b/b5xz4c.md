@@ -40,5 +40,6 @@ huginn/internal/team/exec_unix.go execs pig; the supervising loop stays in the o
 ## Notes
 
 
+Design (sheep): at the top of Run's loop from the 2nd session on, probe the installed hug (Config.HugPath, else hug on PATH) with 'PATH version'; if its version differs from this run's, Reexec (syscall.Exec, same pid so the live file stays valid) 'hug team run ROLE --name N --cwd C --model M --thinking T --pig P' with env HUG_TEAM_CONTINUE=JSON {task,next,handover,resume,resume_msg,handover count}; the new hug applies and unsets it. Never mid-turn: only between pigs. Missing/broken/exec failure: one line '... stays on VERSION' + fix:, said once per cause; run goes on. Windows: Reexec returns an error -> same line telling to restart the run. Tests committed red at 126750816: TestRunTakesOverTheInstalledHugAtASessionBoundary, TestRunStaysWhenTheInstalledHugIsMissingOrBroken, TestRunStaysWhenTheExecFails fail with '2 pig forks; want 1' / '0 lines say wren stays on v1.0.0'.
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
