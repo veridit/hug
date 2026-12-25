@@ -49,6 +49,7 @@ Review answered at 70c1213ff2ce6909b65c9642ff056b12ca1f2a89: refuseDash now also
 Merged main (07918caa5) at ec7255cb7: dashTable row defects:nil (usage defects [--check], no free text). Ran by name: Dash|Handover|Help|Note|TestEveryTestIsParallel ok. Not run: whole cli.
 hug land (crab): not landed: the batch m1t7je k9xkvp a4mcvd 49ckmt 6v5d64 stopped at a4mcvd: the APPROVE on a4mcvd names 1f6bf5a87d304c1a2b80577f298ebe122d34b82a, but the tip of origin/a4mcvd is e606d7d89045cb5c7dc3f12fc228397563006293: the branch changed after the approval
 fix: hug task review a4mcvd --by NAME
+hug land (crab): step: replayed ec7255cb7222e857b8dc60171d7a8fdad78e0377 as d979a2f2325bf5896953a4cf20bcf2f1f722f32f onto origin/main d979a2f2325bf5896953a4cf20bcf2f1f722f32f
 ## History
 - 2026-12-25T12:36 todo -> doing/active (take with m1t7je)
 - 2026-12-25T13:23 doing/active -> doing/waiting (wait)
