@@ -2,6 +2,7 @@ package run
 
 import (
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/veridit/hug/huginn/agents"
@@ -72,6 +73,40 @@ func agentNameStep(h, id, user, cwd string, start bool) string {
 		if why != "" {
 			told += " (" + why + ")"
 		}
+		logHook("%s %s: hug named it %s", h, short(id), name)
+	}
+	out := "hug: " + firstLine(name, huginn.CoordinatorAt(cwd))
+	if told != "" {
+		out += "\n" + told
+	}
+	return out
+}
+
+// ccSessionStep is the hook of a Claude Code or Codex prompt (ykxvxk): it
+// records the session with its process and names it when it has no name (the
+// agent's own name then goes with every hug msg and task note it writes), and
+// says once who it is and who the coordinator is, with how to reach it. When
+// hug cannot place the session's process nothing is recorded and the line
+// gives the coordinator's name only: no command, since hug refuses a send
+// from a session it does not know. The name's own line comes whenever hug
+// gave a name.
+func ccSessionStep(h, id, user, cwd string) string {
+	if id == "" {
+		return ""
+	}
+	pid := 0
+	if h == "claude" {
+		pid, _ = strconv.Atoi(os.Getenv("CLAUDE_PID"))
+	}
+	name, told, err := huginn.EnsureAgentSession(h, id, pid, cwd)
+	if err != nil {
+		logHook("%s %s: not recorded: %v", h, short(id), err)
+		return sessionFirstLine(h, id, user, cwd, false)
+	}
+	if first := agents.Told(huginn.AgentsDir(), h, id); told == "" && !first {
+		return ""
+	}
+	if told != "" {
 		logHook("%s %s: hug named it %s", h, short(id), name)
 	}
 	out := "hug: " + firstLine(name, huginn.CoordinatorAt(cwd))

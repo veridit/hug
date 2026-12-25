@@ -890,10 +890,10 @@ func runHook(name string, budget time.Duration) error {
 			resp.Block = withStaleMCP(staleMCPOnce(ctx, name+"-"+in.SessionID, ""), resp.Block)
 			// A board behind this hug (19z3db), once per session per board.
 			resp.Block = withStaleMCP(upgradeOnce(ctx, name+"-"+in.SessionID, in.Cwd), resp.Block)
-			// q5fc65: the first thing the session hears is the board's
-			// coordinator, and who it is when a person gave HUG_USER. No
-			// command: hug msg from this shell is sent as the person.
-			resp.Block = withStaleMCP(sessionFirstLine(name, in.SessionID, strings.ToLower(strings.TrimSpace(os.Getenv("HUG_USER"))), in.Cwd, false), resp.Block)
+			// q5fc65, ykxvxk: the hook records the session (its process
+			// and id, at every prompt), names it, and the first thing it
+			// hears is who it is and who the coordinator is.
+			resp.Block = withStaleMCP(ccSessionStep(name, in.SessionID, strings.ToLower(strings.TrimSpace(os.Getenv("HUG_USER"))), in.Cwd), resp.Block)
 		}
 		os.Stdout.Write(harness.PromptHookOutput(resp.Block))
 		return nil

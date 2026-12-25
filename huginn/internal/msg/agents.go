@@ -37,6 +37,9 @@ const (
 	hTeam = "team"
 	hAgy  = agents.Antigravity
 	hPig  = agents.Pig
+	// Claude Code and Codex sessions (ykxvxk).
+	hClaude = agents.Claude
+	hCodex  = agents.Codex
 )
 
 func harnessLabel(h string) string {
@@ -45,6 +48,10 @@ func harnessLabel(h string) string {
 		return "Antigravity conversation"
 	case hPig:
 		return "PiG session"
+	case hClaude:
+		return "Claude Code session"
+	case hCodex:
+		return "Codex session"
 	}
 	return h + " session"
 }
@@ -87,9 +94,10 @@ func (e Env) listener(addr string) int {
 
 // near is the nearest harness process above hug.
 type near struct {
-	kind string // hAgy, hPig, hJcode or "" (none)
+	kind string // hAgy, hPig, hClaude, hCodex, hJcode or "" (none)
 	pid  int
 	run  piginbox.Presence
+	cc   agents.Agent // a Claude Code or Codex session: hug's record of it (ID "": hug does not know it)
 }
 
 // nearest is the first of anc that runs a harness: a jcode daemon (jcode's
@@ -119,6 +127,8 @@ func (e Env) nearest(anc []int, claimLS string, claimConv string) near {
 			pig[r.PPID] = r
 		}
 	}
+	cc := e.ccRunning()
+	claudePID, _ := strconv.Atoi(strings.TrimSpace(e.Getenv("CLAUDE_PID")))
 	jc := daemonPIDs(e.JcodeHomes)
 	for _, p := range anc {
 		// jcode's record is current; an agy pid a binding remembers may
@@ -130,9 +140,35 @@ func (e Env) nearest(anc []int, claimLS string, claimConv string) near {
 			return near{kind: hPig, pid: p, run: pig[p]}
 		case agy[p]:
 			return near{kind: hAgy, pid: p}
+		case cc[p].ID != "":
+			return near{kind: cc[p].Harness, pid: p, cc: cc[p]}
+		default:
+			// An app hug does not know is an agent all the same, and the
+			// first process that is any agent decides (ykxvxk): by its
+			// exact name, or by CLAUDE_PID naming it, whatever it is called.
+			if h := e.ccApp(p, claudePID); h != "" {
+				return near{kind: h, pid: p}
+			}
 		}
 	}
 	return near{}
+}
+
+// ccRunning are the Claude Code and Codex sessions hug's hook recorded whose
+// process still runs (the same process, by its start time: a reused pid is
+// not), by that pid; of two records of one pid the newer wins (a session
+// cleared or resumed inside the same process).
+func (e Env) ccRunning() map[int]agents.Agent {
+	out := map[int]agents.Agent{}
+	for _, a := range agents.All(e.AgentsDir) {
+		if (a.Harness != hClaude && a.Harness != hCodex) || !e.running(a.PID, a.At) {
+			continue
+		}
+		if o, ok := out[a.PID]; !ok || a.At.After(o.At) {
+			out[a.PID] = a
+		}
+	}
+	return out
 }
 
 // recordedAbove reports whether hug's record of b's agy is an ancestor
@@ -473,6 +509,8 @@ func (e Env) agentLive(ctx context.Context, a agents.Agent) bool {
 	case hPig:
 		_, ok := piginbox.RunOf(e.PigDirs, a.ID)
 		return ok
+	case hClaude, hCodex:
+		return e.running(a.PID, a.At)
 	}
 	return false
 }
@@ -694,6 +732,23 @@ func (e Env) ensureName(ref agentRef) (string, string, error) {
 					return nick, "", nil
 				}
 				why = "HUG_USER=" + nick + " is not a name this session may have"
+			}
+		}
+	}
+	if ref.Harness == hClaude || ref.Harness == hCodex {
+		// A name a person gave the session with HUG_USER, when it may have it.
+		if nick := strings.ToLower(strings.TrimSpace(e.Getenv("HUG_USER"))); nick != "" {
+			if kind, w, _ := e.nameBlock(ref.Folder, nick); kind == blockUsage {
+				why = "HUG_USER=" + nick + " is not used: " + w
+			} else if kind == blockJcode {
+				why = "HUG_USER=" + nick + " is not used: " + nick + " is the name of a live jcode session " + w
+			} else if h, ok := e.agentNamed(context.Background(), nick); ok && e.agentLive(context.Background(), h) {
+				why = "HUG_USER=" + nick + " is not used: " + nick + " is the name of a live " + harnessLabel(h.Harness) + " " + h.ID + inFolder(h.Folder)
+			} else {
+				if err := e.saveName(ref, agents.Agent{}, false, nick, false); err != nil {
+					return "", "", err
+				}
+				return nick, "", nil
 			}
 		}
 	}
@@ -1031,9 +1086,14 @@ func (e Env) AgentCaller(tool string, args map[string]any) (harnessName, id, nam
 			ref, err = e.verifyAgy(n, nil, "runs hug", taskAgentFix)
 		case hPig:
 			ref, err = e.verifyPig(n, nil)
+		case hClaude, hCodex:
+			ref, err = e.verifyCC(n)
 		case hJcode:
 			return "", "", "", false, nil
 		default:
+			if h := e.ccUnknown(strings.TrimSpace(e.Getenv("JCODE_SESSION_ID")) == ""); h != "" {
+				return "", "", "", false, refuseCCUnknown(h)
+			}
 			if v := agentMarker(e.Getenv); v != "" {
 				return "", "", "", false, refuse("this hug command runs with "+v+" (an Antigravity or PiG agent's shell), but no agy or pig that hug can verify started it, so hug cannot tell who runs it; nothing was done", taskAgentFix)
 			}
@@ -1080,8 +1140,14 @@ func (e Env) agentRefOf(harnessName, id, folder string) (agentRef, error) {
 		if _, cwd := pigHeader(r.SessionFile); cwd != "" {
 			ref.Folder = cwd
 		}
+	case hClaude, hCodex:
+		a, ok := agents.Of(e.AgentsDir, harnessName, id)
+		if !ok {
+			return agentRef{}, refuse("hug has no record of "+ccApps[harnessName]+" session "+id, "hug mem install "+harnessName+" (its hook registers the session at its next prompt)")
+		}
+		ref.PID, ref.Folder = a.PID, a.Folder
 	default:
-		return agentRef{}, refuse("hug names Antigravity and PiG agents, not "+harnessName, "hug msg who")
+		return agentRef{}, refuse("hug names Antigravity, PiG, Claude Code and Codex agents, not "+harnessName, "hug msg who")
 	}
 	if ref.Folder == "" {
 		ref.Folder = e.Cwd

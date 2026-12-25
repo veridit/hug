@@ -97,7 +97,14 @@ func TestTakeAgyAgentTakesAsItsGivenName(t *testing.T) {
 // name, ahead of HUG_USER, the jcode session in the environment and the model.
 func TestAskNoteAnswerRecordTheAgentNotTheSessionOrModel(t *testing.T) {
 	t.Parallel()
-	ag := &fakeAgents{caller: &Agent{Harness: "pig", ID: "019b0000-0000-7000-8000-000000000001", Name: "owl"}}
+	for _, h := range []string{"pig", "claude", "codex"} { // ykxvxk: the same for Claude Code and Codex
+		t.Run(h, func(t *testing.T) { askNoteRecordsTheAgent(t, h) })
+	}
+}
+
+func askNoteRecordsTheAgent(t *testing.T, harness string) {
+	t.Parallel()
+	ag := &fakeAgents{caller: &Agent{Harness: harness, ID: "019b0000-0000-7000-8000-000000000001", Name: "owl"}}
 	a, id := agentBoard(t, ag)
 	a.Env["JCODE_SESSION_ID"] = "session_crab_1796677260000_18ef1472e2527800"
 	a.Env["HUG_USER"] = "someone"

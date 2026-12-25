@@ -79,6 +79,23 @@ func ParentPID(pid int) int {
 	return int(k.Eproc.Ppid)
 }
 
+// ProcName is process pid's executable name (kern.proc.pid p_comm, at most
+// 16 bytes), "" when unknown.
+func ProcName(pid int) string {
+	k, err := unix.SysctlKinfoProc("kern.proc.pid", pid)
+	if err != nil || k == nil {
+		return ""
+	}
+	b := make([]byte, 0, len(k.Proc.P_comm))
+	for _, c := range k.Proc.P_comm {
+		if c == 0 {
+			break
+		}
+		b = append(b, byte(c))
+	}
+	return string(b)
+}
+
 // osProcStart is process pid's start time (kern.proc.pid p_starttime).
 func osProcStart(pid int) (time.Time, bool) {
 	k, err := unix.SysctlKinfoProc("kern.proc.pid", pid)

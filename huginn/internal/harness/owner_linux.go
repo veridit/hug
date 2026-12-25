@@ -75,6 +75,16 @@ func ParentPID(pid int) int {
 	return ppid
 }
 
+// ProcName is process pid's executable name (/proc/PID/comm, at most 15
+// bytes), "" when unknown.
+func ProcName(pid int) string {
+	b, err := os.ReadFile("/proc/" + strconv.Itoa(pid) + "/comm")
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(b))
+}
+
 // osProcStart is process pid's start time: /proc/PID/stat field 22 (clock
 // ticks after boot, 100 a second) and btime in /proc/stat.
 func osProcStart(pid int) (time.Time, bool) {
