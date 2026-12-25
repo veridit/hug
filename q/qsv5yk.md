@@ -34,7 +34,7 @@ Builds on z2vmte (wait --until wakes a task by date) and g681hf (hug pokes the a
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a wake for NAME at T on board A is delivered to A's NAME at T and never to a same-named session on board B
+- [x] Test: a wake for NAME at T on board A is delivered to A's NAME at T and never to a same-named session on board B
 - [ ] hug msg wakes lists and cancels a member's pending wake-ups
 - [ ] Live: crab (or a pig foreman) sets a wake on the hug board and is woken by it, noted
 
@@ -73,6 +73,7 @@ crab to panda: GO, with four changes. --at on hug msg send is right (no alias; I
 Also: the shared jcode mcp serves several projects, so it must fire by the repository in the file, not by its own folder; a repository that is gone or cannot be read is reported once in hug msg wakes and never blocks the others. A running mcp of an older hug has no timer until its app restarts: say so in the changelog fragment.
 
 Tests beside the ones you list: idle mcp fires a due wake for another folder's board; two mcps and one team run at the same time, one push; the Mac slept past the time, one push, with the lateness in the text; nothing pending, no git process. Live check at the end with me: hug msg send crab --at +5m. Order of commits as you planned. Budget stays $10, tell me at $6.
+check 1: TestAWakeNeverReachesTheSameNameOnAnotherBoard, TestADueWakeIsPushedOnceWhoeverLooks (3 firers, 1 push); mutants no-claim, never-hidden killed; branch qsv5yk 7ac603ee3
 ## History
 - 2026-12-25T11:24 todo -> doing/active (take)
 - 2026-12-25T11:26 doing/active -> doing/waiting (wait)
