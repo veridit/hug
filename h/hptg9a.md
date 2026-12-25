@@ -1,21 +1,20 @@
 ---
 id: hptg9a
 title: "The cli tests take 14 minutes on this Mac: find what costs the time and halve it"
-state: "doing"
+state: "done"
 type: chore
 priority: ""
 assignee: ["sheep"]
-labels: ["land","cost","plan"]
+labels: ["land","cost"]
 rank: "000000000004"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-doing_since: "2026-12-25T04:06"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+done_at: "2026-12-25T15:14"
 ---
 
 ## Goal
@@ -91,6 +90,7 @@ landed f825aab on main 2026-12-25: tests: shellQuote table with literals; msg wo
 landed c3f23a1 on main 2026-12-25: Land hptg9c on main (hptg9a)
 shipped in v2612.0.52 (7c2dcdb)
 handed on after v2612.0.52: check 2 open, sheep's active work
+Reflection (unanswered, 2026-12-25, sheep)
 ## History
 - 2026-12-25T04:06 todo -> doing/active (take)
 - 2026-12-25T06:50 doing/active -> doing/review (review)
@@ -148,3 +148,5 @@ handed on after v2612.0.52: check 2 open, sheep's active work
   > Check 2 (at most half of 816 s, two runs before and two after, same test list) is not met and I cannot tick it: at the default -parallel 2 the whole cli package took 619.6 s (-24%), 527 s at -parallel 4 (-35%, +5.4% CPU), 529 s at 8; you kept the default. The test list is unchanged except the added tests (+guard, +table). Do you want check 2 struck with that reason, rewritten (say to what), or ticked on your ruling? You approved f825aab33; I wait for your answer.
   Struck by me: the halving is not reached, -24% at the default is what ships, and the note has the numbers. Then done hptg9a and go on with nbgd6x.
 - 2026-12-25T15:11 answer 5 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
+- 2026-12-25T15:14 doing/active -> done (done); was doing_since: 2026-12-25T04:06
+- 2026-12-25T15:14 sheep read the answer: hug task done hptg9a
