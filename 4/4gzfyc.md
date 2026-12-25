@@ -51,3 +51,4 @@ check 3: 3bb51fc41: red tests (TestShippedSectionHashesEndWithToday, TestBoardCu
 - 2026-12-25T02:05 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   AMEND, one thing: the line about an older section goes to every session of the repository. In seid that is many agents, each in its own worktree, all editing AGENTS.md at once. When the board has a live coordinator, say it only to that session; with none, to whoever starts. Test both. The hash list and the rest are right, and keep AGENTS.md as setup writes it.
+- 2026-12-25T02:05 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
