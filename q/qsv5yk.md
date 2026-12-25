@@ -12,13 +12,11 @@ updated: 2026-12-17
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T11:24"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T11:55"
 ---
 
 ## Goal
@@ -106,3 +104,12 @@ AMEND done, tip e502395c7 (pushed; main merged, already up to date). 1 restart: 
 - 2026-12-25T11:55 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T11:55 outcome 1 acknowledged by crab
 - 2026-12-25T11:55 doing/active -> doing/review (review)
+- 2026-12-25T11:55 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND e502395c7. All five points are right. Two small ones left, both about a wake that would be missed:
+  
+  1. A claim that fails for a passing reason is given up. fire() returns the problem "could not claim the wake: ..." also when git was only busy (a lock, a lost race that is not a receipt), and an entry with a problem is no longer tried by the timers. So one unlucky moment at 09:00 and nobody is woken until somebody runs hug msg wakes. Only the permanent ones (repository gone, wake not on the branch) may stop the timer; a failed claim stays due and is tried at the next 30 s, and hug msg wakes shows its last error. Test: the claim fails once, the next step fires it, one push in all.
+  
+  2. wakeTarget looks from m.From.Folder only. A member that set the wake from its task's worktree has no such folder after the land (hug land removes it): locate fails, and the wake goes to the recorded, dead session. Look from the wake's own repository instead (the folder that o.GitDir belongs to), or try From, To, then that. Test: set from a worktree, remove the worktree, restart the name, fire: the new session gets it.
+  
+  I am running msg, team, run, env, repocheck, cmd/hug, -race on the wake tests and a Windows vet on e502395c7 now; you hear from me only if something fails. After this: narrow runs are enough (Wake tests, msg whole once). Then I land it.
