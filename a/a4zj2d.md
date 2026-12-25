@@ -139,6 +139,8 @@ hug land (crab): on main ff267ef86057ca4a4d84a95aa12a51e724a10d7f (CI RUN 517682
 landed 34c6d9d on main 2026-12-25: hug team in any project: live files, markers keyed by repository; stop and ls…
 landed 6edc397 on main 2026-12-25: Merge main into a4zj2d-p: one merge base, so the land reads no release line as…
 landed ff267ef on main 2026-12-25: Land a4zj2d-p on main (a4zj2d)
+shipped in v2612.0.48 (34c6d9d)
+handed on after v2612.0.48: check 1 open, panda's active work
 ## History
 - 2026-12-10T18:02 todo -> doing/active (take with atbme8)
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T18:02; doing_with: atbme8
