@@ -1,7 +1,7 @@
 ---
 id: 85shye
 title: "TUI: - removes the file marked in FILES, and the palette finds it as delete"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["crab"]
@@ -9,18 +9,12 @@ labels: ["tui"]
 rank: "00000000002h"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T18:45"
-doing_with: "75mxf3"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
-asked_what: "Jørgen removes a test file without looking up how, after release"
-asked_for: "jhf"
-asked_since: "2026-12-24T20:25"
-asked_by: "crab"
-asked_check: "5"
+done_at: "2026-12-25T10:05"
+done_release: "v2612.0.38"
 ---
 
 ## Goal
@@ -42,11 +36,13 @@ Works today, tried in v2612.0.36 with a name holding a space: ": detach ", Enter
 - [x] Test: - on a FILES row asks "remove NAME?", Enter removes it and notes it, Esc keeps it, and focus lands on the next file
 - [x] Golden: the FILES heading and help name - removes, also at 80 columns
 - [x] Test: typing delete, remove or rm in the palette offers detach, shown with the word typed
-- [ ] Jørgen removes a test file without looking up how, after release
+- [x] Jørgen removes a test file without looking up how, after release
 
 ## Questions
 - 2026-12-24T20:25 question 1 by crab to jhf (check 5):
   Jørgen removes a test file without looking up how, after release
+  answered 2026-12-25T10:05 by jhf:
+    answered by ticking check 5
 
 ## Notes
 
@@ -80,3 +76,7 @@ detached file:screen-1759.ans (sha256:3ba693b8)
 - 2026-12-24T19:04 outcome 1 acknowledged by crab
 - 2026-12-24T19:57 handed to crab: panda's session went silent (last seen 2026-12-02 15:28)
 - 2026-12-24T20:25 doing/active -> doing/asked (ask)
+- 2026-12-25T10:05 answered asked (check 5), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen removes a test file without looking up how, after release
+  answered by ticking check 5
+- 2026-12-25T10:05 doing/active -> done (done after jhf ticked check 5 (release v2612.0.38)); was doing_since: 2026-12-24T18:45; doing_with: 75mxf3
