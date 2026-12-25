@@ -1,7 +1,7 @@
 ---
 id: 0stvf7
 title: "A pig started by hand shows hug's widget too"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzzr"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
+doing_since: "2026-12-25T19:11"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -28,4 +35,11 @@ Drawing only: the name hug already gave the session is used for the title, statu
 - [ ] Test: that session is not compacted, poked or restarted as a team member
 - [ ] Live: plain pig in this project with usage-pace loaded shows both lines (capture in a note)
 
+## Sessions
+- 2026-12-25T19:11 session pig:01a2af71-74b9-7765-b592-19a7652d3592 by sheep from pig:hug-base-engineer-975b6a9b
+
 ## Notes
+
+
+## History
+- 2026-12-25T19:11 todo -> doing/active (take)
