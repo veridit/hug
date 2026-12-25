@@ -5,8 +5,8 @@ state: todo
 type: feature
 priority: ""
 assignee: []
-labels: []
-rank: "zzzzzzzzzzzz"
+labels: ["plan"]
+rank: "000000000006"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"

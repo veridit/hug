@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["sheep"]
 labels: ["plan"]
-rank: "000000000006"
+rank: "000000000005"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T15:14"
