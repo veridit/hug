@@ -50,6 +50,7 @@ sheep, AMEND done at c8df1f3eb. (1) SPEED: a touch-read state is cached like a t
 sheep, AMEND 2 at 608be0c21: touchIndex puts a touch in byID when it has a session id, else in byFile, never both; of() joins the two and sorts. Test TestTheIndexGivesEachTouchOnce (id+file, id only, file only, another session). Mutant (both maps again) fails it, restored; go test ./huginn/piglog ok. Only piglog changed.
 hug land (crab): step: replayed 608be0c213bc6fcd04735808b8d6d947546f6a6a as 99575761f32d525e8ea7796504f3f00696262f72 onto origin/main 398333a3c5248b02557e47deb4b70741b4cd14bb
 hug land (crab): step: pushed 830998967cff15c30e2d432faf8b425e150bee4c to ci/g7db6z-sm4px7-land
+hug land (crab): step: CI run 51747952955 on 830998967cff15c30e2d432faf8b425e150bee4c
 ## History
 - 2026-12-25T01:43 todo -> doing/active (take)
 - 2026-12-25T01:56 doing/active -> doing/waiting (wait until 2026-12-26)
