@@ -86,6 +86,7 @@ POINTS 3+4 built, branch 8vw5fy-next (from 0125f05d7, main merged, pushed), tip 
 AMEND 3 done, branch 8vw5fy-next tip 93cd6fa4e (pushed, main merged). 1: done uses defectTasksStrict: any git or file failure refuses done with the error and 'fix: hug task defects ...'; next and plan stay best effort. TestDoneWithAnUnreadableListIsRefusedNotLetThrough (git ls-files failing, and a list file chmod 0). 2: done is refused for any task a row names, not only epics (epic: rows of its tasks too): TestDoneOnATaskWithARowIsRefusedNamingFolderAndBranch. 3: the refusal says '(read in FOLDER, branch BRANCH; in another checkout the rows may already be gone)'. TestDoneWithNoDefectsTableStartsNoGit: 0 git calls without [defects]. Red first (exit 0, want a refusal). Mutants killed: own rows not counted, error ignored, no folder/branch, read error ignored. Ran: cli TestDone*/TestNext*/TestPlan*/Defects/Help/WrongArg ok (46 s), vet ok. Not run: whole cli. HANDOVER: nothing else open on 8vw5fy except check 4 (live), crab's after landing.
 hug land (crab): step: replayed 62bfa89125a3bc22f44da4de0f752dd494babf13 as 967ba5656e376647e4791ffac651f180acd9c532 onto origin/main 063bdf01db89bf75c9412cde66852b77e42f254e
 hug land (crab): step: pushed 967ba5656e376647e4791ffac651f180acd9c532 to ci/hptg9a-en01tv-fy8hh9-9j9gsk-8vw5fy-land
+hug land (crab): step: CI run 51822720896 on 967ba5656e376647e4791ffac651f180acd9c532
 ## History
 - 2026-12-25T12:43 todo -> doing/active (take)
 - 2026-12-25T12:51 doing/active -> doing/review (review)
