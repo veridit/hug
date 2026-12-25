@@ -3,7 +3,7 @@ Order, each step noted on the task with its SHA:
 1. Tests first, committed on the branch: red locally for the reason the task names; quote the failing line.
 2. The fix. By hand go test -run only the names you touch; pretest runs the whole packages, once: scripts/pretest > FILE 2>&1; echo exit=$? prints exit=0 (a pipe loses the exit code).
 3. Your mutants: for every guard you added, a change that removes it and the named test that then fails.
-4. Tick each check with its evidence; ask for review with the SHA and one line of what it contains.
+4. Tick each check with its evidence; hug task review ID --by NAME sends it; the SHA in a note.
 A check another party does ({co}, owner) opens with @NAME: ("@{co}: ..."); hug reads that mark, so write it when you file or add one.
 Tests: fixtures and scratch homes; wait on a hook or an injected clock, never a sleep or a wall-clock budget; a test passes with -count=5 and after any other test; every step of a scenario must change something, and the test says so when it does not.
 After a review: answer each item in a note: done (the test's name) or equivalent (the evidence). For a new SHA say in one line what changed since the reviewed one.

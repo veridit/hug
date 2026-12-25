@@ -388,6 +388,9 @@ func readVerdictSHA(history []string) (*Approval, *Amend, string, *Approval) {
 			}
 			continue
 		}
+		if strings.HasSuffix(line, ParkedReviewLine) {
+			cur, sha, shaBy, amend = nil, "", nil, nil
+		}
 		// A new review, or the task given back, ends the approval.
 		if m := moveLine().FindStringSubmatch(line); m != nil && (m[2] == "review" || m[1] == "todo") {
 			cur, sha, shaBy = nil, "", nil

@@ -2273,6 +2273,14 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			reply["review_receipt"] = rv
 		}
 	}
+	// A review asked by command reaches its reviewer as a tick's does, by the
+	// same Deliver and receipt (33yvtg); Deliver sends nothing to the typer.
+	if e == nil && cmd == "review" && r.Changed {
+		var rv string
+		if rv, e = a.Deliver(s.s, s.r.Dir, s.r.Root, r.Task.ID, "review", a.actor(f), s.commit); e == nil && rv != "" {
+			reply["review_receipt"] = rv
+		}
+	}
 	// The asker's first write after an answer is its outcome (41hhgn check
 	// 11): it goes to the coordinator the same way, once.
 	if e == nil && r.Changed && r.Outcome {

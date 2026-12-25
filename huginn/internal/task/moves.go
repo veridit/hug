@@ -559,6 +559,11 @@ func (s *Store) Review(ref, who, show string) (Result, error) {
 	if e = applyMove(d, ts, move{state: "doing", stage: stage, set: set, clear: clear, why: "review"}); e != nil {
 		return Result{}, e
 	}
+	if stage == "" {
+		// The stage does not change, so no move line says it: this one counts
+		// as review N and ends an older approval, as a move does.
+		d.History(stamp() + " " + ParkedReviewLine)
+	}
 	return s.finish(d, true)
 }
 
