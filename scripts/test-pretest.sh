@@ -32,7 +32,8 @@ if [ "$1" = test ]; then
     echo "hug: 2 screen tests skipped: CPU busy: TestTmuxGolden, TestTmuxReload"
     echo "fix: go test ./huginn/internal/tui/tmux/ -run '^(TestTmuxGolden|TestTmuxReload)\$' -v"
     [ -z "${FAKE_GO_FAIL:-}" ] || echo "--- FAIL: TestDefect (0.00s)"
-    echo "FAIL	$1	0.01s"; exit 1
+    [ -z "${FAKE_GO_BUILDFAIL:-}" ] || echo "FAIL	example.com/m/a [build failed]"
+    echo "FAIL	example.com/m/huginn/internal/tui/tmux	0.01s"; exit 1
   fi
   for p in "$@"; do
     if [ -n "${FAKE_GO_FAIL:-}" ]; then echo "FAIL	$p	0.01s"; else echo "ok  	$p	0.01s"; fi
@@ -313,6 +314,16 @@ run env FAKE_GO_SKIP=1 "$here/pretest" --allow-skip
 check "17b --allow-skip: exit 0, says the tests were not run" '[ $RC = 0 ] && printf "%s\n" "$OUT" | matches "NOT run"'
 run env FAKE_GO_SKIP=1 FAKE_GO_FAIL=1 "$here/pretest"
 check "17c a defect and a skip together: exit 1, the defect shown" '[ $RC = 1 ] && printf "%s\n" "$OUT" | matches "FAIL: TestDefect"'
+
+run env FAKE_GO_SKIP=1 FAKE_GO_BUILDFAIL=1 "$here/pretest"
+check "17d a build failure beside a skip: exit 1" '[ $RC = 1 ]'
+run env FAKE_GO_SKIP=1 FAKE_GO_BUILDFAIL=1 "$here/pretest" --allow-skip
+check "17e a build failure beside a skip: exit 1 also with --allow-skip" '[ $RC = 1 ] && ! printf "%s\n" "$OUT" | matches "NOT run"'
+branch; echo '// x' >> huginn/internal/tui/tmux/tmux_test.go; echo '# x' >> scripts/other.sh; commit
+run env FAKE_GO_SKIP=1 "$here/pretest"
+check "17f a changed script beside a skip: its test still runs, then exit 2" '[ $RC = 2 ] && [ -f "$FAKE/land-ran" ]'
+run env FAKE_GO_SKIP=1 "$here/pretest" --allow-skip
+check "17g the same with --allow-skip: its test runs, then exit 0" '[ $RC = 0 ] && [ -f "$FAKE/land-ran" ] && printf "%s\n" "$OUT" | matches "NOT run"'
 
 echo "$((n)) cases checked, $fails failed"
 [ "$fails" = 0 ]
