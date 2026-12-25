@@ -4,11 +4,12 @@ title: "Fix lines on Windows quote with double quotes, which bash and PowerShell
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["team"]
 rank: "zzzzzzzzzzzq"
 created: 2026-12-25
 updated: 2026-12-25
+budget: "6.00"
 ---
 
 ## Goal
