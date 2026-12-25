@@ -4,6 +4,18 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.44 - 2026-12-25
+
+- hug land names the branch that is missing and its task, lands tasks that share one branch together, and sends a refused batch one message instead of one per task.
+- hug land makes its replay folder under your cache folder, one per repository, where a file sync of the repository cannot empty it; an old folder in .git/hug-land is removed by the next land.
+- A task its reviewer approved and the coordinator has not landed is in the stage landing, not active: hug team run no longer pokes its engineer, hug task show and ls say landing, and its member is free to take the next task.
+- A review verdict (`hug task answer` on a task in review) by a member under `hug team run` now ends that session and starts the next one, as `hug task done` does; before, a reviewer never restarted.
+- `hug team run` starts a reviewer (the architect role) in a detached worktree at the task branch's pushed tip, so it no longer fails with "already used by worktree" when the engineer has the branch checked out.
+- In the file viewer, r on a picture keeps the picture drawn above the request box, shrunk to the rows left (hidden when fewer than 5 remain), instead of hiding it.
+- `hug msg send` reaches several at once: `hug msg send a,b,c "text"` or `hug msg send board@team "text"` (every live member of your board, a member that is just starting included; REPO@team for another repository's board). One message and one receipt line per recipient; a refusal for one is named with its fix and never stops the others (exit 1 when any was refused). The same over `msg_send`.
+- `hug msg send architect "text"` (any role of your board) reaches the one live member running as that role; the receipt says "architect is finch". No live holder, or two (both named), is refused with a fix. Works in a list (`engineer,architect`) and over `msg_send`.
+- The check that the PiG extension copy embedded in hug equals its source now runs in `./internal/repocheck`, which every review runs, so a changed `huginn/piginbox` file without its regenerated copy is caught before a land.
+
 ## v2612.0.43 - 2026-12-25
 
 - The move to memory files (`hug mem store --migrate`) carries the neighbour lists of memories that did not change over from the old index instead of computing them again, which was most of its time on a large store.

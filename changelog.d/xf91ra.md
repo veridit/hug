@@ -1,1 +1,0 @@
-- In the file viewer, r on a picture keeps the picture drawn above the request box, shrunk to the rows left (hidden when fewer than 5 remain), instead of hiding it.

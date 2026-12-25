@@ -1,1 +1,0 @@
-- A task its reviewer approved and the coordinator has not landed is in the stage landing, not active: hug team run no longer pokes its engineer, hug task show and ls say landing, and its member is free to take the next task.

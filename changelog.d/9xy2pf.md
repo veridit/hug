@@ -1,1 +1,0 @@
-- The check that the PiG extension copy embedded in hug equals its source now runs in `./internal/repocheck`, which every review runs, so a changed `huginn/piginbox` file without its regenerated copy is caught before a land.
