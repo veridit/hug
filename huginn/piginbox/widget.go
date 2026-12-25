@@ -17,7 +17,7 @@ import (
 // ticked, the first open check, and what it waits on.
 type Row struct {
 	Name, Task  string
-	Title       string    // the task's title, one clean line
+	Title       string // the task's title, one clean line
 	Done, Total int
 	Check       string    // the first open check, "" when none is open
 	Wait        string    // "asked jhf: the question", "waiting on a CI run", "" when it works
