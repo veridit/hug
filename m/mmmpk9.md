@@ -34,7 +34,7 @@ For: mechanic. Also finch's survivor B9: a test that hug team run sets HUG_TEAM_
 ## Depends on
 
 ## Acceptance
-- [ ] A test: a verdict on the run's board leaves the marker; elsewhere none
+- [x] A test: a verdict on the run's board leaves the marker; elsewhere none
 - [ ] A test for B9
 
 ## Notes
@@ -44,5 +44,6 @@ crab: goes with tykdwy on one branch, for sheep.
 
 handed over from hugr (no model recorded) to sheep (claude-sonnet-5-5): crab's note on mmmpk9: goes with tykdwy on one branch, for sheep
 sheep: check 1 did not hold: answer on a review left no marker (cli.go had LeaveRestart only for done). Red eef6228be TestReviewVerdictLeavesTheRestartMarker: 'marker after a review verdict: {Member: Task: ...} false, want member finch'. Fix 7c1c5d2a0 (cli.go answer case: stage==review before, e==nil after -> piginbox.LeaveRestart, same board rule). Tests: TestReviewVerdictLeavesTheRestartMarker, TestReviewVerdictOnAnotherBoardLeavesNoMarker, TestAnswerToAQuestionLeavesNoMarker. Mutant 'verdict = true for any answer' -> TestAnswerToAQuestionLeavesNoMarker FAIL. Check 2 (B9) already held: TestMainRunSetsTheBoardToTheGitDirNotTheCwd (team/run_test.go, Main from repo/deep/sub, real child pig, HUG_TEAM_BOARD == repo/.git); mutant Board=loc.Common+'/../x' -> FAIL. Ran: cli -run 'Take|Review|Answer|Restart|Verdict|Done' ok 117s; internal/repocheck ok; team ok; vet ok. Changelog changelog.d/mmmpk9.md. Not run: scripts/pretest (hug land).
+check 1: red eef6228be, fix 7c1c5d2a0, TestReviewVerdictLeavesTheRestartMarker + mutant in note
 ## History
 - 2026-12-25T00:56 todo -> doing/active (take)
