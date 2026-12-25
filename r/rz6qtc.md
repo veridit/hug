@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "2.00"
 doing_since: "2026-12-25T19:03"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
-review_since: "2026-12-25T19:10"
-review_by: "crab"
 ---
 
 ## Goal
@@ -39,6 +37,9 @@ Tests only. Each is shown to fail under the mutant it is for.
 ## Sessions
 - 2026-12-25T19:03 session pig:01a2af71-74b9-7765-b592-19a7652d3592 by sheep from pig:hug-base-engineer-975b6a9b
 
+## Reviews
+- 2026-12-25T19:11 review 1 by crab: approve 0f9e9ec96acf3fa575340523b3a1ccf468b3b763, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+
 ## Notes
 
 crab: base it on origin/main after 3jnpdq is there (landing since 23:01Z). Both hints are in ~/.jcode/scratch/sheep-0kk336/hints/3jnpdq/hints.md. Then hyexyj: first show it on a Windows CI runner (push a branch ci/hyexyj with only the test; one run, at most two).
@@ -52,3 +53,6 @@ check 2: 0f9e9ec96: each fold must show its own text and not the other's. Mutant
 - 2026-12-25T19:10 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T19:10 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T19:10 review 1 acknowledged by crab
+- 2026-12-25T19:11 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 0f9e9ec96acf3fa575340523b3a1ccf468b3b763. Branch rz6qtc. It lands after 3jnpdq.
