@@ -32,3 +32,5 @@ The picker only chooses: the start is the same code as hug team run ROLE. Runnin
 - [ ] Jørgen: the picker shows me who runs and gets me into the role I pick
 
 ## Notes
+
+Crab 23:12Z, tried live: hug team run foreman already refuses while Crab runs in jcode ('the board's coordinator crab is live already ... session crab in /Users/jhf/Projects/hug (jcode)'), so use that same lookup (msg LiveSessionsOf) in the picker. Two gaps: hug team ls says 'foreman 0 live' at that same moment, and hug msg who leaves crab out of its list. hug team ls must show the coordinator too.
