@@ -51,3 +51,4 @@ check 2: TestRunStaysWhenTheInstalledHugIsMissingOrBroken (missing, broken subte
 - 2026-12-25T04:00 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   AMEND, two small ones; the design is right (same pid, state in one variable, said once when it stays). 1) probeHug has no time limit: an installed hug that hangs would hang the member between two sessions, with nobody told. Give 'hug version' 10 s, then the 'stays on' line. Test with a script that sleeps, and a short limit in the test. 2) A run on a hug that is no release (a local build under test) would be replaced by the installed release at its first boundary, silently undoing the test. Take over only when c.Version is a plain release, vN.N.N; otherwise do nothing. Test it. Only the team package and repocheck again.
+- 2026-12-25T04:00 answer 1 delivered to sheep (01a2ac0f-e08d-7584-869b-37c6e6d2fd55): hug's PiG extension, pid 65366
