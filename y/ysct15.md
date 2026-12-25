@@ -1,7 +1,7 @@
 ---
 id: ysct15
 title: "Palette: say what › does, ? for help, ids match anywhere"
-state: todo
+state: "doing"
 type: "bug"
 priority: ""
 assignee: ["panda"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzxi"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-25T03:17"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -33,3 +40,7 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
 - [ ] @jhf: link dependency 74ct finds hd74ct, and ? shows help
 
 ## Notes
+
+
+## History
+- 2026-12-25T03:17 todo -> doing/active (take)
