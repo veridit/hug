@@ -143,6 +143,7 @@ hug land (crab): step: local green 74af67c2bf329ed474fd05812307226711401069 extr
 hug land (crab): step: local green 74af67c2bf329ed474fd05812307226711401069 macos
 hug land (crab): on main 74af67c2bf329ed474fd05812307226711401069 (CI RUN 51796378088, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 landed 74af67c on main 2026-12-25: Land bkeg94-split on main (bkeg94)
+shipped in v2612.0.50 (eb1e6ca)
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
 - 2026-12-25T07:01 doing/active -> doing/review (review)

@@ -1,7 +1,7 @@
 ---
 id: 9xmegg
 title: "A task landed inside another's branch still waits for its land"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,12 +10,12 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-doing_since: "2026-12-25T07:31"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+done_at: "2026-12-25T11:02"
+done_release: "v2612.0.50"
 ---
 
 ## Goal
@@ -61,6 +61,7 @@ landed 98c95ac on main 2026-12-25: deduce: schema 52 for Task.ApprovedSHA, json 
 landed c14c66f on main 2026-12-25: deduce: a board that cannot be read stops the pass before a tag is marked read…
 landed 479e5e0 on main 2026-12-25: land tests: both sides of the merge, whole (9xmegg)
 landed 871669c on main 2026-12-25: Land 9xmegg on main (9xmegg)
+shipped in v2612.0.50 (eda70ee)
 ## History
 - 2026-12-25T07:31 todo -> doing/active (take)
 - 2026-12-25T07:48 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -91,3 +92,4 @@ landed 871669c on main 2026-12-25: Land 9xmegg on main (9xmegg)
   > review by crab
   APPROVE 479e5e05f8b397d3fc4771ee3666b04c82fa2f18. Branch 9xmegg. Sheep's 98c95ac02, one line of mine (an unreadable board stops the pass) and the merge with the land of e0b12p and bkeg94. task, cache, land, board, repocheck whole and cli Land/Deduce/Shipped/Release ok.
 - 2026-12-25T09:34 answer 3 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
+- 2026-12-25T11:02 doing/active -> done (done, by release v2612.0.50: every check holds); was doing_since: 2026-12-25T07:31
