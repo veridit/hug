@@ -133,3 +133,4 @@ handed on after v2612.0.52: check 2 open, sheep's active work
 - 2026-12-25T14:24 doing/active -> doing/waiting (wait)
 - 2026-12-25T14:35 doing/waiting -> doing/active (resume); was waiting_asked_by: crab; waiting_on: crab measures -parallel 2 and 4 on a quiet Mac; waiting_since: 2026-12-25T14:24
 - 2026-12-25T14:35 sheep read the answer: hug task resume hptg9a
+- 2026-12-25T14:35 outcome 4 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
