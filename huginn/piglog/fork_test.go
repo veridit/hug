@@ -150,3 +150,28 @@ func TestShellExamplesDoNotMoveTask(t *testing.T) {
 		}
 	}
 }
+
+// 33yvtg: a fork's session file names its parent file on its first line; the
+// ancestors are read up the chain, nearest first, and a session with no file
+// or no parent has none.
+func TestAncestorsReadTheParentSessionChain(t *testing.T) {
+	d := t.TempDir()
+	write := func(name, header string) string {
+		p := filepath.Join(d, name)
+		os.WriteFile(p, []byte(header+"\n"+`{"type":"message"}`+"\n"), 0o600)
+		return p
+	}
+	base := write("2026-12-01T00-00-00Z_base1.jsonl", `{"type":"session","id":"base1"}`)
+	mid := write("2026-12-02T00-00-00Z_mid2.jsonl", `{"type":"session","id":"mid2","parentSession":"`+base+`"}`)
+	leaf := write("2026-12-03T00-00-00Z_leaf3.jsonl", `{"type":"session","id":"leaf3","parentSession":"/elsewhere/2026-12-02T00-00-00Z_mid2.jsonl"}`)
+	files := []string{base, mid, leaf}
+	if got := strings.Join(Ancestors(files, "leaf3"), ","); got != "mid2,base1" {
+		t.Errorf("leaf3: %q, want mid2,base1", got)
+	}
+	if got := Ancestors(files, "base1"); len(got) != 0 {
+		t.Errorf("base1 has no parent: %v", got)
+	}
+	if got := Ancestors(files, "nosuch"); len(got) != 0 {
+		t.Errorf("a session with no file: %v", got)
+	}
+}

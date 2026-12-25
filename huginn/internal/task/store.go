@@ -303,6 +303,10 @@ func (s *Store) finish(d *Document, changed bool) (Result, error) {
 				markTriaged(d, s.Actor, coord)
 			}
 		}
+		if !s.waking && !s.quiet && s.SessionOf != nil && d.Task.State == "doing" && IsAssignee(d.Task, s.Actor) {
+			sess, ok := s.SessionOf()
+			markSession(d, s.Actor, sess, ok)
+		}
 		path, e := s.diskPath(d.Task.Path)
 		if e != nil {
 			return Result{}, e

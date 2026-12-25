@@ -175,6 +175,9 @@ func TestACoordinatorCanReviewAParkedTaskWithoutResumingIt(t *testing.T) {
 	if tk.Stage != "waiting" || tk.Fields["review_by"] != "sheep" {
 		t.Fatalf("after review: stage %q, review_by %q (it must stay parked and ask sheep)", tk.Stage, tk.Fields["review_by"])
 	}
+	if d, _ := s.Get(id); len(d.Findings) != 0 {
+		t.Fatalf("a parked task under review is a lint finding: %+v", d.Findings)
+	}
 	if _, e := s.Answer(id, "APPROVE abc1234", "sheep"); e != nil {
 		t.Fatalf("answer on a waiting task: %v", e)
 	}
@@ -209,19 +212,39 @@ func TestCounting(t *testing.T) {
 		want  bool
 	}{
 		{"no review", base, "c1c1c1c", "", false},
-		{"a separate approval of the tip", with(func(t *Task) { t.Reviews = []ReviewRecord{rec("sheep", "approve", "c1c1c1c", "separate", "2026-12-25T10:00")} }), "c1c1c1c", "", true},
-		{"an approval of a commit that contains the tip", with(func(t *Task) { t.Reviews = []ReviewRecord{rec("sheep", "approve", "d2d2d2d", "separate", "2026-12-25T10:00")} }), "c1c1c1c", "", true},
-		{"a commit made after the approval", with(func(t *Task) { t.Reviews = []ReviewRecord{rec("sheep", "approve", "c1c1c1c", "separate", "2026-12-25T10:00")} }), "e3e3e3e", "", false},
-		{"the author's own approval", with(func(t *Task) { t.Reviews = []ReviewRecord{rec("panda", "approve", "c1c1c1c", "separate", "2026-12-25T10:00")} }), "c1c1c1c", "", false},
-		{"a name that once held the task", with(func(t *Task) { t.Reviews = []ReviewRecord{rec("snake", "approve", "c1c1c1c", "separate", "2026-12-25T10:00")} }), "c1c1c1c", "", false},
-		{"the same context", with(func(t *Task) { t.Reviews = []ReviewRecord{rec("sheep", "approve", "c1c1c1c", "same", "2026-12-25T10:00")} }), "c1c1c1c", "", false},
-		{"an unknown context", with(func(t *Task) { t.Reviews = []ReviewRecord{rec("sheep", "approve", "c1c1c1c", "unknown", "2026-12-25T10:00")} }), "c1c1c1c", "", false},
+		{"a separate approval of the tip", with(func(t *Task) {
+			t.Reviews = []ReviewRecord{rec("sheep", "approve", "c1c1c1c", "separate", "2026-12-25T10:00")}
+		}), "c1c1c1c", "", true},
+		{"an approval of a commit that contains the tip", with(func(t *Task) {
+			t.Reviews = []ReviewRecord{rec("sheep", "approve", "d2d2d2d", "separate", "2026-12-25T10:00")}
+		}), "c1c1c1c", "", true},
+		{"a commit made after the approval", with(func(t *Task) {
+			t.Reviews = []ReviewRecord{rec("sheep", "approve", "c1c1c1c", "separate", "2026-12-25T10:00")}
+		}), "e3e3e3e", "", false},
+		{"the author's own approval", with(func(t *Task) {
+			t.Reviews = []ReviewRecord{rec("panda", "approve", "c1c1c1c", "separate", "2026-12-25T10:00")}
+		}), "c1c1c1c", "", false},
+		{"a name that once held the task", with(func(t *Task) {
+			t.Reviews = []ReviewRecord{rec("snake", "approve", "c1c1c1c", "separate", "2026-12-25T10:00")}
+		}), "c1c1c1c", "", false},
+		{"the same context", with(func(t *Task) {
+			t.Reviews = []ReviewRecord{rec("sheep", "approve", "c1c1c1c", "same", "2026-12-25T10:00")}
+		}), "c1c1c1c", "", false},
+		{"an unknown context", with(func(t *Task) {
+			t.Reviews = []ReviewRecord{rec("sheep", "approve", "c1c1c1c", "unknown", "2026-12-25T10:00")}
+		}), "c1c1c1c", "", false},
 		{"an amend after an approval", with(func(t *Task) {
 			t.Reviews = []ReviewRecord{rec("sheep", "approve", "c1c1c1c", "separate", "2026-12-25T10:00"), rec("sheep", "amend", "c1c1c1c", "separate", "2026-12-25T11:00")}
 		}), "c1c1c1c", "", false},
-		{"an approval that names no commit, for work with a commit", with(func(t *Task) { t.Reviews = []ReviewRecord{rec("sheep", "approve", "none", "separate", "2026-12-25T10:00")} }), "c1c1c1c", "", false},
-		{"work with no commit, reviewed after the request", with(func(t *Task) { t.Reviews = []ReviewRecord{rec("sheep", "approve", "none", "separate", "2026-12-25T10:00")} }), "", "2026-12-25T09:00", true},
-		{"work with no commit, reviewed before the request", with(func(t *Task) { t.Reviews = []ReviewRecord{rec("sheep", "approve", "none", "separate", "2026-12-25T10:00")} }), "", "2026-12-25T10:30", false},
+		{"an approval that names no commit, for work with a commit", with(func(t *Task) {
+			t.Reviews = []ReviewRecord{rec("sheep", "approve", "none", "separate", "2026-12-25T10:00")}
+		}), "c1c1c1c", "", false},
+		{"work with no commit, reviewed after the request", with(func(t *Task) {
+			t.Reviews = []ReviewRecord{rec("sheep", "approve", "none", "separate", "2026-12-25T10:00")}
+		}), "", "2026-12-25T09:00", true},
+		{"work with no commit, reviewed before the request", with(func(t *Task) {
+			t.Reviews = []ReviewRecord{rec("sheep", "approve", "none", "separate", "2026-12-25T10:00")}
+		}), "", "2026-12-25T10:30", false},
 		{"an old APPROVE with a SHA by another name", with(func(t *Task) {
 			t.ApprovedSHA, t.ApprovedBy, t.ApprovedAt = "c1c1c1c", "crab", "2026-12-25T10:00"
 		}), "c1c1c1c", "", true},

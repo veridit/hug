@@ -1019,6 +1019,8 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	}
 	// Who writes: the asker's own write marks an answer read (3jtfw9).
 	s.s.Actor = a.actor(f)
+	s.s.SessionOf = a.runSession(ctx, s, f)
+	s.s.Model = a.takerModel(f)
 	if cmd == "take" || cmd == "set" {
 		if err := parseAmounts(f); err != nil {
 			return nil, err

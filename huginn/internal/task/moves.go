@@ -531,7 +531,9 @@ func (s *Store) Review(ref, who, show string) (Result, error) {
 	if d.Task.State != "doing" {
 		return Result{}, refuse(d.Task, "doing/review", "hug task take "+d.Task.ID+" --model MODEL")
 	}
-	if ownHolds(d.Task, "waiting") || ownHolds(d.Task, "asked") {
+	// A parked (waiting) task can be reviewed without resuming it (33yvtg):
+	// it keeps waiting, and the answer clears only the review.
+	if ownHolds(d.Task, "asked") {
 		return Result{}, refuse(d.Task, "doing/review", "hug task resume "+d.Task.ID)
 	}
 	if who = strings.TrimSpace(who); who == "" {
@@ -550,7 +552,11 @@ func (s *Store) Review(ref, who, show string) (Result, error) {
 	} else {
 		clear = []string{"review_show"}
 	}
-	if e = applyMove(d, ts, move{state: "doing", stage: "review", set: set, clear: clear, why: "review"}); e != nil {
+	stage := "review"
+	if ownHolds(d.Task, "waiting") {
+		stage = "" // parked: the wait stays, only the review is added
+	}
+	if e = applyMove(d, ts, move{state: "doing", stage: stage, set: set, clear: clear, why: "review"}); e != nil {
 		return Result{}, e
 	}
 	return s.finish(d, true)

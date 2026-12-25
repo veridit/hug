@@ -120,7 +120,25 @@ func parseSessions(lines []string) []WorkSession {
 // sessions that worked on the task: unknown when hug has no session for the
 // reviewer (ok false), same when it is one of them or was forked from one,
 // else separate. A person's review is always separate.
-func ContextOf(workers []WorkSession, reviewer RunSession, ok bool) string { return ContextUnknown }
+func ContextOf(workers []WorkSession, reviewer RunSession, ok bool) string {
+	if !ok || reviewer.ID == "" {
+		return ContextUnknown
+	}
+	if reviewer.Person {
+		return ContextSeparate
+	}
+	for _, w := range workers {
+		if w.Session == reviewer.ID {
+			return ContextSame
+		}
+		for _, a := range reviewer.Ancestors {
+			if a == w.Session {
+				return ContextSame
+			}
+		}
+	}
+	return ContextSeparate
+}
 
 // reviewVerdict reads what a review answer says: the verdict, the commit
 // it names ("none" for no commit) and the findings it counts ("unknown"
@@ -162,13 +180,36 @@ func word(s string) string {
 // reports the context it recorded. sess, ok is the answering session as hug
 // read it (ok false: none found).
 func recordReview(d *Document, text, by, model string, sess RunSession, ok bool) string {
-	return ContextUnknown
+	ctx := ContextOf(d.Task.Sessions, sess, ok)
+	verdict, sha, findings := reviewVerdict(text)
+	id := "unknown"
+	if ok && sess.ID != "" {
+		id = sess.ID
+	}
+	d.appendToSection(ReviewsSection, "- "+stamp()+" review "+strconv.Itoa(len(d.Task.Reviews)+1)+" by "+word(by)+": "+verdict+" "+sha+", findings "+findings+", model "+word(model)+", session "+id+", context "+ctx+d.newline)
+	d.Task.Reviews = parseReviews(d.sectionLinesOf(ReviewsSection))
+	return ctx
 }
 
 // markSession records the session that writes as a holder of the task,
 // once per session. It writes nothing for anyone else, for a task that is
 // not doing, or when hug finds no session.
-func markSession(d *Document, actor string, sess RunSession, ok bool) {}
+func markSession(d *Document, actor string, sess RunSession, ok bool) {
+	if !ok || sess.ID == "" || sess.Person || d.Task.State != "doing" || !IsAssignee(d.Task, actor) {
+		return
+	}
+	for _, w := range d.Task.Sessions {
+		if w.Session == sess.ID {
+			return
+		}
+	}
+	line := "- " + stamp() + " session " + sess.ID + " by " + word(actor)
+	if len(sess.Ancestors) > 0 {
+		line += " from " + strings.Join(sess.Ancestors, ",")
+	}
+	d.appendToSection(SessionsSection, line+d.newline)
+	d.Task.Sessions = parseSessions(d.sectionLinesOf(SessionsSection))
+}
 
 // Counting is the review that covers the task's last commit, if there is
 // one: the newest record, which must approve, in a context apart from the
@@ -178,5 +219,43 @@ func markSession(d *Document, actor string, sess RunSession, ok bool) {}
 // which it never recorded (legacy). When tip is "" (work with no commit) a
 // review counts when it was made at or after since, a stamp.
 func Counting(t Task, tip string, contains func(ancestor, descendant string) bool, since string) (ReviewRecord, bool) {
-	return ReviewRecord{}, false
+	covers := func(sha string) bool {
+		if tip == "" {
+			return true
+		}
+		return sha != "" && sha != "none" && (sha == tip || strings.HasPrefix(tip, sha) || strings.HasPrefix(sha, tip) || contains != nil && contains(tip, sha))
+	}
+	held := func(by string) bool {
+		for _, a := range t.Assignee {
+			if SameName(a, by) {
+				return true
+			}
+		}
+		for _, h := range t.HeldBy {
+			if SameName(h, by) {
+				return true
+			}
+		}
+		return false
+	}
+	by, at, sha := t.ApprovedBy, t.ApprovedAt, t.ApprovedSHA
+	if by == "" && t.Approval != nil {
+		by, at = t.Approval.By, t.Approval.At
+	}
+	if n := len(t.Reviews); n > 0 {
+		r := t.Reviews[n-1]
+		if r.Verdict == "approve" && r.Context == ContextSeparate && !held(r.By) && covers(r.SHA) && (tip != "" || r.At >= since) {
+			return r, true
+		}
+		if r.At >= at {
+			return ReviewRecord{}, false // the newest answer is the record's
+		}
+	}
+	if by == "" || held(by) || !covers(sha) || (tip == "" && at < since) {
+		return ReviewRecord{}, false
+	}
+	if sha == "" {
+		sha = "none"
+	}
+	return ReviewRecord{At: at, By: by, Verdict: "approve", SHA: sha, Findings: "unknown", Model: "unknown", Session: "unknown", Context: ContextUnknown}, true
 }
