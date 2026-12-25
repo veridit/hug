@@ -201,6 +201,23 @@ func StepOf(t Task, c StepConfig) Step {
 		return Step{Kind: StepAmend, For: owner, Next: next,
 			Cue: a.By + " answered " + a.Verdict() + " on " + t.ID + " (" + title + "): change what it asks, then ask for review again: " + next}
 	}
+	// Approved and not on main (stage landing, ywbp42): the coordinator lands
+	// it, and done would refuse (8svjjp). The decision is task.Stage's
+	// (Landing is set), not a second rule: an "APPROVE SHA" answer is no
+	// Approval here, and still lands.
+	if t.Stage == "landing" || t.Landing != "" {
+		who := c.Coordinator
+		if who == "" {
+			who = owner
+		}
+		by := "approved"
+		if a := t.Approval; a != nil {
+			by = a.By + " approved"
+		}
+		next := "hug land " + t.ID + " --model MODEL"
+		return Step{Kind: StepShip, For: who, Next: next,
+			Cue: by + " " + t.ID + " (" + title + ") and it is not on main yet: " + next}
+	}
 	// A reviewer approved (erv680 check 5): the stage is ship it, the
 	// project's way, by the coordinator (else the owner). Once it has
 	// shipped the task closes; a project whose ship closes nothing closes

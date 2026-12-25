@@ -158,3 +158,49 @@ func TestShipLine(t *testing.T) {
 		t.Fatalf("config: %+v", c)
 	}
 }
+
+// 8svjjp: a task in stage landing (approved, its SHA not on main) is never
+// offered hug task done: the coordinator who lands it is told hug land ID,
+// the owner is sent to other work. Both with and without a plain
+// "looks right" approval (an "APPROVE SHA" answer reads as none).
+func TestLandingStepNeverOffersDone(t *testing.T) {
+	landing := func(owner string, approval *Approval) Task {
+		return Task{ID: "abc123", Title: "Steps", State: "doing", Stage: "landing", Landing: "a25c2e626db2bfd28067769b2a02833fbeb2227b",
+			Assignee: []string{owner}, Acceptance: []Acceptance{{Text: "a", Checked: true}}, Approval: approval}
+	}
+	crab := StepConfig{Coordinator: "crab"}
+	for name, tk := range map[string]Task{
+		"owner wolf, APPROVE SHA":     landing("wolf", nil),
+		"owner wolf, looks right":     landing("wolf", &Approval{By: "crab", Text: "looks right"}),
+		"owner is the coordinator":    landing("crab", nil),
+		"coordinator, looks right":    landing("crab", &Approval{By: "crab", Text: "looks right"}),
+		"no coordinator on the board": landing("wolf", nil),
+	} {
+		c := crab
+		if strings.HasPrefix(name, "no coordinator") {
+			c = StepConfig{}
+		}
+		s := StepOf(tk, c)
+		if s.Kind != StepShip {
+			t.Errorf("%s: step %q, want %q: %+v", name, s.Kind, StepShip, s)
+		}
+		if strings.Contains(s.Cue+" "+s.Next, "hug task done") {
+			t.Errorf("%s: a landing task is offered done: %+v", name, s)
+		}
+		if !strings.Contains(s.Next, "hug land abc123") || !strings.HasSuffix(s.Cue, s.Next) {
+			t.Errorf("%s: the cue does not end in hug land abc123: %+v", name, s)
+		}
+	}
+	if n := StepOf(landing("wolf", nil), crab).NextFor("wolf"); n != "hug task next" {
+		t.Errorf("the owner of a landing task: %q, want hug task next", n)
+	}
+	if n := StepOf(landing("wolf", nil), crab).NextFor("crab"); !strings.HasPrefix(n, "hug land abc123") {
+		t.Errorf("the coordinator of a landing task: %q", n)
+	}
+	// Not landing (no SHA waiting): unchanged, done is the step.
+	active := landing("wolf", nil)
+	active.Stage, active.Landing = "active", ""
+	if s := StepOf(active, StepConfig{}); s.Kind != StepDone {
+		t.Errorf("an active task with every check ticked: %+v", s)
+	}
+}
