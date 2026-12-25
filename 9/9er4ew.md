@@ -80,6 +80,10 @@ hug land (crab): step: CI run 51853732574 on 62e063c946686a159873eded82e89af1001
 hug land (crab): step: local green 62e063c946686a159873eded82e89af100194880 extras
 hug land (crab): step: local green 62e063c946686a159873eded82e89af100194880 macos
 hug land (crab): on main 7c4dc3d3b1a74671065edd852e086ad7662d56ca (CI RUN 51853732574, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 10 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+landed 459902c on main 2026-12-25: 9er4ew: red tests: handover History lines, the foreman's start names it, refusal…
+landed 540a8eb on main 2026-12-25: 9er4ew: handover History lines, the foreman's start names the unread handover…
+landed 5de9260 on main 2026-12-25: 9er4ew: count before the both-flags refusal; same-minute handovers decided by…
+landed 7c4dc3d on main 2026-12-25: Land 9er4ew on main (9er4ew)
 ## History
 - 2026-12-25T16:56 todo -> doing/active (take)
 - 2026-12-25T16:58 doing/active -> doing/asked (ask)
