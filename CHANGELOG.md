@@ -4,6 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.54 - 2026-12-25
+
+- hug task show prints a task's tags (`tags: a, b`) and ls prints them after the title (`#a #b`), open or done; `--tag` filters in ls, search, next and board as `--label` always did, and in the MCP list, search and next tools.
+- hug task answer on a review now records the review (reviewer, verdict, commit, model, session, and whether it was made in a context apart from the work) under `## Reviews`, and a holder's session is recorded under `## Sessions`; a parked (waiting) task can be reviewed without resuming it.
+- hug task ls and the task page say "not reviewed" for a finished task no review in a separate context counted (done is not refused); hug team run's poke asks a member whose checks are all ticked for a review of its last commit, or says a commit came after the last review, up to 3 pokes; hug task ls --jsonl rows carry review_cover and review_tip for it.
+
 ## v2612.0.53 - 2026-12-25
 
 - hug task note ID - and hug task wait ID - read the text from stdin instead of saving a dash; hug msg send and reply read the body from stdin ("-") or --file PATH, byte for byte, so a shell never runs backticks or $( ) in it.

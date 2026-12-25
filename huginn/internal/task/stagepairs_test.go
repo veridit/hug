@@ -77,6 +77,14 @@ func TestStageChangeClearsTheOldStage(t *testing.T) {
 					}
 					return
 				}
+				if from == "waiting" && c.name == "review" {
+					// 33yvtg: the one deliberate pair. A parked task is reviewed
+					// without resuming it: it stays waiting and asks the reviewer.
+					if after.Task.Stage != "waiting" || after.Task.Fields["waiting_on"] == "" || after.Task.Fields["review_by"] != "rev" || len(after.Findings) != 0 {
+						t.Fatalf("a parked task under review: stage %q fields %v findings %v", after.Task.Stage, after.Task.Fields, after.Findings)
+					}
+					return
+				}
 				checkOneStage(t, s, after, before)
 			})
 		}

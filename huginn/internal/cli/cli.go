@@ -460,6 +460,15 @@ func (a *App) envName() string {
 	return harnessName(a.getenv("JCODE_SESSION_ID"))
 }
 
+// filterTag is the tag filter of ls, search, next and board: --tag, the one
+// name (set and new say tag), or --label, which keeps working (nbgd6x).
+func filterTag(f flags) string {
+	if v := f.get("tag"); v != "" {
+		return v
+	}
+	return f.get("label")
+}
+
 // readsStdin are the commands whose free text may be "-", read from stdin by
 // textArg (a.textArg). Any other command given a "-" as an argument or a flag
 // value refuses it in refuseDash: it would save a bare dash (k9xkvp).
@@ -609,7 +618,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label mine jsonl epic release releases as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover read-handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept move-check to expect", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "defects": "check", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label tag mine jsonl epic release releases as model asked to cost", "search": "state type priority label tag mine epic as model limit", "board": "type priority label tag mine all epic wide as model", "next": "type priority label tag mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover read-handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept move-check to expect", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "defects": "check", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "releases", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "read-handover", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
@@ -740,6 +749,11 @@ func taskJSON(t task.Task, root string, ts []task.Task) Reply {
 		acceptance = append(acceptance, a)
 	}
 	out["acceptance"] = acceptance
+	// A finished task no separate review counted (33yvtg): hug says it, and
+	// refuses nothing.
+	if task.NotReviewed(t) {
+		out["not_reviewed"] = true
+	}
 	// ticked/total, struck checks not counted (apqx10): ls, show and MCP say it.
 	if done, total := t.Progress(); total > 0 {
 		out["progress"] = fmt.Sprintf("%d/%d", done, total)
@@ -1052,6 +1066,10 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	}
 	// Who writes: the asker's own write marks an answer read (3jtfw9).
 	s.s.Actor = a.actor(f)
+	s.s.SessionOf = a.runSession(ctx, s, f)
+	s.s.AncestorsOf = a.pigAncestors(s)
+	s.s.NoSession = !slices.Contains([]string{"take", "check", "done", "review"}, cmd)
+	s.s.Model = a.takerModel(f)
 	if cmd == "take" || cmd == "set" {
 		if err := parseAmounts(f); err != nil {
 			return nil, err
@@ -1139,7 +1157,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		return Reply{"next": next}, nil
 	}
-	filter := task.Filter{Type: f.get("type"), Priority: f.get("priority"), Label: f.get("label"), State: f.get("state"), Release: f.get("release")}
+	filter := task.Filter{Type: f.get("type"), Priority: f.get("priority"), Label: filterTag(f), State: f.get("state"), Release: f.get("release")}
 	if ep := f.get("epic"); ep != "" {
 		ts, e := s.s.Tasks()
 		if e != nil {
@@ -1297,11 +1315,20 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			spends = piglog.Merge(spends)
 		}
 		out := []Reply{}
+		var people []task.Person
+		if f.has("jsonl") {
+			people, _ = task.People(s.r.Dir)
+		}
 		for _, t := range ts {
 			if !matchesFilter(t, filter, ts) {
 				continue
 			}
 			tj := taskJSON(t, s.r.Dir, ts)
+			// What the reviews cover costs git; only the machine reading
+			// (hug team run's poke) asks for it.
+			if f.has("jsonl") {
+				coverFields(tj, s.r.Dir, t, people)
+			}
 			if f.has("cost") {
 				tj["cost"] = costReply(piglog.Of(spends, t.ID))
 			}
@@ -2334,6 +2361,14 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			reply["review_receipt"] = rv
 		}
 	}
+	// A review asked by command reaches its reviewer as a tick's does, by the
+	// same Deliver and receipt (33yvtg); Deliver sends nothing to the typer.
+	if e == nil && cmd == "review" && r.Changed {
+		var rv string
+		if rv, e = a.Deliver(s.s, s.r.Dir, s.r.Root, r.Task.ID, "review", a.actor(f), s.commit); e == nil && rv != "" {
+			reply["review_receipt"] = rv
+		}
+	}
 	// The asker's first write after an answer is its outcome (41hhgn check
 	// 11): it goes to the coordinator the same way, once.
 	if e == nil && r.Changed && r.Outcome {
@@ -2743,6 +2778,9 @@ func (a *App) Run(ctx context.Context, args []string) int {
 			if who := takenBy(t, main); who != "" && t["state"] == "doing" {
 				by = "  [" + who + "]"
 			}
+			if t["not_reviewed"] == true {
+				by += "  (not reviewed)"
+			}
 			// Acceptance progress, ticked/total (d8yx7y); "-" without checks.
 			// After type, so the id stays field 1.
 			checks := "-"
@@ -2753,7 +2791,16 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				// ls --cost (fg2ngt): the cost after the checks.
 				checks = fmt.Sprintf("%-5s  %8s", checks, costCell(t))
 			}
-			fmt.Fprintf(a.Out, "%-6s  %-7s  %-7s  %-5s  %-*s  %s%s\n", t["id"], t["state"], t["type"], checks, w, t["slug"], t["title"], by)
+			row := fmt.Sprintf("%-6s  %-7s  %-7s  %-5s  %-*s  %s%s", t["id"], t["state"], t["type"], checks, w, t["slug"], t["title"], by)
+			// The tags follow the title, as #tag; dropped first when the
+			// terminal is narrower than the line (nbgd6x).
+			if tags := tagsOf(t); len(tags) > 0 {
+				mark := "  #" + strings.Join(tags, " #")
+				if cols := a.getenv("COLUMNS"); cols == "" || utf8.RuneCountInString(row+mark) <= boardWidth(cols) {
+					row += mark
+				}
+			}
+			fmt.Fprintln(a.Out, row)
 		}
 		if un, ok := reply["unattributed"].([]Reply); ok {
 			var listed []piglog.Spend
@@ -2782,6 +2829,9 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				who += " · with " + w + " (" + title + ")"
 			}
 			fmt.Fprintf(a.Out, "taken by: %s\n", who)
+		}
+		if tags := tagsOf(t); len(tags) > 0 {
+			fmt.Fprintf(a.Out, "tags: %s\n", strings.Join(tags, ", "))
 		}
 		if summary, ok := t["spending"].(Reply); ok {
 			fmt.Fprintln(a.Out, summary["summary"])
@@ -3218,4 +3268,28 @@ func stageLine(t Reply) string {
 		return line
 	}
 	return stage
+}
+
+// tagsOf is a task row's tags (its labels) as text, without the plan's own
+// marker: the plan section already says it.
+func tagsOf(t Reply) []string {
+	var out []string
+	add := func(s string) {
+		if s != task.PlanTag {
+			out = append(out, s)
+		}
+	}
+	switch v := t["labels"].(type) {
+	case []string:
+		for _, s := range v {
+			add(s)
+		}
+	case []any:
+		for _, x := range v {
+			if s, ok := x.(string); ok {
+				add(s)
+			}
+		}
+	}
+	return out
 }

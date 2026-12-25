@@ -336,6 +336,14 @@ type Task struct {
 	// ApprovedSHA is the SHA that answer approves with, "" when it names none
 	// (9xmegg: a release ships the task whose approved commit it holds).
 	ApprovedSHA string `json:"approved_sha,omitempty"`
+	// ApprovedBy and ApprovedAt are who gave that answer and when (33yvtg:
+	// an old APPROVE with a SHA is the marker when no review record exists).
+	ApprovedBy string `json:"approved_by,omitempty"`
+	ApprovedAt string `json:"approved_at,omitempty"`
+	// Reviews and Sessions are the review record and the working sessions
+	// (33yvtg), read from the two sections hug appends them to.
+	Reviews  []ReviewRecord `json:"reviews,omitempty"`
+	Sessions []WorkSession  `json:"sessions,omitempty"`
 	// Amend is the reviewer's answer that asked for changes (8f9j4d: it
 	// starts AMEND or BLOCK), nil before one or after a new review: its
 	// next step is the amend, never done. Read from History, never written.
@@ -686,8 +694,14 @@ func Parse(path string, data []byte) *Document {
 	d.Task.Woken = woken(d.historyLines())
 	readWaiting(&d.Task, d.historyLines())
 	var approvedAt string
-	d.Task.Approval, d.Task.Amend, approvedAt = readVerdictSHA(d.historyLines())
+	var shaBy *Approval
+	d.Task.Approval, d.Task.Amend, approvedAt, shaBy = readVerdictSHA(d.historyLines())
 	d.Task.ApprovedSHA = approvedAt
+	if shaBy != nil {
+		d.Task.ApprovedBy, d.Task.ApprovedAt = shaBy.By, shaBy.At
+	}
+	d.Task.Reviews = parseReviews(d.sectionLinesOf(ReviewsSection))
+	d.Task.Sessions = parseSessions(d.sectionLinesOf(SessionsSection))
 	d.Findings = append(d.Findings, untilFindings(d.Task)...)
 	d.Task.Requests = parseRequests(d.requestLines())
 	d.Task.Questions = parseQuestions(d.questionLines())

@@ -992,3 +992,43 @@ func Sum(spends []Spend) (calls int, t Tokens) {
 	}
 	return calls, t
 }
+
+// Ancestors are the sessions the pig session id was forked from, nearest
+// first (33yvtg): the first line of a session file names its parent file
+// (parentSession), and so up, at most 8 steps. files are the session files
+// (Files). A session with no file or no parent has none.
+func Ancestors(files []string, id string) []string {
+	byID := map[string]string{}
+	for _, f := range files {
+		byID[fileSessionID(f)] = f
+	}
+	var out []string
+	for i := 0; i < 8; i++ {
+		f, ok := byID[id]
+		if !ok {
+			break
+		}
+		parent := headerParent(f)
+		if parent == "" {
+			break
+		}
+		id = fileSessionID(filepath.Base(parent))
+		out = append(out, id)
+	}
+	return out
+}
+
+// headerParent is the parentSession of session file f's first line.
+func headerParent(f string) string {
+	fh, err := os.Open(f)
+	if err != nil {
+		return ""
+	}
+	defer fh.Close()
+	line, _ := bufio.NewReader(fh).ReadBytes('\n')
+	var h entry
+	if json.Unmarshal(line, &h) != nil {
+		return ""
+	}
+	return h.ParentSession
+}

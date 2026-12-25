@@ -48,8 +48,10 @@ func TestReviewMove(t *testing.T) {
 			t.Fatalf("review lacks %q:\n%s", want, f)
 		}
 	}
-	if n := git(t, board, "rev-list", "--count", head+"..HEAD"); n != "1" {
-		t.Fatalf("review made %s commits, want 1", n)
+	// The review, and the receipt of its delivery to the reviewer (33yvtg: a
+	// typed review reaches NAME as a tick's does): two commits, not one.
+	if n := git(t, board, "rev-list", "--count", head+"..HEAD"); n != "2" {
+		t.Fatalf("review made %s commits, want 2 (the review, its delivery receipt)", n)
 	}
 	if _, out = runText(a, "show", id); !strings.Contains(out, "stage: in review by jhf") {
 		t.Fatalf("show:\n%s", out)

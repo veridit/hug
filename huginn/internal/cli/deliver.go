@@ -149,7 +149,7 @@ func missedLine(agent, who, reason string) string {
 // reviewMessage is the one line the reviewer's session reads when a task
 // enters review by itself (5yh7hr): who ticked the last check, the task,
 // and the answer that approves it.
-func reviewMessage(board string, t task.Task, token string) string {
+func reviewMessage(board string, t task.Task, token string, typed bool, by string) string {
 	owner := strings.Join(t.Assignee, ", ")
 	if owner == "" {
 		owner = "its owner"
@@ -159,7 +159,15 @@ func reviewMessage(board string, t task.Task, token string) string {
 		// s6cvz0: the same notice again, saying so and since when.
 		lead = "hug: reminder " + strconv.Itoa(k) + " of " + strconv.Itoa(task.ReviewRemindMax) + ", in review since " + strings.Replace(t.Fields["review_since"], "T", " ", 1) + ": "
 	}
-	return lead + owner + " ticked the last own check of " + t.ID + " (" + oneLineText(t.Title) + ") on board " + filepath.Base(board) + " (" + board + "): it is in review by you. Read it (hug task show " + t.ID + "), then answer: hug task answer " + t.ID + ` "looks right" (or what to change) [` + token + "]"
+	what := " ticked the last own check of "
+	if typed {
+		// A review asked by command (33yvtg): who asked, not a tick.
+		if owner = strings.TrimSpace(by); owner == "" {
+			owner = "its owner"
+		}
+		what = " asks you to review "
+	}
+	return lead + owner + what + t.ID + " (" + oneLineText(t.Title) + ") on board " + filepath.Base(board) + " (" + board + "): it is in review by you. Read it (hug task show " + t.ID + "), then answer: hug task answer " + t.ID + ` "looks right" (or what to change) [` + token + "]"
 }
 
 // newTaskMessage is the one line the coordinator's session reads when a
@@ -179,7 +187,7 @@ func itemMessage(board string, t task.Task, item task.Item, by, text string, ans
 	case "outcome":
 		return outcomeMessage(board, t, token)
 	case "review":
-		return reviewMessage(board, t, token)
+		return reviewMessage(board, t, token, item.Typed, by)
 	case "new task":
 		return newTaskMessage(board, t, token)
 	}
