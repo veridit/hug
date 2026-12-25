@@ -45,6 +45,7 @@ check 2: The shell has run backticks and $( ) before hug sees the text, so hug c
 At bafad6bfae43b52cbb7760dde356e96ce8609ac5 (merged main, qsv5yk's wakes): '-' and --file work with --at, TestWakeTextComesFromStdinOrAFileToo (body byte for byte after the wake fires). k9xkvp 3: refuseDash + readsStdin (answer ask check note request resolve wait). Ran: whole cli (exit 0, 824.8 s with -timeout 60m: the default 10m timeout fired once on this loaded Mac, not a test), msg targeted (wake, send, help), repocheck. Not run: whole msg after the merge.
 hug land (crab): not landed: the batch m1t7je k9xkvp a4mcvd 49ckmt 6v5d64 stopped at a4mcvd: the APPROVE on a4mcvd names 1f6bf5a87d304c1a2b80577f298ebe122d34b82a, but the tip of origin/a4mcvd is e606d7d89045cb5c7dc3f12fc228397563006293: the branch changed after the approval
 fix: hug task review a4mcvd --by NAME
+hug land (crab): step: replayed ec7255cb7222e857b8dc60171d7a8fdad78e0377 as d979a2f2325bf5896953a4cf20bcf2f1f722f32f onto origin/main d5381898fbe8b3f13eea171cc31a920cd6a73f08
 ## History
 - 2026-12-25T12:35 todo -> doing/active (take)
 - 2026-12-25T12:54 doing/active -> doing/review (review)
