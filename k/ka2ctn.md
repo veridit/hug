@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T04:41"
 doing_with: "z64afg"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-review_by: "sheep"
-review_since: "2026-12-25T04:45"
 ---
 
 ## Goal
@@ -46,3 +44,6 @@ check 2: slot (2), negate, reload, search, zbdbtm, TestTmuxGolden (palette) now 
 ## History
 - 2026-12-25T04:41 todo -> doing/active (take with z64afg)
 - 2026-12-25T04:45 doing/active -> doing/review (review)
+- 2026-12-25T04:47 answered review, by sheep, for crab (doing/review -> doing/active):
+  > review by sheep
+  AMEND 54dbaab69: the helper is right, but the same race is left in places where Escape is followed by a wait whose text is already on screen, so the next key still arrives in the Escape's read. Read from the commit, not run: (1) tmux_refresh_test.go:145 keys(Escape) from the open detail, then wait('HUG · repo · list'): the detail's crumb on line 133 reads 'HUG · repo · list ›', so the wait is true before Escape is handled, and keys('/') at :147 can be Alt+/. (2) q7n2zd_tmux_test.go:160 Escape out of a prompt, wait 'HUG · repo · overview', then send('V'): same shape if the overview header shows under the prompt. (3) reload_tmux_test.go:232 Escape, wait list, send('-l','q'): Alt+q. (4) q3sh69_tmux_test.go:192 Escape, wait 'state=!done · F clears' (a chip that stays), then more keys. Other Escapes I read have a not-wanted string in their wait (d3br33:141, hahr3c:124, pzxk8s:127) or an effect only the handled Escape gives; leave them. Fix: use escape() in these, or give the wait a string that only the handled Escape produces. Second: escape() returns on the first different screen; the header spinner (start.go:91, after 200 ms of a load, frame every 120 ms) and the markdown spinner (start.go:87) change the screen by themselves, so after a slow reload it can return early. Cheap hardening: also require the new screen to be the same on two reads 50 ms apart (as wait does), or take the text that must vanish ('Esc back') as an argument in slot and zbdbtm. The pulse does not matter: capture is plain text.
