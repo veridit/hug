@@ -569,7 +569,7 @@ func TestBaseIsNotGoneWhenHugCannotTell(t *testing.T) {
 		"session root missing": func(r *rig, agent string) { os.RemoveAll(r.sessions()) },
 		"sessionDir in settings": func(r *rig, agent string) {
 			r.c.Env = append(cleanEnv(), "PIG_CODING_AGENT_DIR="+agent)
-			os.MkdirAll(agent, 0o755)
+			os.MkdirAll(filepath.Join(agent, "sessions"), 0o755) // a folder is there: only the setting says pig keeps them elsewhere
 			os.WriteFile(filepath.Join(agent, "settings.json"), []byte(`{"sessionDir": "/elsewhere"}`), 0o644)
 		},
 	} {
