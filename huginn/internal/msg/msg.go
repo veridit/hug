@@ -111,6 +111,19 @@ type Receipt struct {
 type Error struct {
 	Problem, Fix string
 	Usage        bool // a mistake in the call (exit 2), not in the world (exit 1)
+	// Elsewhere is the id of an ended session of the name in another
+	// repository (wftee6): send's fix becomes the whole command to it.
+	Elsewhere string
+}
+
+// endedElsewhere refuses a message to name when only an ended session of it,
+// in another repository, is left (wftee6): hug never files for it there on
+// a guess. The fix is the command that does, by the session's id.
+func endedElsewhere(name, sid, folder string) error {
+	e := refuse("no "+name+" on this board; an ended "+name+" ("+sid+") is in "+folder+"; nothing was sent",
+		`hug msg send `+sid+` "text" (files it for that session, which gets it when it starts again)`).(*Error)
+	e.Elsewhere = sid
+	return e
 }
 
 func (e *Error) Error() string { return e.Problem + "\nfix: " + e.Fix }
@@ -303,6 +316,14 @@ func (e Env) prepareSend(c me, a sendArgs) (*outgoing, error) {
 			to0 = holder
 		}
 		if to, tp, err = e.resolve(c, to0); err != nil {
+			var ee *Error
+			if errors.As(err, &ee) && ee.Elsewhere != "" {
+				args := []string{a.Text}
+				if a.Task != "" {
+					args = append(args, "--task", a.Task)
+				}
+				ee.Fix = commandLine("hug msg send "+ee.Elsewhere, args)
+			}
 			return nil, err
 		}
 		a.role = role
@@ -581,6 +602,11 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 	if to, tp, ok := e.startingMember(addr, name, gitdir); ok {
 		return to, tp, nil
 	}
+	if !strict {
+		if to, tp, ok := e.holderHere(addr, name, gitdir); ok {
+			return to, tp, nil
+		}
+	}
 	// An Antigravity or PiG agent that named itself name (grw097): while
 	// a live jcode session is called name too, the address is two
 	// sessions, and hug never guesses (crab ruling e). board@coordinator
@@ -691,6 +717,9 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 		// waits in its inbox.
 		for i := range cands {
 			if p, err := locate(cands[i].Folder); err == nil && cands[i].Folder != "" && p.ClientRoot == c.at.ClientRoot {
+				if gitdir != "" {
+					return Party{}, place{}, endedElsewhere(name, cands[i].ID, cands[i].Folder)
+				}
 				pick = &cands[i]
 				break
 			}
@@ -703,6 +732,9 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 		// (crab 03:44, as for an ended jcode coordinator there).
 		if agOK {
 			if to, tp, err := agentParty(ag, addr); err == nil && (!strict || (gitdir != "" && tp.GitDir == gitdir)) {
+				if !strict && gitdir != "" && tp.GitDir != gitdir && tp.ClientRoot == c.at.ClientRoot {
+					return Party{}, place{}, endedElsewhere(name, ag.ID, ag.Folder)
+				}
 				if tp.ClientRoot != c.at.ClientRoot {
 					return Party{}, place{}, crossing(to, tp.Client, c)
 				}

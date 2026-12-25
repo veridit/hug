@@ -44,8 +44,8 @@ func TestSendToAnEndedNamesakeElsewhereIsRefusedWithItsPlace(t *testing.T) {
 	w.close(ended)
 	r, code, out := w.cli(w.sessions["alice"], "send", "zed", "hi")
 	refused(t, w, r, code, out, "no zed on this board")
-	if fix := str(r, "fix"); !strings.Contains(fix, "hug msg send "+ended) || !strings.Contains(fix, `"hi"`) {
-		t.Errorf("fix %q must be the whole command that sends to %s", fix, ended)
+	if fix, want := str(r, "fix"), commandLine("hug msg send "+ended, []string{"hi"}); fix != want {
+		t.Errorf("fix %q, want the whole command %q", fix, want)
 	}
 	if !strings.Contains(str(r, "error"), ended) || !strings.Contains(str(r, "error"), w.repoB) {
 		t.Errorf("error %q must name the ended session %s and %s", str(r, "error"), ended, w.repoB)
@@ -90,5 +90,73 @@ func TestReplyToAnEndedSessionElsewhereIsNotRefused(t *testing.T) {
 	r, code, out = w.cli(w.sessions["alice"], "reply", id, "answer")
 	if code != 0 || str(r, "to", "session") != bob {
 		t.Fatalf("alice replies to ended bob in repoB: to %q exit %d\n%s", str(r, "to", "session"), code, out)
+	}
+}
+
+// wftee6: hug land's message to its caller names the caller by name; a holder
+// here with an ended namesake elsewhere is not refused by it.
+func TestLandMessageToAHolderWithAnEndedNamesakeElsewhereIsNotRefused(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoA, "alice")
+	setTask(t, w.repoA, "abc123", "panda")
+	w.close(w.addSession("panda", w.repoB, w.daemon))
+	if err := w.env(w.repoA).SendLand(w.repoA, "panda", "abc123", "landed"); err != nil {
+		t.Fatalf("SendLand to panda: %v", err)
+	}
+}
+
+// setTaskState is setTask with a state.
+func setTaskState(t *testing.T, repo, id, holder, state string) {
+	t.Helper()
+	file := "---\nid: " + id + "\ntitle: \"t\"\nstate: \"" + state + "\"\nassignee: [\"" + holder + "\"]\n---\n"
+	blob := strings.TrimSpace(gitIn(t, repo, file, "hash-object", "-w", "--stdin"))
+	dir := strings.TrimSpace(gitIn(t, repo, "100644 blob "+blob+"\t"+id+".md\n", "mktree"))
+	toml := strings.TrimSpace(git(t, repo, "rev-parse", "refs/heads/hug/tasks:hug.toml"))
+	tree := strings.TrimSpace(gitIn(t, repo, "100644 blob "+toml+"\thug.toml\n040000 tree "+dir+"\t"+id[:1]+"\n", "mktree"))
+	commit := strings.TrimSpace(git(t, repo, "commit-tree", tree, "-m", "task "+id))
+	git(t, repo, "update-ref", "refs/heads/hug/tasks", commit)
+}
+
+// wftee6: only a todo or doing task makes a holder; the assignee's name is
+// matched whole and without case. Each of these is refused as an ended
+// namesake elsewhere, none is filed for this board.
+func TestOnlyAnOpenTaskOfTheNameMakesAHolder(t *testing.T) {
+	for _, c := range []struct{ state, holder string }{
+		{"done", "panda"},
+		{"dropped", "panda"},
+		{"doing", "pandas"},
+	} {
+		w := newWorld(t)
+		setCoordinator(t, w.repoA, "alice")
+		setTaskState(t, w.repoA, "abc123", c.holder, c.state)
+		ended := w.addSession("panda", w.repoB, w.daemon)
+		w.close(ended)
+		r, code, out := w.cli(w.sessions["alice"], "send", "panda", "hi")
+		refused(t, w, r, code, out, "no panda on this board")
+		if got := str(r, "fix"); !strings.Contains(got, ended) {
+			t.Errorf("%s/%s: fix %q does not name %s", c.state, c.holder, got, ended)
+		}
+	}
+	w := newWorld(t)
+	setCoordinator(t, w.repoA, "alice")
+	setTaskState(t, w.repoA, "abc123", "Panda", "todo")
+	w.close(w.addSession("panda", w.repoB, w.daemon))
+	if r, code, out := w.cli(w.sessions["alice"], "send", "panda", "hi"); code != 0 || str(r, "to", "harness") != "team" {
+		t.Fatalf("a todo task of Panda: exit %d to %q\n%s", code, str(r, "to", "harness"), out)
+	}
+}
+
+// wftee6: a holder with an ended session of its own repository (a worktree
+// of it) keeps the old wait for that session; holderHere only fills the gap
+// of a name with no session here at all.
+func TestHolderWithAnEndedSessionInMyRepoStillWaitsForIt(t *testing.T) {
+	w := newWorld(t)
+	setCoordinator(t, w.repoA, "alice")
+	setTask(t, w.repoA, "abc123", "panda")
+	ended := w.addSession("panda", w.worktreeA, w.daemon)
+	w.close(ended)
+	r, code, out := w.cli(w.sessions["alice"], "send", "panda", "hi")
+	if code != 0 || str(r, "to", "session") != ended {
+		t.Fatalf("to %q exit %d, want the ended panda %s in repoA's worktree\n%s", str(r, "to", "session"), code, ended, out)
 	}
 }

@@ -236,6 +236,73 @@ func (e Env) startingMember(addr, name, gitdir string) (Party, place, bool) {
 	return Party{Address: addr, Name: name, Harness: hTeam, Folder: folder, Repo: tp.Repo, Client: tp.Client}, tp, true
 }
 
+// holdsHere reports whether name is the assignee of a todo or doing task on
+// the board of the repository at gitdir (wftee6): one git grep of the task
+// branch, the same refs taskHolder reads.
+func holdsHere(gitdir, name string) bool {
+	if gitdir == "" || name == "" {
+		return false
+	}
+	for _, r := range []string{"refs/heads/hug/tasks", "refs/remotes/origin/hug/tasks"} {
+		out, err := gitDir(gitdir, nil, nil, "grep", "-I", "-i", "-E", "-e", `^(state|assignee):`, r, "--", "*.md")
+		if err != nil && out == "" {
+			continue
+		}
+		state, who := map[string]string{}, map[string]bool{}
+		for _, l := range strings.Split(out, "\n") {
+			// REF:path:state: "doing" or REF:path:assignee: ["panda"]
+			rest, ok := strings.CutPrefix(l, r+":")
+			if !ok {
+				continue
+			}
+			path, line, ok := strings.Cut(rest, ":")
+			if !ok {
+				continue
+			}
+			if v, ok := strings.CutPrefix(line, "state:"); ok {
+				state[path] = strings.ToLower(strings.Trim(strings.TrimSpace(v), `"'`))
+			} else if v, ok := strings.CutPrefix(line, "assignee:"); ok {
+				for _, a := range strings.Split(strings.Trim(strings.TrimSpace(v), "[]"), ",") {
+					if strings.EqualFold(strings.Trim(strings.TrimSpace(a), `"'`), name) {
+						who[path] = true
+					}
+				}
+			}
+		}
+		for path := range who {
+			if s := state[path]; s == "todo" || s == "doing" {
+				return true
+			}
+		}
+		return false
+	}
+	return false
+}
+
+// holderHere is the board's holder of a task called name when no session of
+// that name works in this repository, ended or not (wftee6): the message is
+// filed for the board's member, as for a starting one, never for a namesake
+// of another repository. Not for board@coordinator (strict).
+func (e Env) holderHere(addr, name, gitdir string) (Party, place, bool) {
+	if gitdir == "" || e.AgentsDir == "" || !holdsHere(gitdir, name) {
+		return Party{}, place{}, false
+	}
+	if ch := harness.Choose(harness.Candidates(e.JcodeHomes, name), gitdir); len(ch.Live)+len(ch.Unknown) > 0 || ch.Ended != nil {
+		return Party{}, place{}, false
+	}
+	if ag, ok := e.agentNamed(context.Background(), name); ok {
+		if _, tp, err := agentParty(ag, addr); err == nil && tp.GitDir == gitdir {
+			return Party{}, place{}, false
+		}
+	}
+	folder := repoOf(gitdir)
+	tp, err := locate(folder)
+	if err != nil {
+		return Party{}, place{}, false
+	}
+	return Party{Address: addr, Name: name, Harness: hTeam, Folder: folder, Repo: tp.Repo, Client: tp.Client}, tp, true
+}
+
 // waitingMarker is the file a send leaves in DATA/team/waiting when it files
 // a message for starting member name of the board at gitdir ("" for none).
 func (e Env) waitingMarker(gitdir, name string) string {
