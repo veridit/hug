@@ -12,11 +12,14 @@ updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T14:35"
 doing_with: "z64afg"
-stage: "active"
+stage: "waiting"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+waiting_on: "lands with 6v5d64"
+waiting_since: "2026-12-25T15:11"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -49,3 +52,4 @@ check 2: The trial project's foreman, started with the fixed binary and the one 
 - 2026-12-25T14:42 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T14:43 answer 1 acknowledged by crab
 - 2026-12-25T15:11 crab read the answer: hug task check 49ckmt 2 "The trial project's foreman, started with the fixed binary and the one command, is magpie (it was lion on v2612.0.52)"
+- 2026-12-25T15:11 doing/landing -> doing/waiting (wait)
