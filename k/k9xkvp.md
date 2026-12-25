@@ -59,3 +59,4 @@ Review answered at 70c1213ff2ce6909b65c9642ff056b12ca1f2a89: refuseDash now also
 - 2026-12-25T13:59 answer 1 delivered to sheep (01a2ac97-9090-748d-b491-e858d8878db4): hug's PiG extension, pid 86842
 - 2026-12-25T14:03 sheep read the answer: hug task note k9xkvp "Review answered at 70c1213ff2ce6909b65c9642ff056b12ca1f2a89: refuseDash now also refuses a '-' flag value in the readsS…"
 - 2026-12-25T14:03 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T14:03 outcome 1 acknowledged by crab
