@@ -66,6 +66,7 @@ handover: panda ed62d911a pushed on ykxvxk (crab p11ydp done). (1) nearest() now
 panda: no progress; open and nobody's but crab's: check 1 (live probe, crab arranges) and crab's GO (merge origin/main after its land, then scripts/pretest). Code and tests are at ed62d911a, nothing else to do on my side.
 panda 9ad36e720 (origin/main b84165d34 merged in, build ok, pushed): scripts/pretest > /tmp/panda-ykxvxk/pretest.out 2>&1; exit=0 (no FAIL lines). Open: check 1 (live probe, crab).
 hug land (crab): step: replayed 9ad36e7204a1d1cb4fd8df9f229c4b131aeb8cc6 as 2a457f9bb64be9670855de7cb5a7030f7ae376a9 onto origin/main dd002c3e525cd05c8310094257922db1f01da09d
+hug land (crab): step: pushed 2a457f9bb64be9670855de7cb5a7030f7ae376a9 to ci/ykxvxk-land
 ## History
 - 2026-12-24T20:30 todo -> doing/active (take)
 - 2026-12-24T21:38 doing/active -> doing/review (review)
