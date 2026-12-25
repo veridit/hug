@@ -1,7 +1,7 @@
 ---
 id: 6njz5a
 title: "hug pig: pick a role and get a pig in the team"
-state: todo
+state: "dropped"
 type: feature
 priority: ""
 assignee: []
@@ -9,6 +9,8 @@ labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
+dropped_reason: "Jorgen 23:09Z prefers no new command: plain pig asks for the role. Replaced by th8b2j."
+dropped_at: "2026-12-25T19:10"
 ---
 
 ## Goal
@@ -30,3 +32,7 @@ A short way into hug team run, not a second starter: the same code picks the nam
 - [ ] Jørgen: hug pig gets me into the role I pick
 
 ## Notes
+
+
+## History
+- 2026-12-25T19:10 todo -> dropped (drop)
