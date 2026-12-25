@@ -1,7 +1,7 @@
 ---
 id: wftee6
 title: "A message to a name on this board never goes to its namesake elsewhere"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -11,6 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 budget: "5.00"
+doing_since: "2026-12-25T17:39"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -29,3 +36,7 @@ This board's people and holders first. A live namesake in another project only w
 - [ ] Test: NAME is unknown here and only an ended namesake exists elsewhere: refused, with a fix that names it by its place
 
 ## Notes
+
+
+## History
+- 2026-12-25T17:39 todo -> doing/active (take)
