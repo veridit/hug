@@ -1,1 +1,0 @@
-- The task page shows the board's status line under the title (asked, waiting, in review, depends), with since at the right; it replaces the line above the title.
