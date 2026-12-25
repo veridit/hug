@@ -4,7 +4,7 @@ title: "A task landed inside another's branch still waits for its land"
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["land", "board"]
 rank: "zzzzzzzzzzzw"
 created: 2026-12-25
