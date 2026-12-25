@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -126,7 +127,11 @@ func newLandFix(t *testing.T, pretest string) *landFix {
 			t.Fatal(err)
 		}
 	}
-	landTreeFor(t, pretest, a.Cwd, root)
+	if plainClock() {
+		landTreeFor(t, pretest, a.Cwd, root)
+	} else {
+		buildLandTree(t, pretest, a, root) // a set clock: this test's own commits
+	}
 	write(filepath.Join(f.fake, "main-start"), lgit(t, f.origin, "rev-parse", "main"), 0o644)
 	gh := filepath.Join(root, "bin", "gh")
 	write(gh, strings.NewReplacer("FAKE", f.fake, "ORIGIN", f.origin, "BOARD", filepath.Join(a.Cwd, ".hug", "tasks")).Replace(fakeGH), 0o755)
@@ -176,6 +181,9 @@ func landTreeFor(t *testing.T, pretest, proj, root string) {
 	}
 	landTrees.Unlock()
 	lt.once.Do(func() {
+		// A t.Fatal in the work ends this goroutine and Once counts it as done:
+		// the error stays set until the work has finished.
+		lt.err = errors.New("the land template was not finished by the test that began it")
 		repoTemplateOnce.Do(buildRepoTemplate)
 		if repoTemplateErr != nil {
 			lt.err = repoTemplateErr
@@ -195,6 +203,7 @@ func landTreeFor(t *testing.T, pretest, proj, root string) {
 		}
 		copyTree(filepath.Join(repoTemplateDir, "repo"), lt.proj, nil)
 		buildLandTree(t, pretest, appIn(lt.proj), lt.root)
+		lt.err = nil
 	})
 	if lt.err != nil {
 		t.Fatal(lt.err)

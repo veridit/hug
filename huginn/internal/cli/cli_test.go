@@ -9,10 +9,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/veridit/hug/huginn/internal/cache"
 	"github.com/veridit/hug/huginn/internal/task"
@@ -70,9 +72,27 @@ func buildRepoTemplate() {
 	}
 }
 
+var realNow = reflect.ValueOf(time.Now).Pointer()
+
+// plainClock: no test has set the board's clock (pinClock) or a git date
+// (staleClock). A template is built, and copied, only then: under a set clock
+// the test makes its own repository with the commands, so its commits carry
+// its date, and a template is never built under one test's clock.
+func plainClock() bool {
+	return reflect.ValueOf(task.Now).Pointer() == realNow &&
+		os.Getenv("GIT_AUTHOR_DATE") == "" && os.Getenv("GIT_COMMITTER_DATE") == ""
+}
+
 // copyRepoTemplate fills the empty folder dir with a copy of the template.
 func copyRepoTemplate(t *testing.T, dir string) {
 	t.Helper()
+	if !plainClock() {
+		git(t, dir, "init", "-q", "-b", "main")
+		git(t, dir, "config", "user.name", "Test")
+		git(t, dir, "config", "user.email", "test@example.invalid")
+		git(t, dir, "commit", "-q", "--allow-empty", "-m", "init")
+		return
+	}
 	repoTemplateOnce.Do(buildRepoTemplate)
 	if repoTemplateErr != nil {
 		t.Fatal(repoTemplateErr)
@@ -117,7 +137,7 @@ func resolvedPath(p string) string {
 func boardApp(t *testing.T) *App {
 	t.Helper()
 	a := app(t)
-	if runtime.GOOS == "windows" { // paths in those files differ in form there: run the command
+	if runtime.GOOS == "windows" || !plainClock() { // windows: paths in those files differ in form; a set clock: the commit carries it
 		execute(t, a, "init")
 		return a
 	}
@@ -677,5 +697,30 @@ func TestLintJudgesOpenTasksOnly(t *testing.T) {
 	git(t, filepath.Join(a.Cwd, TaskDir), "commit", "-qm", "garbage")
 	if out := run("lint"); !strings.Contains(out, "zz.qqqqqq.garbage.md") && !strings.Contains(out, "qqqqqq") {
 		t.Fatalf("an unreadable file is not shown:\n%s", out)
+	}
+}
+
+// hptg9a: a template is never built under a test's clock, and a test that sets
+// one gets a repository and board of its own: its init commit carries its date,
+// the next plain test's carries now, whatever test came first.
+func TestTemplatesAreNeverBuiltUnderASetClock(t *testing.T) {
+	initDate := func(a *App) time.Time {
+		d, err := time.Parse(time.RFC3339, git(t, a.Cwd, "log", "--max-parents=0", "-1", "--format=%cI", "main"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	old := time.Now().Add(-1000 * time.Hour).Truncate(time.Second)
+	var stale time.Time
+	t.Run("stale", func(t *testing.T) {
+		staleClock(t, old)
+		stale = initDate(boardApp(t))
+	})
+	if !stale.Equal(old) {
+		t.Fatalf("under staleClock the init commit is dated %v, want the pinned %v", stale, old)
+	}
+	if d := initDate(boardApp(t)); d.Before(old.Add(time.Hour)) {
+		t.Fatalf("a plain boardApp after a stale one has an init commit dated %v, not now", d)
 	}
 }
