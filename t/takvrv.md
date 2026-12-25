@@ -69,6 +69,7 @@ hug land (crab): not landed: batch je6dqa, 7q13bz, takvrv: the macOS tests faile
 fix: fix the failure on the branch of je6dqa 7q13bz takvrv, push it, then hug land je6dqa 7q13bz takvrv   (the macOS log: /Users/jhf/Projects/hug/.git/hug-land/macos-c12a2c58a638.log)
 hug land (crab): not landed: the batch je6dqa 7q13bz takvrv stopped at je6dqa: the APPROVE on je6dqa names f679a676fb1c7d6a9f304092d69b607debb6eefa, but the tip of origin/je6dqa is c5686595fd027a42fff6004a6c546a4b9f19b8eb: the branch changed after the approval
 fix: hug task review je6dqa --by NAME
+hug land (crab): step: replayed 0cbbd251899b4c04c8b2e4a7245eac05886df2e9 as b84165d3423c4fc739e3c8ea3954d0a947775de1 onto origin/main b359d172aed8d7c77e91fbbce2e9e154007b5d40
 ## History
 - 2026-12-24T20:04 todo -> doing/active (take)
 - 2026-12-24T20:16 doing/active -> doing/review (review: panda ticked the last own check)
