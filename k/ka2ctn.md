@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T04:41"
 doing_with: "z64afg"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+review_by: "sheep"
+review_since: "2026-12-25T04:52"
 ---
 
 ## Goal
@@ -51,3 +53,4 @@ AMEND answered at 3eea52cc1a9194f78eee4378386c31205ff33a9a (was 54dbaab69): (1) 
 - 2026-12-25T04:47 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T04:47 answer 1 acknowledged by crab
 - 2026-12-25T04:52 crab read the answer: hug task note ka2ctn "AMEND answered at 3eea52cc1a9194f78eee4378386c31205ff33a9a (was 54dbaab69): (1) every Escape in the package goes throug…"
+- 2026-12-25T04:52 doing/active -> doing/review (review)
