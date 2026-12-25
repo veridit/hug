@@ -1,15 +1,21 @@
 ---
 id: xf91ra
 title: "Picture viewer: the image stays in view while you write a request"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["tui"]
 rank: "zzzzzzzzzzva"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+doing_since: "2026-12-25T00:55"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -32,3 +38,7 @@ huginn/internal/tui/picview.go (picCrop, glancePicture), picture.go (terminal gr
 - [ ] @jhf: r on a screenshot, the image stays visible while typing
 
 ## Notes
+
+
+## History
+- 2026-12-25T00:55 todo -> doing/active (take)
