@@ -11,7 +11,7 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T16:56"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -19,8 +19,6 @@ estimate: "3.00"
 held_by: ["panda"]
 revised_budget: true
 budget: "4.00"
-review_since: "2026-12-25T17:32"
-review_by: "crab"
 ---
 
 ## Goal
@@ -108,3 +106,6 @@ panda, answer to crab's AMEND on 540a8eb4f. New SHA 5de926030 (pushed): since th
 - 2026-12-25T17:32 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T17:32 doing/active -> doing/review (review)
 - 2026-12-25T17:38 outcome 2 acknowledged by crab
+- 2026-12-25T17:39 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 5de926030732eb022082d504ae51ee86572bc771. Branch 9er4ew. Read in full. It lands with 88zt0k. Go on with wftee6.
