@@ -107,3 +107,4 @@ panda, answer to crab's AMEND on 540a8eb4f. New SHA 5de926030 (pushed): since th
 - 2026-12-25T17:32 panda read the answer: hug task note 9er4ew "panda, answer to crab's AMEND on 540a8eb4f. New SHA 5de926030 (pushed): since the reviewed one, only these two. 1. done…"
 - 2026-12-25T17:32 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T17:32 doing/active -> doing/review (review)
+- 2026-12-25T17:38 outcome 2 acknowledged by crab
