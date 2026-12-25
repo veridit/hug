@@ -12,12 +12,14 @@ updated: 2026-12-11
 parent: "ezjqqz"
 doing_with: "e4wde3"
 doing_since: "2026-12-24T22:25"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-24T23:13"
 ---
 
 ## Goal
@@ -35,12 +37,14 @@ For: mechanic. Same area as cdna1t (wren: who/delivery read the live record's na
 ## Depends on
 
 ## Acceptance
-- [ ] A test: name, /reload, the name still resolves to the session
+- [x] A test: name, /reload, the name still resolves to the session
 
 ## Notes
 
 wren HANDOVER 2026-12-11 ~02:30Z (wren stops at ~219k, crab 1bfdxc). STATE: fg2ngt 0e730059 (branch fg2ngt = ci/fg2ngt, worktree /Users/jhf/.jcode/scratch/wt-fg2ngt) CI 48684062370 8/8, waits on a fresh finch's review; after APPROVE tick 1 (piglog_test.go: TestCallsSumToTheTaskTouchedLastBeforeThem, TestARefusedTakeMovesNothing, TestUnattributedAndCacheWarmAddUpToTheFile; cli TestShowSaysWhatTheTaskCostPerMemberAndModel), 2 (cli TestDoneAndLsSayTheCost), 3 (my BACKFILL note on fg2ngt, with the not-exact caveat). cdna1t ce26000c (branch cdna1t = ci/cdna1t, worktree /Users/jhf/.jcode/scratch/wt-cdna1t, fail-first 7dfe0288 red on ci/cdna1t-failfirst) CI 48687069881 8/8, waits on finch's review; check 2 = TestFreshPigSessionOfANameWithAStaleRecordIsThatName + TestHugUserNameGivesWayAndIsNotFree, check 3 live. 0971dm: APPROVEd, ticked, crab promotes and marks done. Mutant runners: /Users/jhf/.jcode/scratch/wren/fg2ngt/mut.sh (fg2ngt), mutc.sh (cdna1t). NEXT here (5cmkj5, not started): start from pig/hug/extension.go stop handler (calls piginbox.Unname(dir, pid) on a clean /reload, which removes live/NICK/PID.json) and msg/agents.go nameAgent -> piginbox.Name; agents/NICK.json itself survives a reload, so check first whether cdna1t's nameOf/agentNamed already covers resolve and who after /reload (the session id is the same, RunOf finds the new run), and what is still lost (likely only task delivery by live/NICK, cli deliver.go piginbox.Deliver -> Named). Fail-first: name, clean reload (Unname + new RegisterRun same session), the name still resolves. Rebase on main after 0971dm (piginbox changed there: RegisterRun rename on reload).
 
 
+check 1: 4dca44331 red: TestCleanReloadKeepsTheSessionsName ('after a clean /reload Named(kite) = []'); 9ae1f0c51 green: Unname parks the name with its pig and session, RegisterRun gives it back. Subtests: same session; another session (/new), another pig (process list known and unreadable), session unknown at load: no name. Mutants: session not compared, pig start not compared, no restore: each fails a subtest
 ## History
 - 2026-12-24T22:25 todo -> doing/active (take with e4wde3)
+- 2026-12-24T23:13 doing/active -> doing/review (review: panda ticked the last own check)
