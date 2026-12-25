@@ -1,1 +1,1 @@
-- Team members in the engineer and mechanic roles are told to take a task with `--estimate USD`, with the median of done tasks (about 1.07 dollars) as the guess to start from; the base session is rebuilt once, as its text changed.
+- Team members in the engineer and mechanic roles are told to take a task with `--estimate USD`, and to look at what done tasks cost (`hug task ls --state done --cost`) to guess it; the base session is rebuilt once, as its text changed.
