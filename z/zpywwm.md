@@ -11,11 +11,16 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T18:06"
 doing_with: "2ps3d8"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
+asked_for: "jhf"
+asked_since: "2026-12-24T20:25"
+asked_by: "crab"
+asked_check: "5"
+asked_what: "Jørgen sees at the top of a task what it waits on, after release"
 ---
 
 ## Goal
@@ -39,6 +44,10 @@ Today detailHeader (huginn/internal/tui/detail.go) draws a "└─" line above t
 - [x] Test: the board row and the page give the same words for the same task, and an active task has no line
 - [ ] Jørgen sees at the top of a task what it waits on, after release
 
+## Questions
+- 2026-12-24T20:25 question 1 by crab to jhf (check 5):
+  Jørgen sees at the top of a task what it waits on, after release
+
 ## Notes
 
 
@@ -61,6 +70,7 @@ landed 0730628 on main 2026-12-24: Task page header: old tests and goldens follo
 landed e7ef6d2 on main 2026-12-24: Changelog fragments for the page header (2ps3d8, zpywwm)
 landed 4010652 on main 2026-12-24: Status line: no Tab stop on a cut id or a question for you; focus adds only the…
 landed d910c8b on main 2026-12-24: Test: the status line stops only on ids it shows (zpywwm)
+shipped in v2612.0.38 (af57c36)
 ## History
 - 2026-12-24T18:01 new task 1 by jhf
 - 2026-12-24T18:01 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -77,3 +87,4 @@ landed d910c8b on main 2026-12-24: Test: the status line stops only on ids it sh
 - 2026-12-24T18:32 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T18:32 outcome 1 acknowledged by crab
 - 2026-12-24T19:57 handed to crab: panda's session went silent (last seen 2026-12-02 15:28)
+- 2026-12-24T20:25 doing/active -> doing/asked (ask)

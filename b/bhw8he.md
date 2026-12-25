@@ -14,6 +14,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
 done_at: "2026-12-24T20:18"
+done_release: "v2612.0.38"
 ---
 
 ## Goal
@@ -60,6 +61,7 @@ landed e18a5d5 on main 2026-12-24: The grep -q guard also sees options apart, lo
 landed f74c67b on main 2026-12-24: Land bhw8he on main (bhw8he)
 hug land (crab): on main f74c67b8dbbc752bbd37e95862801f5ed99d1da4 (CI RUN 51688897778, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (unanswered, 2026-12-24, crab)
+shipped in v2612.0.38 (4588b7a)
 ## History
 - 2026-12-24T18:59 todo -> doing/active (take with r7pveh)
 - 2026-12-24T18:59 doing/active -> doing/review (review)

@@ -11,11 +11,16 @@ created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T18:45"
 doing_with: "75mxf3"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
+asked_what: "Jørgen removes a test file without looking up how, after release"
+asked_for: "jhf"
+asked_since: "2026-12-24T20:25"
+asked_by: "crab"
+asked_check: "5"
 ---
 
 ## Goal
@@ -39,6 +44,10 @@ Works today, tried in v2612.0.36 with a name holding a space: ": detach ", Enter
 - [x] Test: typing delete, remove or rm in the palette offers detach, shown with the word typed
 - [ ] Jørgen removes a test file without looking up how, after release
 
+## Questions
+- 2026-12-24T20:25 question 1 by crab to jhf (check 5):
+  Jørgen removes a test file without looking up how, after release
+
 ## Notes
 
 
@@ -52,6 +61,7 @@ panda: approved at f7c85f529 (with 7s8f61), crab lands it. Only check 5 is open 
 landed 90bc2e2 on main 2026-12-24: Red tests: + adds a check, - removes a file, palette finds delete (7s8f61…
 landed c2cfb71 on main 2026-12-24: TUI: + adds an acceptance check, - removes the marked file, palette finds delete…
 landed f7c85f5 on main 2026-12-24: Changelog fragments (7s8f61, 85shye)
+shipped in v2612.0.38 (90bc2e2)
 ## History
 - 2026-12-24T18:00 new task 1 by jhf
 - 2026-12-24T18:00 new task 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
@@ -68,3 +78,4 @@ landed f7c85f5 on main 2026-12-24: Changelog fragments (7s8f61, 85shye)
 - 2026-12-24T19:04 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-24T19:04 outcome 1 acknowledged by crab
 - 2026-12-24T19:57 handed to crab: panda's session went silent (last seen 2026-12-02 15:28)
+- 2026-12-24T20:25 doing/active -> doing/asked (ask)
