@@ -115,10 +115,11 @@ type Config struct {
 	// session boundary (b5xz4c); "" is hug on PATH. Probe runs it and returns
 	// its version (nil: run PATH version); Reexec replaces this process with
 	// it (nil: no takeover).
-	HugPath string
-	carried *carry // hug team run: the state the previous hug handed over (b5xz4c)
-	Probe   func(path string) (string, error)
-	Reexec  func(path string, args, env []string) error
+	HugPath    string
+	ProbeLimit time.Duration // how long hug version may take (0: 10 s)
+	carried    *carry        // hug team run: the state the previous hug handed over (b5xz4c)
+	Probe      func(path string) (string, error)
+	Reexec     func(path string, args, env []string) error
 	// Notify tells the board's coordinator (hug msg send board@coordinator)
 	// that a hug team run could not start. nil: nobody is told.
 	Notify func(text string) error

@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // fakeHug writes a script at dir/hug that answers `version` like hug does.
@@ -174,5 +175,36 @@ func TestRunSaysOnceThatItStaysOnTheOldHug(t *testing.T) {
 	}
 	if len(r.exec) != 3 || strings.Count(r.out.String(), "stays on v1.0.0") != 1 {
 		t.Fatalf("%d forks, out:\n%s", len(r.exec), r.out.String())
+	}
+}
+
+// Review: an installed hug that hangs must not hang the member between two
+// sessions: after the limit the run says it stays, and goes on.
+func TestRunStaysWhenTheInstalledHugHangs(t *testing.T) {
+	r, calls, _ := takeoverRig(t, func(p string) {
+		os.WriteFile(p+".tmp", []byte("#!/bin/sh\nexec sleep 30\n"), 0o755)
+		os.Rename(p+".tmp", p)
+	})
+	r.c.ProbeLimit = 200 * time.Millisecond
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(*calls) != 0 || len(r.exec) != 2 || strings.Count(r.out.String(), "stays on v1.0.0") != 1 || !strings.Contains(r.out.String(), "did not answer") {
+		t.Fatalf("%d takeovers, %d forks; out:\n%s", len(*calls), len(r.exec), r.out.String())
+	}
+}
+
+// Review: a run on a hug that is no release (a local build, "dev") is never
+// replaced by the installed release.
+func TestRunKeepsALocalBuild(t *testing.T) {
+	for _, v := range []string{"dev", "v1.0.0-dirty", "1.0.0", ""} {
+		r, calls, _ := takeoverRig(t, func(p string) { fakeHug(t, p, "v2.0.0") })
+		r.c.Version = v
+		if err := r.c.Run("mechanic"); err != nil {
+			t.Fatal(err)
+		}
+		if len(*calls) != 0 || len(r.exec) != 2 || strings.Contains(r.out.String(), "stays on") {
+			t.Fatalf("version %q: %d takeovers, %d forks; out:\n%s", v, len(*calls), len(r.exec), r.out.String())
+		}
 	}
 }

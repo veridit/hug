@@ -1,11 +1,14 @@
 package team
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
 	"os/exec"
+	"regexp"
 	"strings"
+	"time"
 )
 
 // ContinueEnv carries a run's state across the takeover (b5xz4c).
@@ -45,6 +48,8 @@ func (k *carry) apply(c *Config) handoverCount {
 	return handoverCount{task: k.HCTask, progress: k.HCProg, n: k.HCN}
 }
 
+var releaseRe = regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
+
 func (c Config) hugPath() string {
 	if c.HugPath != "" {
 		return c.HugPath
@@ -57,8 +62,13 @@ func (c Config) hugPath() string {
 }
 
 // probeHug asks the hug at path for its version: "hug VERSION".
-func probeHug(path string) (string, error) {
-	out, err := exec.Command(path, "version").Output()
+func probeHug(path string, limit time.Duration) (string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), limit)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, path, "version").Output()
+	if ctx.Err() != nil {
+		return "", fmt.Errorf("it did not answer hug version in %s", limit)
+	}
 	if err != nil {
 		return "", err
 	}
@@ -75,13 +85,18 @@ func probeHug(path string) (string, error) {
 // returns true when the process was replaced (a Reexec that returns nil).
 // Anything that stops it is said once and the run goes on as it is.
 func (c *Config) takeOver(role string, hc *handoverCount, told map[string]bool) bool {
-	if c.Reexec == nil || c.Version == "" {
+	// A hug that is no release (a local build under test) is not replaced.
+	if c.Reexec == nil || !releaseRe.MatchString(c.Version) {
 		return false
 	}
 	path := c.hugPath()
 	probe := c.Probe
 	if probe == nil {
-		probe = probeHug
+		limit := c.ProbeLimit
+		if limit == 0 {
+			limit = 10 * time.Second
+		}
+		probe = func(p string) (string, error) { return probeHug(p, limit) }
 	}
 	ver, err := probe(path)
 	if err == nil && ver == c.Version {
