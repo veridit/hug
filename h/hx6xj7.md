@@ -67,3 +67,4 @@ Review AMEND #2 answered at 7d9411986a28c34c2b85c88913994aaedb2841fc (was the pr
 - 2026-12-25T04:19 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 7d9411986a28c34c2b85c88913994aaedb2841fc. Branch hx6xj7. Run by me on that tip: test-pretest.sh 60 cases, 0 failed; with the failed-package condition removed 2 fail (17d, 17e); repocheck and land ok. Goes in the next land, after ysct15 and b5xz4c.
+- 2026-12-25T04:19 answer 3 delivered to panda (01a2ac10-29fd-725f-867b-fee3cf201a7a): hug's PiG extension, pid 68584
