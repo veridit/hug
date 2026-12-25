@@ -11,13 +11,11 @@ created: 2026-11-20
 updated: 2026-11-20
 parent: "z4azhr"
 doing_since: "2026-12-25T01:09"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T01:57"
 ---
 
 ## Goal
@@ -50,3 +48,6 @@ check 3: 3bb51fc41: red tests (TestShippedSectionHashesEndWithToday, TestBoardCu
 - 2026-12-25T01:57 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T01:57 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T02:04 review 1 acknowledged by crab
+- 2026-12-25T02:05 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, one thing: the line about an older section goes to every session of the repository. In seid that is many agents, each in its own worktree, all editing AGENTS.md at once. When the board has a live coordinator, say it only to that session; with none, to whoever starts. Test both. The hash list and the rest are right, and keep AGENTS.md as setup writes it.
