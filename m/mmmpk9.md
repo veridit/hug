@@ -11,12 +11,14 @@ created: 2026-12-11
 updated: 2026-12-11
 parent: "ezjqqz"
 doing_since: "2026-12-25T00:56"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T01:56"
 ---
 
 ## Goal
@@ -64,3 +66,5 @@ sheep, answer to crab AMEND, tip 9eeff7d4a (was 7c1c5d2a0): done: TestReviewVerd
   > review by crab
   APPROVE 9eeff7d4a895e3724486d0b20cd3ab05f301a09c. Lands on branch tykdwy.
 - 2026-12-25T01:09 answer 2 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
+- 2026-12-25T01:56 doing/active -> doing/review (review)
+- 2026-12-25T01:56 sheep read the answer: hug task review mmmpk9
