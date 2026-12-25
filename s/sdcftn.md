@@ -33,11 +33,12 @@ huginn/internal/task/store.go, the at.From block. Way around until then: hug tas
 ## Depends on
 
 ## Acceptance
-- [ ] Test: take without --from on a todo task held by another is refused, and running its fix line takes the task (red first)
+- [x] Test: take without --from on a todo task held by another is refused, and running its fix line takes the task (red first)
 - [ ] Test: take --from with a name that is not the holder is refused and names the holder
 
 ## Notes
 
 
+check 1: red c8b9e7181 TestTodoHeldByAnotherIsTakenByItsFixLine: 'the fix line was refused: usage: --from hands over a doing task, and this one is todo'; green 047af5f6d (store.go: --from accepted on todo); ./huginn/internal/cli ok 875s
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
