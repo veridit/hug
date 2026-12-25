@@ -4,7 +4,7 @@ title: "hug msg send reads the message body from stdin or a file"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["panda"]
 labels: ["team"]
 rank: "zzzzzzzzzw1h"
 created: 2026-12-10
