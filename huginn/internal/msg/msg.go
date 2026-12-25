@@ -23,6 +23,7 @@ import (
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/id"
 	"github.com/veridit/hug/huginn/internal/task"
+	"github.com/veridit/hug/huginn/internal/textin"
 )
 
 // Env is where hug msg runs: the folders and processes it may look at.
@@ -31,6 +32,7 @@ type Env struct {
 	JcodeHomes []string            // the jcode homes whose sessions send and receive
 	Getenv     func(string) string // the process environment (JCODE_SESSION_ID, USER)
 	Cwd        string              // the process's folder (CLI)
+	In         io.Reader           // stdin, read only for a text given as "-" (m1t7je)
 	PID        int                 // this process: hug msg's, or hug mcp's
 	ParentPID  func(int) int       // a process's parent, 0 when unknown
 	// ProcName is a process's executable name, without its folder ("claude",
@@ -115,6 +117,15 @@ func (e *Error) Error() string { return e.Problem + "\nfix: " + e.Fix }
 
 func refuse(problem, fix string) error { return &Error{Problem: problem, Fix: fix} }
 func usage(problem, fix string) error  { return &Error{Problem: problem, Fix: fix, Usage: true} }
+
+// asUsage is a textin refusal as hug msg's usage error; other errors as they are.
+func asUsage(err error) error {
+	var p *textin.Problem
+	if errors.As(err, &p) {
+		return usage(p.Problem, p.Fix)
+	}
+	return err
+}
 
 // Reply is a command's result, printed as JSON with --json and over MCP.
 type Reply map[string]any
@@ -1108,7 +1119,7 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 		return nil, nil
 	}
 	cmd, args := args[0], args[1:]
-	allowed := map[string][]string{"send": {"thread", "task", "attach", "at"}, "wakes": {"all", "cancel"}, "reply": {"task", "attach"}, "inbox": {"all"}, "sent": {"unread"}, "read": nil, "who": nil, "name": nil, "whoami": nil}
+	allowed := map[string][]string{"send": {"thread", "task", "attach", "at", "file"}, "wakes": {"all", "cancel"}, "reply": {"task", "attach", "file"}, "inbox": {"all"}, "sent": {"unread"}, "read": nil, "who": nil, "name": nil, "whoami": nil}
 	flags, ok := allowed[cmd]
 	if !ok {
 		return nil, usage("unknown command "+strconv.Quote(cmd)+": hug msg has send, inbox, sent, read, reply, who, whoami and name", "hug msg help")
@@ -1155,6 +1166,29 @@ func (e Env) cli(args []string, out io.Writer) (Reply, error) {
 			return v[len(v)-1]
 		}
 		return ""
+	}
+	// The text comes from a file (--file PATH), or from stdin when it is "-":
+	// bytes, never re-parsed (m1t7je), by the reader hug task answer - uses.
+	textAt := map[string]int{"send": 1, "reply": 1}
+	if at, ok := textAt[cmd]; ok {
+		again := "hug msg " + cmd + " " + map[string]string{"send": "TO", "reply": "ID"}[cmd]
+		switch {
+		case one("file") != "":
+			if len(pos) != at {
+				return nil, usage("hug msg "+cmd+" --file PATH takes the "+map[string]string{"send": "address", "reply": "message ID"}[cmd]+" and no text, got "+strconv.Itoa(len(pos))+" arguments", again+" --file PATH")
+			}
+			text, err := textin.File(one("file"), again+" --file PATH (a file that exists)")
+			if err != nil {
+				return nil, asUsage(err)
+			}
+			pos = append(pos, text)
+		case len(pos) == at+1 && pos[at] == "-":
+			text, err := textin.Stdin(e.In, `printf '%s' "the text" | `+again+" -")
+			if err != nil {
+				return nil, asUsage(err)
+			}
+			pos[at] = text
+		}
 	}
 	want := map[string]int{"send": 2, "reply": 2, "read": 1, "inbox": 0, "sent": 0, "who": 0, "name": 1, "wakes": 0}[cmd]
 	if len(pos) != want {
@@ -1360,6 +1394,10 @@ func sessionCaller(s session) (me, error) {
 const Help = `hug msg: messages between agent sessions on this machine (hug message is the same).
 
   hug msg send TO "text" [--thread ID] [--task ID] [--attach FILE] [--at TIME]
+  hug msg send TO - < FILE     the text from stdin, or --file PATH instead of the text: the bytes
+                        as they are, so backticks, $( ) and quotes in it are never run by
+                        your shell (hug msg reply ID - and --file the same). Safe form:
+                        hug msg send TO - <<'EOF' ... EOF
                         send to TO: a session NAME (its live session in your
                         repository, else the one live NAME in your client; two
                         are refused), board@coordinator (your board's

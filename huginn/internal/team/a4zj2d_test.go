@@ -147,7 +147,7 @@ func repoWithCoordinator(t *testing.T, r *rig, coordinator string) {
 	repo := t.TempDir()
 	os.MkdirAll(filepath.Join(repo, ".git"), 0o755)
 	if coordinator != "" {
-		os.WriteFile(filepath.Join(repo, "hug.toml"), []byte("[board]\ncoordinator = \""+coordinator+"\"\n"), 0o644)
+		writeBoardToml(t, repo, "[board]\ncoordinator = \""+coordinator+"\"\n")
 	}
 	r.c.Cwd = repo
 }

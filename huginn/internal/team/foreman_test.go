@@ -21,11 +21,25 @@ import (
 //  7 a second foreman while another live session answers to the coordinator's name: refused
 //  8 the release script's message (scripts/test-land.sh)
 
+// writeBoardToml writes the board's hug.toml where hug keeps it, in the task
+// branch's checkout, never in the project's root (49ckmt: the tests wrote it
+// in the root and passed, while no real board was read).
+func writeBoardToml(t *testing.T, repo, toml string) {
+	t.Helper()
+	dir := filepath.Join(repo, ".hug", "tasks")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "hug.toml"), []byte(toml), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func foremanRepo(t *testing.T, r *rig, toml string) string {
 	t.Helper()
 	repo := t.TempDir()
 	os.MkdirAll(filepath.Join(repo, ".git"), 0o755)
-	os.WriteFile(filepath.Join(repo, "hug.toml"), []byte(toml), 0o644)
+	writeBoardToml(t, repo, toml)
 	r.c.Cwd = repo
 	return repo
 }
