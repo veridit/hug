@@ -113,6 +113,7 @@ landed c3ccb1e on main 2026-12-25: Land 8vw5fy on main (8vw5fy)
 hug land (crab): on main c3ccb1e1af7f3d122dd351c017b0190e018866fc (CI RUN 51825092739, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 21 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 shipped in v2612.0.52 (52bd1d9)
 handed on after v2612.0.52: check 3 open, panda's active work
+Check 3, v2612.0.52 on a made-up board (~/.jcode/scratch/defects-trial): with lists = known-red*.tsv naming 7gp21f (last in order), hug task next offers 7gp21f before Feature B, which is first on the board; hug task plan lists it as not in the plan; hug task done on its epic s8pqh5: exit 1, 'its tasks have 1 row(s) in the known-defect lists: known-red.tsv:2 (7gp21f)'. Row removed: next offers Feature B.
 ## History
 - 2026-12-25T12:43 todo -> doing/active (take)
 - 2026-12-25T12:51 doing/active -> doing/review (review)
