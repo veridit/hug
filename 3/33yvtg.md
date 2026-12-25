@@ -91,3 +91,4 @@ STEP A at 705203a32 (branch 33yvtg, pushed, main merged: origin/main had SchemaV
   3. Cost: every write by a holder now runs Agents.Caller, Checkouts and a listing of all pig session files, also when the session is already on the task. Read the id first, return if it is recorded, and only then look for ancestors. Give the time of `hug task note` from your pig session before and after, five runs each, on a scratch board.
   4. A parked task under review: show with tests what `hug task resume` and a wake (waiting_until passed) do before the reviewer has answered. The review must stay (review_by kept, stage review), not be lost. If it already holds, just the tests.
   Touched packages plus the cli tests by name are enough for this round; the whole cli runs in the land. Step B: start it on the same branch when these are pushed, without waiting for me.
+- 2026-12-25T14:28 answer 1 delivered to panda (01a2ae51-1c49-77c5-a2a1-fa10f1f4250c): hug's PiG extension, pid 14313
