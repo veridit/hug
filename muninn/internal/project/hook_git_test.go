@@ -101,6 +101,7 @@ func TestNudgeTopLevelInWorktreeAndOutsideARepo(t *testing.T) {
 		t.Fatal(err)
 	}
 	n := PrepareNudge(linked)
+	want = filepath.FromSlash(want) // git answers with / on Windows
 	if n == nil || n.top != want {
 		t.Errorf("PrepareNudge in a linked worktree: %+v, want top %q", n, want)
 	}
