@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.46 - 2026-12-25
+
+- hug records each successful `hug task` command that changed a task as a touch (time, member, PiG session id and file, task, command) in one file per month under hug's data folder (one append, no lock, 13 months kept); `hug task ls --cost` reads a PiG session that has touches from them, not from command text. Older sessions read as before.
+- The hug section that hug setup puts in AGENTS.md is half as long (3372 characters instead of 6764): it keeps every command and rule and drops how hug hands requests and answers over; run hug task setup to update a project.
+
 ## v2612.0.45 - 2026-12-25
 
 - A person's request that hug relays into an agent's session now says who wrote it, when, and the command that shows it on the board (hug task requests ID), and the agent instructions hug setup installs say such lines are real requests, to act on like a message from the person.
