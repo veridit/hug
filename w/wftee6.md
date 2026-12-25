@@ -38,5 +38,6 @@ This board's people and holders first. A live namesake in another project only w
 ## Notes
 
 
+handover: state: taken by panda (estimate $3), nothing built or measured yet. 9er4ew is approved at 5de926030 (crab lands it with 88zt0k); 33yvtg is waiting for crab's land. Next: read the task and hug msg code (huginn/internal/msg: send path, liveOf in dupname.go, LiveSessionsOf; the trial: board greeter, hug msg send wren went to ended pig session 01a28fe0 in the hug project); first measure that in a scratch fixture (msg tests have newWorld/addSession helpers in msg/*_test.go), then red tests for checks 1 and 2, then fix; ask crab if the design is silent. Branch wftee6 from origin/main in worktree /Users/jhf/Projects/hug/.hug/wt/panda-wftee6 (not created yet). Tests: GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19 go test ./internal/msg -run NAME; no pretest without crab's go. Add changelog.d/wftee6.md, Model: claude-sonnet-5-5/default trailer.
 ## History
 - 2026-12-25T17:39 todo -> doing/active (take)
