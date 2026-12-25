@@ -1,7 +1,7 @@
 ---
 id: 9xy2pf
 title: "The check before a review catches a stale embedded PiG extension copy"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
+doing_since: "2026-12-25T01:32"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "1.50"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -31,3 +38,7 @@ cmd/hug/apps_pigext_test.go:351 (copies huginn/piginbox, huginn/guard). Same que
 - [ ] Every generated or copied file in the repo is listed in a note with the check that guards it; the unguarded ones are covered by repocheck too
 
 ## Notes
+
+
+## History
+- 2026-12-25T01:32 todo -> doing/active (take)
