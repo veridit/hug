@@ -10,12 +10,14 @@ rank: "00000000000c"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-25T12:35"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T12:54"
 ---
 
 ## Goal
@@ -43,3 +45,4 @@ At cdb5af4791ddb0c3caa2f3a71f344f03ae94cb49: new package huginn/internal/textin 
 check 1: TestSendAndReplyReadTheBodyFromStdinOrAFile at cdb5af4791ddb0c3caa2f3a71f344f03ae94cb49
 ## History
 - 2026-12-25T12:35 todo -> doing/active (take)
+- 2026-12-25T12:54 doing/active -> doing/review (review)
