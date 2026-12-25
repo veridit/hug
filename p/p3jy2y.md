@@ -10,12 +10,14 @@ rank: "0000000d"
 created: 2026-12-10
 updated: 2026-12-10
 doing_since: "2026-12-25T01:09"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T01:56"
 ---
 
 ## Goal
@@ -68,3 +70,5 @@ hug land (crab): step: local green 63cbca3ef686b4a1db912cc615917e8f12e344f1 extr
   > review by crab
   APPROVE a1273def72ae81492fe4e0c5e6525642c4f7256a. Branch p3jy2y.
 - 2026-12-25T01:32 answer 2 delivered to sheep (01a2ab8c-059e-74cf-9b8a-57b98c86db62): hug's PiG extension, pid 927
+- 2026-12-25T01:56 doing/active -> doing/review (review)
+- 2026-12-25T01:56 sheep read the answer: hug task review p3jy2y
