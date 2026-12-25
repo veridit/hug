@@ -4,6 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.0.49 - 2026-12-25
+
+- hug starts fewer git processes: the prompt hook 6 to 4, `hug task check` 17 to 14 on a board with approved tasks (what git says about origin/main is asked once for one look over the tasks, never kept longer), `hug task take` 9 to 7 in a scratch repository.
+- The cli tests copy a template repository, board and land fixture instead of building each one with git init, commits and pushes: 8,044 fewer git processes in a run (63,103 to 55,059) and 816 s to 742 s wall and 838 to 758 CPU s on this Mac (test code only).
+- The first prompt hook after `hug mem store --migrate` no longer re-reads every memory file, and on a store with one file per memory each hook skips statting all files and listing all sources (about 150 ms less on 30,000 memories).
+
 ## v2612.0.48 - 2026-12-25
 
 - hug team: two projects can run a member of the same name at once (live files, restart and idle markers are keyed by the repository); hug team stop ends this repository's member and names the other project when only that one runs it; hug team ls lists the project's members and which run here; hug's own role texts and first message name the board's coordinator instead of crab, and promise no message when there is none.
