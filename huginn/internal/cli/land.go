@@ -2,6 +2,7 @@ package cli
 
 import (
 	"os"
+	"path/filepath"
 
 	"context"
 	"fmt"
@@ -57,7 +58,7 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 	}
 	label := strings.Join(idList, " ")
 	env := land.Env{Dir: a.Cwd, Now: a.LandNow, GH: a.GH, Model: model, Pretest: pretest, Generated: generated, Regenerate: regenerate, AllowSkip: f.has("allow-skip"), Pid: osPid(), Running: harness.PIDRunning, OS: a.LandOS,
-		MacCommand: a.LandMacCommand, ShardsCommand: a.LandShardsCommand, Idle: a.LandIdle,
+		CacheDir: a.landCacheDir(), MacCommand: a.LandMacCommand, ShardsCommand: a.LandShardsCommand, Idle: a.LandIdle,
 		Record: func(id, line string) {
 			if e := a.landRecord(ctx, id, caller, line); e != nil {
 				fmt.Fprintf(a.Err, "hug land: could not write the step note on %s: %v\nfix: hug task note %s %q\n", id, e, id, line)
@@ -252,4 +253,17 @@ func (a *App) landAfter(ctx context.Context, id string, releases bool) (string, 
 		return "", err
 	}
 	return line, s.commit("hug land: " + id + " " + line)
+}
+
+// landCacheDir is the folder under which a land makes its replay folder: the
+// user's cache folder, which a file sync of the repository does not reach.
+// "" when the system has none: the land then uses the git common dir.
+func (a *App) landCacheDir() string {
+	if a.LandCache != "" {
+		return a.LandCache
+	}
+	if c, err := os.UserCacheDir(); err == nil {
+		return filepath.Join(c, "hug")
+	}
+	return ""
 }
