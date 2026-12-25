@@ -1432,7 +1432,7 @@ func hookRecallBoard(ctx context.Context, harnessName string, in harness.PromptH
 // the hook overlaps its waits at all (so a test can compare the output).
 var (
 	nudgeIfStale = project.NudgeIfStale
-	hookOverlap  = false
+	hookOverlap  = true
 )
 
 // startNudge runs the nudge beside the rest of the hook; the returned join
