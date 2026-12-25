@@ -164,3 +164,4 @@ fix: fix the defect on the branch of nbgd6x 33yvtg, push it, then hug land nbgd6
 - 2026-12-25T17:09 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 73460c8a154d679421c2f7e28bbb63f4eac6a6ba. Branch 33yvtg. eb52d949c read by crab; the one commit after it is crab's, test only, read by panda.
+- 2026-12-25T17:09 answer 7 delivered to panda (01a2aefd-5d47-7151-8acd-233a79cd0d60): hug's PiG extension, pid 1020
