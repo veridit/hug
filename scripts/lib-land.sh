@@ -53,8 +53,29 @@ need_clean_detached() {
   fi
 }
 
+# fetch [BRANCH...] brings in only the refs a run uses: main, each BRANCH and the
+# tags (vgpbbf). A full `git fetch origin` also updates refs/remotes/origin/hug/tasks,
+# which agents push every minute and hug itself fetches into the same .git: it failed
+# with "cannot lock ref". hug/tasks is only read here (task ids, the macOS record), so
+# it is tried once and a failure is a warning, the last one fetched is used.
 fetch() {
-  git fetch --quiet "$REMOTE" || die "git fetch $REMOTE failed" "git fetch $REMOTE   (read its error; network or ssh key)"
+  local b refs=("+refs/heads/main:refs/remotes/$REMOTE/main")
+  local shas=()
+  for b in "$@"; do
+    case "$b" in
+      [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) shas+=("$b") ;;
+      "") ;;
+      *) refs+=("+refs/heads/$b:refs/remotes/$REMOTE/$b") ;;
+    esac
+  done
+  git fetch --quiet --tags "$REMOTE" "${refs[@]}" || die "git fetch $REMOTE failed" "git fetch $REMOTE main ${*:-}   (read its error; network or ssh key)"
+  # A full SHA named on the command line (a land merge to promote, a commit to release) is
+  # fetched by itself, when it is not here already: it may sit on a ci/ branch only.
+  for b in ${shas[@]+"${shas[@]}"}; do
+    git cat-file -e "$b^{commit}" 2>/dev/null || git fetch --quiet "$REMOTE" "$b" 2>/dev/null || true
+  done
+  git fetch --quiet "$REMOTE" "+refs/heads/hug/tasks:refs/remotes/$REMOTE/hug/tasks" 2>/dev/null ||
+    echo "$ME: $REMOTE/hug/tasks was not refreshed (missing, locked or moving); the one fetched before is used" >&2
 }
 
 # ci_green SHA: succeeds when one ci run on SHA has EXPECT_JOBS jobs, all success.

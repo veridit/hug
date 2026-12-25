@@ -34,7 +34,7 @@ fi
 
 date="${RELEASE_DATE:-$(date -u +%F)}"
 if [ "${1:-}" = --next ]; then
-  fetch
+  fetch "${2:-}"
   sha="$(git rev-parse --verify -q "${2:-$REMOTE/main}^{commit}")" || die "no commit ${2:-} here" "git fetch $REMOTE"
   next_version "$date" "$sha"
   exit
@@ -47,7 +47,7 @@ fi
 want="${1:-}"
 need_model "$given"
 need_clean_detached
-fetch
+fetch "$want"
 if [ -n "$given" ] && { git rev-parse -q --verify "refs/tags/$given" >/dev/null || git ls-remote --exit-code --tags "$REMOTE" "$given" >/dev/null 2>&1; }; then
   die "tag $given already exists" "scripts/release --next   (prints the version to release)"
 fi
