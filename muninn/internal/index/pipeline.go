@@ -121,6 +121,7 @@ func (ix *Indexer) ApplyWritten(ctx context.Context, path string, w ingest.Writt
 }
 
 func (ix *Indexer) applyWritten(ctx context.Context, path string, w ingest.Written, vecs map[string][]float32, known bool) error {
+	ctx = withMode(ctx, ix.generationIs(false))
 	// While a pass runs, the write indexes its own memories and leaves the
 	// rest of the file to that pass's successor (applyNative), instead of
 	// waiting for the pass to end; with no pass running, an unrecorded
@@ -272,8 +273,57 @@ type JcodeSource struct {
 type Options struct {
 	Jcode      []JcodeSource
 	NativePath string
+	// FilesRoot is the folder of the memory files (memories/) of a migrated
+	// store: it is indexed instead of NativePath.
+	FilesRoot string
+	// FilesWalk: stat every memory file, not only the ones the journal names
+	// (the net under the journal: dream, hug mem index).
+	FilesWalk  bool
 	NotesRoots []string
+	// Mode, when set, is asked before every source group of the pass: an error
+	// (ErrModeChanged) stops the pass. The app sets it from the one reading of
+	// the store's mode that chose this pass's sources and database.
+	Mode func() error
 }
+
+func (o Options) modeStill() error {
+	PassHook("source")
+	if o.Mode != nil {
+		return o.Mode()
+	}
+	return nil
+}
+
+type modeKey struct{}
+
+// withMode makes every write step under ctx ask f after it took the turn.
+func withMode(ctx context.Context, f func() error) context.Context {
+	if f == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, modeKey{}, f)
+}
+
+// generationIs is the guard of a write made for memory files (true) or for
+// memories.json (false): the pool, as the turn refreshed it, must be on that
+// mode's generation.
+func (ix *Indexer) generationIs(files bool) func() error {
+	return func() error {
+		if strings.HasPrefix(ix.DB.Generation(), "files.") != files {
+			return ErrModeChanged
+		}
+		return nil
+	}
+}
+
+// ErrModeChanged: the store moved between memories.json and memory files
+// while this process ran (hug mem store --migrate or --export-json); a pass
+// would write one mode's sources into the other mode's index.
+var ErrModeChanged = errors.New("hug: the store changed between memories.json and memory files while this process ran; its index pass was stopped twice so it does not write the wrong index\nfix: run the command again; a hug mcp that keeps failing needs a restart of the agent's MCP server")
+
+// PassHook runs inside an index pass at named stages ("source": before each
+// source group); a test changes the world there.
+var PassHook = func(stage string) {}
 
 // ErrBusy is returned with NoWait when another process holds the write lock,
 // the write turn, or the pass lock.
@@ -295,6 +345,7 @@ var ErrBusy = errors.New("index busy: another muninn process is writing")
 // index then comes out as one whole pass would make it: the same work, in
 // the same order.
 func (ix *Indexer) Run(ctx context.Context, o Options) (Stats, error) {
+	ctx = withMode(ctx, o.Mode)
 	ix.mu.Lock()
 	ix.Passes++
 	ix.mu.Unlock()
@@ -455,6 +506,9 @@ const SourceRecipe = "2"
 // sources writes every source's changes, pruned sources and the anchor
 // backfill, in short write steps, and queues the index work they make.
 func (ix *Indexer) sources(ctx context.Context, o Options, st *Stats, phase func(string)) error {
+	if err := o.modeStill(); err != nil {
+		return err
+	}
 	// A store whose graph is still the gob moves to the tables in the first
 	// pass, even one with nothing else to do (4vd1mz, crab 04:44).
 	if ix.GraphNeedsMove() || ix.DB.GetMeta("source_recipe") != SourceRecipe {
@@ -478,6 +532,9 @@ func (ix *Indexer) sources(ctx context.Context, o Options, st *Stats, phase func
 		ix.publishGraphMove(moved)
 	}
 	ctx = context.WithValue(ctx, passKey{}, true)
+	if err := o.modeStill(); err != nil {
+		return err
+	}
 	for _, j := range o.Jcode {
 		if _, err := os.Stat(j.Dir); err == nil {
 			if _, _, err := ix.IndexJcode(ctx, j.Dir, j.Prefix, st); err != nil {
@@ -485,12 +542,29 @@ func (ix *Indexer) sources(ctx context.Context, o Options, st *Stats, phase func
 			}
 		}
 	}
-	if o.NativePath != "" {
+	if err := o.modeStill(); err != nil {
+		return err
+	}
+	if o.FilesRoot != "" {
+		if err := ix.indexFilesPass(ctx, ingest.FileStore{Root: o.FilesRoot}, st, o.FilesWalk); err != nil {
+			return err
+		}
+	} else if o.NativePath != "" {
 		if _, err := os.Stat(o.NativePath); err == nil {
 			if _, _, err := ix.IndexNative(ctx, o.NativePath, st); err != nil {
 				return err
 			}
 		}
+	}
+	if o.FilesRoot == "" && o.NativePath != "" {
+		// An index of memories.json holds no memory files; a hug that wrote them
+		// here (crab final review) leaves them, and the next pass takes them out.
+		if err := ix.dropSourcesUnder(ctx, filepath.Join(filepath.Dir(o.NativePath), "memories")+string(filepath.Separator), st); err != nil {
+			return err
+		}
+	}
+	if err := o.modeStill(); err != nil {
+		return err
 	}
 	if len(o.NotesRoots) > 0 {
 		if _, _, err := ix.IndexMarkdown(ctx, MarkdownFiles(o.NotesRoots), st); err != nil {
@@ -616,13 +690,9 @@ func (ix *Indexer) prunedSources(ctx context.Context, st *Stats) error {
 	if err != nil {
 		return err
 	}
-	type src struct {
-		id   int64
-		path string
-	}
-	var gone []src
+	var gone []prunedSource
 	for rows.Next() {
-		var s src
+		var s prunedSource
 		if err := rows.Scan(&s.id, &s.path); err != nil {
 			rows.Close()
 			return err
@@ -632,6 +702,34 @@ func (ix *Indexer) prunedSources(ctx context.Context, st *Stats) error {
 		}
 	}
 	rows.Close()
+	return ix.removeSources(ctx, gone, st)
+}
+
+// dropSourcesUnder removes every source whose path is under prefix, with its units.
+func (ix *Indexer) dropSourcesUnder(ctx context.Context, prefix string, st *Stats) error {
+	rows, err := ix.DB.Query(`SELECT id, path FROM sources WHERE substr(path, 1, ?)=?`, len(prefix), prefix)
+	if err != nil {
+		return err
+	}
+	var drop []prunedSource
+	for rows.Next() {
+		var s prunedSource
+		if err := rows.Scan(&s.id, &s.path); err != nil {
+			rows.Close()
+			return err
+		}
+		drop = append(drop, s)
+	}
+	rows.Close()
+	return ix.removeSources(ctx, drop, st)
+}
+
+type prunedSource struct {
+	id   int64
+	path string
+}
+
+func (ix *Indexer) removeSources(ctx context.Context, gone []prunedSource, st *Stats) error {
 	for _, s := range gone {
 		existing, err := ix.DB.UnitHashes(s.id)
 		if err != nil {

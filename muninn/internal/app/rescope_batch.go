@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -105,6 +106,15 @@ func (b Binding) RescopeBatch(ctx context.Context, a *App, items []RescopeItem, 
 	if len(problems) > 0 {
 		return result, fmt.Errorf("nothing moved, %d of %d items failed checks:\n%w", len(problems), len(items), errors.Join(problems...))
 	}
+	if filesMode() {
+		var moves []fileMove
+		for _, ms := range byPath {
+			for _, mv := range ms {
+				moves = append(moves, fileMove{mv.key, mv.sid, mv.item.Target, mv.unit})
+			}
+		}
+		return rescopeBatchFiles(ctx, a, moves, dry)
+	}
 	// Hold capture off before reading, so nothing lands between load and save.
 	if !dry {
 		release, err := a.tidyLease(ctx)
@@ -202,4 +212,90 @@ func clientOf(scope string) string {
 	}
 	name, _, _ := strings.Cut(strings.TrimPrefix(scope, "client:"), ":")
 	return name
+}
+
+type fileMove struct {
+	key, sid, target string
+	unit             store.Unit // as it was before the batch, for the fix trail
+}
+
+// rescopeBatchFiles is the batch on memory files (fr2205): every file is
+// found first, nothing is written when one is missing; then each moved
+// memory's file is rewritten, journaled, and no other file is touched. A
+// kill in between leaves the first moves whole; the repeat moves the rest
+// (a move keeps the id, so it can make no copy). The backup holds the moved
+// files as they were.
+func rescopeBatchFiles(ctx context.Context, a *App, moves []fileMove, dry bool) (RescopeBatchResult, error) {
+	var result RescopeBatchResult
+	path, fs := NativePath(), filesStore()
+	sort.Slice(moves, func(i, j int) bool { return moves[i].key < moves[j].key })
+	if !dry {
+		release, err := a.tidyLease(ctx)
+		if err != nil {
+			return result, err
+		}
+		defer release()
+	}
+	var trail []fixTarget
+	for _, mv := range moves {
+		if _, err := fs.Read(mv.key); err != nil {
+			return result, fmt.Errorf("nothing moved: %s is not in the store (%v); run hug mem index and retry", mv.sid, err)
+		}
+		if dry {
+			result.Moved = append(result.Moved, RescopeItem{mv.sid, mv.target})
+		}
+	}
+	if dry {
+		return result, nil
+	}
+	base := filepath.Join(config.DataDir(), "tidy")
+	if err := os.MkdirAll(base, 0700); err != nil {
+		return RescopeBatchResult{}, err
+	}
+	var err error
+	if result.Backup, err = os.MkdirTemp(base, "rescope-"+time.Now().UTC().Format("20060102T150405Z")+"-"); err != nil {
+		return RescopeBatchResult{}, err
+	}
+	for _, mv := range moves {
+		p, err := fs.Path(mv.key)
+		if err != nil {
+			return result, err
+		}
+		raw, err := os.ReadFile(p)
+		if err != nil {
+			return result, err
+		}
+		if err := os.WriteFile(filepath.Join(result.Backup, mv.key+".md"), raw, 0600); err != nil {
+			return result, err
+		}
+	}
+	now := time.Now().UTC()
+	// A batch that stops halfway reports, and records in the fix trail, only
+	// what it moved; the repeat moves the rest.
+	stop := func(err error) (RescopeBatchResult, error) {
+		recordFixes(ctx, a, "rescope", trail)
+		return result, err
+	}
+	for _, mv := range moves {
+		_, ok, _, err := ingest.UpdateFile(path, mv.key, func(m *ingest.NativeMemory) (bool, error) {
+			m.Scope, m.Updated = mv.target, now
+			return true, nil
+		})
+		if err != nil {
+			return stop(err)
+		}
+		if !ok {
+			return stop(fmt.Errorf("%s vanished while it was moved; run hug mem index and retry", mv.sid))
+		}
+		result.Moved = append(result.Moved, RescopeItem{mv.sid, mv.target})
+		trail = append(trail, rescopeTarget(mv.unit, mv.target, "batch"))
+		if err := CaptureHook("rescope-moved"); err != nil {
+			return stop(err)
+		}
+	}
+	recordFixes(ctx, a, "rescope", trail)
+	if _, err := a.Reindex(ctx); err != nil {
+		return result, err
+	}
+	return result, nil
 }

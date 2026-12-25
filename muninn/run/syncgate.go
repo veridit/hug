@@ -67,9 +67,11 @@ func seedTerms(a *app.App, p project.Project) []string {
 			rows.Close()
 		}
 	}
-	if mems, err := ingest.LoadNative(app.NativePath()); err == nil {
-		for _, m := range mems {
-			scopes[m.Scope] = true
+	if !ingest.FilesMode(app.NativePath()) { // memory files: the index above has every scope
+		if mems, err := ingest.LoadNative(app.NativePath()); err == nil {
+			for _, m := range mems {
+				scopes[m.Scope] = true
+			}
 		}
 	}
 	labels := placeLabels(a)
@@ -153,7 +155,7 @@ func listHeld(w io.Writer, a *app.App, p project.Project) error {
 	if main, err := gitbranch.MainRoot(p.Root); err == nil {
 		p.Notes = filepath.Join(main, project.NotesDir)
 	}
-	held, err := project.HeldLines(p, app.NativePath(), g)
+	held, err := project.HeldLines(p, app.NativePath(), g, a.FilesIndex())
 	if err != nil {
 		return err
 	}
@@ -184,7 +186,7 @@ func listHeld(w io.Writer, a *app.App, p project.Project) error {
 // releaseHeld is hug mem sync --release ID: one local exception, written
 // to config.json. It pushes on the next sync.
 func releaseHeld(w io.Writer, a *app.App, p project.Project, ref string) error {
-	mems, err := ingest.LoadNative(app.NativePath())
+	mems, err := ingest.ScopeMemories(app.NativePath(), p.Scope(), a.FilesIndex())
 	if err != nil {
 		return err
 	}

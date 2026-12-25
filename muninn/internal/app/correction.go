@@ -67,6 +67,9 @@ func (b Binding) Correct(ctx context.Context, a *App, ref, text string) (out sto
 	if err != nil {
 		return out, "", err
 	}
+	if filesMode() {
+		return b.correctFiles(ctx, a, u, units, text)
+	}
 	files := map[string][]ingest.NativeMemory{}
 	var originals []tidyFile
 	locks := nativeLocks{}

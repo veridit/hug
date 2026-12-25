@@ -53,6 +53,7 @@ func (a *App) forgetMany(ctx context.Context, refs []string) ([]ForgetResult, ma
 	}
 	plans := make([]plan, len(refs))
 	byPath := map[string][]string{}
+	var filesKeys []string // memory files to retire (fr2205): one call below
 	var problems []string
 	for i, ref := range refs {
 		units, err := a.DB.ResolveAll(ref)
@@ -77,6 +78,9 @@ func (a *App) forgetMany(ctx context.Context, refs []string) ([]ForgetResult, ma
 			if u.Active {
 				p.retire = true
 				byPath[path] = append(byPath[path], u.Key)
+				if filesMode() {
+					filesKeys = append(filesKeys, u.Key)
+				}
 			}
 		}
 		if !p.retire && !p.suppress {
@@ -96,15 +100,26 @@ func (a *App) forgetMany(ctx context.Context, refs []string) ([]ForgetResult, ma
 		f    ingest.Forgotten
 	}
 	var writes []applied
-	for path, keys := range byPath {
-		f, err := ingest.ForgetManyChanged(path, keys)
+	if len(filesKeys) > 0 {
+		f, err := ingest.ForgetManyChangedWith(NativePath(), filesKeys, a.filesIndex())
 		if err != nil {
 			return nil, nil, err
 		}
 		if len(f.Done) > 0 {
 			retired = true
-			writes = append(writes, applied{path, f})
-			saved[path] = f.After
+			writes = append(writes, applied{NativePath(), f})
+		}
+	} else {
+		for path, keys := range byPath {
+			f, err := ingest.ForgetManyChanged(path, keys)
+			if err != nil {
+				return nil, nil, err
+			}
+			if len(f.Done) > 0 {
+				retired = true
+				writes = append(writes, applied{path, f})
+				saved[path] = f.After
+			}
 		}
 	}
 	// Two files, two transactions (1qe1xk ruling 5): the suppression in
@@ -208,7 +223,14 @@ func (a *App) applyNative(ctx context.Context, path string, f ingest.Forgotten) 
 		return fmt.Errorf("index: %w", err)
 	}
 	defer release()
-	return a.Indexer.ApplyNative(ctx, path, f.Before, f.After, f.Changed)
+	if f.Files {
+		return a.indexFiles(ctx, f.Changed, nil)
+	}
+	err = a.Indexer.ApplyNative(ctx, path, f.Before, f.After, f.Changed)
+	if errors.Is(err, index.ErrModeChanged) {
+		return nil // the store switched meanwhile: the next pass of the new mode does it
+	}
+	return err
 }
 
 // FreshFor makes the index current enough to resolve and forget refs, with
@@ -217,7 +239,10 @@ func (a *App) applyNative(ctx context.Context, path string, f ingest.Forgotten) 
 // since). Otherwise it reads two stats and one row per ref.
 func (a *App) FreshFor(ctx context.Context, refs []string) error {
 	stale := false
-	if path := NativePath(); path != "" {
+	if filesMode() {
+		s, err := a.Indexer.FilesStale(filesStore())
+		stale = s || err != nil
+	} else if path := NativePath(); path != "" {
 		var mtime, size int64
 		err := a.DB.QueryRow(`SELECT mtime_ns, size FROM sources WHERE kind='native' AND path=?`, path).Scan(&mtime, &size)
 		st, serr := ingest.StatFile(path)

@@ -85,6 +85,12 @@ func (b Binding) writableScopeFor(u store.Unit) (string, bool) {
 // read it for that: the write that follows reuses it when no other writer
 // touched the file meanwhile (jpt1cq: one parse per remember).
 func (b Binding) rememberMatches(ctx context.Context, a *App, content string) ([]search.Result, *ingest.Snapshot, error) {
+	if filesMode() {
+		// Memory files: the index answers the exact and the near duplicate;
+		// the write itself looks again under the text lock (RememberWritten).
+		hits, err := b.memoryMatches(ctx, a, content)
+		return hits, nil, err
+	}
 	snap, err := ingest.LoadSnapshot(NativePath())
 	if err != nil {
 		return nil, nil, err
@@ -170,6 +176,9 @@ func (b Binding) memoryMatches(ctx context.Context, a *App, content string) ([]s
 }
 
 func (b Binding) reinforceMemory(ctx context.Context, a *App, u store.Unit, score float64, reason string, snap *ingest.Snapshot) (store.Unit, bool, error) {
+	if filesMode() {
+		return b.reinforceFile(ctx, a, u, score, reason)
+	}
 	// Reuse capture's atomic native reinforcement and upstream-local event path.
 	batch, err := newCaptureBatchFrom(snap)
 	if err != nil {
@@ -192,6 +201,38 @@ func (b Binding) reinforceMemory(ctx context.Context, a *App, u store.Unit, scor
 		return store.Unit{}, false, err
 	}
 	u, err = b.Resolve(a, u.SID)
+	if err == nil {
+		err = a.SaveAuditCtx(ctx, AuditRun{Time: time.Now().UTC(), Harness: "remember", Trigger: "remember", Scope: u.Scope, Report: CaptureReport{Actions: []CaptureAction{{Action: "reinforce", Target: u.SID, Score: score, Scope: u.Scope, Reason: reason}}}})
+	}
+	return u, true, err
+}
+
+// reinforceFile is reinforceMemory on memory files: a native memory's file is
+// reinforced under its id lock; a memory of another source has no file of
+// ours, and its reinforcement is the row capture keeps for it.
+func (b Binding) reinforceFile(ctx context.Context, a *App, u store.Unit, score float64, reason string) (store.Unit, bool, error) {
+	var kind string
+	if err := a.DB.QueryRowContext(ctx, `SELECT kind FROM sources WHERE id=?`, u.SourceID).Scan(&kind); err != nil {
+		return store.Unit{}, false, err
+	}
+	receipt := fmt.Sprintf("remember:%d", time.Now().UnixNano())
+	if kind == "native" {
+		_, ok, w, err := ingest.ReinforceFile(NativePath(), u.Key, receipt, time.Now().UTC())
+		if err != nil {
+			return store.Unit{}, false, err
+		}
+		if !ok {
+			return store.Unit{}, false, fmt.Errorf("memory %s is gone or forgotten\nfix: hug mem remember the text again", u.SID)
+		}
+		if err := a.indexWritten(ctx, w); err != nil {
+			return store.Unit{}, false, err
+		}
+	} else if _, err := a.DB.ExecContext(ctx, `INSERT OR IGNORE INTO capture_reinforcements(event,sid,at_ns) VALUES(?,?,?)`, receipt, u.SID, time.Now().UnixNano()); err != nil {
+		return store.Unit{}, false, err
+	} else if _, err := a.Reindex(ctx); err != nil {
+		return store.Unit{}, false, err
+	}
+	u, err := b.Resolve(a, u.SID)
 	if err == nil {
 		err = a.SaveAuditCtx(ctx, AuditRun{Time: time.Now().UTC(), Harness: "remember", Trigger: "remember", Scope: u.Scope, Report: CaptureReport{Actions: []CaptureAction{{Action: "reinforce", Target: u.SID, Score: score, Scope: u.Scope, Reason: reason}}}})
 	}
@@ -240,9 +281,19 @@ func (a *App) indexWritten(ctx context.Context, w ingest.Written) error {
 			}
 		}
 	}
+	if w.Files {
+		err := a.indexFiles(ctx, w.Changed, vecs)
+		if err != nil && !errors.Is(err, index.ErrBusy) {
+			return fmt.Errorf("index: %w", err)
+		}
+		return err
+	}
 	err := a.Indexer.ApplyWritten(ctx, NativePath(), w, vecs)
 	if errors.Is(err, index.ErrNotCurrent) {
 		_, err = a.Reindex(ctx)
+	}
+	if errors.Is(err, index.ErrModeChanged) {
+		return nil // the store switched meanwhile: the next pass of the new mode does it
 	}
 	if err != nil && !errors.Is(err, index.ErrBusy) {
 		return fmt.Errorf("index: %w", err)

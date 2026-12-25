@@ -52,7 +52,7 @@ func importCmd() *cobra.Command {
 					if err != nil {
 						return err
 					}
-					st, err := binding.MergeImport(app.NativePath(), items, dry, filepath.Join(t.Home, "memory"))
+					st, err := binding.MergeImportOn(a, app.NativePath(), items, dry, filepath.Join(t.Home, "memory"))
 					if err != nil {
 						return err
 					}
@@ -98,7 +98,7 @@ func importCmd() *cobra.Command {
 				// project:<id>. --map still wins; unplaced ones stay engram:<p>.
 				items := ingest.EngramItems(obs, ingest.EngramOptions{ProjectScopes: pm, ScopeForDir: a.ImportScopeForDir})
 				cwd, _ := os.Getwd()
-				st, err := a.Bound("", cwd).MergeImport(app.NativePath(), items, dry)
+				st, err := a.Bound("", cwd).MergeImportOn(a, app.NativePath(), items, dry)
 				if err != nil {
 					return err
 				}

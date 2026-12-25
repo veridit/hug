@@ -59,6 +59,7 @@ type Env struct {
 	// and pushing it; addReceipt replaces the post office's add for the
 	// delivered receipt of DeliverAgy.
 	afterFile  func()
+	onList     func() // test seam (h98fb0): DeliverTeam reads an office
 	addReceipt func(o Office, subject string, files map[string][]byte) error
 }
 
@@ -302,6 +303,20 @@ func (e Env) send(c me, a sendArgs) (Reply, error) {
 	}
 	// Pushed to the addressee's live session now (crab ruling b), with one
 	// delivered receipt; a push that fails leaves it filed and unread.
+	if to.Harness == hTeam && a.ReplyTo == "" && a.Party == nil {
+		// h98fb0: a member that is starting has no session to push to: the
+		// message waits for its first turn, which hug's hook hands it (DeliverTeam).
+		if e.markWaiting(office, m) == nil {
+			if mk := e.waitingMarker(tp.GitDir, to.Name); mk != "" {
+				os.MkdirAll(filepath.Dir(mk), 0o755)
+				os.WriteFile(mk, []byte(m.ID+"\n"), 0o644)
+			}
+			r["message"] = "filed for " + to.Name + ", a team member that is starting; it gets it at its first turn (hug's hook hands it over; it also sees it with hug msg inbox)"
+			r["when"] = "at its first turn"
+		}
+		r["next"] = "hug msg sent"
+		return r, nil
+	}
 	if tried, ok, via, reason := e.push(m); tried {
 		r["pushed"] = ok
 		if ok {
@@ -385,6 +400,9 @@ func (e Env) SendAsMemberSession(name, folder, to, session, text string) (Reply,
 // addressee.
 func deliveredPath(id string, to Party) string {
 	key := to.Session
+	if key == "" && to.Harness == hTeam {
+		key = "team-" + safe(to.Name)
+	}
 	if key == "" {
 		key = "terminal-" + safe(to.Name)
 	}
@@ -481,6 +499,13 @@ func (e Env) resolve(c me, addr string) (Party, place, error) {
 	}
 	if !sessionName(name) {
 		return Party{}, place{}, usage(strconv.Quote(addr)+" is not an address: a session NAME, board@coordinator or REPO@coordinator", `hug msg send NAME "text" (hug msg who lists them)`)
+	}
+	// h98fb0: hug team run started a member of this board under name and its
+	// PiG run has not registered (or its next session has not started yet):
+	// the message is for that member, never for an older session of the name
+	// elsewhere. It waits in the board's office for the member's first hook.
+	if to, tp, ok := e.startingMember(addr, name, gitdir); ok {
+		return to, tp, nil
 	}
 	// An Antigravity or PiG agent that named itself name (grw097): while
 	// a live jcode session is called name too, the address is two

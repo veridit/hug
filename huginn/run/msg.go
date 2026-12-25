@@ -72,6 +72,12 @@ func DeliverMsgAgy(conv, folder string) ([]string, error) {
 	return msgEnv().DeliverAgy(conv, folder)
 }
 
+// DeliverMsgTeam is hug's hook at a PiG session's turn: the messages filed for
+// the team member of that name while it was starting, each once (h98fb0).
+func DeliverMsgTeam(session, user, folder string) ([]string, error) {
+	return msgEnv().DeliverTeam(session, user, folder)
+}
+
 // MsgMain runs hug msg ARGS (hug message is the same).
 func MsgMain(args []string) int { return msg.Main(msgEnv(), args, os.Stdout, os.Stderr) }
 

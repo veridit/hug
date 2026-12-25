@@ -30,6 +30,9 @@ type captureBatch struct {
 	// from is the snapshot the batch started from, when it did (jpt1cq):
 	// its save then does not parse a file still at the snapshot's stat.
 	from *ingest.Snapshot
+	// files: the store is memory files (fr2205); the batch holds nothing of
+	// it and every apply writes its memory whole and journaled (applyFiles).
+	files bool
 }
 
 func newCaptureBatch() (*captureBatch, error) { return newCaptureBatchFrom(nil) }
@@ -37,6 +40,9 @@ func newCaptureBatch() (*captureBatch, error) { return newCaptureBatchFrom(nil) 
 // newCaptureBatchFrom starts a batch from snap when the store file is still
 // at snap's stat, else from the file (jpt1cq: one parse per remember).
 func newCaptureBatchFrom(snap *ingest.Snapshot) (*captureBatch, error) {
+	if filesMode() {
+		return &captureBatch{files: true, byID: map[string]int{}, bySID: map[string]int{}, receipts: map[string]bool{}, retire: map[string]bool{}, reinforce: map[string]string{}}, nil
+	}
 	var mems []ingest.NativeMemory
 	if snap.Current(NativePath()) {
 		mems = ingest.CloneNative(snap.Mems())
@@ -59,6 +65,9 @@ func newCaptureBatchFrom(snap *ingest.Snapshot) (*captureBatch, error) {
 	return c, nil
 }
 func (c *captureBatch) exact(b Binding, a *App, candidate extract.Candidate) (CaptureAction, bool) {
+	if c.files {
+		return exactFiles(b, a, candidate)
+	}
 	m, ok := exactIn(c.mems, b, a, candidate.Content)
 	if !ok {
 		return CaptureAction{}, false
@@ -82,6 +91,9 @@ func exactIn(mems []ingest.NativeMemory, b Binding, a *App, content string) (ing
 	return ingest.NativeMemory{}, false
 }
 func (c *captureBatch) apply(ctx context.Context, b Binding, a *App, scope string, action *CaptureAction, receipt string) error {
+	if c.files {
+		return c.applyFiles(ctx, b, a, scope, action, receipt)
+	}
 	b = b.Refresh(a)
 	// A retried model may pick a different place. The persisted receipt owns the
 	// original destination and supersede intent, just as it owns the content.

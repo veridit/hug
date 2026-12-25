@@ -27,9 +27,12 @@ var SnapshotStarts = func() {}
 
 // LoadSnapshot reads the store at path as LoadNative does, and its stat.
 func LoadSnapshot(path string) (*Snapshot, error) {
+	if err := refuseIfFiles(path); err != nil {
+		return nil, err
+	}
 	SnapshotStarts()
 	before, errBefore := statNow(path)
-	mems, err := LoadNative(path)
+	mems, err := loadNative(path)
 	if err != nil {
 		return nil, err
 	}

@@ -32,6 +32,8 @@ type Unit struct {
 	Category    string
 	Type        string // memory type: rule | preference | fact | record | "" (ingest.NativeMemory.Type)
 	Holds       string // condition the memory holds under, "" for none (ingest.NativeMemory.Holds)
+	Branch      string // git branch the memory is tied to, "" for none (ingest.NativeMemory.Branch)
+	Repo        string // main checkout of that repository (ingest.NativeMemory.Repo)
 	Trigger     string // when-then trigger, canonical JSON (trigger.Encode), "" for none (jrj1vq)
 	Tags        []string
 	Scope       string // "global" or a project identifier
@@ -123,6 +125,11 @@ CREATE TABLE IF NOT EXISTS mem.capture_lock (id INTEGER PRIMARY KEY, token TEXT 
 CREATE TABLE IF NOT EXISTS mem.capture_reinforcements (
  event TEXT PRIMARY KEY, sid TEXT NOT NULL, at_ns INTEGER NOT NULL
 );
+-- A capture event applied to a memory file (fr2205): the row is written
+-- before the file, the file's CaptureEvents say whether it landed.
+CREATE TABLE IF NOT EXISTS mem.capture_receipts (
+ receipt TEXT PRIMARY KEY, id TEXT NOT NULL, at_ns INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS mem.meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 -- Judgement items queued by "hug mem dream" for the driving agent (2026-11-12).
 -- kind: dupes (keep which), place (where it belongs), ...; sids are space
@@ -200,6 +207,7 @@ CREATE TABLE IF NOT EXISTS units (
   updated_ns INTEGER NOT NULL DEFAULT 0,
   sid TEXT, origin TEXT,
   mtype TEXT NOT NULL DEFAULT '', holds TEXT NOT NULL DEFAULT '', mtrigger TEXT NOT NULL DEFAULT '',
+  branch TEXT NOT NULL DEFAULT '', repo TEXT NOT NULL DEFAULT '',
   UNIQUE(source_id, key)
 );
 CREATE INDEX IF NOT EXISTS units_hash ON units(content_hash);
@@ -462,6 +470,10 @@ var columnMigrations = []columnMigration{
 	{"units", "holds", textColumn}, // 2026-11-16
 	// mtrigger (jrj1vq): the when-then trigger; "trigger" is an SQL keyword.
 	{"units", "mtrigger", textColumn},
+	// The git branch and repository a memory is tied to (fr2205): the dream
+	// pass finds the ones to check by the index, not by reading every file.
+	{"units", "branch", textColumn},
+	{"units", "repo", textColumn},
 	// Rescope rows in the fix trail (j13xs0): where a memory moved from and to.
 	{"memory_fixes", "old_scope", textColumn},
 	{"memory_fixes", "new_scope", textColumn},
@@ -485,6 +497,13 @@ var backfills = []struct{ name, need, fill string }{
 		`INSERT INTO unit_communities(community_id, unit_id, n)
 	  SELECT c.community_id, uc.unit_id, COUNT(*) FROM unit_concepts uc
 	  JOIN communities c ON c.concept_id=uc.concept_id GROUP BY 1, 2`},
+	// An index of memory files from before units had branch and repo: read
+	// every file once more (stats forgotten, journal position forgotten, so
+	// the next pass walks) and the columns fill. Once: the meta row says so.
+	{"units_branch", `SELECT NOT EXISTS(SELECT 1 FROM index_meta WHERE key='units_branch') AND EXISTS(SELECT 1 FROM sources WHERE kind='native' AND path LIKE '%.md')`,
+		`UPDATE sources SET mtime_ns=-1, size=-1 WHERE kind='native' AND path LIKE '%.md';;
+	  DELETE FROM index_meta WHERE key IN ('files_journal_gen','files_journal_off');;
+	  INSERT OR REPLACE INTO index_meta(key,value) VALUES('units_branch','1')`},
 }
 
 // readMissing is missingSchema with no lock held. A read can still get
@@ -689,8 +708,10 @@ func (d *DB) migrateOnce() (err error) {
 			return fmt.Errorf("backfill %s: %w", b.name, err)
 		}
 		if need {
-			if _, err := d.Exec(b.fill); err != nil {
-				return fmt.Errorf("backfill %s: %w", b.name, err)
+			for _, q := range strings.Split(b.fill, ";;") {
+				if _, err := d.Exec(q); err != nil {
+					return fmt.Errorf("backfill %s: %w", b.name, err)
+				}
 			}
 		}
 	}
@@ -754,12 +775,12 @@ func (d *DB) UpsertUnit(u Unit) (int64, error) {
 	if u.Active {
 		active = 1
 	}
-	_, err := d.Exec(`INSERT INTO units(sid, origin, source_id, key, content_hash, ident, kind, title, body, category, mtype, holds, mtrigger, tags, scope, active, updated_ns)
-	  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+	_, err := d.Exec(`INSERT INTO units(sid, origin, source_id, key, content_hash, ident, kind, title, body, category, mtype, holds, mtrigger, branch, repo, tags, scope, active, updated_ns)
+	  VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 	  ON CONFLICT(source_id, key) DO UPDATE SET sid=excluded.sid, origin=excluded.origin, content_hash=excluded.content_hash, ident=excluded.ident, kind=excluded.kind,
-	    title=excluded.title, body=excluded.body, category=excluded.category, mtype=excluded.mtype, holds=excluded.holds, mtrigger=excluded.mtrigger, tags=excluded.tags,
+	    title=excluded.title, body=excluded.body, category=excluded.category, mtype=excluded.mtype, holds=excluded.holds, mtrigger=excluded.mtrigger, branch=excluded.branch, repo=excluded.repo, tags=excluded.tags,
 	    scope=excluded.scope, active=excluded.active, updated_ns=excluded.updated_ns`,
-		u.SID, u.Origin, u.SourceID, u.Key, u.ContentHash, u.Ident, u.Kind, u.Title, u.Body, u.Category, u.Type, u.Holds, u.Trigger,
+		u.SID, u.Origin, u.SourceID, u.Key, u.ContentHash, u.Ident, u.Kind, u.Title, u.Body, u.Category, u.Type, u.Holds, u.Trigger, u.Branch, u.Repo,
 		strings.Join(u.Tags, " "), u.Scope, active, u.Updated.UnixNano())
 	if err != nil {
 		return 0, err

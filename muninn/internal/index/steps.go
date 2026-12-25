@@ -70,6 +70,7 @@ func (ix *Indexer) passRunning() bool {
 // the step mutex, one BEGIN IMMEDIATE, f, COMMIT. With NoWait a held turn
 // or write lock is ErrBusy at once.
 func (ix *Indexer) step(ctx context.Context, f func() error) error {
+	PassHook("step")
 	if !ix.DB.HasTurn(ctx) {
 		var release func()
 		if ix.NoWait {
@@ -89,6 +90,14 @@ func (ix *Indexer) step(ctx context.Context, f func() error) error {
 			ctx, release = c, r
 		}
 		defer release()
+	}
+	// The turn is ours and the pool has been refreshed to the generation the
+	// store names now: a flow made for the other mode writes nothing (fr2205
+	// review 12.1).
+	if g, _ := ctx.Value(modeKey{}).(func() error); g != nil {
+		if err := g(); err != nil {
+			return err
+		}
 	}
 	ix.mu.Lock()
 	defer ix.mu.Unlock()

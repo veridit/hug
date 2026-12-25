@@ -495,7 +495,7 @@ func (b Binding) ForgetMany(ctx context.Context, a *App, refs []string, sessions
 	if len(hidden) > 0 {
 		return nil, fmt.Errorf("nothing forgotten: no visible memory %s", strings.Join(hidden, ", "))
 	}
-	return forgetHeld(a.forgetMany(withSessions(ctx, sessions), sids))
+	return forgetHeld(a)(a.forgetMany(withSessions(ctx, sessions), sids))
 }
 
 // withSessions adds the caller's sessions to the fix context on ctx, so the
@@ -516,17 +516,38 @@ func withSessions(ctx context.Context, sessions []string) context.Context {
 // still the one this forget saved has had no other writer since, so it holds
 // what the forget wrote and is not read again (4vd1mz: the reload was
 // 120 ms of a forget on a 30,000-memory store).
-func forgetHeld(out []ForgetResult, saved map[string]ingest.FileStat, err error) ([]ForgetResult, error) {
+func forgetHeld(a *App) func(out []ForgetResult, saved map[string]ingest.FileStat, err error) ([]ForgetResult, error) {
+	return func(out []ForgetResult, saved map[string]ingest.FileStat, err error) ([]ForgetResult, error) {
+		return forgetHeldOn(a, out, saved, err)
+	}
+}
+
+func forgetHeldOn(a *App, out []ForgetResult, saved map[string]ingest.FileStat, err error) ([]ForgetResult, error) {
 	if err != nil {
 		return out, err
 	}
 	WriteLanded()
-	if unchangedSince(saved) {
-		return out, nil
-	}
-	mems, err := loadLocked()
-	if err != nil {
-		return out, err
+	var mems []ingest.NativeMemory
+	if filesMode() {
+		// Each forgotten memory's file, read by id: no scan.
+		for _, r := range out {
+			ids, err := a.filesIndex().Resolve(r.ID)
+			if err != nil {
+				return out, err
+			}
+			for _, id := range ids {
+				if m, err := filesStore().Read(id); err == nil {
+					mems = append(mems, m)
+				}
+			}
+		}
+	} else {
+		if unchangedSince(saved) {
+			return out, nil
+		}
+		if mems, err = loadLocked(); err != nil {
+			return out, err
+		}
 	}
 	var back []string
 	for _, r := range out {
@@ -936,7 +957,7 @@ func (b Binding) RememberPlaced(ctx context.Context, a *App, content, category, 
 	}
 	m, reinforced, written, err := ingest.RememberWritten(NativePath(), ingest.Remembering{Content: content, Category: category, Type: NormalType(decision.Type), Scope: scope, Tags: tags,
 		SafeReason: safeReason, NewReason: decision.NewReason, Branch: branch, Holds: cond.Text, Repo: repo, Trigger: tr,
-		OriginFor: project.OriginForScope(scope), From: snap})
+		OriginFor: project.OriginForScope(scope), From: snap, Files: a.filesIndex()})
 	if err != nil {
 		return store.Unit{}, false, err
 	}
@@ -969,9 +990,23 @@ func fillTrigger(ctx context.Context, a *App, sid string, tr *trigger.Trigger) e
 	if tr == nil {
 		return nil
 	}
-	mems, err := ingest.LoadNative(NativePath())
-	if err != nil {
-		return err
+	var mems []ingest.NativeMemory
+	if filesMode() {
+		// One file: the memory the index names by this sid.
+		ids, err := a.filesIndex().Resolve(sid)
+		if err != nil {
+			return err
+		}
+		for _, id := range ids {
+			if m, err := filesStore().Read(id); err == nil {
+				mems = append(mems, m)
+			}
+		}
+	} else {
+		var err error
+		if mems, err = ingest.LoadNative(NativePath()); err != nil {
+			return err
+		}
 	}
 	for _, m := range mems {
 		if m.SID != sid || !m.Active {
@@ -983,7 +1018,7 @@ func fillTrigger(ctx context.Context, a *App, sid string, tr *trigger.Trigger) e
 		if !trigger.Empty(m.Trigger) {
 			return &ingest.TriggerChangeError{ID: m.ID, SID: sid, Old: m.Trigger, New: tr}
 		}
-		_, _, written, err := ingest.ReplaceTriggerWritten(NativePath(), m.ID, tr)
+		_, _, written, err := ingest.ReplaceTriggerWith(NativePath(), m.ID, tr, a.filesIndex())
 		if err != nil {
 			return err
 		}
@@ -1003,7 +1038,7 @@ func (b Binding) replaceTrigger(ctx context.Context, a *App, old store.Unit, tr 
 	if _, err := b.WriteScope(old.Scope); err != nil {
 		return store.Unit{}, false, err
 	}
-	_, found, written, err := ingest.ReplaceTriggerWritten(NativePath(), old.SID, tr)
+	_, found, written, err := ingest.ReplaceTriggerWith(NativePath(), old.SID, tr, a.filesIndex())
 	if err != nil {
 		return store.Unit{}, false, err
 	}
@@ -1038,6 +1073,16 @@ func (a *App) fixTargetFor(u store.Unit, newSID string) fixTarget {
 // active and has the short id remember prints (tn8bmn).
 func rememberHeld(m ingest.NativeMemory, u store.Unit, w ingest.Written) error {
 	WriteLanded()
+	if w.Files {
+		got, err := filesStore().Read(m.ID)
+		if err != nil {
+			return fmt.Errorf("remember did not hold: memory %s is not in the store after the write: %v\nfix: hug mem remember again, then hug mem show ID", u.SID, err)
+		}
+		if !got.Active || got.SID != u.SID {
+			return fmt.Errorf("remember did not hold: the store has %s (active=%v), not %s as written\nfix: hug mem show %s", got.SID, got.Active, u.SID, got.SID)
+		}
+		return nil
+	}
 	// A store file that, under its lock, is still the very file this write
 	// left (identity and stat) has had no other writer since: it holds what
 	// the write saved, and is not read again (jpt1cq).
