@@ -53,6 +53,7 @@ func TestDetailsSectionNameAndOldName(t *testing.T) {
 // AGENTS.md section hug setup writes and the MCP set field (the sentence
 // itself is 32ym01's, TestSectionsRuleWording).
 func TestDetailsWordingForAgents(t *testing.T) {
+	t.Parallel()
 	flat := strings.Join(strings.Fields(agentSection), " ")
 	if !strings.Contains(flat, "Principle (how: what we do and do not do), Details (notes that explain those), then Acceptance.") || strings.Contains(agentSection, "Relevant details") {
 		t.Fatalf("agentSection:\n%s", agentSection)

@@ -118,7 +118,7 @@ func TestSentSaysNobodyWillReadAMessageToAnEarlierHolderOfTheName(t *testing.T) 
 	}
 	// The name is picked again while the old run still lives: it still
 	// reads, so its messages are not lost.
-	if err := fresh.Mark(filepath.Join(w.home, "fresh"), "wren", canonical(w.repoA), w.clock.Add(time.Minute)); err != nil {
+	if err := fresh.Mark(filepath.Join(w.home, "fresh"), "wren", canonical(w.repoA), w.at().Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
 	for _, it := range sentList(t, w, alice) {

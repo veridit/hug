@@ -45,6 +45,7 @@ func (f *landFix) pretestRuns() int {
 // Check 1: two approved tasks land with one pretest, one ci/ ref, one CI
 // run, and one land commit each, in the order given.
 func TestLandBatchOneRunOneCommitEach(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, tipX := f.task("First", "x.txt", "x\n")
 	y, tipY := f.task("Second", "y.txt", "y\n")
@@ -83,6 +84,7 @@ func TestLandBatchOneRunOneCommitEach(t *testing.T) {
 // Check 2: a conflict in the second task of a batch names that task, and
 // nothing is pushed: not the first task's replay, not main.
 func TestLandBatchConflictNamesTheTaskAndLandsNothing(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, _ := f.task("First", "x.txt", "x\n")
 	y, _ := f.task("Edits base", "base.txt", "branch\n")
@@ -109,6 +111,7 @@ func TestLandBatchConflictNamesTheTaskAndLandsNothing(t *testing.T) {
 // Check 2: a red pretest on the batch names every task in it and pushes
 // nothing; a red CI run names them too, and main is unchanged.
 func TestLandBatchRedPretestNamesTheTasksAndLandsNothing(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, _ := f.task("First", "x.txt", "x\n")
 	y, _ := f.task("Second", "y.txt", "y\n")
@@ -129,6 +132,7 @@ func TestLandBatchRedPretestNamesTheTasksAndLandsNothing(t *testing.T) {
 }
 
 func TestLandBatchRedCINamesTheTasksAndLandsNothing(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, _ := f.task("First", "x.txt", "x\n")
 	y, _ := f.task("Second", "y.txt", "y\n")
@@ -333,6 +337,7 @@ func TestLandMacOtherRedJobDoesNotLand(t *testing.T) {
 // the same tasks and re-reads the recorded run: no new replay, no new push,
 // no new run list; main gets the very commits that were tested.
 func TestLandBatchResumesTheRecordedRun(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	x, _ := f.task("First", "x.txt", "x\n")
 	y, _ := f.task("Second", "y.txt", "y\n")

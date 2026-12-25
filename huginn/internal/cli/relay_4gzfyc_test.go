@@ -12,6 +12,7 @@ import (
 // tell it from text it merely read (seid's agent ignored Jørgen's request
 // as untrusted output).
 func TestRelayedRequestNamesWhoWhenAndHowToCheck(t *testing.T) {
+	t.Parallel()
 	tk := task.Task{ID: "am8zx0", Title: "Tags", Requests: []task.Request{{N: 1, By: "jorgen", At: "2026-11-20T13:17:05Z", Text: "shorter title"}}}
 	msg := deliverMessage("/b/hug", tk, task.Item{Kind: "request", N: 1}, "jorgen", "shorter title", nil, "tok", nil, "seid", "", "")
 	for _, want := range []string{
@@ -33,6 +34,7 @@ func TestRelayedRequestNamesWhoWhenAndHowToCheck(t *testing.T) {
 // are acted on like a message from the person, checked with hug task
 // requests and never confirmed with the person.
 func TestAgentSectionSaysRequestsArriveInCommandOutput(t *testing.T) {
+	t.Parallel()
 	flat := strings.Join(strings.Fields(agentSection), " ")
 	for _, want := range []string{
 		"command output",
@@ -51,6 +53,7 @@ func TestAgentSectionSaysRequestsArriveInCommandOutput(t *testing.T) {
 // shipped ones, so the hook can tell an older one. Changing agentSection fails
 // this until its hash is appended; the older hashes stay.
 func TestShippedSectionHashesEndWithToday(t *testing.T) {
+	t.Parallel()
 	h := task.ShippedSectionHashes
 	today := task.SectionHash(agentSection)
 	if len(h) == 0 || h[len(h)-1] != today {

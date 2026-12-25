@@ -38,6 +38,7 @@ func TestWaitCIWritesTheWaitAndTheCondition(t *testing.T) {
 }
 
 func TestCICondition(t *testing.T) {
+	t.Parallel()
 	c, err := cond.Parse("ci run 50608783763 finished")
 	if err != nil || c.Kind != cond.CI || c.Ref != "50608783763" || c.Text != "ci run 50608783763 finished" {
 		t.Fatalf("parse: %+v %v", c, err)

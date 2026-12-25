@@ -201,7 +201,7 @@ func TestLsShowsEveryRoleWithItsLiveCount(t *testing.T) {
 	if err := r.c.Ls(); err != nil {
 		t.Fatal(err)
 	}
-	want := "architect  0 live\nengineer  0 live\nmechanic  2 live: badger, lynx\n"
+	want := "architect  0 live\nengineer  0 live\nforeman  0 live\nmechanic  2 live: badger, lynx\n"
 	if r.out.String() != want {
 		t.Fatalf("hug team ls printed\n%s\nwant\n%s", r.out.String(), want)
 	}

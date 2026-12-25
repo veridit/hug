@@ -45,6 +45,7 @@ func exists(p string) bool { _, err := os.Stat(p); return err == nil }
 // Check 1: land removes the worktree, the local branch, ci/ID, ci/ID-failfirst
 // and ci/ID-land, and keeps another task's ci/<ID>x.
 func TestLandRemovesTheTasksWorktreeAndBranches(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	wt := f.worktree(id)
@@ -73,6 +74,7 @@ func TestLandRemovesTheTasksWorktreeAndBranches(t *testing.T) {
 
 // Check 2: what could be lost is kept and named, with a fix: line.
 func TestLandKeepsWhatWouldLoseWork(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name  string
 		setup func(f *landFix, id, wt string)
@@ -132,6 +134,7 @@ func TestLandKeepsWhatWouldLoseWork(t *testing.T) {
 // A branch on origin with a newer tip than main has is kept and named; the
 // ci/ branches at the old tip go.
 func TestLandKeepsABranchWithANewerTip(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	f.pushRef(tip, "ci/"+id)
@@ -164,6 +167,7 @@ func TestLandKeepsABranchWithANewerTip(t *testing.T) {
 // Check 2, done: a task that landed by hand is cleaned by hug task done, and
 // done says what it keeps.
 func TestDoneCleansAfterALandByHandAndNamesWhatItKeeps(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	wt := f.worktree(id)
@@ -192,6 +196,7 @@ func TestDoneCleansAfterALandByHandAndNamesWhatItKeeps(t *testing.T) {
 // Check 3: drop lists the worktree and the branches and the command that
 // removes them; it removes nothing.
 func TestDropListsWhatExistsAndRemovesNothing(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	wt := f.worktree(id)
@@ -213,6 +218,7 @@ func TestDropListsWhatExistsAndRemovesNothing(t *testing.T) {
 // A task whose approved tip is not on main loses nothing: not its worktree,
 // its branches or its ci/ branches, even when they sit at the approved tip.
 func TestCleanupKeepsAnUnlandedTask(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, tip := f.task("Feature", "feature.txt", "feature\n")
 	wt := f.worktree(id)
@@ -228,6 +234,7 @@ func TestCleanupKeepsAnUnlandedTask(t *testing.T) {
 
 // A local branch with a commit main lacks is kept, though no worktree has it.
 func TestLandKeepsALocalBranchWithCommitsMainLacks(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	wt := f.worktree(id)
@@ -249,6 +256,7 @@ func TestLandKeepsALocalBranchWithCommitsMainLacks(t *testing.T) {
 // Only a worktree under .hug/wt/ is hug's to remove: one the owner made
 // elsewhere for the branch is kept.
 func TestLandKeepsAWorktreeOutsideHugWt(t *testing.T) {
+	t.Parallel()
 	f := newLandFix(t, "")
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
 	// The land names the path git gives, with links followed: on a Mac the

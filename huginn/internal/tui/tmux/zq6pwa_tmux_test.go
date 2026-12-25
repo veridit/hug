@@ -53,9 +53,9 @@ func TestTmuxFocusFollowsTheScreen(t *testing.T) {
 	}
 	scrolled := a.screen()
 	for i := 0; i < 8 && focusInView(scrolled); i++ {
+		prev := scrolled
 		a.send("J")
-		time.Sleep(300 * time.Millisecond)
-		scrolled = a.screen()
+		scrolled = a.scrolledFrom(prev)
 	}
 	rows := pageRows(scrolled)
 	if focusInView(scrolled) || len(rows) < 5 || strings.Join(rows, "\n") == strings.Join(before, "\n") {
@@ -63,8 +63,10 @@ func TestTmuxFocusFollowsTheScreen(t *testing.T) {
 	}
 	// j with the focus off screen scrolls one line: the second row is now first.
 	a.send("j")
-	time.Sleep(300 * time.Millisecond)
-	afterJ := a.screen()
+	afterJ := a.waitScreen("j scrolls one line", func(s string) bool {
+		got := pageRows(s)
+		return len(got) > 0 && got[0] == rows[1]
+	})
 	if got := pageRows(afterJ); len(got) == 0 || got[0] != rows[1] {
 		t.Fatalf("j with the focus off screen did not scroll one line (it jumped?):\nbefore j:\n%s\nafter j:\n%s", scrolled, afterJ)
 	}
@@ -127,7 +129,7 @@ func TestTmuxJKScrollUntilTheListIsEntered(t *testing.T) {
 	for i := 0; i < 8 && focusRowOf(cur) != ""; i++ {
 		prev := cur
 		a.send("J")
-		cur = a.waitScreen("J scrolls", func(s string) bool { return s != prev })
+		cur = a.scrolledFrom(prev)
 	}
 	if focusRowOf(cur) != "" {
 		t.Fatalf("J never scrolled the focus off screen:\n%s", cur)
@@ -148,7 +150,7 @@ func TestTmuxGutterFrame(t *testing.T) {
 	for i := 0; i < 8 && focusRowOf(cur) != ""; i++ {
 		prev := cur
 		a.send("J")
-		cur = a.waitScreen("J scrolls", func(s string) bool { return s != prev })
+		cur = a.scrolledFrom(prev)
 	}
 	a.send("l")
 	screen := a.waitScreen("l marks an item", func(s string) bool { return focusRowOf(s) != "" })

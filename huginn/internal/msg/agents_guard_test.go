@@ -186,7 +186,7 @@ func TestNameConcurrentClaimsOneWins(t *testing.T) {
 	arrived := make(chan struct{}, len(convs))
 	together := make(chan struct{})
 	var once sync.Once
-	at := w.clock
+	at := w.at()
 	now := func() time.Time {
 		probe.Lock()
 		release, free, err := flock.TryAcquire(lockFile)

@@ -129,6 +129,7 @@ func liveProcesses() string {
 // The stall report names a git process still running and leaves out the
 // ones that exited: a cat-file waiting on its stdin stands in for a push.
 func TestUnfinishedGitNamesARunningGit(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	repo := filepath.Join(dir, "repo")
 	trace := filepath.Join(dir, "trace2")

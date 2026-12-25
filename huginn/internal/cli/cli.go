@@ -52,7 +52,7 @@ Every command:
   work:   next take show check strike note attach detach file done reflections
   people: wait ask resume review design answer request requests resolve coordinator memory
   shape:  new edit set dep promote move drop rebalance plan
-  find:   ls search board types states people tags models lint deduce
+  find:   ls search board types states people tags models defects lint deduce
   repo:   setup init sync land import upgrade tui mcp install uninstall version help
 New flags: --dep ID (repeatable), --label LABEL (a tag), --tag NAME (repeatable), --top, --after ID.
 Details: hug task help COMMAND (for every flag and examples).
@@ -63,7 +63,7 @@ Exit: 0 success, 1 error, 2 usage, 3 blocked, 4 no next task, 5 upgrade has chan
 next: hug task next
 `
 
-var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "plan", "next", "rebalance", "types", "states", "people", "tags", "models", "lint", "sync", "deduce", "land", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "file", "reflections", "help"}
+var Commands = []string{"setup", "init", "new", "ls", "search", "show", "edit", "move", "take", "done", "check", "strike", "promote", "note", "dep", "set", "drop", "wait", "ask", "resume", "review", "design", "answer", "request", "resolve", "requests", "coordinator", "memory", "plan", "next", "rebalance", "types", "states", "people", "tags", "models", "defects", "lint", "sync", "deduce", "land", "import", "board", "tui", "mcp", "install", "uninstall", "upgrade", "attach", "detach", "file", "reflections", "help"}
 
 type UsageError struct{ Problem, Fix string }
 type OperationError struct{ Problem, Fix string }
@@ -582,7 +582,7 @@ type flags struct {
 
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
-var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label mine jsonl epic release releases as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept move-check to expect", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "upgrade": "apply machine tags min", "file": ""}
+var allowedFlags = map[string]string{"install": "all-instances jcode-home dry-run", "uninstall": "all-instances jcode-home dry-run", "new": "type priority goal purpose principle details accept dep label tag top after as model", "ls": "state type priority label mine jsonl epic release releases as model asked to cost", "search": "state type priority label mine epic as model limit", "board": "type priority label mine all epic wide as model", "next": "type priority label mine epic as model", "take": "as model branch worktree with estimate budget from reason", "strike": "reason undo as model", "design": "clear as model for show", "wait": "as model on show until ci", "ask": "as model to check show after top withdraw reason", "note": "as model handover", "check": "as model", "review": "as model by show", "answer": "as model", "request": "as model task", "resolve": "as model", "requests": "all as model", "coordinator": "clear", "memory": "", "done": "reflect as model", "reflections": "all by-instruction", "tui": "as model", "move": "before after top", "plan": "add drop after", "dep": "add remove", "set": "budget priority type label tag state title assignee parent goal purpose principle details accept move-check to expect", "import": "dry-run cite cleanup model", "show": "file", "lint": "code summary", "sync": "background-pass", "deduce": "since", "land": "as model allow-skip", "attach": "name note replace safe-reason content", "people": "name", "tags": "", "models": "", "defects": "check", "upgrade": "apply machine tags min", "file": ""}
 
 // boolFlags take no value.
 var boolFlags = []string{"json", "jsonl", "wide", "help", "mine", "asked", "releases", "cost", "top", "dry-run", "apply", "machine", "tags", "cleanup", "all-instances", "all", "replace", "summary", "undo", "clear", "by-instruction", "allow-skip", strings.TrimPrefix(SyncChildArg, "--")}
@@ -870,6 +870,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	if cmd == "lint" {
 		optional = []string{"code"}
 	}
+	if cmd == "defects" {
+		optional = []string{"check"} // --check alone: a switch here (ask --check takes a value)
+	}
 	// Groups are tags now (0r39a5, Jørgen 2026-12-02): --group answers
 	// with the tag flag that does the job.
 	if e := groupRefused(cmd, args); e != nil {
@@ -1093,6 +1096,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	}
 	if cmd == "models" {
 		return a.runModels(ctx, s, f)
+	}
+	if cmd == "defects" {
+		return a.runDefects(ctx, s, f)
 	}
 	empty := func() (Reply, error) {
 		ts, e := s.s.Tasks()
@@ -1423,6 +1429,15 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 				}
 			}
 		}
+		if ts, te := s.s.Tasks(); te == nil {
+			if listed := a.defectTasks(ctx, s, ts); len(listed) > 0 {
+				set := map[string]bool{}
+				for id := range listed {
+					set[strings.ToLower(id)] = true
+				}
+				filter.Defects = &set
+			}
+		}
 		r, e = s.s.Next(filter)
 	case "lint":
 		if len(f.args) > 1 {
@@ -1603,6 +1618,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, e
 		}
 		if cmd == "done" {
+			if e = a.refuseDoneWhileRowsStand(ctx, s, f.args[0]); e != nil {
+				return nil, e
+			}
 			r, e = s.s.Done(f.args[0])
 			doneNow = e == nil && r.Changed
 			// The reflection is stored only once done succeeded (tb0dra):
@@ -2843,6 +2861,9 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		writeFindings(a.Out, fs, sum)
 	}
 	if text, ok := reply["states_text"].(string); ok {
+		fmt.Fprint(a.Out, text)
+	}
+	if text, ok := reply["defects_text"].(string); ok {
 		fmt.Fprint(a.Out, text)
 	}
 	if ts, ok := reply["tags"].([]string); ok {

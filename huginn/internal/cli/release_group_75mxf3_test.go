@@ -32,6 +32,7 @@ func TestLsReleaseListsMembers(t *testing.T) {
 
 // 75mxf3 check 10: listing releases leaves every task file byte-identical.
 func TestLsReleaseWritesNothing(t *testing.T) {
+	t.Parallel()
 	a, person, agent := releaseBoard(t)
 	deduced(t, a)
 	before := map[string]string{person: taskFile(t, a, person), agent: taskFile(t, a, agent)}
@@ -48,6 +49,7 @@ func TestLsReleaseWritesNothing(t *testing.T) {
 // is refused when its question names another board ticket, with the ask
 // that belongs on that ticket as the fix; other questions stay allowed.
 func TestAskOnReleaseTicketNamingAnotherTicketRefused(t *testing.T) {
+	t.Parallel()
 	a, person, _ := releaseBoard(t)
 	rel := execute(t, a, "new", "Release v0.1.1", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "x")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", rel, "--as", "crab", "--model", "m")
