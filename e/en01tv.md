@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:19"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T12:22"
 ---
 
 ## Goal
@@ -33,10 +35,12 @@ Seen with a git shim and full args in a scratch repo with a remote (hptg9a note,
 ## Depends on
 
 ## Acceptance
-- [ ] hug task sync in a repo with a remote starts one rev-parse --show-toplevel and one rev-parse of refs/remotes/origin/main (a test counts them)
+- [x] hug task sync in a repo with a remote starts one rev-parse --show-toplevel and one rev-parse of refs/remotes/origin/main (a test counts them)
 
 ## Notes
 
 
+check 1: TestSyncAsksGitNothingTwiceWithinOnePass at d4d675fb18c5625736324764b49b72955d0c7500: red before (one sync asked 'rev-parse --verify refs/remotes/origin/main' twice, 21 git processes), green after (20)
 ## History
 - 2026-12-25T12:19 todo -> doing/active (take)
+- 2026-12-25T12:22 doing/active -> doing/review (review: sheep ticked the last own check)
