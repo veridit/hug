@@ -175,8 +175,8 @@ func TestACoordinatorCanReviewAParkedTaskWithoutResumingIt(t *testing.T) {
 	if tk.Stage != "waiting" || tk.Fields["review_by"] != "sheep" {
 		t.Fatalf("after review: stage %q, review_by %q (it must stay parked and ask sheep)", tk.Stage, tk.Fields["review_by"])
 	}
-	if d, _ := s.Get(id); len(d.Findings) != 0 {
-		t.Fatalf("a parked task under review is a lint finding: %+v", d.Findings)
+	if d, _ := s.Get(id); len(d.Findings) != 0 || len(derivedFindings([]Task{d.Task})) != 0 {
+		t.Fatalf("a parked task under review is a lint finding: %+v %+v", d.Findings, derivedFindings([]Task{d.Task}))
 	}
 	if _, e := s.Answer(id, "APPROVE abc1234", "sheep"); e != nil {
 		t.Fatalf("answer on a waiting task: %v", e)

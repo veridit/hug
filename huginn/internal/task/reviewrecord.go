@@ -124,9 +124,6 @@ func ContextOf(workers []WorkSession, reviewer RunSession, ok bool) string {
 	if !ok || reviewer.ID == "" {
 		return ContextUnknown
 	}
-	if reviewer.Person {
-		return ContextSeparate
-	}
 	for _, w := range workers {
 		if w.Session == reviewer.ID {
 			return ContextSame
@@ -195,7 +192,7 @@ func recordReview(d *Document, text, by, model string, sess RunSession, ok bool)
 // once per session. It writes nothing for anyone else, for a task that is
 // not doing, or when hug finds no session.
 func markSession(d *Document, actor string, sess RunSession, ok bool) {
-	if !ok || sess.ID == "" || sess.Person || d.Task.State != "doing" || !IsAssignee(d.Task, actor) {
+	if !ok || sess.ID == "" || sess.Person || d.Task.State != "doing" {
 		return
 	}
 	for _, w := range d.Task.Sessions {
