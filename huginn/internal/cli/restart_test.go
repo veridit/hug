@@ -293,3 +293,37 @@ func TestAnswerToAQuestionLeavesNoMarker(t *testing.T) {
 		t.Fatal("an answer to a question left the restart marker")
 	}
 }
+
+// mmmpk9, crab's AMEND: an engineer who answers a review while its own task is
+// active keeps its session: ending it would cut that work off (panda reviewed
+// bhw8he that way). The marker is left only when the member has no active
+// task of its own on the board.
+func TestReviewVerdictByAMemberWithActiveWorkLeavesNoMarker(t *testing.T) {
+	t.Parallel()
+	a := app(t)
+	marker := filepath.Join(t.TempDir(), "restart", "panda.json")
+	execute(t, a, "init")
+	mine := newTicket(t, a, "Panda's own work")
+	execute(t, a, "take", mine, "--as", "panda", "--model", "m")
+	theirs := newTicket(t, a, "Reviewed by panda")
+	execute(t, a, "take", theirs, "--as", "tester", "--model", "m")
+	execute(t, a, "review", theirs, "--by", "panda", "--as", "tester")
+	a.Env[piginbox.RestartEnv] = marker
+	a.Env[piginbox.BoardEnv] = boardOf(t, a)
+	a.Env["HUG_USER"] = "panda"
+	execute(t, a, "answer", theirs, "APPROVE abc123 fine", "--as", "panda")
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("a verdict by a member with an active task of its own left the restart marker")
+	}
+	// Once its own task is done it has no active work: the same verdict restarts it.
+	execute(t, a, "check", mine, "1")
+	execute(t, a, "done", mine)
+	_ = os.Remove(marker) // the done left its own marker
+	again := newTicket(t, a, "Reviewed by panda, later")
+	execute(t, a, "take", again, "--as", "tester", "--model", "m")
+	execute(t, a, "review", again, "--by", "panda", "--as", "tester")
+	execute(t, a, "answer", again, "APPROVE abc123 fine", "--as", "panda")
+	if r, ok := piginbox.TakeRestart(marker); !ok || r.Task != again {
+		t.Fatalf("a verdict by a member with no active task: %+v %v, want a marker for %s", r, ok, again)
+	}
+}
