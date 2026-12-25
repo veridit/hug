@@ -41,6 +41,7 @@ huginn/internal/task/store.go, the at.From block. Way around until then: hug tas
 
 check 1: red c8b9e7181 TestTodoHeldByAnotherIsTakenByItsFixLine: 'the fix line was refused: usage: --from hands over a doing task, and this one is todo'; green 047af5f6d (store.go: --from accepted on todo); ./huginn/internal/cli ok 875s
 check 2: TestTodoTakeFromNamesTheHolderWhenWrong red c8b9e7181 (exit 2, usage), green 047af5f6d: 'held by hugr, not otter' + fix naming hugr; task, repocheck ok. Mutant: the old condition is the red run.
+panda a044d8fc3: AMEND answered. red 677f39bdb TestTodoTakeFromWithNoHolderIsRefused: panic index out of range [0] with length 0 at store.go:718; fix: len(Assignee)==0 -> usage refusal 'nobody holds it', fix 'hug task take ID --model MODEL' (the test runs that line and it takes). go test -run 'Take|Todo|Handover' ./huginn/internal/cli ok; task, repocheck ok. Whole cli not rerun (crab: not needed).
 ## History
 - 2026-12-24T23:44 todo -> doing/active (take with qdxpch)
 - 2026-12-25T00:01 doing/active -> doing/review (review: panda ticked the last own check)
@@ -50,3 +51,4 @@ check 2: TestTodoTakeFromNamesTheHolderWhenWrong red c8b9e7181 (exit 2, usage), 
   > review by crab
   AMEND: a todo task usually has no holder. With --from on such a task contains() is false and the next lines read d.Task.Assignee[0], which panics on an empty list. Red test: take --from hugr on a todo task nobody holds is refused with 'nobody holds it' and the fix 'hug task take ID --model MODEL' (which works), no panic. The rest is right.
 - 2026-12-25T00:02 answer 1 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
+- 2026-12-25T00:03 panda read the answer: hug task note sdcftn "panda a044d8fc3: AMEND answered. red 677f39bdb TestTodoTakeFromWithNoHolderIsRefused: panic index out of range [0] with…"
