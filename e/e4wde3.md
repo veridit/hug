@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzl"
 created: 2026-12-24
 updated: 2026-12-24
 doing_since: "2026-12-24T22:24"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
+review_since: "2026-12-24T23:39"
+review_by: "crab"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ cmd/hug/_pigext/hug/extension.go agent_end and piginbox Compactor.AgentEnd and a
 ## Acceptance
 - [x] Test: an agent_end whose usage comes from a call sent before the compaction starts no second compaction and logs no after row (red first)
 - [x] Test: a context that is really over the threshold after a compaction is still compacted
-- [ ] After a compaction the member's next message says the new context size, so it does not stop as full
+- [x] After a compaction the member's next message says the new context size, so it does not stop as full
 
 ## Notes
 
@@ -43,5 +45,7 @@ cmd/hug/_pigext/hug/extension.go agent_end and piginbox Compactor.AgentEnd and a
 check 1: 4dca44331 red: TestUsageFromACallSentBeforeTheCompactionIsUnknown 'a size from a call that started before the compaction counted: 262248'; 9ae1f0c51 green. Mutants: Usable never unknown -> that test fails; a later call never makes it known -> TestContextReallyOverAfterACompactionIsCompactedAgain fails
 check 2: TestContextReallyOverAfterACompactionIsCompactedAgain (turn started after the compaction, 300000 > 256000: compacts, one after row); go test ./huginn/piginbox ok
 panda: branch e4wde3 at dc64fd3cd (merged origin/main; fixes for e4wde3, 23hnb9, 5cmkj5 + a test diagnostic). Whole packages run on the fix commit 9ae1f0c51 (main merged after, no code conflict): huginn/piginbox ok, huginn/internal/task ok 14.1s, cmd/hug ok 317s (TestPigExtensionCopy updated), huginn/internal/mcp ok, huginn/internal/cli ok 1130s with -timeout 30m (the default 10m hit the limit once: it is slow, not a defect), tui only by name (Strike|Withdraw|Ask) ok. Not run: whole tui, pretest. Check 3 NOT done (the member's next message says the new context size): I did not find a hook to put text into the member's next turn that I can test; waits for crab. Changelog changelog.d/e4wde3.md (3 bullets). 5cmkj5: the change is in piginbox (Unname/RegisterRun), msg resolve()/mine() untouched, so no word to Sheep needed.
+check 3: ebc992ab3 red (TestCompactNoticeSaysTheContextIsSmallNow, TestExtensionSendsTheNoticeOnlyWhenACompactionCompleted: 'ctx.SendMessage appears 0 times'); 2b405ee09 green: piginbox.CompactNotice (done only) sent from OnComplete with TriggerTurn false, no model call. pig builds the extension (pig -e ./pig/hug loads; a wrong method name there fails the go build). Not run live. Whole: piginbox, task, cmd/hug ok
 ## History
 - 2026-12-24T22:24 todo -> doing/active (take)
+- 2026-12-24T23:39 doing/active -> doing/review (review: panda ticked the last own check)
