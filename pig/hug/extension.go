@@ -159,6 +159,13 @@ func Extension() *sdk.Extension {
 	_, member := piginbox.TeamMember(os.Getenv)
 	draw := piginbox.NewCoalescer(func(q drawReq) {
 		name := q.in.Name
+		if name == "" { // not named yet: the line without a name, nothing asked of hug
+			viewMu.Lock()
+			viewIn = q.in
+			viewMu.Unlock()
+			q.ctx.SetWidgetRenderer("hug", selfWidget)
+			return
+		}
 		if q.ctxOnly {
 			viewMu.Lock()
 			viewIn.Tokens, viewIn.Window, viewIn.Model = q.in.Tokens, q.in.Window, q.in.Model
@@ -210,7 +217,7 @@ func Extension() *sdk.Extension {
 	// handler read them already (agent_end), nil to read them.
 	redraw := func(ctx sdk.Context, mine []byte) {
 		name := shown(ctx)
-		if name == "" {
+		if name == "" && project() == "" {
 			return
 		}
 		refresh.Drawn(time.Now())
@@ -225,7 +232,7 @@ func Extension() *sdk.Extension {
 	// context use is redrawn with the rows already read, anything else does
 	// nothing.
 	e.OnEvent("tool_result", func(ctx sdk.Context, data map[string]any) (any, error) {
-		if shown(ctx) == "" {
+		if shown(ctx) == "" && project() == "" {
 			return nil, nil
 		}
 		switch refresh.AfterTool(data, time.Now()) {

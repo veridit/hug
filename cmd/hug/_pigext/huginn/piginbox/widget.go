@@ -365,7 +365,16 @@ type SelfInfo struct {
 // session that is not a team member. Context is not a provider quota.
 func SelfLines(in SelfInfo, width int) []string {
 	if in.Name == "" {
-		return nil
+		if in.Project == "" {
+			return nil
+		}
+		// A new session in a board, not named yet (hug names it at its
+		// first message): one line without a name.
+		line := "hug · " + Clean(in.Model[strings.LastIndex(in.Model, "/")+1:]) + " · " + Clean(in.Project)
+		if in.Tokens != nil && in.Window > 0 {
+			line += " · ctx " + tokenCount(*in.Tokens) + "/" + tokenCount(in.Window)
+		}
+		return []string{Truncate(line, width)}
 	}
 	in.Name, in.Role, in.Model = Clean(in.Name), Clean(in.Role), Clean(in.Model)
 	in.Row.Task, in.Row.Check, in.Row.Wait = Clean(in.Row.Task), Clean(in.Row.Check), Clean(in.Row.Wait)
