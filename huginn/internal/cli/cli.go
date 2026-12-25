@@ -27,6 +27,7 @@ import (
 	"github.com/veridit/hug/huginn/internal/editor"
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/task"
+	"github.com/veridit/hug/huginn/internal/textin"
 	"github.com/veridit/hug/huginn/piginbox"
 	"github.com/veridit/hug/huginn/piglog"
 	"github.com/veridit/hug/internal/cond"
@@ -466,14 +467,12 @@ func (a *App) textArg(arg string) (string, error) {
 	if arg != "-" {
 		return arg, nil
 	}
-	if a.In == nil {
-		return "", usage("- reads the text from stdin, and there is none", `echo "the text" | hug task answer ID -`)
+	text, err := textin.Stdin(a.In, `printf '%s' "the text" | hug task answer ID -`)
+	var p *textin.Problem
+	if errors.As(err, &p) {
+		return "", usage(p.Problem, p.Fix)
 	}
-	b, e := io.ReadAll(a.In)
-	if e != nil {
-		return "", e
-	}
-	return string(b), nil
+	return text, err
 }
 
 // actor is the name a command writes as, as take records it, without
@@ -1665,7 +1664,11 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = f.count(2); e != nil {
 			return nil, e
 		}
-		r, e = s.s.WaitUntil(f.args[0], f.args[1], strings.TrimSpace(f.get("until")), a.whoTakes(f).assignee())
+		var waitOn string
+		if waitOn, e = a.textArg(f.args[1]); e != nil {
+			return nil, e
+		}
+		r, e = s.s.WaitUntil(f.args[0], waitOn, strings.TrimSpace(f.get("until")), a.whoTakes(f).assignee())
 	case "ask":
 		if len(f.args) > 0 && f.args[0] == "order" {
 			// hug task ask order --to NAME [--top] ID[#N] ...: the order the
@@ -1960,7 +1963,12 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			if e = f.count(2); e != nil {
 				return nil, e
 			}
-			text = f.args[1]
+			if text, e = a.textArg(f.args[1]); e != nil {
+				return nil, e
+			}
+			if f.args[1] == "-" && strings.TrimSpace(text) == "" {
+				return nil, usage("note - read nothing from stdin, so there is no note to write", "hug task note "+f.args[0]+" - < FILE")
+			}
 		}
 		if e = a.agentCheck(ctx, "note", f.args[0]); e != nil {
 			return nil, e
