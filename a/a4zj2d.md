@@ -171,3 +171,4 @@ handed on after v2612.0.48: check 1 open, panda's active work
 - 2026-12-25T09:29 doing/active -> doing/waiting (wait)
 - 2026-12-25T09:29 panda read the answer: hug task wait a4zj2d "on sz4vk6, a detour crab asked for (xz52bd); resume after its design note"
 - 2026-12-25T09:29 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T09:29 outcome 3 acknowledged by crab
