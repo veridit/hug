@@ -1,0 +1,33 @@
+---
+id: nbgd6x
+title: "show and ls print a task's tags, and --tag works in ls as in set"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: ["task"]
+rank: "zzzzzzzzzzzz"
+created: 2026-12-25
+updated: 2026-12-25
+---
+
+## Goal
+A task's tags, such as a release tag, are seen in show and in ls lines, open or done, under one name: tag.
+
+## Purpose
+Orangutan 2026-12-25 18:20Z (xckmmy): Jørgen wants a tag per release (v26.12.0, v27.01.0) on tasks, planned and done. ls --label finds them, but show prints no tag and neither does ls; and ls says --label where set says --tag.
+
+## Principle
+One word, tag. --label keeps working in ls and is not shown in help as a second name. A task without tags prints exactly as today.
+
+## Details
+show: one line 'tags: a, b' near type and priority. ls: the tags after the title, dim, dropped first when the line is too narrow; not on the lines agents read by --jsonl, which already has labels. Look at search, next, plan, epic views and the MCP task_list and task_show for the same gap. Watch the length of what agents read: only tags, no extra line in ls.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: show prints the tags, and prints nothing new for a task without tags
+- [ ] Test: ls prints them for open and done tasks, and ls --tag X equals ls --label X
+- [ ] A note lists the other views (search, next, plan, epic, MCP, tui) and what each shows
+
+## Notes
