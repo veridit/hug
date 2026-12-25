@@ -12,11 +12,14 @@ updated: 2026-12-17
 parent: "g681hf"
 budget: "10.00"
 doing_since: "2026-12-25T11:24"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+waiting_on: "design note sent to crab, waiting for go"
+waiting_since: "2026-12-25T11:26"
+waiting_asked_by: "panda"
 ---
 
 ## Goal
@@ -62,3 +65,4 @@ NOT DECIDED: a recurring wake (not asked); seconds precision (the watcher polls 
 PLAN after your go: red tests first (due parse; fire once under two goroutines; late text; other board never; cancel vs fire; wakes list), then FireDue + the --at flag + wakes, then the watcher step and the any-call scan. I have not read hug's prompt hook path for where the any-call scan hooks in: first thing I check. I also ran one read-only git log in the main checkout earlier (by habit, no write); I stay in my worktree.
 ## History
 - 2026-12-25T11:24 todo -> doing/active (take)
+- 2026-12-25T11:26 doing/active -> doing/waiting (wait)
