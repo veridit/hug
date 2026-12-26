@@ -101,6 +101,7 @@ landed 4e1e89a on main 2026-12-25: Test: a word is a fixed string, pinned on the
 landed 04b073a on main 2026-12-25: Tests: the four findings of the review of 4e1e89a7f (red, d4tcja)
 landed d96bc50 on main 2026-12-25: Siblings: a given line reaches every type, unknown changes are said, line breaks…
 landed b9dfc1e on main 2026-12-25: Land d4tcja on main (d4tcja)
+hug land (crab): on main b9dfc1e6c741ac7706af4be765786b0ad4ce71f9 (CI RUN 51872126598, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take)
 - 2026-12-25T18:46 doing/active -> doing/asked (ask)
