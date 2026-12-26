@@ -28,7 +28,7 @@ Run: hug mem store --migrate --yes, then hug mem store --check. Release v2612.0.
 ## Depends on
 
 ## Acceptance
-- [ ] Jørgen says yes, and when
+- [x] Jørgen says yes, and when
 - [ ] hug mem store --check passes on the live store; the count before and after is equal and noted
 
 ## Questions
@@ -46,6 +46,7 @@ Run: hug mem store --migrate --yes, then hug mem store --check. Release v2612.0.
 
 
 crab 2026-12-25 10:20Z: question to Jørgen withdrawn by crab, not answered. Panda measured the prompt hook on 30,001 synthetic memories: about 600 ms with memories.json, about 965 ms with one file per memory (busy Mac; bkeg94). Moving now could make every prompt slower. I ask again when files are no slower.
+check 1: Jorgen 2026-12-26 02:18: 'Yes'
 ## History
 - 2026-12-25T01:16 todo -> todo/design (ask)
 - 2026-12-25T06:20 todo/design -> todo/ready (resume); was design_asked_by: crab; design_for: jhf; design_question: May I move your memories to one file each now? A copy took 136 s, and every one of the 50,441 indexed pieces was the same afterwards. Agents keep working and use the old file until the switch. memories.json stays as a dated backup and can be written back. Answer yes, or a time.; design_since: 2026-12-25T01:16
@@ -56,3 +57,4 @@ crab 2026-12-25 10:20Z: question to Jørgen withdrawn by crab, not answered. Pan
   > Answer yes, or a time that suits you better.
   Yes
 - 2026-12-26T02:18 answer 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T02:26 crab read the answer: hug task check 5y7hpe 1 "Jorgen 2026-12-26 02:18: 'Yes'"
