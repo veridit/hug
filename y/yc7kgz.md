@@ -147,6 +147,12 @@ hug land (crab): step: replayed 256173bc43cea7e48c071c96849d67faa136429a as aa18
 hug land (crab): step: pushed a6b24abd5449719b2126afec4062eea4b0de6800 to ci/8xb201-3qqbwm-yc7kgz-h89d0c-land
 hug land (crab): step: CI run 51900397332 on a6b24abd5449719b2126afec4062eea4b0de6800
 hug land (crab): step: local green a6b24abd5449719b2126afec4062eea4b0de6800 extras
+landed 5c7b20b on main 2026-12-25: Usage against time passed in hug's pig extension (yc7kgz)
+landed 1175969 on main 2026-12-25: Usage: a refresh waits for the session that is reading; no agent or data folder…
+landed 94f0b1f on main 2026-12-25: Usage: /usage is always registered and says it is off (yc7kgz)
+landed 45902a7 on main 2026-12-26: Usage footer: used/time passed, no window names, $ balance, a dot after hug's…
+landed aa18785 on main 2026-12-26: Land yc7kgz on main (yc7kgz)
+landed 256173b on main 2026-12-26: Merge remote-tracking branch 'origin/main' into yc7kgz
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
 - 2026-12-25T19:53 doing/active -> doing/review (review)

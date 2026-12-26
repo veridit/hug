@@ -79,6 +79,9 @@ hug land (crab): step: pushed a6b24abd5449719b2126afec4062eea4b0de6800 to ci/8xb
 hug land (crab): step: CI run 51900397332 on a6b24abd5449719b2126afec4062eea4b0de6800
 hug land (crab): step: local green a6b24abd5449719b2126afec4062eea4b0de6800 extras
 hug land (crab): on main 251c44722dcbc5ef44db4baa2f93f2af3ff444c5 (CI RUN 51900397332 18/18)
+landed c7559d7 on main 2026-12-25: Tests first: the local macOS run asks before each shard which GitHub has not…
+landed ae9f6da on main 2026-12-26: land: the local macOS run asks before each shard which GitHub has not started…
+landed 251c447 on main 2026-12-26: Land 3qqbwm on main (3qqbwm)
 ## History
 - 2026-12-25T23:17 todo -> doing/active (take)
 - 2026-12-25T23:57 doing/active -> doing/review (review: sheep ticked the last own check)
