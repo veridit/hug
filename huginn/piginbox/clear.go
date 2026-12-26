@@ -412,7 +412,13 @@ func foremanRestore(b *strings.Builder, read func(args ...string) ([]byte, error
 			b.WriteString("\n" + cmd + ": hug could not read it (" + oneLine(err.Error()) + "): run: " + cmd + "\n")
 			continue
 		}
-		fmt.Fprintf(b, "\n%s:\n%s\n", cmd, cutChars(strings.TrimRight(string(out), "\n"), foremanReadChars, cmd))
+		body := strings.TrimRight(string(out), "\n")
+		if c[0] == "msg" && c[1] == "inbox" {
+			body = cutHead(body, foremanReadChars, cmd) // the inbox lists oldest first: the newest messages are at the end
+		} else {
+			body = cutChars(body, foremanReadChars, cmd)
+		}
+		fmt.Fprintf(b, "\n%s:\n%s\n", cmd, body)
 	}
 }
 
@@ -522,4 +528,14 @@ func cutChars(s string, n int, cmd string) string {
 		return s
 	}
 	return string(r[:n]) + "\n(cut) read the rest: " + cmd
+}
+
+// cutHead keeps the last n characters (whole runes), after a note that the
+// first part is cut.
+func cutHead(s string, n int, cmd string) string {
+	r := []rune(s)
+	if len(r) <= n {
+		return s
+	}
+	return "(older cut) read the rest: " + cmd + "\n" + string(r[len(r)-n:])
 }

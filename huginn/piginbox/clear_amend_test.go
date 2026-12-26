@@ -125,3 +125,18 @@ func TestSummaryNamesHowToReadAClearedResult(t *testing.T) {
 }
 
 var _ = strconv.Itoa
+
+// crab's last point: the foreman's inbox lists oldest first, so a long one is
+// cut at the old end: the newest messages stay.
+func TestForemanInboxKeepsTheNewestMessages(t *testing.T) {
+	t.Parallel()
+	inbox := "OLDEST message\n" + strings.Repeat("filler line\n", 1000) + "NEWEST message"
+	b := board{doingLs: "", "task plan": "PLAN FIRST\n" + strings.Repeat("p\n", 5000) + "PLAN LAST", "task requests": "", "msg inbox": inbox, "msg wakes": ""}
+	got := RestoreText(b.read, "crab", "foreman", "", nil)
+	if !strings.Contains(got, "NEWEST message") || strings.Contains(got, "OLDEST message") || !strings.Contains(got, "read the rest: hug msg inbox") {
+		t.Errorf("inbox cut at the wrong end or not marked:\n%.1500s", got)
+	}
+	if !strings.Contains(got, "PLAN FIRST") || strings.Contains(got, "PLAN LAST") {
+		t.Error("the plan must still keep its head")
+	}
+}
