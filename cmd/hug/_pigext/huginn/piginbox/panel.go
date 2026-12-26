@@ -82,16 +82,23 @@ func foldedItem(r Row, level int) string {
 	return s
 }
 
-// PanelFolded is the panel at rest: one line of at most width cells that holds
-// the members other than self, the waiting first; what does not fit is "+N",
-// and no name or task id is cut. "" when nobody else is live.
-func PanelFolded(rows []Row, self string, width int) string {
-	others := panelOthers(rows, self)
-	if len(others) == 0 {
-		return ""
+// selfPart is the foreman's own head of the panel (y63jfs): "🦀 crab ·
+// foreman", the one place hug says who this session is.
+func selfPart(self, role string, withRole bool) string {
+	self, role = Clean(self), Clean(role)
+	s := Icon(self) + " " + self
+	if withRole && role != "" {
+		s += " · " + role
 	}
+	return s
+}
+
+// foldedOthers lays the other members out in width, the waiting first; what
+// does not fit is "+N", and no name or task id is cut. firstLevel is the
+// detail the first member got (0 all, 3 icon and name), 4 when it did not fit.
+func foldedOthers(others []Row, width int) (line string, firstLevel int) {
+	firstLevel = 4
 	const sep = " · "
-	var line string
 	for i, r := range others {
 		left := len(others) - i - 1
 		reserve := 0
@@ -107,6 +114,9 @@ func PanelFolded(rows []Row, self string, width int) string {
 			}
 			if Cells(next)+reserve <= width {
 				line, placed = next, true
+				if i == 0 {
+					firstLevel = level
+				}
 				break
 			}
 		}
@@ -115,34 +125,61 @@ func PanelFolded(rows []Row, self string, width int) string {
 			if line != "" {
 				more = line + sep + more
 			}
-			return Truncate(more, width)
+			return Truncate(more, width), firstLevel
 		}
 	}
-	return line
+	return line, firstLevel
 }
 
-// PanelOpen is the list F2 opens: one row per member other than self, the
-// waiting first, a waiting member showing its wait instead of its check, at
-// most a third of the screen's height (height 0: 24 rows), the last row "+N
-// more" when members are left out. nil when nobody else is live.
-func PanelOpen(rows []Row, self string, width, height int, now time.Time) []string {
+// PanelFolded is the panel at rest: one line of at most width cells that
+// starts with this session itself ("🦀 crab · foreman"), then the members
+// other than self, the waiting first; what does not fit is "+N", and no name
+// or task id is cut. When narrow the role goes first, the name never. With
+// nobody else live the row is the session alone.
+func PanelFolded(rows []Row, self, role string, width int) string {
 	others := panelOthers(rows, self)
+	const bar = " │ "
 	if len(others) == 0 {
-		return nil
+		if p := selfPart(self, role, true); Cells(p) <= width {
+			return p
+		}
+		return Truncate(selfPart(self, role, false), width)
 	}
+	for _, withRole := range []bool{true, false} {
+		head := selfPart(self, role, withRole) + bar
+		line, level := foldedOthers(others, width-Cells(head))
+		// The role goes first: kept only while the first member still shows
+		// its task.
+		if level <= 2 || !withRole || role == "" {
+			return Truncate(head+line, width)
+		}
+	}
+	return ""
+}
+
+// PanelOpen is the list F2 opens: this session on the first row, then one row
+// per member other than self, the waiting first, a waiting member showing its
+// wait instead of its check, at most a third of the screen's height in all
+// (height 0: 24 rows), the last row "+N more" when members are left out.
+func PanelOpen(rows []Row, self, role string, width, height int, now time.Time) []string {
+	others := panelOthers(rows, self)
 	if height <= 0 {
 		height = 24
 	}
 	limit := max(height/3, 1)
+	out := []string{Truncate(selfPart(self, role, true), width)}
+	room := limit - 1 // rows left under the first
+	if len(others) == 0 || room == 0 {
+		return out
+	}
 	shown := others
-	if len(others) > limit {
-		shown = others[:limit-1]
+	if len(others) > room {
+		shown = others[:room-1]
 	}
 	var nameW, idW, dotW int
 	for _, r := range shown {
 		nameW, idW, dotW = max(nameW, Cells(r.Name)), max(idW, Cells(r.Task)), max(dotW, Cells(dots(r.Done, r.Total)))
 	}
-	var out []string
 	for _, r := range shown {
 		head := pad(Icon(r.Name), 2) + " " + pad(r.Name, nameW) + "  " + pad(r.Task, idW) + " " + pad(dots(r.Done, r.Total), dotW) + "  "
 		text := r.Check

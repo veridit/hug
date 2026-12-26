@@ -1,6 +1,7 @@
 package hug
 
 import (
+	"os"
 	"sync"
 	"time"
 
@@ -22,6 +23,7 @@ type teamPanel struct {
 
 	mu         sync.Mutex
 	self       string
+	role       string // the team role from the environment: "foreman", "" when started by hand
 	invalidate func()
 	height     func() int
 	handle     *sdk.OverlayHandle
@@ -39,7 +41,7 @@ type teamPanel struct {
 // Its first call after a mount takes the widgets away.
 func (p *teamPanel) Render(w int) []string {
 	p.mu.Lock()
-	rows, self, height, ctx, has := p.ctl.Rows(), p.self, p.height, p.ctx, p.hasCtx
+	rows, self, role, height, ctx, has := p.ctl.Rows(), p.self, p.role, p.height, p.ctx, p.hasCtx
 	first := !p.renderedOnce
 	p.renderedOnce = true
 	p.mu.Unlock()
@@ -49,15 +51,18 @@ func (p *teamPanel) Render(w int) []string {
 			go p.clearWidgets(ctx) // not on the render's own path
 		}
 	}
+	if self == "" {
+		return nil // no read has named this session yet
+	}
 	w = max(w-1, 1) // a line as wide as the terminal ends pig
 	if p.state.Open() {
 		h := 0
 		if height != nil {
 			h = height()
 		}
-		return piginbox.PanelOpen(rows, self, w, h, time.Now())
+		return piginbox.PanelOpen(rows, self, role, w, h, time.Now())
 	}
-	if line := piginbox.PanelFolded(rows, self, w); line != "" {
+	if line := piginbox.PanelFolded(rows, self, role, w); line != "" {
 		return []string{line}
 	}
 	return nil
@@ -89,7 +94,7 @@ func (p *teamPanel) redraw() {
 // whether the panel now stands in for the widgets.
 func (p *teamPanel) apply(ctx sdk.Context, self string, r piginbox.PanelRead) (hides bool) {
 	p.mu.Lock()
-	p.self, p.ctx, p.hasCtx = self, ctx, true
+	p.self, p.role, p.ctx, p.hasCtx = self, piginbox.TeamRole(os.Getenv), ctx, true
 	p.height = func() (h int) {
 		defer func() {
 			if recover() != nil { // a context of a replaced session

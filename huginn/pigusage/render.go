@@ -185,13 +185,3 @@ func windowRow(w pace.Window, r pace.Result, width int) []string {
 		"    " + advice,
 	}
 }
-
-// StatusText is the footer text to set: pig joins the parts with one space,
-// hug's own part first, so behind it a dot keeps "foreman" and "Claude" apart.
-// An empty line stays empty, and without hug's part nothing starts with a dot.
-func StatusText(line string, afterHug bool) string {
-	if line == "" || !afterHug {
-		return line
-	}
-	return "· " + line
-}

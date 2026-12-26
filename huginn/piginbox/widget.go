@@ -161,7 +161,8 @@ func Clean(s string) string {
 	return strings.TrimRight(b.String(), " ")
 }
 
-// WhoLine is "ICON NAME · ROLE", the tab title and the footer status.
+// WhoLine is "ICON NAME · ROLE": the tab title, and the first part of the
+// foreman's panel row.
 func WhoLine(name, role string) string {
 	name, role = Clean(name), Clean(role)
 	who := Icon(name) + " " + name
@@ -340,31 +341,21 @@ func TeamLines(rows []Row, width int, now time.Time) []string {
 	return out
 }
 
-func tokenCount(n int) string {
-	switch {
-	case n >= 1_000_000:
-		return fmt.Sprintf("%.1fM", float64(n)/1e6)
-	case n >= 1000:
-		return fmt.Sprintf("%dk", (n+500)/1000)
-	}
-	return fmt.Sprint(n)
-}
-
 // SelfInfo is what a member's own widget says.
 type SelfInfo struct {
-	Name, Role, Model string
+	Name string
 	// Project is set for a session that is not a team member: with no task
 	// its widget is the one line name and project.
 	Project string
 	Row     Row
 	Now     time.Time
-	Tokens  *int // context tokens in use, nil when pig cannot say
-	Window  int  // the model's context window, 0 when unknown
 }
 
-// SelfLines is the member's own widget: who it is, then its task, dots, the
-// first open check (or its wait) and the context as used/window. nil for a
-// session that is not a team member. Context is not a provider quota.
+// SelfLines is the member's own widget, ONE line (y63jfs): who it is, its
+// task, dots and the first open check (or its wait). Nothing pig says on its
+// own lines is here: not the model, not the context use (pig's footer has
+// both), and not the role (the tab title has it). nil for a session that is
+// not a team member.
 func SelfLines(in SelfInfo, width int) []string {
 	if in.Name == "" {
 		if in.Project == "" {
@@ -372,51 +363,30 @@ func SelfLines(in SelfInfo, width int) []string {
 		}
 		// A new session in a board, not named yet (hug names it at its
 		// first message): one line without a name.
-		line := "hug · " + Clean(in.Model[strings.LastIndex(in.Model, "/")+1:]) + " · " + Clean(in.Project)
-		if in.Tokens != nil && in.Window > 0 {
-			line += " · ctx " + tokenCount(*in.Tokens) + "/" + tokenCount(in.Window)
-		}
-		return []string{Truncate(line, width)}
+		return []string{Truncate("hug · "+Clean(in.Project), width)}
 	}
-	in.Name, in.Role, in.Model = Clean(in.Name), Clean(in.Role), Clean(in.Model)
+	in.Name = Clean(in.Name)
 	in.Row.Task, in.Row.Check, in.Row.Wait = Clean(in.Row.Task), Clean(in.Row.Check), Clean(in.Row.Wait)
-	model := in.Model
-	if i := strings.LastIndex(model, "/"); i >= 0 {
-		model = model[i+1:]
-	}
 	head := Icon(in.Name) + " " + in.Name
-	for _, p := range []string{in.Role, model} {
-		if p != "" {
-			head += " · " + p
-		}
-	}
-	ctx := ""
-	if in.Tokens != nil && in.Window > 0 {
-		ctx = " · ctx " + tokenCount(*in.Tokens) + "/" + tokenCount(in.Window)
-	}
 	r := in.Row
-	if r.Task == "" && in.Project != "" {
-		return []string{Truncate(head+" · "+Clean(in.Project)+ctx, width)}
-	}
 	if r.Task == "" {
-		return []string{Truncate(head, width), Truncate("no task taken"+ctx, width)}
+		body := "no task taken"
+		if in.Project != "" {
+			body = Clean(in.Project)
+		}
+		return []string{Truncate(head+" · "+body, width)}
 	}
-	text := r.Check
-	line := r.Task + " " + dots(r.Done, r.Total) + " "
-	room := max(width-Cells(line)-Cells(ctx), 1)
+	head += " · " + r.Task + " " + dots(r.Done, r.Total) + " "
+	room := max(width-Cells(head), 1)
 	switch {
 	case r.Wait != "":
-		text = waitText(r, in.Now, room) // the reason is cut, never its elapsed time
-	case text != "":
+		return []string{Truncate(head+waitText(r, in.Now, room), width)} // the reason is cut, never its elapsed time
+	case r.Check != "":
+		return []string{Truncate(head+Truncate(r.Check, room), width)}
 	case r.Total == 0:
-		text = "no checks"
-	default:
-		text = "all checks ticked"
+		return []string{Truncate(head+"no checks", width)}
 	}
-	if r.Wait != "" {
-		return []string{Truncate(head, width), Truncate(line+text+ctx, width)}
-	}
-	return []string{Truncate(head, width), Truncate(line+Truncate(text, room)+ctx, width)}
+	return []string{Truncate(head+"all checks ticked", width)}
 }
 
 // LiveNames reads `hug team ls` ("engineer  2 live: phoenix, shark") and gives

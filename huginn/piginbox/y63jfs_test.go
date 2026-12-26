@@ -11,44 +11,40 @@ import (
 // line, and hug's bottom line is only usage.
 
 // Check 2 and 4: a member's widget is one line, never wider than the
-// terminal, and holds no model.
-func TestSelfLinesAreOneLineWithoutTheModel(t *testing.T) {
-	tok := 41000
+// terminal, and holds only the name, the task, the dots and the check or the
+// wait: no model, no role, no context use (pig's lines and the title have
+// those).
+func TestSelfLinesAreOneLineOfNameTaskDotsAndCheck(t *testing.T) {
 	row := Row{Name: "sheep", Task: "y63jfs", Done: 1, Total: 5, Check: "Test: the foreman's name starts the panel's row, folded and open"}
 	wait := row
 	wait.Wait, wait.Since = "in review by crab", time.Date(2026, 12, 26, 10, 0, 0, 0, time.Local)
+	now := time.Date(2026, 12, 26, 11, 0, 0, 0, time.Local)
 	for name, in := range map[string]SelfInfo{
-		"task":      {Name: "sheep", Role: "engineer", Model: "anthropic/claude-sonnet-5-5", Row: row, Tokens: &tok, Window: 200000},
-		"wait":      {Name: "sheep", Role: "engineer", Model: "anthropic/claude-sonnet-5-5", Row: wait, Now: time.Date(2026, 12, 26, 11, 0, 0, 0, time.Local), Tokens: &tok, Window: 200000},
-		"no task":   {Name: "sheep", Role: "engineer", Model: "anthropic/claude-sonnet-5-5", Tokens: &tok, Window: 200000},
-		"unnamed":   {Project: "hug", Model: "anthropic/claude-sonnet-5-5", Tokens: &tok, Window: 200000},
-		"no tokens": {Name: "sheep", Role: "engineer", Model: "anthropic/claude-sonnet-5-5", Row: row},
+		"task":    {Name: "sheep", Row: row},
+		"wait":    {Name: "sheep", Row: wait, Now: now},
+		"no task": {Name: "sheep"},
+		"unnamed": {Project: "hug"},
 	} {
-		for _, w := range []int{40, 60, 80, 100, 160} {
+		for _, w := range []int{40, 60, 85, 100, 160} {
 			got := SelfLines(in, w)
-			if len(got) != 1 {
-				t.Errorf("%s at %d: %d lines %q, want one", name, w, len(got), got)
+			if len(got) != 1 || Cells(got[0]) > w {
+				t.Errorf("%s at %d: %q, want one line of at most %d cells", name, w, got, w)
 				continue
 			}
-			if Cells(got[0]) > w {
-				t.Errorf("%s at %d: %d cells: %q", name, w, Cells(got[0]), got[0])
+			if strings.Contains(got[0], "ctx") || strings.Contains(got[0], "claude") || strings.Contains(got[0], "engineer") {
+				t.Errorf("%s at %d holds what pig's lines or the title say: %q", name, w, got[0])
 			}
-			if strings.Contains(got[0], "claude") {
-				t.Errorf("%s at %d holds the model: %q", name, w, got[0])
-			}
-			if name != "unnamed" && !strings.Contains(got[0], "🐑 sheep") && !strings.Contains(got[0], Icon("sheep")+" sheep") {
+			if name != "unnamed" && !strings.HasPrefix(got[0], Icon("sheep")+" sheep") {
 				t.Errorf("%s at %d does not start with the name: %q", name, w, got[0])
 			}
 		}
 	}
-	// The role only when there is room; the name never goes.
-	wide := SelfLines(SelfInfo{Name: "sheep", Role: "engineer", Row: row, Tokens: &tok, Window: 200000}, 160)[0]
-	narrow := SelfLines(SelfInfo{Name: "sheep", Role: "engineer", Row: row, Tokens: &tok, Window: 200000}, 60)[0]
-	if !strings.Contains(wide, "engineer") || strings.Contains(narrow, "engineer") || !strings.Contains(narrow, "sheep") {
-		t.Errorf("role at 160: %q; at 60: %q; want the role only when it fits, the name always", wide, narrow)
+	// The picture Jørgen asked for, at 85 columns.
+	want := Icon("sheep") + " sheep · y63jfs ●○○○○ Test: the foreman's name starts the panel's row, folded and open"
+	if got := SelfLines(SelfInfo{Name: "sheep", Row: row}, 85)[0]; got != Truncate(want, 85) {
+		t.Errorf("at 85:\ngot  %q\nwant %q", got, Truncate(want, 85))
 	}
 }
-
 
 // Check 3: the foreman's name starts the panel's row, folded and open, and
 // at rest it is one row of at most the width.

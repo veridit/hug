@@ -141,19 +141,17 @@ func TestTeamLinesOmitsUnknownElapsedAndEmpty(t *testing.T) {
 }
 
 func TestSelfLines(t *testing.T) {
-	tok := 41000
-	got := strings.Join(SelfLines(SelfInfo{Name: "shark", Role: "engineer", Model: "anthropic/claude-sonnet-5-5", Row: fixtureRows()[0], Tokens: &tok, Window: 200000}, 100), "\n")
-	want := "🦈 shark · engineer · claude-sonnet-5-5\n" +
-		"r7pveh ●○○ A PiG session shows the widget with name, role, model and current task · ctx 41k/200k"
+	got := strings.Join(SelfLines(SelfInfo{Name: "shark", Row: fixtureRows()[0]}, 100), "\n")
+	want := "🦈 shark · r7pveh ●○○ A PiG session shows the widget with name, role, model and current task"
 	if got != want {
 		t.Errorf("self frame\ngot:\n%s\nwant:\n%s", got, want)
 	}
 	if SelfLines(SelfInfo{}, 80) != nil {
 		t.Errorf("a session that is not a team member shows nothing")
 	}
-	narrow := SelfLines(SelfInfo{Name: "shark", Row: fixtureRows()[0], Tokens: &tok, Window: 200000}, 40)
-	if Cells(narrow[1]) > 40 || !strings.HasSuffix(narrow[1], "ctx 41k/200k") {
-		t.Errorf("narrow: the context stays, the check text is cut: %q", narrow[1])
+	narrow := SelfLines(SelfInfo{Name: "shark", Row: fixtureRows()[0]}, 40)
+	if len(narrow) != 1 || Cells(narrow[0]) > 40 || !strings.HasPrefix(narrow[0], "🦈 shark · r7pveh ●○○ ") {
+		t.Errorf("narrow: the name and the task stay, the check text is cut: %q", narrow)
 	}
 }
 
@@ -178,9 +176,8 @@ func TestCoordinatorName(t *testing.T) {
 }
 
 func TestSelfLinesWithoutTask(t *testing.T) {
-	tok := 5000
-	got := SelfLines(SelfInfo{Name: "fox", Role: "mechanic", Tokens: &tok, Window: 200000}, 80)
-	if len(got) != 2 || got[0] != "🦊 fox · mechanic" || got[1] != "no task taken · ctx 5k/200k" {
+	got := SelfLines(SelfInfo{Name: "fox"}, 80)
+	if len(got) != 1 || got[0] != "🦊 fox · no task taken" {
 		t.Errorf("no task: %q", got)
 	}
 }
