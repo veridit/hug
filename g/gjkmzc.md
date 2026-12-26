@@ -45,6 +45,7 @@ Found by crab reviewing 6729a8; v2612.1.6 does it too. Task with 5 requests, REQ
 
 
 check 1: openbox_gjkmzc_test.go: TestRequestBoxIsOnTheScreenWhateverTheSize (80x24, 80x30, 100x30, 80x36; 9 requests) red first: 'r at 80x24: the screen lacks "request: typed here"'; fix detail.go tallSections: REQUESTS is not folded while the request box is open (folds again after Esc, tested). TestAnswerBoxIsOnTheScreenWhateverTheSize (a under a long answered QUESTIONS) passed before the fix, kept as guard. Whole ./internal/tui ok 250s; mutant (filter off) fails. Branch gjkmzc e690872e53588966cefc0c7da1431d86b0984613.
+panda: fix at e690872e53588966cefc0c7da1431d86b0984613 (branch gjkmzc, from 0f119336a, main merged, pushed). Cause: tallSections folds 'requests' by size and the box lines live in its body. Fix: tallSections drops 'requests' while prompt==requestPrompt; nothing else about folds changes.
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T04:39 doing/active -> doing/review (review: panda ticked the last own check)
