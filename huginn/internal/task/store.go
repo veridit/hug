@@ -353,7 +353,7 @@ func (s *Store) New(o NewOptions) (Result, error) {
 	}
 	for _, l := range o.Labels {
 		if strings.TrimSpace(l) == "" {
-			return Result{}, usageErr("", "a tag is not empty: --label needs a name", "hug task new "+strconv.Quote(o.Title)+" --label NAME")
+			return Result{}, usageErr("", "a tag is not empty: --label needs a name", "hug task new "+shq(o.Title)+" --label NAME")
 		}
 	}
 	if o.Type == "" {
@@ -757,7 +757,7 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 		}
 		if !contains(d.Task.Assignee, at.From) {
 			holder := strings.Join(d.Task.Assignee, ", ")
-			fix := "hug task take " + d.Task.ID + " --from " + d.Task.Assignee[0] + " --reason " + strconv.Quote(at.Reason) + " --as " + user + " --model " + model
+			fix := "hug task take " + d.Task.ID + " --from " + d.Task.Assignee[0] + " --reason " + shq(at.Reason) + " --as " + user + " --model " + model
 			return Result{}, &Error{Kind: "taken", ID: d.Task.ID, Value: holder, Field: "from", Closest: at.From, Fix: fix}
 		}
 		handover = "handed over from " + at.From + " (" + modelOr(d.Task.ModelLabel()) + ") to " + user + " (" + modelOr(model) + "): " + strings.TrimSpace(at.Reason)

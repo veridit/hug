@@ -139,7 +139,7 @@ func releaseTicketAsk(t Task, ts []Task, what, who string) error {
 			if who == "" {
 				who = "NAME"
 			}
-			return &Error{Kind: "ask-on-release-ticket", ID: t.ID, Value: "the question names " + id + ": ask it on that ticket, once, where its check is", Fix: "hug task ask " + id + " --to " + who + " " + strconv.Quote(what)}
+			return &Error{Kind: "ask-on-release-ticket", ID: t.ID, Value: "the question names " + id + ": ask it on that ticket, once, where its check is", Fix: "hug task ask " + id + " --to " + who + " " + shq(what)}
 		}
 	}
 	return nil

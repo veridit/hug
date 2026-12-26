@@ -953,7 +953,7 @@ func (r *Repository) UpdateMessage(message string, fn func(*Repository) error) e
 		return e
 	}
 	if status != "" {
-		return &Error{Op: "update", Detail: "worktree has uncommitted changes", Fix: r.fix("add --all") + " && " + r.fix("commit -m "+strconv.Quote("Save local changes"))}
+		return &Error{Op: "update", Detail: "worktree has uncommitted changes", Fix: r.fix("add --all") + " && " + r.fix("commit -m "+quote("Save local changes"))}
 	}
 	if r.Remote != "" {
 		if e = r.pull(); e != nil {
@@ -1107,7 +1107,7 @@ func Upgrade(repoRoot, fromBranch, fromDir, toBranch, toDir string, options ...O
 		if st, e := r.runAt(oldPath, "status", "--porcelain"); e != nil {
 			return m, e
 		} else if st != "" {
-			return m, &Error{Op: "upgrade", Detail: fromDir + " has uncommitted changes", Fix: "git -C " + quote(oldPath) + " add --all && git -C " + quote(oldPath) + " commit -m " + strconv.Quote("Save before upgrade")}
+			return m, &Error{Op: "upgrade", Detail: fromDir + " has uncommitted changes", Fix: "git -C " + quote(oldPath) + " add --all && git -C " + quote(oldPath) + " commit -m " + quote("Save before upgrade")}
 		}
 	}
 	// Checked out at toDir already, with nothing at fromDir: an older hug

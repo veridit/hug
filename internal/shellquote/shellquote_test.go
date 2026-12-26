@@ -37,18 +37,30 @@ func TestQuoteTable(t *testing.T) {
 
 func TestWordIsBareOnlyWhenNothingIsSpecial(t *testing.T) {
 	t.Parallel()
-	for _, in := range []string{"plain", "a/b.c-d_e", "id=12", "a@b:c,d+e%f", "C:/Users/RUNNER~1/x"} {
+	// bare in both shells
+	for _, in := range []string{"plain", "a/b.c-d_e", "id=12", "a@b:c+e%f", "C:/Users/RUNNER~1/x", "--accept", "-x", "/Users/jørgen/bin/hug", "データ", "a~b"} {
 		for _, sh := range []Shell{POSIX, PowerShell} {
 			if got := Word(sh, in); got != in {
 				t.Errorf("Word(%d, %q) = %s, want it bare", sh, in, got)
 			}
 		}
 	}
-	for _, in := range []string{"", "a b", "$x", "`x`", "it's", `a"b`, "a;b", "a&b", "a|b", "~", "*", "a\\b"} {
+	// quoted in both
+	for _, in := range []string{"", "a b", "$x", "`x`", "it's", `a"b`, "a;b", "a&b", "a|b", "~", "~/x", "a=~/x", "a:~/x", "*", `a\b`, "(x)", "{a,b}", "a#b", "x!"} {
 		for _, sh := range []Shell{POSIX, PowerShell} {
 			if got := Word(sh, in); got != Quote(sh, in) {
 				t.Errorf("Word(%d, %q) = %s, want the quoted %s", sh, in, got, Quote(sh, in))
 			}
+		}
+	}
+	// PowerShell reads these, POSIX does not: a,b is an array, @x a splat, and
+	// -a.b=c is split at the dot.
+	for _, in := range []string{"a,b", "@x", "-a.b=c", "-a:b", "-a=b"} {
+		if got := Word(PowerShell, in); got != Quote(PowerShell, in) {
+			t.Errorf("Word(PowerShell, %q) = %s, want the quoted %s", in, got, Quote(PowerShell, in))
+		}
+		if got := Word(POSIX, in); got != in {
+			t.Errorf("Word(POSIX, %q) = %s, want it bare", in, got)
 		}
 	}
 }

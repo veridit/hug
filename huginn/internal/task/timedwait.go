@@ -124,14 +124,14 @@ func (s *Store) WaitUntil(ref, on, until, by string) (Result, error) {
 	// check 4 ..." as a wait is in nobody's ASKED.
 	if people, _ := People(s.Root); len(people) > 0 {
 		if w, ok := AddressesPerson(people, on, len(d.Task.Acceptance)); ok {
-			return Result{}, usageErr(id, "wait is for things with no person to answer (CI, a release); a question to a person is hug task ask: "+strconv.Quote(oneLineFix(on))+" is for "+w.For, w.AskCommand(id))
+			return Result{}, usageErr(id, "wait is for things with no person to answer (CI, a release); a question to a person is hug task ask: "+shq(oneLineFix(on))+" is for "+w.For, w.AskCommand(id))
 		}
 	}
 	if d.Task.State != "doing" {
 		return Result{}, refuse(d.Task, "doing/waiting", "hug task take "+id+" --model MODEL")
 	}
 	if until != "" {
-		if until, e = dayArg(id, "--until", until, "hug task wait "+id+" --until %s "+strconv.Quote(oneLineFix(on))); e != nil {
+		if until, e = dayArg(id, "--until", until, "hug task wait "+id+" --until %s "+shq(oneLineFix(on))); e != nil {
 			return Result{}, e
 		}
 	}
@@ -179,7 +179,7 @@ func (s *Store) AskAfter(ref string, q Question, after, by string) (Result, erro
 	// --after parks the asker's own doing task until the day; a todo task
 	// has nobody to park (yphbra): ask it now, or take it first.
 	if d.Task.State != "doing" {
-		return Result{}, refuse(d.Task, "doing/waiting", "hug task ask "+id+" --to "+who+" "+strconv.Quote(oneLineFix(what)))
+		return Result{}, refuse(d.Task, "doing/waiting", "hug task ask "+id+" --to "+who+" "+shq(oneLineFix(what)))
 	}
 	fix := "hug task ask " + id + " --to " + who + " --after %s"
 	if check != "" {
@@ -294,7 +294,7 @@ func untilFindings(t Task) []Finding {
 		return nil
 	}
 	return []Finding{{Path: t.Path, Line: 1, Problem: fmt.Sprintf("invalid waiting_until %q: a date YYYY-MM-DD, or the wait never ends on its own", v),
-		Fix: "hug task wait " + t.ID + " --until " + today().AddDate(0, 0, 1).Format(dayLayout) + " " + strconv.Quote(oneLineFix(t.Fields["waiting_on"]))}}
+		Fix: "hug task wait " + t.ID + " --until " + today().AddDate(0, 0, 1).Format(dayLayout) + " " + shq(oneLineFix(t.Fields["waiting_on"]))}}
 }
 
 // askFields0 are the waiting_ask_* fields a timed question holds until it

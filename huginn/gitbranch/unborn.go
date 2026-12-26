@@ -3,7 +3,6 @@ package gitbranch
 import (
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 )
 
@@ -80,7 +79,7 @@ func Unborn(root, fromBranch, fromDir, toBranch, toDir string) (at string, halfM
 		return at, halfMoved, e
 	} else if st != "" {
 		return at, halfMoved, &Error{Op: "upgrade", Detail: rel + " is an empty checkout of " + fromBranch + " with uncommitted changes; nothing changed",
-			Fix: "git -C " + quote(at) + " add --all && git -C " + quote(at) + " commit -m " + strconv.Quote("Save before upgrade") + " && hug upgrade"}
+			Fix: "git -C " + quote(at) + " add --all && git -C " + quote(at) + " commit -m " + quote("Save before upgrade") + " && hug upgrade"}
 	}
 	var with []string
 	if has("refs/heads/" + toBranch) {

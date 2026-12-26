@@ -8,6 +8,7 @@ import (
 	"os"
 	"runtime"
 	"strings"
+	"unicode"
 )
 
 // Shell is a family of quoting rules.
@@ -46,17 +47,36 @@ func isPSQuote(r rune) bool {
 	return r == '\'' || r == '\u2018' || r == '\u2019' || r == '\u201a' || r == '\u201b'
 }
 
-// plain is what no shell reads: letters, digits and these marks.
-func plain(s string) bool {
+// plain reports whether no shell reads s: letters of any script, digits and
+// a few marks. A ~ is read at the start of a word and after = or :, so it
+// stays bare only after a letter or digit (RUNNER~1). PowerShell also reads a
+// comma (an array: a,b reaches a program as two arguments), a leading @ (a
+// splat), and splits a word that starts with - at a dot, a colon or an equals
+// sign (-test.run=X, run 51865986276).
+func plain(sh Shell, s string) bool {
 	if s == "" {
 		return false
 	}
-	for i, r := range s {
+	var prev rune
+	for _, r := range s {
 		switch {
-		case r == '~' && i > 0: // only a leading ~ is read (home); Windows temp paths hold RUNNER~1
-		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9':
-		case strings.ContainsRune("_./:@%+=,-", r):
+		case unicode.IsLetter(r), unicode.IsDigit(r):
+		case r == '~':
+			if !(unicode.IsLetter(prev) || unicode.IsDigit(prev)) {
+				return false
+			}
+		case strings.ContainsRune("_./:@%+=-", r):
+		case r == ',' && sh == POSIX:
 		default:
+			return false
+		}
+		prev = r
+	}
+	if sh == PowerShell {
+		if s[0] == '@' {
+			return false
+		}
+		if s[0] == '-' && strings.ContainsAny(s, ".:=") {
 			return false
 		}
 	}
@@ -66,7 +86,7 @@ func plain(s string) bool {
 // Word is s as one shell word: bare when it holds nothing a shell reads,
 // else Quote.
 func Word(sh Shell, s string) string {
-	if plain(s) {
+	if plain(sh, s) {
 		return s
 	}
 	return Quote(sh, s)

@@ -354,7 +354,7 @@ func pickQuestion(t Task, n int, text string) (AskedQuestion, error) {
 			return AskedQuestion{}, usageErr(t.ID, "no open question on "+t.ID, "hug task show "+t.ID)
 		}
 		return AskedQuestion{}, usageErr(t.ID, fmt.Sprintf("%d questions are open on %s (%s): say which one this answers", len(open), t.ID, strings.Join(openNs, ", ")),
-			"hug task answer "+t.ID+" "+openNs[0]+" "+strconv.Quote(oneLineFix(text)))
+			"hug task answer "+t.ID+" "+openNs[0]+" "+shq(oneLineFix(text)))
 	}
 	for _, q := range t.Questions {
 		all = append(all, strconv.Itoa(q.N))

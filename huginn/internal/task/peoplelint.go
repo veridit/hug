@@ -92,7 +92,7 @@ func reaskCommand(t Task, k, short string) string {
 		}
 		return cmd + " " + strconv.Quote(oneLineFix(f["asked_what"]))
 	case "design_for":
-		return "hug task design " + t.ID + " " + strconv.Quote(oneLineFix(f["design_question"])) + " --for " + short
+		return "hug task design " + t.ID + " " + shq(oneLineFix(f["design_question"])) + " --for " + short
 	}
 	return "hug task review " + t.ID + " --by " + short
 }

@@ -20,6 +20,7 @@ import (
 	"github.com/veridit/hug/internal/env"
 	"github.com/veridit/hug/internal/flock"
 	"github.com/veridit/hug/internal/sharefile"
+	"github.com/veridit/hug/internal/shellquote"
 )
 
 // The index in its own database (1qe1xk). muninn.db keeps what cannot be
@@ -133,9 +134,9 @@ func Current(memPath string) (string, error) {
 // open starts an empty index the next pass fills from the memory files.
 func (l layout) badPointer(what string) error {
 	gens, _ := l.generations()
-	fix := fmt.Sprintf("fix: rm %q (hug mem index then rebuilds the index from the memory files)", l.pointer())
+	fix := fmt.Sprintf("fix: rm %s (hug mem index then rebuilds the index from the memory files)", shellquote.Quote(shellquote.Current(), l.pointer()))
 	if len(gens) > 0 {
-		fix = fmt.Sprintf("fix: printf '%%s\\n' %s > %q", gens[len(gens)-1], l.pointer())
+		fix = fmt.Sprintf("fix: printf '%%s\\n' %s > %s", gens[len(gens)-1], shellquote.Quote(shellquote.Current(), l.pointer()))
 	}
 	return fmt.Errorf("hug: %s %s\n%s", l.pointer(), what, fix)
 }

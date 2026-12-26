@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -573,7 +572,7 @@ func (s *Store) LintFiles(forbid []string) ([]Finding, error) {
 			if ref.Task != t.ID {
 				o, e := Resolve(ts, ref.Task)
 				if e != nil {
-					out = append(out, Finding{Path: t.Path, Line: 0, Problem: ref.Raw + ": no task " + ref.Task + " (fix the id, or mark the link" + Lost + ")", Fix: "hug task note " + t.ID + " " + strconv.Quote(ref.Raw+Lost)})
+					out = append(out, Finding{Path: t.Path, Line: 0, Problem: ref.Raw + ": no task " + ref.Task + " (fix the id, or mark the link" + Lost + ")", Fix: "hug task note " + t.ID + " " + shq(ref.Raw+Lost)})
 					continue
 				}
 				owner = o

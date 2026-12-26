@@ -1,12 +1,12 @@
 package shellquote
 
 import (
-	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
 	"os/exec"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -23,9 +23,11 @@ func single(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) +
 
 func TestQuoteArrivesIntactInEachShell(t *testing.T) {
 	if flag.NArg() > 0 && flag.Arg(0) == echoMarker {
-		// The child run: print the arguments that arrived, as JSON, and stop.
-		b, _ := json.Marshal(flag.Args()[1:])
-		fmt.Println(string(b))
+		// The child run: print each argument that arrived, quoted in ASCII
+		// (a shell re-encodes non-ASCII output), one per line, and stop.
+		for _, a := range flag.Args()[1:] {
+			fmt.Println(strconv.QuoteToASCII(a))
+		}
 		os.Exit(0)
 	}
 	t.Parallel()
@@ -56,24 +58,42 @@ func TestQuoteArrivesIntactInEachShell(t *testing.T) {
 		if sh.sh == PowerShell {
 			prefix = "& " + prefix
 		}
+		type form struct{ how, text, call string }
+		var forms []form
 		for _, text := range texts {
-			call := prefix + Quote(sh.sh, text)
+			forms = append(forms, form{"Quote", text, Quote(sh.sh, text)})
+		}
+		// Word is bare for plain text, so these show what a bare word reaches.
+		for _, text := range append(texts, "a,b", "@x", "-a.b=c", "a=~/x", "C:/Users/RUNNER~1/x", "/Users/jørgen/bin/hug", "--accept") {
+			forms = append(forms, form{"Word", text, Word(sh.sh, text)})
+		}
+		for _, f := range forms {
+			call := prefix + f.call
 			out, err := exec.Command(path, sh.line(call)...).CombinedOutput()
+			lines := strings.Split(strings.TrimSpace(strings.ReplaceAll(string(out), "\r\n", "\n")), "\n")
 			var got []string
-			jerr := json.Unmarshal([]byte(strings.TrimSpace(string(out))), &got)
-			if err != nil || jerr != nil || len(got) != 1 {
+			for _, l := range lines {
+				u, e := strconv.Unquote(l)
+				if e != nil {
+					got = nil
+					break
+				}
+				got = append(got, u)
+			}
+			if err != nil || len(got) != 1 {
 				t.Errorf("%s: %s\n  did not run to one argument (err %v, output %q)", sh.name, call, err, out)
 				continue
 			}
-			t.Logf("%s: %s arrived as %q", sh.name, Quote(sh.sh, text), got[0])
-			if sh.name == "powershell" && strings.Contains(text, `"`) {
-				// Windows PowerShell 5.1 drops a " from a native program's
-				// argument (run 51871808612: say "x" arrived as say x);
-				// logged, not asserted, until the fix line's wording is ruled.
+			t.Logf("%s: %s(%q) = %s arrived as %q", sh.name, f.how, f.text, f.call, got[0])
+			if sh.name == "powershell" && strings.Contains(f.text, `"`) {
+				// Ruled (a): the single-quote line is printed always. Windows
+				// PowerShell 5.1 drops a " from a native program's argument
+				// (run 51871808612: say "x" arrived as say x); pwsh 7 and
+				// Git Bash keep it. The limit is in changelog.d/hyexyj.md.
 				continue
 			}
-			if got[0] != text {
-				t.Errorf("%s: Quote(%q) = %s arrived as %q", sh.name, text, Quote(sh.sh, text), got[0])
+			if got[0] != f.text {
+				t.Errorf("%s: %s(%q) = %s arrived as %q", sh.name, f.how, f.text, f.call, got[0])
 			}
 		}
 	}

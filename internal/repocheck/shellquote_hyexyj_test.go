@@ -114,10 +114,14 @@ func goQuotedCommands(t *testing.T, name, src string) []int {
 				}
 				cmd := commandWord.FindStringIndex(v)
 				q := strings.Index(v, "%q")
-				if q >= 0 && (seenCmd || (cmd != nil && q > cmd[0])) {
+				// "hug apps: unknown argument %q" is prose, not a command:
+				// a colon and a space sit between the words and the %q.
+				prose := cmd != nil && q > cmd[0] && strings.Contains(v[cmd[0]:q], ": ")
+				inCmd := cmd != nil && q > cmd[0] && !prose
+				if q >= 0 && (seenCmd || inCmd) {
 					found = true
 				}
-				if cmd != nil {
+				if cmd != nil && !prose {
 					seenCmd = true
 				}
 			case *ast.CallExpr:
@@ -142,7 +146,8 @@ func goQuotedCommands(t *testing.T, name, src string) []int {
 			}
 		case *ast.CallExpr:
 			if sel, ok := x.Fun.(*ast.SelectorExpr); ok {
-				if id, ok := sel.X.(*ast.Ident); ok && id.Name == "fmt" && strings.HasSuffix(sel.Sel.Name, "f") {
+				// Errorf makes an error text: prose, unless it carries a fix: line.
+				if id, ok := sel.X.(*ast.Ident); ok && id.Name == "fmt" && strings.HasSuffix(sel.Sel.Name, "f") && (sel.Sel.Name != "Errorf" || strings.Contains(srcOf(src, x), "fix:")) {
 					check(x)
 				}
 			}
@@ -197,3 +202,5 @@ func TestGoQuotedCommandsFindsTheCommandsOnly(t *testing.T) {
 		}
 	}
 }
+
+func srcOf(src string, n ast.Node) string { return src[n.Pos()-1 : n.End()-1] }
