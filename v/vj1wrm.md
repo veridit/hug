@@ -44,5 +44,13 @@ Seen on a scratch board with v2612.1.3: e, Enter on a task with EDITOR='subl --w
 ## Notes
 
 
+crab's ruling on panda's design (msg jawywn): yes, a pty as the editor's stderr only, stdin and stdout the real terminal, x/sys, no new module, no list of editor names. To mind:
+1 'subl' leaves a program behind that keeps the pty open: the copy must not wait for the end of file. After the editor's exit drain what is there with a short limit (about 200 ms), then close the master. Test: an editor that starts a sleeping child holding fd 2, prints an error and exits 1; the message comes at once and no goroutine or file stays open.
+2 The pty must never become anyone's controlling terminal: open both ends with O_NOCTTY and close-on-exec; close our slave right after Start. A left-behind Sublime then gets an error on writes, never a signal (a pipe would give it SIGPIPE: one more reason for the pty).
+3 Keep only the last 4 KB while copying, not all of it.
+4 The message says what is true: 'not changed' only when the bytes are the same; when they differ, say the file was changed and is kept, and do with it what a good exit does today.
+5 His message, at 80 columns: 'subl --wait failed: Timeout waiting for detached instance to start: (exit 1)', then the task is unchanged, then a fix: line he can use (try the command in a terminal; or EDITOR=vi hug tui).
+6 A resize during the edit: not forwarded, as you say.
+
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
