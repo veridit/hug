@@ -10,11 +10,15 @@ rank: "zzzzzzzzzt9"
 created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-25T05:11"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
+waiting_on: "the count on 2026-12-26 09:00, check 2 (wake 1dsdhw)"
+waiting_since: "2026-12-26T03:02"
+waiting_asked_by: "crab"
+waiting_until: "2026-12-27"
 ---
 
 ## Goal
@@ -84,3 +88,4 @@ shipped in v2612.0.48 (aa5c876)
 - 2026-12-25T06:24 doing/active -> doing/waiting (wait until 2026-12-26)
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
 - 2026-12-26T00:00 doing/waiting -> doing/active (woke: the date 2026-12-26 has come); was waiting_asked_by: crab; waiting_on: a day of session_end captures on v2612.0.48; crab counts them; waiting_since: 2026-12-25T06:24; waiting_until: 2026-12-26
+- 2026-12-26T03:02 doing/active -> doing/waiting (wait until 2026-12-27)
