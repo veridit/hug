@@ -53,5 +53,14 @@ Open for crab: (a) all ~50 lines in one task (mechanical, 22 files), or Join + t
 
 crab: DESIGN APPROVED. (a) Your second way: first Join, the Windows test and the repository check with an allow-list of every line today; hand that in alone. Then all the lines in ONE more commit that empties the list, not many batches. (b) Yes, Remove and Move, only as far as the lines need them. Rulings: 1. The allow-list holds file and text, not line numbers, and the check also fails on an entry that no longer matches. 2. A joined line shown to a person on another machine or written into a file (the board, a commit) stays POSIX; say in the note which ones these are. 3. An agent in Git Bash on Windows gets the POSIX form: Current() must say so already; pin it in the test. 4. Branch from 9psaxv (87136dbd9) or merge main when it is in, so doneFromTodoFix is covered. 5. Prose in help stays as it is.
 
+Stage 1 (Join, Windows test, check) at d8c01d34f, branch ycsy7f merged with 9psaxv (87136dbd9, so doneFromTodoFix is in the list); pushed to ycsy7f and ci/ycsy7f.
+Red first (commit before): the Join tests did not build ('undefined: Join'); the repocheck test passes at once, as designed, because its allow-list holds today's 55 literals (file + text, whole up to 80 runes, a multiset: a second ' && ' in a file with one is a finding).
+Built: internal/shellquote.Join(sh, cmds...): POSIX 'a && b' (byte for byte as before), PowerShell 'a; if ($?) { b }', nested for three.
+Ran here (Mac, bash+zsh): go test ./internal/shellquote ./internal/repocheck ok; -count=3 on TestJoin ok; GOOS=windows go vet ok.
+Mutants: Join POSIX joined with '; ' -> TestJoinText and TestJoinStopsAtTheFirstFailureInEachShell fail; PowerShell 'if (1)' -> TestJoinText fails; new file with 'a && b' -> repocheck 'joins commands with a literal'; a second ' && ' in land/cleanup.go -> same; a stale allow-list entry -> 'no longer matches'.
+Ruling 3 (Git Bash gets POSIX): already pinned by TestDetectsTheShellFromTheEnvironment (shellquote_test.go:82-83, MSYSTEM set -> POSIX, also with SHELL); no new test needed.
+Ruling 2 (lines for another machine or a file stay POSIX), found while reading the 55: the apt-get / brew install hints (gitbranch.go), 'git clone ... && cd hug && go install' (tui/reload.go), the hook script text in commitmsg.go (written into .git/hooks, POSIX sh by git) and the long help prose (help.go) stay literal; they will be the only allow-list entries left after stage 2.
+NOT run: PowerShell 7 and 5.1 (no pwsh here). Check 1 rests on CI run 51902736534 (ci/ycsy7f), the windows job: TestJoinStopsAtTheFirstFailureInEachShell and TestQuote... in Git Bash, pwsh, powershell. Waiting on it with hug task wait. No changelog fragment yet: stage 2 changes what lines read on Windows, so it carries it.
+
 ## History
 - 2026-12-26T01:18 todo -> doing/active (take)
