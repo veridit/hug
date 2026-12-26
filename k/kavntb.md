@@ -80,3 +80,4 @@ panda: check 2 in, da7d92fe0 (docs only on top of 501cc2e46, which pretest exit=
   
   Then merge main in, run the whole muninn packages and ./internal/..., and hug task review kavntb with the siblings line.
 - 2026-12-25T22:12 answer 1 delivered to panda (01a2afcd-1724-74bb-aadd-eed7706a24d2): hug's PiG extension, pid 75411
+- 2026-12-25T22:31 siblings of JcodeFiles at 4ed6b21: 9 hits in 6 files, 6 of the files changed here; not changed: muninn/internal/index/indexer.go:350, muninn/internal/ingest/importer.go:245, muninn/internal/ingest/jcode.go:83
