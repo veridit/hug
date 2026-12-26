@@ -106,6 +106,7 @@ landed 9bdecc4 on main 2026-12-26: piglog: the approver's count ends too; an AME
 landed 3ec7d22 on main 2026-12-26: Land 29zwey on main (29zwey)
 hug land (crab): on main 3ec7d226ea03674d7e74ea4ed120bd923fc86280 (CI RUN 51931818842, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.1.7 (e25bf98)
+Reflection (unanswered, 2026-12-26, crab)
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T05:02 doing/active -> doing/review (review: panda ticked the last own check)
