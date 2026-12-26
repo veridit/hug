@@ -193,6 +193,7 @@ func (m *model) editFiles(t task.Task, name, message string) tea.Cmd {
 	for _, f := range m.editFindings(taskPath) {
 		m.editBefore[f.Problem] = true
 	}
+	m.waitCommits() // the editor opens after the commit of the last write (zg8hme)
 	m.editing = true
 	done := editorMsg{path: taskPath, commit: message}
 	m.lastExec, m.lastEdit = cmd, done
@@ -257,7 +258,7 @@ func (m *model) renameFile(name string) {
 		return
 	}
 	if m.opts.Commit != nil {
-		if e := m.opts.Commit("hug task file rename " + t.ID + " " + from + " " + name); e != nil {
+		if e := m.commitNow("hug task file rename " + t.ID + " " + from + " " + name); e != nil {
 			m.message = e.Error()
 			return
 		}
@@ -314,7 +315,7 @@ func (m *model) detachFile(path, name string) {
 		return
 	}
 	if m.opts.Commit != nil {
-		if e := m.opts.Commit("hug task detach " + t.ID + " " + name); e != nil {
+		if e := m.commitNow("hug task detach " + t.ID + " " + name); e != nil {
 			m.message = e.Error()
 			return
 		}
