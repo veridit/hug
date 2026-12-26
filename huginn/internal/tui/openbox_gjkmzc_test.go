@@ -17,7 +17,7 @@ func gjkmzcBoard(t *testing.T, w, h int) model {
 	t.Helper()
 	m := stageBoard(t)
 	m.opts.User = "jhf"
-	for i := 1; i <= 5; i++ {
+	for i := 1; i <= 9; i++ {
 		text := fmt.Sprintf("Request %d: change the page so that the long record of this task stays readable, and say in the account what was done and why, in a few full lines of text.", i)
 		if _, err := m.store.Request("ffffff", text, "jhf"); err != nil {
 			t.Fatal(err)
@@ -54,6 +54,14 @@ func TestRequestBoxIsOnTheScreenWhateverTheSizegjkmzc(t *testing.T) {
 			if !strings.Contains(screen, want) {
 				t.Errorf("r at %dx%d: the screen lacks %q:\n%s", sz[0], sz[1], want, screen)
 			}
+		}
+		// The fold comes back when the box closes, as before.
+		if !strings.Contains(ansi.Strip(openTask(t, gjkmzcBoard(t, sz[0], sz[1]), "ffffff").detailText(mustSelected(t, m))), "REQUESTS (") {
+			t.Errorf("at %dx%d REQUESTS is not folded with no box open: the test's fixture is too short", sz[0], sz[1])
+		}
+		back := ansi.Strip(press(m, "esc").detailText(mustSelected(t, m)))
+		if !strings.Contains(back, "REQUESTS (") || strings.Contains(back, "request: typed") {
+			t.Errorf("at %dx%d REQUESTS did not fold again after Esc:\n%s", sz[0], sz[1], back)
 		}
 	}
 }
