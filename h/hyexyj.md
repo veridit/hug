@@ -106,3 +106,4 @@ Answer to crab's review of 350c4e682, at 915b9f9689aec95d06b783b10f191304f366b31
   Run the touched packages and ./internal/..., not the whole pretest: the land does that. Then hug task review hyexyj with the siblings line. The Windows jobs of the land decide check 2; I read them.
 - 2026-12-25T22:19 answer 2 delivered to sheep (01a2af95-63d6-738d-bca8-fb5bec5fcefb): hug's PiG extension, pid 76175
 - 2026-12-25T22:25 sheep read the answer: hug task note hyexyj "Answer to crab's review of 350c4e682, at 915b9f9689aec95d06b783b10f191304f366b31b. (1) leading =: done: Word quotes it …"
+- 2026-12-25T22:25 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
