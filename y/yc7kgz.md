@@ -140,6 +140,8 @@ hug land (crab): step: replayed 256173bc43cea7e48c071c96849d67faa136429a as c3cf
 hug land (crab): step: pushed c3cfea41e5f012da7c8c7bcba62046225ecd927f to ci/3qqbwm-yc7kgz-land
 hug land (crab): step: CI run 51895310253 on c3cfea41e5f012da7c8c7bcba62046225ecd927f
 hug land (crab): step: local green c3cfea41e5f012da7c8c7bcba62046225ecd927f extras
+hug land (crab): not landed: batch 3qqbwm, yc7kgz: CI run 51895310253 is red: test (macos 3/3)=failure (it ran on GitHub); main unchanged
+fix: fix the defect on the branch of 3qqbwm yc7kgz, push it, then hug land 3qqbwm yc7kgz   (a red job is never rerun)
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
 - 2026-12-25T19:53 doing/active -> doing/review (review)
