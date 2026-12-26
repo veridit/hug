@@ -137,6 +137,12 @@ func goQuotedCommands(t *testing.T, name, src string) []int {
 				if live {
 					seenCmd = true
 				}
+			case *ast.Ident:
+				// A variable called fix holds the front of a command
+				// (fix := "hug task ask ..."; fix+" "+strconv.Quote(x)).
+				if strings.HasSuffix(strings.ToLower(x.Name), "fix") {
+					seenCmd = true
+				}
 			case *ast.CallExpr:
 				if sel, ok := x.Fun.(*ast.SelectorExpr); ok {
 					if id, ok := sel.X.(*ast.Ident); ok && id.Name == "strconv" && sel.Sel.Name == "Quote" && seenCmd {
@@ -199,15 +205,20 @@ func TestNoCommandIsQuotedWithGoQuoting(t *testing.T) {
 
 func TestGoQuotedCommandsFindsTheCommandsOnly(t *testing.T) {
 	for src, want := range map[string]int{
-		`"hug task ask "+id+" --to "+who+" "+strconv.Quote(q)`:                    1,
-		`fmt.Sprintf("hug task set %s --accept %q", id, x)`:                       1,
-		`fmt.Sprintf("fix: rm %q (then)", p)`:                                     1,
-		`fmt.Sprintf("git -C %s commit -m %q", d, m)`:                             1,
-		`"--ci takes a CI run id, not "+strconv.Quote(run)`:                       0,
-		`"hug cannot read the translated path "+fmt.Sprintf("%q", to)`:            0,
-		`fmt.Sprintf("%s stopped at %s %q: fix: %s", op, c, s, f)`:                0,
-		`"hug task ask "+id+" "+shellquote.Quote(shellquote.Current(), q)`:        0,
-		`fmt.Sprintf("hug task set %s --accept %s", id, shellquote.Quote(sh, x))`: 0,
+		`"hug task ask "+id+" --to "+who+" "+strconv.Quote(q)`: 1,
+		`fmt.Sprintf("hug task set %s --accept %q", id, x)`:    1,
+		`fmt.Sprintf("fix: rm %q (then)", p)`:                  1,
+		`fmt.Sprintf("git -C %s commit -m %q", d, m)`:          1,
+		`fix + " " + strconv.Quote(x)`:                         1,
+		`fix + " " + shq(x)`:                                   0,
+		`fmt.Fprintf(w, "hug land: could not write the note on %s: %v\nfix: hug task note %s %q\n", a, b, c, d)`: 1,
+		`fmt.Fprintf(os.Stderr, "hug apps: unknown argument %q\nfix: hug apps --help\n", a)`:                     0,
+		`fmt.Sprintf("invalid id %q: run hug task lint", id)`:                                                    0,
+		`"--ci takes a CI run id, not "+strconv.Quote(run)`:                                                      0,
+		`"hug cannot read the translated path "+fmt.Sprintf("%q", to)`:                                           0,
+		`fmt.Sprintf("%s stopped at %s %q: fix: %s", op, c, s, f)`:                                               0,
+		`"hug task ask "+id+" "+shellquote.Quote(shellquote.Current(), q)`:                                       0,
+		`fmt.Sprintf("hug task set %s --accept %s", id, shellquote.Quote(sh, x))`:                                0,
 	} {
 		file := "package p\nvar _ = " + src + "\n"
 		if got := len(goQuotedCommands(t, "x.go", file)); got != want {

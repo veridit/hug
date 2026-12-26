@@ -42,6 +42,11 @@ func TestQuoteArrivesIntactInEachShell(t *testing.T) {
 		line func(call string) []string
 	}
 	shells := []shell{{"bash", POSIX, func(c string) []string { return []string{"-c", c} }}}
+	if z, err := exec.LookPath("zsh"); err == nil && z != "" {
+		// zsh, the Mac's login shell, reads a leading = (=ls is /bin/ls);
+		// not required, so only where it is on PATH.
+		shells = append(shells, shell{"zsh", POSIX, func(c string) []string { return []string{"-c", c} }})
+	}
 	if runtime.GOOS == "windows" {
 		ps := func(c string) []string { return []string{"-NoProfile", "-NonInteractive", "-Command", c} }
 		shells = append(shells, shell{"pwsh", PowerShell, ps}, shell{"powershell", PowerShell, ps})
@@ -64,7 +69,7 @@ func TestQuoteArrivesIntactInEachShell(t *testing.T) {
 			forms = append(forms, form{"Quote", text, Quote(sh.sh, text)})
 		}
 		// Word is bare for plain text, so these show what a bare word reaches.
-		for _, text := range append(texts, "a,b", "@x", "-a.b=c", "a=~/x", "C:/Users/RUNNER~1/x", "/Users/jørgen/bin/hug", "--accept") {
+		for _, text := range append(texts, "a,b", "@x", "-a.b=c", "a=~/x", "=ls", "a=ls", "C:/Users/RUNNER~1/x", "/Users/jørgen/bin/hug", "--accept") {
 			forms = append(forms, form{"Word", text, Word(sh.sh, text)})
 		}
 		for _, f := range forms {

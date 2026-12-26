@@ -225,8 +225,22 @@ func TestTimedWaitRefusesBadDates(t *testing.T) {
 	_, e = s.WaitUntil(a, "why", "2026-11-18", "crab")
 	wantRefused(t, e, `hug task wait aaaaaa --until 2026-11-19 'why'`)
 	_, e = s.AskAfter(a, Question{What: "ok?", For: "jhf", Check: 1}, "2026-11-17", "crab")
-	wantRefused(t, e, `hug task ask aaaaaa --to jhf --after 2026-11-19 --check 1 "ok?"`)
+	wantRefused(t, e, `hug task ask aaaaaa --to jhf --after 2026-11-19 --check 1 'ok?'`)
 	if tk, _ := load(t, s, a); node(tk) != "doing/active" {
 		t.Fatalf("a refused wait wrote: %s", node(tk))
 	}
+}
+
+// hyexyj: the text of a wait or an ask is data in the fix line, never part of
+// a format: a % in it came out as !o(MISSING).
+func TestTimedFixKeepsAPercentInTheText(t *testing.T) {
+	setClock(t, 2026, 11, 18)
+	s := &Store{Root: t.TempDir()}
+	a := doingTask(t, s, "aaaaaa", "crab")
+	_, e := s.WaitUntil(a, "load under 50% on the mac, 100%d", "nonsense", "crab")
+	wantRefused(t, e, `hug task wait aaaaaa --until 2026-11-19 'load under 50% on the mac, 100%d'`)
+	_, e = s.WaitUntil(a, "load under 50% on the mac", "2026-11-18", "crab")
+	wantRefused(t, e, `hug task wait aaaaaa --until 2026-11-19 'load under 50% on the mac'`)
+	_, e = s.AskAfter(a, Question{What: "is 50% enough? %s", For: "jhf", Check: 1}, "2026-11-17", "crab")
+	wantRefused(t, e, `hug task ask aaaaaa --to jhf --after 2026-11-19 --check 1 'is 50% enough? %s'`)
 }

@@ -46,7 +46,7 @@ func TestWordIsBareOnlyWhenNothingIsSpecial(t *testing.T) {
 		}
 	}
 	// quoted in both
-	for _, in := range []string{"", "a b", "$x", "`x`", "it's", `a"b`, "a;b", "a&b", "a|b", "~", "~/x", "a=~/x", "a:~/x", "*", `a\b`, "(x)", "{a,b}", "a#b", "x!"} {
+	for _, in := range []string{"", "a b", "$x", "`x`", "it's", `a"b`, "a;b", "a&b", "a|b", "=ls", "=", "=x", "~", "~/x", "a=~/x", "a:~/x", "*", `a\b`, "(x)", "{a,b}", "a#b", "x!"} {
 		for _, sh := range []Shell{POSIX, PowerShell} {
 			if got := Word(sh, in); got != Quote(sh, in) {
 				t.Errorf("Word(%d, %q) = %s, want the quoted %s", sh, in, got, Quote(sh, in))
