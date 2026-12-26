@@ -32,3 +32,5 @@ Cause (piglet, checked by crab): muninn/internal/index/louvain.go:231 'current :
 - [ ] export_test.go's sorted-default mutant guard updated to the new default, with a mutant that restores map order killed
 
 ## Notes
+
+Crab, for whoever builds it: base on origin/main after the running land. Design to crab in at most ten lines first, with what check 2 costs in dollars (how many replayed messages, which judge) before anything paid runs. Checks 1 and 3 can be built at once, red first. Jorgen's own memories are never opened for writing: replay sets and an isolated copy only (HUG_HOME in your scratch). Run indexing niced, one at a time.
