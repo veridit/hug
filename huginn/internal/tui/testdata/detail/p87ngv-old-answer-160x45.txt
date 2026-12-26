@@ -89,7 +89,7 @@ sigil: CriticMarkup ({==marked text==}{>>jhf: comment<<}), an existing plain-tex
 comment, ? question, r request; open marks are highlighted calmly (qh9ep1 check 9) and a key jumps between them.                                                
                                                                                                                                                                 
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-Enter send · Alt-Enter new line · Esc cancel · F1 help                                                                                                          
+Enter send · Alt-Enter new line · Ctrl-X editor · Esc cancel · F1 help                                                                                          
 == question 2 answered
 HUG · overview › ASKED                                                                                                                   Q · 2 questions for you
 [todo]  [design]  [feature]  unassigned                                                                                                                         

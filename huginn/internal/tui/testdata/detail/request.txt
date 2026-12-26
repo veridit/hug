@@ -10,7 +10,7 @@ no dependencies or dependents
                                                                                 
                                                                                 
 ─── Task 6 of 7 · 100% · next · previous · Esc back ────────────────────────────
-Enter send · Alt-Enter new line · Esc cancel · F1 help                          
+Enter send · Alt-Enter new line · Ctrl-X editor · Esc cancel · F1 help          
 == resolved at 80
 REQUESTS
 1. jhf · 3 min ago · resolved
@@ -30,7 +30,7 @@ no dependencies or dependents
                                                                                                                                             
                                                                                                                                             
 ─── Task 6 of 7 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────────────────────────
-Enter send · Alt-Enter new line · Esc cancel · F1 help                                                                                      
+Enter send · Alt-Enter new line · Ctrl-X editor · Esc cancel · F1 help                                                                      
 == resolved at 140
 REQUESTS
 1. jhf · 3 min ago · resolved
