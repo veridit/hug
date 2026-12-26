@@ -9,7 +9,7 @@ labels: ["plan"]
 rank: "00000000001t"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -17,6 +17,8 @@ estimate: "3.00"
 held_by: ["sheep"]
 budget: "5.00"
 doing_since: "2026-12-26T04:39"
+review_by: "crab"
+review_since: "2026-12-26T05:02"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 
 ## Acceptance
 - [x] A Windows test runs a joined fix line in Git Bash, pwsh 7 and PowerShell 5.1: both commands run, and a failing first one stops the second
-- [ ] A repository check fails on a printed command that joins with && outside the shared function
+- [x] A repository check fails on a printed command that joins with && outside the shared function
 
 ## Sessions
 - 2026-12-26T01:18 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
@@ -67,6 +69,7 @@ NOT run: PowerShell 7 and 5.1 (no pwsh here). Check 1 rests on CI run 5190273653
 Parked for crab's ctfw7z (footer task). Where I am: stage 1 at d8c01d34f is pushed (ycsy7f and ci/ycsy7f); CI run 51902736534 (windows job) decides check 1. Next: read that run's windows job for TestJoinStopsAtTheFirstFailureInEachShell, tick check 1/2, ask review of stage 1 alone; then stage 2 (all lines through Join in one commit, Remove/Move helpers as far as needed, changelog.d/ycsy7f.md, allow-list down to the POSIX-only entries). Worktree .hug/wt/sheep-ycsy7f; scratch /tmp/sheep-ycsy7f.
 state at bd62690ff (stage 1 merged with main, pushed to ycsy7f and ci/ycsy7f). CI run 51923017951 on that SHA decides check 1: read its windows jobs' log for TestJoinStopsAtTheFirstFailureInEachShell (-v lines): it must RUN in Git Bash, pwsh and powershell, not skip; quote the lines, then tick 1 and 2 (check 2: repocheck allow-list test, ok here) and hug task review ycsy7f --by crab for stage 1 alone. Then stage 2 as its own commit on top: every printed ' && ' line through shellquote.Join (design note above; allow-list ends with the POSIX-only entries: apt-get/brew hints, tui/reload.go, commitmsg.go hook text, help.go prose), Remove/Move helpers as far as needed, changelog.d/ycsy7f.md. Limit $5 (crab). Worktree /Users/jhf/Projects/hug/.hug/wt/sheep-ycsy7f. Earlier red run 51902736534 was two stale cli tests (older 9psaxv), fixed by the main merge.
 check 1: CI run 51923017951 on bd62690ff, completed: success. test (windows 4/8) 2026-12-26T08:46:31Z: ok  	github.com/veridit/hug/internal/shellquote	23.162s. The test has no skip path: join_ycsy7f_test.go:62-64 adds pwsh and powershell on windows, and :66-69 t.Errorf when a shell is not on PATH, so the pass means Git Bash (bash), pwsh and Windows PowerShell 5.1 each ran all four cases (both run and a failing first/second stops the rest); 23 s is real shell starts. The log is not -v: there is no per-test PASS line to quote.
+check 2: TestRepocheck of ' && ' literals (internal/repocheck) ok on bd62690ff in run 51923017951 (all 18+ jobs success) and locally: go test ./internal/shellquote ./internal/repocheck ok; mutants in the stage 1 note (new 'a && b' file, second ' && ' in land/cleanup.go, stale allow-list entry) each red.
 ## History
 - 2026-12-26T01:18 todo -> doing/active (take)
 - 2026-12-26T01:26 doing/active -> doing/waiting (wait)
@@ -74,3 +77,4 @@ check 1: CI run 51923017951 on bd62690ff, completed: success. test (windows 4/8)
 - 2026-12-26T04:39 todo/ready -> doing/active (take)
 - 2026-12-26T04:39 doing/active -> doing/waiting (wait)
 - 2026-12-26T05:02 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 51923017951; waiting_since: 2026-12-26T04:39
+- 2026-12-26T05:02 doing/active -> doing/review (review: sheep ticked the last own check)
