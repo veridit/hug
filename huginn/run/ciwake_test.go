@@ -171,6 +171,9 @@ func TestTeamCIHooksEndTheWaitOfAGivenBackTodoTask(t *testing.T) {
 	if err != nil || len(w) != 1 || w[0].Task != id || w[0].Run != "888" {
 		t.Fatalf("CIWaits = %v, %v; want the todo task %s on run 888", w, err, id)
 	}
+	if o, _ := team.CIWaits("other", dir); len(o) != 0 {
+		t.Fatalf("another member sees wren's given-back wait: %v", o)
+	}
 	team.CIWake("wren", dir, w[0], "hug: CI run 888 finished")
 	got := do("show", id)
 	if strings.Contains(got, "ci run 888 finished") || !strings.Contains(got, "todo") {

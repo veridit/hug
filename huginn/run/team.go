@@ -114,25 +114,31 @@ func init() {
 	}
 	// h31csj: the member's tasks waiting on a CI run (hug task wait ID --ci RUN).
 	team.CIWaits = func(name, dir string) ([]team.CIWait, error) {
-		var out bytes.Buffer
-		if code := teamApp(name, dir, &out).Run(context.Background(), []string{"ls", "--state", "doing", "--mine", "--as", name, "--jsonl"}); code != 0 {
-			return nil, fmt.Errorf("hug task ls: exit %d: %s", code, strings.TrimSpace(out.String()))
-		}
+		// A doing task waits with stage waiting; a task given back while it
+		// waited is todo with the condition still in Depends on (tyc8f8): its
+		// wait ends the same way, the task stays todo.
 		var waits []team.CIWait
-		for _, line := range strings.Split(out.String(), "\n") {
-			var t struct {
-				ID    string `json:"id"`
-				Stage string `json:"stage"`
-				Waits []struct {
-					Text string `json:"text"`
-				} `json:"waits"`
+		for _, state := range []string{"doing", "todo"} {
+			var out bytes.Buffer
+			if code := teamApp(name, dir, &out).Run(context.Background(), ciLsArgs(state, name)); code != 0 {
+				return nil, fmt.Errorf("hug task ls: exit %d: %s", code, strings.TrimSpace(out.String()))
 			}
-			if json.Unmarshal([]byte(line), &t) != nil || t.ID == "" || t.Stage != "waiting" {
-				continue
-			}
-			for _, w := range t.Waits {
-				if c, err := cond.Parse(w.Text); err == nil && c.Kind == cond.CI {
-					waits = append(waits, team.CIWait{Task: t.ID, Run: c.Ref})
+			for _, line := range strings.Split(out.String(), "\n") {
+				var t struct {
+					ID    string   `json:"id"`
+					Stage string   `json:"stage"`
+					Held  []string `json:"held_by"`
+					Waits []struct {
+						Text string `json:"text"`
+					} `json:"waits"`
+				}
+				if json.Unmarshal([]byte(line), &t) != nil || t.ID == "" || (state == "doing" && t.Stage != "waiting") || (state == "todo" && !heldBy(t.Held, name)) {
+					continue
+				}
+				for _, w := range t.Waits {
+					if c, err := cond.Parse(w.Text); err == nil && c.Kind == cond.CI {
+						waits = append(waits, team.CIWait{Task: t.ID, Run: c.Ref})
+					}
 				}
 			}
 		}
@@ -292,4 +298,23 @@ func pigRun() (piginbox.Presence, string) {
 // TeamMain is hug team (2sc95z): args are those after "team".
 func TeamMain(args []string, version string) int {
 	return team.Main(args, version, os.Stdout, os.Stderr)
+}
+
+// ciLsArgs lists the tasks a CI watcher looks at: a doing one is the member's
+// (--mine); a task given back has no assignee, only held_by (the member who
+// held it), so the todo list is read whole and held_by picks (tyc8f8).
+func ciLsArgs(state, name string) []string {
+	if state == "todo" {
+		return []string{"ls", "--state", "todo", "--jsonl"}
+	}
+	return []string{"ls", "--state", state, "--mine", "--as", name, "--jsonl"}
+}
+
+func heldBy(held []string, name string) bool {
+	for _, h := range held {
+		if strings.EqualFold(h, name) {
+			return true
+		}
+	}
+	return false
 }

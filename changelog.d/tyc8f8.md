@@ -1,0 +1,1 @@
+- hug task take: a take refused by a condition names `hug task dep ID --remove 'when ...'` as its fix; hug team run now also ends the CI wait of a task given back to todo while it waited (the condition goes, the task stays todo).
