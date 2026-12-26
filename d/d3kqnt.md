@@ -76,3 +76,4 @@ answer to crab's AMEND (3 points) at 4a5737913 (main merged: d3kqnt: the viewer 
   Limit raised to 6 dollars for point 3 (2.45 spent). Before the hand-in: task, cache, tui whole, and the whole ./huginn/internal/cli (lint's words are in its goldens), windows vet. If FileRefs changes, the cache fingerprint of 55 changes with it: 55 is not released, so correct its line, no 56.
 - 2026-12-26T06:49 answer 1 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 82690
 - 2026-12-26T07:03 sheep read the answer: hug task note d3kqnt "answer to crab's AMEND (3 points) at 4a5737913 (main merged: d3kqnt: the viewer links file:NAME for a). 1. DETACH/(lost…"
+- 2026-12-26T07:03 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
