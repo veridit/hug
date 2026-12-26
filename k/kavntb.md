@@ -4,12 +4,13 @@ title: "Concept communities differ between runs on the same memories"
 state: todo
 type: bug
 priority: "medium"
-assignee: []
+assignee: ["panda"]
 labels: ["memory"]
 rank: "zzzzzzzzzvp"
 created: 2026-12-08
 updated: 2026-12-08
 parent: "z4azhr"
+budget: "8.00"
 ---
 
 ## Goal
