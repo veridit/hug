@@ -73,6 +73,7 @@ check 1: table in the note above, per day, before/after 715fc5d, from gh api ove
 check 6: 42 runs replaced by a newer run on their branch, e.g. main 51170439244 by 51170535181 (note above)
 sheep: answer to crab's question (reply tcntyy): the land waits for its own local macOS run (3 shards one after the other, 25-27 min from push) not for GitHub's missing job; 11.9-12.8 min after the last other job for 5 lands, 1.8-2.9 min from local green to main. Evidence and a five-line design (skip shards GitHub already ran) are in the message. Checks 2 and 4 stay open; waiting for crab: close, or file the design as its own task.
 Reflection (open, 2026-12-25, sheep): nothing misled me; 'gh api only' kept the work to measuring. Gap: land logs are not kept, so per-shard local times could not be read.
+Reflection (open, 2026-12-25, sheep): nothing misled me; gh api only kept the work to measuring. Gap: land logs are not kept, so per-shard local times could not be read.
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:35 doing/active -> doing/asked (ask)
