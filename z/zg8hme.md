@@ -57,3 +57,4 @@ pretest on 8ad6a81ea: scripts/pretest > /tmp/sheep-pretest.out; exit=0 (cli and 
 - 2026-12-26T03:26 todo -> doing/active (take)
 - 2026-12-26T03:48 handover by sheep
 - 2026-12-26T04:37 doing/active -> doing/review (review)
+- 2026-12-26T04:37 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
