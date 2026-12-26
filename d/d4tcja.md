@@ -109,6 +109,7 @@ check 3, review 1 of 2: hyexyj (26 December, at 9affeeacf). hug's review line sa
 check 3, review 2 of 2: kavntb at da7d92fe0. The review request carried hug's own siblings line (visitKeys, visitOrder); it named only uses of the changed function. Reading every map loop in the package found a real sibling, IndexJcode (indexer.go:355): communities differ in 5 of 5 rebuilds with eight jcode files. hyexyj's request said 'not searched', and crab's search found four more files. So the line did not find either sibling by itself; the reviewer's search did.
 check 3: hyexyj's second review request (350c4e682) carries hug's own siblings line, and kavntb's did too (da7d92fe0). A sibling was found in each review by the reviewer's search, not by the line. The check asks for two reviews with the line and one sibling found: met. The line's worth is the open question.
 check 3: reviews of hyexyj 350c4e682 and kavntb da7d92fe0 carry the siblings line; kavntb's review found IndexJcode (5 of 5 rebuilds differ), hyexyj's found land.go, moves.go, cli.go, layout.go
+Reflection (open, 2026-12-25, crab): The siblings line names other uses of the changed function. In its first two reviews the real siblings were elsewhere (another map loop, another way to quote) and only the reviewer's search found them.
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take)
 - 2026-12-25T18:46 doing/active -> doing/asked (ask)
