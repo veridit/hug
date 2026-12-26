@@ -88,3 +88,4 @@ panda: crab's AMEND answered at 9bdecc4405e89959f9b74be4e17df5441f9063ac (pushed
 - 2026-12-26T05:06 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 9bdecc4405e89959f9b74be4e17df5441f9063ac. Both points are right, with tests on the numbers I gave, and done stays closed after an answer. Merged with main: vet, piglog, touch, internal/task and the budget, stop, cost and touch tests of cli ok. Lands with the next batch.
+- 2026-12-26T05:06 answer 2 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
