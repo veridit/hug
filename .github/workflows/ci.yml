@@ -64,7 +64,7 @@ jobs:
     # scripts/ci-shard.sh gives each shard some packages and some top-level
     # tests of huginn/internal/cli (a unit is a package, or one cli test),
     # longest first onto the lightest shard; every shard runs go test on its
-    # own runner with go test's 10-minute limit, so a hang still fails. Same
+    # own runner with go test -timeout 30m per package (kxyjeh: a runner 4-6x slower took 600 s of the old 10 minutes for a package that needs 145 s), so a hang still fails and the job's 45 minutes leave room for go to print it. Same
     # tests, no skips, no retries. Each shard lists the units it ran;
     # test-shards checks every unit ran in exactly one shard on each OS.
     needs: secrets
@@ -82,7 +82,7 @@ jobs:
     # 3qqbwm: the land waits for a GitHub macOS job that has started a step;
     # without a limit a hung job holds it for GitHub's 360 minutes. The slowest
     # green shard of the last 25 runs took 13.1 minutes.
-    timeout-minutes: 30
+    timeout-minutes: 45
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -135,8 +135,8 @@ jobs:
           names=$(sed -n 's/^cli //p' plan.txt | paste -sd'|' -)
           ok=0
           : > pkg.log; : > cli.log
-          if [ -n "$pkgs" ]; then go test -v $race $pkgs > pkg.log 2>&1 || ok=1; fi
-          if [ -n "$names" ]; then go test -v $race -run "^($names)\$" ./huginn/internal/cli/ > cli.log 2>&1 || ok=1; fi
+          if [ -n "$pkgs" ]; then go test -v -timeout 30m $race $pkgs > pkg.log 2>&1 || ok=1; fi
+          if [ -n "$names" ]; then go test -v -timeout 30m $race -run "^($names)\$" ./huginn/internal/cli/ > cli.log 2>&1 || ok=1; fi
           scripts/ci-shard.sh ran pkg.log cli.log > ran-${{ matrix.os }}-${{ matrix.shard }}.txt
           if [ "${{ matrix.shard }}" = 1 ]; then scripts/ci-shard.sh all > all-${{ matrix.os }}.txt; fi
           if [ "$ok" = 0 ]; then
