@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:17"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T23:57"
 ---
 
 ## Goal
@@ -45,6 +43,9 @@ Code: huginn/internal/land/macos.go (macDecide, judgeMac, downloadShards, localS
 ## Sessions
 - 2026-12-25T23:17 session pig:01a2b046-9c57-7402-82ae-de11a4f121bb by sheep from pig:hug-base-engineer-3f0dc3f6
 
+## Reviews
+- 2026-12-26T00:00 review 1 by crab: amend 92f68fb8a5a084a05fa182eddbdc7bf66bd1d8c8, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -59,3 +60,10 @@ sheep: 92f68fb8a5a084a05fa182eddbdc7bf66bd1d8c8 on origin/3qqbwm. Ran: ./huginn/
 - 2026-12-25T23:17 todo -> doing/active (take)
 - 2026-12-25T23:57 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T23:57 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T00:00 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND (read at 92f68fb8a5a084a05fa182eddbdc7bf66bd1d8c8). The design is right and stays: planMac, one reader of GitHub, per-shard records, missing artifact stops the land. I ran what you listed as not checked: GOOS=windows go vet land+cli ok; go test -race ./huginn/internal/land ok, cli -run TestLandMac ok (98 s).
+  1. A GitHub Mac job that has started and then hangs. Before, judgeMac's "still going" was covered by the run here and the land went on; now planMac says macWait until GitHub ends it, and ci.yml has no timeout-minutes, so that is GitHub's default of 360 minutes. Give the test job in .github/workflows/ci.yml timeout-minutes: 30 (25 latest runs: slowest green shard macos 11.9, ubuntu 11.3, windows 13.1 minutes). Test: a macOS job that ran a step and then ended cancelled or timed_out stops the land and names the job; and a guard that the test job has a timeout-minutes.
+  2. The real case has no land test: every test runs at most one shard here. Add (a) all three with no machine and GitHub's run ALREADY ENDED (status completed, conclusion failure, test-shards failed for want of their files): shards "1,2,3" run here, and it lands; (b) the question is asked again before each shard: all three queued, and while shard 1 runs here GitHub starts 2 and ends it green: "1,3" run here, 2 comes from its artifact. Mutant for (b): plan all shards from the first view; it must fail.
+  3. The commit 8aa47ac5d is called "wip" and would stand on main. Fold it into the one after it (your own branch, you may force-push it).
+  Check 5's evidence is honest and enough with TestPlanMac; (2b) covers the rest. New tip, then only the diff against these three is read. Then h89d0c.
