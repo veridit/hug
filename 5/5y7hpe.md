@@ -47,6 +47,7 @@ Run: hug mem store --migrate --yes, then hug mem store --check. Release v2612.0.
 
 crab 2026-12-25 10:20Z: question to Jørgen withdrawn by crab, not answered. Panda measured the prompt hook on 30,001 synthetic memories: about 600 ms with memories.json, about 965 ms with one file per memory (busy Mac; bkeg94). Moving now could make every prompt slower. I ask again when files are no slower.
 check 1: Jorgen 2026-12-26 02:18: 'Yes'
+Moved 2026-12-26 02:18:58 to 02:22:19 (3 min 21 s, machine busy with a land): 'moved 33675 memories to files; memories.json is kept as memories.json.bak-20261226'. crab compared every field and text of all 33,675 with a copy taken just before: 0 differ, 0 missing, 0 extra. Search answers in 0.6 to 1.0 s, recall in the hook 0.7 to 1.2 s on a busy Mac. Check 2 stays open: hug mem store --check says 3265 differences because it compares with the November upgrade backup (bug 8nxz9j). DO NOT follow its fix line. Second copy: ~/.jcode/scratch/memories-before-5y7hpe-20261226.json
 ## History
 - 2026-12-25T01:16 todo -> todo/design (ask)
 - 2026-12-25T06:20 todo/design -> todo/ready (resume); was design_asked_by: crab; design_for: jhf; design_question: May I move your memories to one file each now? A copy took 136 s, and every one of the 50,441 indexed pieces was the same afterwards. Agents keep working and use the old file until the switch. memories.json stays as a dated backup and can be written back. Answer yes, or a time.; design_since: 2026-12-25T01:16
