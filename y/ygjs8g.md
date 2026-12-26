@@ -11,17 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:24"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "5.00"
 held_by: ["sheep"]
-asked_what: "Jørgen: the picker shows me who runs and gets me into the role I pick"
-asked_for: "jhf"
-asked_since: "2026-12-25T21:10"
-asked_by: "crab"
-asked_check: "6"
 ---
 
 ## Goal
@@ -55,6 +50,7 @@ The picker only chooses: the start is the same code as hug team run ROLE. Runnin
 ## Questions
 - 2026-12-25T21:10 question 1 by crab to jhf (check 6):
   Jørgen: the picker shows me who runs and gets me into the role I pick
+  withdrawn 2026-12-26T01:28 (withdrawn by crab: crab: said what should work, not how to try it; asked again with the steps)
 
 ## Notes
 
@@ -144,3 +140,4 @@ shipped in v2612.1.1 (d34ceea)
 - 2026-12-25T19:59 answer 3 delivered to sheep (01a2af95-63d6-738d-bca8-fb5bec5fcefb): hug's PiG extension, pid 76175
 - 2026-12-25T21:04 doing/active -> doing/waiting (wait)
 - 2026-12-25T21:10 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T21:04
+- 2026-12-26T01:28 withdrew question 1 of jhf (doing/asked -> doing/active)
