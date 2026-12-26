@@ -149,7 +149,7 @@ func missedLine(agent, who, reason string) string {
 // reviewMessage is the one line the reviewer's session reads when a task
 // enters review by itself (5yh7hr): who ticked the last check, the task,
 // and the answer that approves it.
-func reviewMessage(board string, t task.Task, token string, typed bool, by string) string {
+func reviewMessage(board string, t task.Task, token string, typed bool, by, siblings string) string {
 	owner := strings.Join(t.Assignee, ", ")
 	if owner == "" {
 		owner = "its owner"
@@ -167,7 +167,7 @@ func reviewMessage(board string, t task.Task, token string, typed bool, by strin
 		}
 		what = " asks you to review "
 	}
-	return lead + owner + what + t.ID + " (" + oneLineText(t.Title) + ") on board " + filepath.Base(board) + " (" + board + "): it is in review by you. Read it (hug task show " + t.ID + "), then answer: hug task answer " + t.ID + ` "looks right" (or what to change) [` + token + "]"
+	return lead + owner + what + t.ID + " (" + oneLineText(t.Title) + ") on board " + filepath.Base(board) + " (" + board + "): it is in review by you. " + siblings + "Read it (hug task show " + t.ID + "), then answer: hug task answer " + t.ID + ` "looks right" (or what to change) [` + token + "]"
 }
 
 // newTaskMessage is the one line the coordinator's session reads when a
@@ -187,7 +187,7 @@ func itemMessage(board string, t task.Task, item task.Item, by, text string, ans
 	case "outcome":
 		return outcomeMessage(board, t, token)
 	case "review":
-		return reviewMessage(board, t, token, item.Typed, by)
+		return reviewMessage(board, t, token, item.Typed, by, text)
 	case "new task":
 		return newTaskMessage(board, t, token)
 	}
@@ -303,6 +303,9 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 	}
 	if kind == "review" {
 		coord = strings.TrimSpace(d.Task.Fields["review_by"])
+		// A bug's review says what the author searched for its siblings
+		// (d4tcja), or that nothing was searched.
+		text = siblingsSentence(d)
 	}
 	homes := a.jcodeHomes()
 	// A PiG run or Antigravity conversation is the board's when the folder
