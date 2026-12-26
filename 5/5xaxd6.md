@@ -61,6 +61,7 @@ hug land (crab): step: pushed f19beda8dc2939f90b47563c8b3e585403b294a2 to ci/5xa
 hug land (crab): step: CI run 51906612921 on f19beda8dc2939f90b47563c8b3e585403b294a2
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 extras
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 macos2
+hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 macos3
 ## History
 - 2026-12-26T00:54 todo -> doing/active (take)
 - 2026-12-26T01:04 siblings of textinput.New at c13adb9: 2 hits in 2 files, 1 of the files changed here; not changed: huginn/internal/tui/tui.go:721, muninn/internal/tui/tui.go:120
