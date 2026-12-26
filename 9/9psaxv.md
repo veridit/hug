@@ -1,7 +1,7 @@
 ---
 id: 9psaxv
 title: "A finished task in todo cannot be closed while another task is stale"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -9,13 +9,13 @@ labels: []
 rank: "zzzzzzzzzzzn"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-26T01:09"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+done_at: "2026-12-26T02:30"
+done_release: "v2612.1.4"
 ---
 
 ## Goal
@@ -76,6 +76,7 @@ landed 87136db on main 2026-12-26: 9psaxv: done on a todo task gives the take th
 landed 6cdb7b0 on main 2026-12-26: 9psaxv: done's fix joins 'hug task done' only when every check is settled; tests…
 landed f2299a8 on main 2026-12-26: Land 9psaxv on main (9psaxv)
 hug land (crab): on main f2299a8542862171a49e63085b2d82ceb77df72d (CI RUN 51906612921, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 19 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2612.1.4 (4981c97)
 ## History
 - 2026-12-26T01:09 todo -> doing/active (take)
 - 2026-12-26T01:14 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -110,3 +111,4 @@ hug land (crab): on main f2299a8542862171a49e63085b2d82ceb77df72d (CI RUN 519066
 - 2026-12-26T02:02 answer 4 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
 - 2026-12-26T02:16 sheep read the answer: hug task note 9psaxv "Whole ./huginn/internal/cli at 6cdb7b004 (niced, -timeout 30m as pretest): last line 'ok github.com/veridit/hug/huginn/…"
 - 2026-12-26T02:16 outcome 4 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T02:30 doing/active -> done (done, by release v2612.1.4: every check holds); was doing_since: 2026-12-26T01:09

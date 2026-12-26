@@ -1,7 +1,7 @@
 ---
 id: y63jfs
 title: "Who the agent is stands in one place in pig: at the top, not at the bottom"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -11,13 +11,13 @@ created: 2026-12-26
 updated: 2026-12-26
 parent: "ezjqqz"
 budget: "4.00"
-doing_since: "2026-12-26T01:28"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-26T02:30"
+done_release: "v2612.1.4"
 ---
 
 ## Goal
@@ -118,6 +118,7 @@ landed 059882b on main 2026-12-26: y63jfs: the name once on the upper line, no m
 landed 9b9564f on main 2026-12-26: y63jfs: an unnamed session says 'hug · no name yet'; the extension's header says…
 landed f19beda on main 2026-12-26: Land y63jfs on main (y63jfs)
 hug land (crab): on main f19beda8dc2939f90b47563c8b3e585403b294a2 (CI RUN 51906612921, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 19 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2612.1.4 (82ff234)
 ## History
 - 2026-12-26T01:28 todo -> doing/active (take)
 - 2026-12-26T01:39 doing/active -> doing/review (review)
@@ -137,3 +138,4 @@ hug land (crab): on main f19beda8dc2939f90b47563c8b3e585403b294a2 (CI RUN 519066
   > review by crab
   APPROVE 9b9564f88b8cf3a624ea06e82637ec2f1d825c95 (your note's SHA has a wrong tail; this is origin/y63jfs). Both points done. It lands with 5xaxd6, g7acmg and 9psaxv as soon as you ask the review of 9psaxv; I read 6cdb7b004 already and it is right.
 - 2026-12-26T02:01 answer 2 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
+- 2026-12-26T02:30 doing/active -> done (done, by release v2612.1.4: every check holds); was doing_since: 2026-12-26T01:28

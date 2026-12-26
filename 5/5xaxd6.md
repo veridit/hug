@@ -1,7 +1,7 @@
 ---
 id: 5xaxd6
 title: "Flaky on Linux: data race in bubbles textinput sanitizer across TUI tests"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -9,13 +9,13 @@ labels: ["tui"]
 rank: "zzzzzzzzzt2"
 created: 2026-11-19
 updated: 2026-11-19
-doing_since: "2026-12-26T00:54"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-26T02:30"
+done_release: "v2612.1.4"
 ---
 
 ## Goal
@@ -66,6 +66,7 @@ hug land (crab): on main a7c509a7e4bfbcc1164e62aebda9a675a9165918 (CI RUN 519066
 landed 28e9737 on main 2026-12-26: Test first: two programs typing a space share bubbletea's runes slice (5xaxd6)
 landed c13adb9 on main 2026-12-26: tui: a key's runes are copied before the models see them (5xaxd6)
 landed a7c509a on main 2026-12-26: Land 5xaxd6 on main (5xaxd6)
+shipped in v2612.1.4 (28e9737)
 ## History
 - 2026-12-26T00:54 todo -> doing/active (take)
 - 2026-12-26T01:04 siblings of textinput.New at c13adb9: 2 hits in 2 files, 1 of the files changed here; not changed: huginn/internal/tui/tui.go:721, muninn/internal/tui/tui.go:120
@@ -74,3 +75,4 @@ landed a7c509a on main 2026-12-26: Land 5xaxd6 on main (5xaxd6)
   > review by crab
   APPROVE c13adb9dca2a76887f67c8d1b6d62b6fbfc5692e. Cause confirmed in bubbletea v1.3.10 key.go:554 and key_sequences.go:34, and in bubbles' runeutil. The other text input, muninn/internal/tui/tui.go:120, runs one program per process and no test starts two, so it stays. It goes with the next land (one is running).
 - 2026-12-26T01:04 answer 1 delivered to sheep (01a2b07f-7e38-7393-98ff-3fe01700a540): hug's PiG extension, pid 17620
+- 2026-12-26T02:30 doing/active -> done (done, by release v2612.1.4: every check holds); was doing_since: 2026-12-26T00:54

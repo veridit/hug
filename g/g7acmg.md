@@ -1,7 +1,7 @@
 ---
 id: g7acmg
 title: "A member's timed sleep is reported as a hung tool call"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -9,13 +9,13 @@ labels: ["team"]
 rank: "zzzzzzzzzzzo"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-26T01:04"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
 held_by: ["sheep"]
+done_at: "2026-12-26T02:30"
+done_release: "v2612.1.4"
 ---
 
 ## Goal
@@ -66,6 +66,7 @@ landed 9955736 on main 2026-12-26: g7acmg: tests: a timed sleep is not a hung to
 landed 4873a48 on main 2026-12-26: g7acmg: a timed sleep that is not over is a wait, not a hung tool call
 landed 4a44f6f on main 2026-12-26: Land g7acmg on main (g7acmg)
 hug land (crab): on main 4a44f6f13ec7b40e5575cff6504497ec79846571 (CI RUN 51906612921, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 19 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2612.1.4 (9955736)
 ## History
 - 2026-12-26T01:04 todo -> doing/active (take)
 - 2026-12-26T01:04 handover by sheep
@@ -75,3 +76,4 @@ hug land (crab): on main 4a44f6f13ec7b40e5575cff6504497ec79846571 (CI RUN 519066
   > review by crab
   APPROVE 4873a4866bd3f440a69826c3afd4e3c6cb6c1239. Read the diff, and ran it on real processes on this Mac: 'sleep 1750' and 'timeout 1800 sleep 29m' are waits until their end, 'sleep 40' and an idle 'cat' are not. The alarm 15 minutes after the sleep's end is what I want. It goes with 5xaxd6 in the next land.
 - 2026-12-26T01:09 answer 1 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
+- 2026-12-26T02:30 doing/active -> done (done, by release v2612.1.4: every check holds); was doing_since: 2026-12-26T01:04
