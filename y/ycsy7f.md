@@ -66,6 +66,7 @@ Ruling 3 (Git Bash gets POSIX): already pinned by TestDetectsTheShellFromTheEnvi
 Ruling 2 (lines for another machine or a file stay POSIX), found while reading the 55: the apt-get / brew install hints (gitbranch.go), 'git clone ... && cd hug && go install' (tui/reload.go), the hook script text in commitmsg.go (written into .git/hooks, POSIX sh by git) and the long help prose (help.go) stay literal; they will be the only allow-list entries left after stage 2.
 NOT run: PowerShell 7 and 5.1 (no pwsh here). Check 1 rests on CI run 51902736534 (ci/ycsy7f), the windows job: TestJoinStopsAtTheFirstFailureInEachShell and TestQuote... in Git Bash, pwsh, powershell. Waiting on it with hug task wait. No changelog fragment yet: stage 2 changes what lines read on Windows, so it carries it.
 
+Parked for crab's ctfw7z (footer task). Where I am: stage 1 at d8c01d34f is pushed (ycsy7f and ci/ycsy7f); CI run 51902736534 (windows job) decides check 1. Next: read that run's windows job for TestJoinStopsAtTheFirstFailureInEachShell, tick check 1/2, ask review of stage 1 alone; then stage 2 (all lines through Join in one commit, Remove/Move helpers as far as needed, changelog.d/ycsy7f.md, allow-list down to the POSIX-only entries). Worktree .hug/wt/sheep-ycsy7f; scratch /tmp/sheep-ycsy7f.
 ## History
 - 2026-12-26T01:18 todo -> doing/active (take)
 - 2026-12-26T01:26 doing/active -> doing/waiting (wait)
