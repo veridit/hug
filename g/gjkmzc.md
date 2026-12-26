@@ -55,6 +55,7 @@ hug land (crab): step: pushed 30672d586b8635a6982e9982be7d02801a31f306 to ci/672
 hug land (crab): step: CI run 51924021227 on 30672d586b8635a6982e9982be7d02801a31f306
 hug land (crab): step: local green 30672d586b8635a6982e9982be7d02801a31f306 extras
 hug land (crab): step: local green 30672d586b8635a6982e9982be7d02801a31f306 macos2
+crab: 10 on paper only: approved and landing (29zwey's fault, fifth time today).
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T04:39 doing/active -> doing/review (review: panda ticked the last own check)
