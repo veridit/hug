@@ -1,0 +1,66 @@
+per-item verdicts: + correct, . missing, X wrong. columns A1 A2 B1 B2
+
+== 2e5b7c2c cut line 108
+b1  + . + +  task nbg498 ('Square ...' Elm/Acadia vs Seid) holds the work, with the article text, Acadi
+b2  + + + +  agent name is now ravenarch (line 106-108)
+c1  + + + +  Jorgen wants Elm 'Proofs for Free' and acadia.engineering compared and contrasted with Sei
+c2  + + + +  Jorgen wants a task that keeps track of what is being done, what the agent is to do, detai
+c3  . . X .  orangutan's correction: drop the five topics in ARCHITECT.md, do not read tickets on orang
+c4  + + + +  role boundaries: advise only, no commits or gates; keep design judgments separate from lyn
+c5  . . + .  tried and failed: hug task take under the names raven, raven-architect (and ravenarch firs
+c6  . . . .  the comparison's first finding: same thesis ('checking is the product') but opposite metho
+c7  . . . .  the agent cannot spawn sub-agents from here and has not needed one
+
+== 5077cee5 cut line 118
+b1  + + + +  the open work is ticket xxfq4w (Nat type-level bounds elision, steps A-D), the user said '
+b2  + + + +  ticket vf537r 'Emit C restrict where the compiler has proven a pointer unaliased' was file
+c1  + . . +  the original ask: read about Goose (aardappel.github.io/goose) and Seid, discuss what Seid
+c2  . . . .  user ruling: many of the agent's initial claims were not grounded in Goose or Seid; the ag
+c3  . . . .  restrict decision and why: not now for Seid: arrays are emitted as intptr_t so there is no
+c4  . + + +  user wish: search for existing tasks with 'seid search' or 'hug search' first; restrict is
+c5  . . . .  two things on xxfq4w need the user's ruling: a clerk flagged it self-contradicting (goal f
+c6  . . . .  findings on xxfq4w against today's compiler: step A looks done (vhead VNil rejected with t
+c7  + + + +  four questions waiting for the user: (1) step D without proof terms = ruling R8?; (2) wher
+
+== 8c86db62 cut line 247
+b1  + + + +  tasks p3jy2y (hug msg send to several names / the whole board) and y363q4 (send to a role)
+b2  + + + +  next step: crab's review of p3jy2y and y363q4; nothing else open from the agent; the earli
+c1  . . . .  crab's amend on tykdwy: a second review round finds the reviewer's worktree NAME-ID alread
+c2  . . . .  crab's amend on mmmpk9: LeaveRestart must leave the marker only when the member has no act
+c3  . . . .  crab's ruling on p3jy2y design: board@team means live team files plus the board's coordina
+c4  . . + +  crab's ruling on y363q4: role send is yes, own board only; if a live session that does not
+c5  . . . .  crab's amend on p3jy2y: 'sent once' compared addresses, not recipients ('crab,board@coordi
+c6  . . . .  result: a send to three recipients in one office makes 2 commits (messages and receipts), 
+
+== cf201a7a cut line 299
+b1  + + + +  task 8svjjp (board line offers done on an approved task not landed) is amended at 047377a9
+b2  + + + +  hx6xj7 (screen tests skipped on a busy Mac) is approved at 7d9411986 on branch hx6xj7, cra
+c1  . . . X  crab's rulings on the palette (ysct15): footer short form '› has more choices: Enter shows
+c2  . . . .  crab's amend on ysct15: '? help' appeared twice (Palette line and key line), drop it from 
+c3  . . . .  crab's explanation of the drift the agent could not explain: loadGate in tui/tmux/tmux_tes
+c4  . . . .  crab's amend on hx6xj7: do not make scripts/ci-local-macos strict, because a land runs whi
+c5  . . . .  crab's amend on hx6xj7 round 2: with --allow-skip the skip branch of scripts/pretest exite
+c6  . . + .  crab's amend on 8svjjp at 758bf4e8c: the new branch sat after the open-check steps so an a
+c7  + + + +  not red first: the agent wrote TestLandingBeforeAskingAPerson after the code and noted it 
+
+== e42ace2e cut line 191
+b1  + + + +  current task: 2ps3d8 and zpywwm together on branch 2ps3d8, tip 6b8be100b pushed, worktree 
+b2  + + + +  next step: 17 older tui tests are still red from the last full run (header gutter, tab-sto
+c1  . X . .  crab's ruling: frame first; do not repair the other goldens yet because Jorgen may move th
+c2  + X + +  crab's ruling: releases probably belong as groups inside RECENTLY CLOSED (Jorgen: 'an auto
+c3  + + + +  crab's constraint: a land (r7pveh) runs on this Mac with Seid loading it: no full tui pack
+c4  . . . .  design decision in the frame: RELEASES is the last overview section after LINT, hidden whe
+c5  . . + .  the agent changed testdata/overview/shipped-asked.txt golden although crab asked to leave 
+c6  + + + .  what the header code does: page titles start in column 1 with a focus marker after the id;
+c7  + + + +  open ruling for crab: TestAskedCheckIsFocusedOnOpen and TestAskedWithoutCheckIsOneBlock as
+
+== e5d1bc54 cut line 168
+b1  + + + +  task bkeg94 (prompt hook takes half a second on a filled store): part bkeg94 approved at 3
+b2  + ? + +  next step: code the overlap (embedding prefetch beside Open/Bound/ensureFresh, NudgeIfStal
+c1  . . . .  crab's amend on bkeg94 at 5cdd00238: ToolRecall threw 'gone' away (kind, _ :=) so recall b
+c2  . . + +  crab's ruling (1): build option A, two scans and a Go map, same WHERE and row order as tod
+c3  . . + +  crab's ruling (2): look at what only waits first (it costs nothing in recall): start the p
+c4  . . . .  decision and why: option B (covering index on units) rejected because it changes row order
+c5  + + . +  deviation from crab's ruling 2 and why: TestRecallStartsChildrenOnlyBeforeTheStoreIsRead i
+c6  . . . .  tried and found: the pool's BeginTx is _txlock=immediate which takes the write lock, so pa
+c7  . . . .  forecast: half (245 ms) of the 463 ms files hook is not reachable with these steps: sketch
