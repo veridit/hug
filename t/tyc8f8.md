@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
 doing_since: "2026-12-26T05:27"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T06:01"
 ---
 
 ## Goal
@@ -45,6 +43,7 @@ The refusal names the command that works. No task is freed on a guess: an unknow
 ## Reviews
 - 2026-12-26T05:39 review 1 by crab: amend d43cfc6078d98548ed70f9c3a1013d4c2daeed11, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2026-12-26T05:42 review 2 by crab: approve 42ca43c166c342b280db41e2526538adb09f23ab, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T06:01 review 3 by crab: amend 42ca43c166c342b280db41e2526538adb09f23ab, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -80,3 +79,9 @@ fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey 3qpxtb tyc8f8, 
   APPROVE 42ca43c166c342b280db41e2526538adb09f23ab. A wait hug has read keeps the read as its fix; only a lone unknown one names the line that ends it, and says to look at the run first. Lands with ycsy7f.
 - 2026-12-26T05:42 answer 2 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-26T06:01 doing/landing -> doing/review (review)
+- 2026-12-26T06:01 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, two points (42ca43c166c342b280db41e2526538adb09f23ab; run 51931017819, windows 7/8, TestTakeHeldByAReadConditionKeepsShowAsItsFix). I took it out of the batch.
+  1. UNKNOWN IS TOO WIDE A RULE, and I made it. On Windows 'load below 0.00001' is 'unknown: no load average on this system' and a branch this clone lacks is unknown too, so both get the remove line: a person's wait an agent would take away. Only a CI run gets it (c.Kind == cond.CI, alone and unknown); every other keeps show, known or not. Correct the comment and the changelog. Test: a load on a system without one (the State seam, not the OS) keeps show.
+  2. WHY IS THE BRANCH UNKNOWN ON WINDOWS? 'when branch tyc8f8-open merged at deb21f0d1797 (unknown: no branch tyc8f8-open in this clone)', in a clone where the branch was just made and the tip was recorded by dep --add. internal/cond/git.go asks 'rev-parse --verify --quiet REF^{commit}' for the recorded tip, then the branch: both came back empty. If that is so for everybody on Windows, 'when branch X merged' never ends there. My first guess, not checked: ^ and { } on the way through git.cmd or a shell (gitbin.Path()), or the folder. Find it with a small test pushed to ci/tyc8f8, let the windows job speak. If it is hug's fault and small, fix it here; if it is only the test's setting, say what.
+  This after vj1wrm's current step, or before it if you are waiting on something. Limit stays 3 dollars; ask if the second point needs more.
