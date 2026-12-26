@@ -1,1 +1,0 @@
-- hug mem store --check and --adopt compare the memory files with the backup of the move itself (the one memories/.migrated names, else the backup written last), no longer with whichever backup sorts last by name (hug upgrade's memories.json.bak-upgrade-... sorted after the move's and gave thousands of false differences); the fix line no longer advises putting back older files.
