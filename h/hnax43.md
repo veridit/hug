@@ -73,6 +73,7 @@ landed 4c6d0da on main 2026-12-23: Land hnax43 on main (hnax43)
 Reflection (open, 2026-12-23, crab): Landed 4c6d0da33. Trace demonstrated detached maintenance writes after return, not proof of the historical writer. Disable it in test repositories including bare remotes, without sleeps. CI 51453591937 plus local macOS.
 shipped in v2612.0.35 (48043cc)
 landed de884d3 on main 2026-12-26: 109bj2: harness tests run git under gitquiet.Setenv (hnax43 audit)
+shipped in v2612.1.6 (de884d3)
 ## History
 - 2026-12-23T16:35 todo -> doing/active (take)
 - 2026-12-23T16:39 doing/active -> doing/review (review: griffin ticked the last own check)
