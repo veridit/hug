@@ -346,6 +346,7 @@ type model struct {
 	answerBox              textarea.Model // the answer under a question: lines of its own (41hhgn)
 	keys                   *keyMode       // the box's keyboard mode (6729a8); nil asks for nothing
 	keyHeld                bool           // another program has the terminal: the mode is off
+	boxKept                string         // a failed editor's file, kept: drawn whole under the open box
 	vCursor                cursor.Model   // the blink of o l b !'s underlines while v waits (a82j3n)
 	viewport, helpViewport viewport.Model
 	helpModel              help.Model

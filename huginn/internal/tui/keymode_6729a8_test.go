@@ -484,8 +484,8 @@ func TestFailedEditorKeepsWhatItWrote6729a8(t *testing.T) {
 	if _, err := os.Stat(p); err != nil {
 		t.Errorf("the file with his text was removed: %v", err)
 	}
-	if !strings.Contains(m.message, p) || m.answerBox.Value() != "old text" {
-		t.Errorf("message %q, box %q: want the file named and the old text kept", m.message, m.answerBox.Value())
+	if m.boxKept != p || m.answerBox.Value() != "old text" {
+		t.Errorf("kept %q, box %q: want the file named and the old text kept", m.boxKept, m.answerBox.Value())
 	}
 
 	p = write("old text\n") // unchanged: nothing to keep
@@ -498,5 +498,52 @@ func TestFailedEditorKeepsWhatItWrote6729a8(t *testing.T) {
 	m = box().boxEdited(boxEditedMsg{path: p, given: "old text\n"})
 	if _, err := os.Stat(p); !errors.Is(err, fs.ErrNotExist) || m.answerBox.Value() != "new text" {
 		t.Errorf("after a good edit: file %v, box %q", err, m.answerBox.Value())
+	}
+}
+
+// crab's review, round 2: a kept file's path is on the screen whole while the
+// box is open, wrapped rather than cut, with the box and its bottom line.
+func TestKeptFilePathIsShownWholeUnderTheBox6729a8(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	for _, w := range []int{80, 100} {
+		m := stageBoard(t)
+		m.opts.User = "jhf"
+		m.width, m.height = w, 44
+		m.resize()
+		m.setView("list")
+		m.clamp()
+		m = selectRow(t, m, "ffffff")
+		m = press(m, "r")
+		for _, r := range "old text" {
+			m = press(m, string(r))
+		}
+		dir := t.TempDir()
+		name := "hug-box-"
+		for len(filepath.Join(dir, name)) < 75 {
+			name += "x"
+		}
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte("old text\nwhat he typed\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		m = m.boxEdited(boxEditedMsg{path: path, given: "old text\n", err: errors.New("exit status 1")})
+		screen := ansi.Strip(m.View())
+		squeezed := strings.Join(strings.Fields(screen), "")
+		if !strings.Contains(squeezed, strings.Join(strings.Fields(path), "")) {
+			t.Errorf("at %d the path (%d chars) is not whole on the screen:\n%s", w, len(path), screen)
+		}
+		if !strings.Contains(screen, "kept: ") {
+			t.Errorf("at %d no 'kept:' line:\n%s", w, screen)
+		}
+		for _, l := range strings.Split(screen, "\n") {
+			if ansi.StringWidth(l) > w {
+				t.Errorf("at %d a line is %d wide: %q", w, ansi.StringWidth(l), l)
+			}
+		}
+		for _, want := range []string{"request: old text", "Enter send", "Ctrl-X editor"} {
+			if !strings.Contains(screen, want) {
+				t.Errorf("at %d the screen lacks %q:\n%s", w, want, screen)
+			}
+		}
 	}
 }

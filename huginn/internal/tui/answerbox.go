@@ -90,6 +90,7 @@ func (m *model) openAnswer() tea.Cmd { return m.openBox(answerPrompt) }
 // (qpp30y: it showed only after the first key), its cursor blinking.
 func (m *model) openBox(prompt string) tea.Cmd {
 	m.prompt = prompt
+	m.boxKept = ""
 	m.answerBox.Reset()
 	m.fitAnswerBox()
 	cmd := m.answerBox.Focus()
@@ -123,6 +124,12 @@ func (m model) answerLines() []string {
 			out = append(out, answerIndent+head+l)
 		} else {
 			out = append(out, answerIndent+pad+l)
+		}
+	}
+	if m.boxKept != "" {
+		// A kept file's path is all of it on screen, wrapped, never cut.
+		for _, l := range hang(answerIndent+"kept: ", m.boxKept, len(answerIndent)+len("kept: "), m.width) {
+			out = append(out, m.styles.accent.Render(l))
 		}
 	}
 	return out
@@ -230,7 +237,9 @@ func (m model) boxEdited(e boxEditedMsg) model {
 		// A failed editor may still have written what he typed: that file is
 		// kept, and named, unless it is what the editor was given.
 		if err == nil && string(b) != e.given {
-			m.message = "the editor failed: " + e.err.Error() + "; what it wrote is kept in " + e.path + " (the box has the old text)"
+			m.message = "the editor failed: " + e.err.Error() + " (the box has the old text)"
+			m.boxKept = e.path
+			m.syncDetail() // the box sits in the page: the path is drawn under it
 		} else {
 			_ = os.Remove(e.path)
 			m.message = "the editor failed: " + e.err.Error() + " (the text stays in the box)"
