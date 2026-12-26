@@ -70,3 +70,4 @@ panda: review round 1 (the ubuntu red of the 6729a8 land) answered at 4bc64fbf82
 - 2026-12-26T04:42 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3. Read whole; the box shows in a real terminal at 80x24, 80x30 and 100x44 and the fold is back after Esc; the test change keeps the comparison and names what it last saw. Lands with 6729a8 and zg8hme.
+- 2026-12-26T04:42 answer 2 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
