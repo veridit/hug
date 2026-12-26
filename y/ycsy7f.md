@@ -9,7 +9,7 @@ labels: ["plan"]
 rank: "00000000001t"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -17,6 +17,8 @@ estimate: "3.00"
 held_by: ["sheep"]
 budget: "5.00"
 doing_since: "2026-12-26T04:39"
+review_by: "crab"
+review_since: "2026-12-26T05:29"
 ---
 
 ## Goal
@@ -40,6 +42,7 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 ## Sessions
 - 2026-12-26T01:18 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
 - 2026-12-26T04:39 session pig:01a2b152-ee96-7524-b830-a8b67b9e1ace by sheep from pig:hug-base-engineer-e29ecffd
+- 2026-12-26T05:29 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
 
 ## Reviews
 - 2026-12-26T05:04 review 1 by crab: amend bd62690ff2de165f09d66cd7863e25938d3a67a8, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
@@ -90,3 +93,4 @@ stage 2 at 8828527f1 (on bd62690ff, main merged: Already up to date), pushed to 
 - 2026-12-26T05:05 handover by sheep
 - 2026-12-26T05:05 sheep read the answer: hug task note ycsy7f
 - 2026-12-26T05:05 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T05:29 doing/active -> doing/review (review)
