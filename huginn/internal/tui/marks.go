@@ -3,7 +3,6 @@ package tui
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"strings"
 
 	bkey "github.com/charmbracelet/bubbles/key"
@@ -414,16 +413,16 @@ func (m *model) editMarked(ids []string) tea.Cmd {
 		m.message = "the marked tasks are gone: Esc unmarks"
 		return nil
 	}
-	args := editor.Command()
-	cmd := exec.Command(args[0], append(args[1:], files...)...)
+	ex := newEditorExec("task files", files...)
+	cmd := ex.cmd
 	m.editBefore = map[string]bool{}
 	for _, f := range m.editFindings(first) {
 		m.editBefore[f.Problem] = true
 	}
 	m.editing = true
 	done := editorMsg{path: first, ids: ids, edited: edited}
-	m.lastExec, m.lastEdit = cmd, done
-	return tea.ExecProcess(cmd, func(e error) tea.Msg { done.err = e; return done })
+	m.lastExec, m.lastEdit, m.lastEditor = cmd, done, ex
+	return ex.teaCmd(func(e error, changed bool) tea.Msg { done.err, done.changed = e, changed; return done })
 }
 
 // grabMarked grabs the marked tasks as one block (check 4): they gather at

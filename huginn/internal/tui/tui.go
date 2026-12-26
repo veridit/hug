@@ -3,6 +3,7 @@ package tui
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"github.com/veridit/hug/internal/sharefile"
 	"io"
@@ -195,6 +196,9 @@ type editorMsg struct {
 	// ids are the marked tasks edited together (rxr4z8): unmarked once
 	// the editor closes.
 	ids []string
+	// changed: the editor failed after it wrote the file (vj1wrm): the edit
+	// is taken as a good exit takes it, and the failure is still said.
+	changed bool
 	// edited are the tasks the editor opened, as they were: handed to
 	// Options.AfterEdit when it closes.
 	edited []editedTask
@@ -293,6 +297,7 @@ type model struct {
 	project         string                      // hug.toml [board] project, "" when unset (0sw0dd)
 	aging           *task.Aging                 // hug.toml [next] (yh3hpt); nil is off
 	tagOrder        map[string]int              // hug.toml tags: tag -> its place on the list, the order of a row's tags (txjkrm)
+	lastEditor      *editorExec                 // and its runner, for tests (vj1wrm)
 	lastExec        *exec.Cmd                   // the editor command last started, for tests (zgr01t)
 	lastEdit        editorMsg                   // and the message it reports when it closes
 	memo            [2][maxSections]sectionMemo // overview and board: each section's scroll and row (h9zghj)
@@ -1648,7 +1653,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case editorMsg:
 		var refused, commitErr error
-		if msg.err == nil {
+		if msg.err == nil || msg.changed {
 			subject := msg.commit
 			if subject == "" {
 				subject = "hug task edit"
@@ -1675,6 +1680,19 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.editNotice = ""
 		if msg.err != nil {
 			m.message = msg.err.Error()
+			var ee *editorError
+			if errors.As(msg.err, &ee) {
+				m.message = ee.Message(m.width)
+			}
+			if msg.changed {
+				m.editNotice = ""
+				if commitErr != nil {
+					m.message = commitErr.Error() // a failed commit matters more
+				}
+				if refused != nil {
+					m.message = refused.Error()
+				}
+			}
 		} else {
 			m.message = "editor closed; re-linted"
 			if len(msg.ids) > 0 {

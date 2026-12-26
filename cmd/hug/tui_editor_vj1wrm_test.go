@@ -1,0 +1,86 @@
+//go:build darwin || linux
+
+package main
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/charmbracelet/x/ansi"
+)
+
+// vj1wrm in a real terminal (the pseudo-terminal far end of
+// tui_terminal_answer_test.go): the editor keeps the terminal, stdin, stdout
+// and its stderr, and a failing one is named with its own last line.
+
+func taskFileOf(t *testing.T, fx tuiFixture) string {
+	t.Helper()
+	var found string
+	filepath.WalkDir(filepath.Join(fx.dir, ".hug"), func(p string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".md") && found == "" {
+			if b, _ := os.ReadFile(p); strings.Contains(string(b), "Colour answer fixture") {
+				found = p
+			}
+		}
+		return nil
+	})
+	if found == "" {
+		t.Fatal("task file not found")
+	}
+	return found
+}
+
+func TestEditorGetsTheTerminalAndItsKeys(t *testing.T) {
+	if _, err := exec.LookPath("vi"); err != nil {
+		t.Skip("no vi")
+	}
+	fx := newTUIFixture(t)
+	env := append(append([]string(nil), fx.env...), "VISUAL=vi", "EDITOR=vi")
+	f := newFarEnd(t)
+	f.answer = darkBG
+	f.startShell(fx.bin, fx.dir, env, "tui")
+	f.waitFor("the board", func(o string) bool { return strings.Contains(o, "Colour answer fixture") })
+	f.release()
+	f.write("\r") // open the task
+	f.write("e")
+	f.waitFor("the edit question", func(o string) bool { return strings.Contains(o, "in vi") })
+	f.write("\r")
+	f.waitFor("vi's screen", func(o string) bool { return strings.Contains(o, "## Goal") })
+	f.write("Gohug-vj1wrm-typed in vi\x1b:wq\r")
+	f.waitFor("the TUI again", func(o string) bool { return strings.Contains(o, "editor closed") || strings.Contains(o, "re-linted") })
+	f.write("q")
+	if status := f.ended(); status != "0" {
+		t.Fatalf("hug tui ended with status %s; the terminal got:\n%q", status, tail(f.output(), 1500))
+	}
+	if b, _ := os.ReadFile(taskFileOf(t, fx)); !strings.Contains(string(b), "hug-vj1wrm-typed in vi") {
+		t.Errorf("vi's keys did not reach the file:\n%s", b)
+	}
+}
+
+func TestFailingEditorIsNamedWithItsOwnLine(t *testing.T) {
+	fx := newTUIFixture(t)
+	dir := t.TempDir()
+	script := filepath.Join(dir, "subl")
+	os.WriteFile(script, []byte("#!/bin/sh\necho 'Timeout waiting for detached instance to start:' >&2\nexit 1\n"), 0o755)
+	env := append(append([]string(nil), fx.env...), "PATH="+dir+string(os.PathListSeparator)+os.Getenv("PATH"), "VISUAL=subl --wait", "EDITOR=")
+	f := newFarEnd(t)
+	f.answer = darkBG
+	f.startShell(fx.bin, fx.dir, env, "tui")
+	f.waitFor("the board", func(o string) bool { return strings.Contains(o, "Colour answer fixture") })
+	f.release()
+	f.write("\r")
+	f.write("e")
+	f.waitFor("the edit question", func(o string) bool { return strings.Contains(o, "--wait") })
+	f.write("\r")
+	f.waitFor("the editor's failure, named", func(o string) bool {
+		o = ansi.Strip(o)
+		return strings.Contains(o, "failed: Timeout waiting for detached instance to start:") && strings.Contains(o, "task file unchanged")
+	})
+	f.write("q")
+	if status := f.ended(); status != "0" {
+		t.Fatalf("hug tui ended with status %s", status)
+	}
+}

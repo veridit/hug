@@ -2429,7 +2429,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, err
 		}
 		if e = c.Run(); e != nil {
-			return nil, e
+			return nil, a.editorFailed(d.Task.ID, ed, filepath.Join(s.r.Dir, d.Task.Path), original, e)
 		}
 		if e = a.afterEdit(ctx, s, d.Task, original); e != nil {
 			return nil, e

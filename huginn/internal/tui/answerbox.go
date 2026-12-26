@@ -3,7 +3,6 @@ package tui
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/cursor"
@@ -12,7 +11,6 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/veridit/hug/huginn/internal/editor"
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -220,12 +218,10 @@ func (m model) editBoxText() (tea.Model, tea.Cmd) {
 		m.message = "no editor: " + werr.Error() + " (the text stays in the box)"
 		return m, nil
 	}
-	args := editor.Command()
-	cmd := exec.Command(args[0], append(args[1:], f.Name())...)
-	cmd.Stdin = os.Stdin // the terminal itself, as an editor needs; bubbletea would copy its reader into a pipe
+	ex := newEditorExec("text", f.Name()) // the terminal itself, as an editor needs
 	path := f.Name()
 	m.keyHeld = true
-	return m, tea.ExecProcess(cmd, func(e error) tea.Msg { return boxEditedMsg{path: path, given: text, err: e} })
+	return m, ex.teaCmd(func(e error, _ bool) tea.Msg { return boxEditedMsg{path: path, given: text, err: e} })
 }
 
 // boxEdited brings the edited text back into the box, unsent.

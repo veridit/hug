@@ -3,7 +3,6 @@ package tui
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -12,7 +11,6 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/veridit/hug/huginn/internal/editor"
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -186,8 +184,8 @@ func (m *model) editFiles(t task.Task, name, message string) tea.Cmd {
 		m.message = err.Error()
 		return nil
 	}
-	args := editor.Command()
-	cmd := exec.Command(args[0], append(args[1:], path)...)
+	ex := newEditorExec("file", path)
+	cmd := ex.cmd
 	taskPath := t.Path
 	m.editBefore = map[string]bool{}
 	for _, f := range m.editFindings(taskPath) {
@@ -195,8 +193,8 @@ func (m *model) editFiles(t task.Task, name, message string) tea.Cmd {
 	}
 	m.editing = true
 	done := editorMsg{path: taskPath, commit: message}
-	m.lastExec, m.lastEdit = cmd, done
-	return tea.ExecProcess(cmd, func(e error) tea.Msg { done.err = e; return done })
+	m.lastExec, m.lastEdit, m.lastEditor = cmd, done, ex
+	return ex.teaCmd(func(e error, changed bool) tea.Msg { done.err, done.changed = e, changed; return done })
 }
 
 // renamePrompt is the prompt that asks for a file's new name (65kjn8).

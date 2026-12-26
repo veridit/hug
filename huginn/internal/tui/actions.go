@@ -3,7 +3,6 @@ package tui
 import (
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -231,8 +230,8 @@ func (m *model) runEditor(t task.Task) tea.Cmd {
 		m.message = e.Error()
 		return nil
 	}
-	args := editor.Command()
-	cmd := exec.Command(args[0], append(args[1:], filename)...)
+	ex := newEditorExec("task file", filename)
+	cmd := ex.cmd
 	path := t.Path
 	// Remember what was wrong before, so the notice names what this edit
 	// introduced, not an old finding.
@@ -246,9 +245,9 @@ func (m *model) runEditor(t task.Task) tea.Cmd {
 		return nil
 	}
 	done := editorMsg{path: path, edited: []editedTask{asOpened(t, original)}}
-	m.lastExec, m.lastEdit = cmd, done
+	m.lastExec, m.lastEdit, m.lastEditor = cmd, done, ex
 	m.editing = true // a change on disk meanwhile waits for the editor to close
-	return tea.ExecProcess(cmd, func(e error) tea.Msg { done.err = e; return done })
+	return ex.teaCmd(func(e error, changed bool) tea.Msg { done.err, done.changed = e, changed; return done })
 }
 
 // editFindings are the lint findings of the task file at path (an open
