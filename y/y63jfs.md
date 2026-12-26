@@ -1,16 +1,23 @@
 ---
 id: y63jfs
 title: "Who the agent is stands in one place in pig: at the top, not at the bottom"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-26
 updated: 2026-12-26
 parent: "ezjqqz"
 budget: "4.00"
+doing_since: "2026-12-26T01:28"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -34,4 +41,11 @@ Main at v2612.1.3. The name is in SetStatus("hug", who) in pig/hug/extension.go 
 - [ ] Test: a member's own widget is one line and never wider than the terminal
 - [ ] Live captures at 80 and 100 columns of a foreman and a member: the name once, the model once
 
+## Sessions
+- 2026-12-26T01:28 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
+
 ## Notes
+
+
+## History
+- 2026-12-26T01:28 todo -> doing/active (take)
