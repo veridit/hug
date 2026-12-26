@@ -47,7 +47,7 @@ p
 PRINCIPLE                                                                                           
 q                                                                                                   
 ↓── Task 1 of 2 · 0% · next · previous · Esc back ──────────────────────────────────────────────────
-Enter send · Alt-Enter new line · Esc cancel · F1 help                                              
+Enter send · Alt-Enter new line · Ctrl-X editor · Esc cancel · F1 help                              
 == question 2 answered
 HUG · overview › ASKED                                                       Q · 2 questions for you
 [doing]  [asked]  [feature]  [high]  assigned:nautilus                                              

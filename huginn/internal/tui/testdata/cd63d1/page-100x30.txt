@@ -27,10 +27,10 @@ REQUESTS
    and everything. It's another ticket. So wouldn't that kind of replace this, being taken over by
    the other task (w0rap1)?
    └ crab: Yes, mostly. Jumping to the things and acting on them where they are is p87ngv's inline
-     marks, so this task's jump check and its land-on-the-question checks are struck and point
-     there.
-     A second line of the account, long enough to wrap as well on a page that is one hundred columns
-     wide.
+     marks, so this task's jump check and its land-on-the-question checks are struck and
+     point there.
+     A second line of the account, long enough to wrap as well on a page that is one hundred
+     columns wide.
 2. jhf · 6 min ago · pending, not sent
    A short first line.
    A second line of the request that runs on long enough that the page has to wrap it at a hundred
@@ -56,10 +56,10 @@ cd63d1   A request's wrapped lines start at column 0 on a task's page
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
    the other task (w0rap1)?                                                                         
    └ crab: Yes, mostly. Jumping to the things and acting on them where they are is p87ngv's inline  
-     marks, so this task's jump check and its land-on-the-question checks are struck and point      
-     there.                                                                                         
-     A second line of the account, long enough to wrap as well on a page that is one hundred columns
-     wide.                                                                                          
+     marks, so this task's jump check and its land-on-the-question checks are struck and            
+     point there.                                                                                   
+     A second line of the account, long enough to wrap as well on a page that is one hundred        
+     columns wide.                                                                                  
 2. jhf · 6 min ago · pending, not sent                                                              
    A short first line.                                                                              
    A second line of the request that runs on long enough that the page has to wrap it at a hundred  
