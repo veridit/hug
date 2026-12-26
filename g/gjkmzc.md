@@ -50,6 +50,7 @@ check 1: openbox_gjkmzc_test.go: TestRequestBoxIsOnTheScreenWhateverTheSize (80x
 panda: fix at e690872e53588966cefc0c7da1431d86b0984613 (branch gjkmzc, from 0f119336a, main merged, pushed). Cause: tallSections folds 'requests' by size and the box lines live in its body. Fix: tallSections drops 'requests' while prompt==requestPrompt; nothing else about folds changes.
 panda: review round 1 (the ubuntu red of the 6729a8 land) answered at 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3: only huginn/internal/tui/tmux/ec6z6j_tmux_test.go changed, nothing merged in. TestTmuxMarkedRequest now reads git log until the delivery commit ('hug task request 1 on ID ') is on top, limit 12 s like wait(), and on timeout says the last log it read; the comparison after it is the same. With a 2 s sleep in startDelivery (not committed): OLD test fails 'commits ["hug task request 000002,000005,000006" "fixture tasks" "hug task init"], want the delivery on 000002 over ...'; NEW test passes (7.9 s). Without the sleep -count=5: ok 24 s.
 hug land (crab): step: replayed 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3 as 5aab67880becfda1fbc181bcf0f0a8a13b3121c5 onto origin/main aa7922977f94e3187799fb08342a715a0914a0b4
+hug land (crab): step: pushed 30672d586b8635a6982e9982be7d02801a31f306 to ci/6729a8-gjkmzc-zg8hme-land
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T04:39 doing/active -> doing/review (review: panda ticked the last own check)
