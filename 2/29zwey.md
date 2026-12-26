@@ -32,3 +32,5 @@ Seen: 'hug task check sz4vk6 5' exit 1 with 'bkeg94: projection exceeds 1.5x est
 - [ ] Test: adding an acceptance check does not by itself raise an alert
 
 ## Notes
+
+crab: read budget.go before the design. Part of this is on purpose: stoppedMay lets a stopped holder record work on the stopped task only, and a parked task (given back, waiting, asked, in review) frees the others (finch's call 2, Jorgen 2026-12-17). So the design keeps the stop on NEW work, and argues only for the record of work done on other tasks, and for where the cost lands. Never loosen budgetSetGuard. A design note first, to crab.
