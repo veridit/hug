@@ -174,3 +174,4 @@ shipped in v2612.0.51 (dba7dbf)
 - 2026-12-26T02:28 answered asked (check 5), by jhf, for crab (doing/asked -> doing/active):
   > Jørgen moves a check without looking up how, after release
   Approved, and this as moved.
+- 2026-12-26T02:28 answer 5 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
