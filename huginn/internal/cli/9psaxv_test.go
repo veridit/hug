@@ -75,3 +75,52 @@ func TestTickOnATodoTaskSaysTheTickIsWritten(t *testing.T) {
 		t.Fatalf("the reply does not say the tick is written:\n%s", out)
 	}
 }
+
+// runFixLine runs a fix: line as it stands: its commands joined by &&, each a hug
+// task command with its arguments split on spaces (no quoting in these).
+func runFixLine(t *testing.T, f staleFixture, fix string) {
+	t.Helper()
+	for _, c := range strings.Split(fix, " && ") {
+		w := strings.Fields(c)
+		if len(w) < 3 || w[0] != "hug" || w[1] != "task" {
+			t.Fatalf("fix %q: %q is not a hug task command", fix, c)
+		}
+		if code, out := runText(f.a, w[2:]...); code != 0 {
+			t.Fatalf("fix %q: %q exit %d:\n%s", fix, c, code, out)
+		}
+	}
+}
+
+// 9psaxv review: done on a todo task names the take that works now, then done;
+// run as it stands it closes the task. The test does not write the commands.
+func TestDoneOnAFinishedTodoTaskGivesAFixThatCloses(t *testing.T) {
+	f := staleBoard(t)
+	id := finishedTodo(t, f, "Finished while todo", false)
+	code, out := runText(f.a, "done", id, "--as", "crab", "--model", "m")
+	if code != 2 {
+		t.Fatalf("done on a todo task: exit %d, want 2:\n%s", code, out)
+	}
+	m := staleFixLine.FindStringSubmatch(out)
+	if m == nil || !strings.Contains(m[1], "--with "+f.done) || !strings.HasSuffix(m[1], " && hug task done "+id) {
+		t.Fatalf("fix: %v; want take --with the active task, then done:\n%s", m, out)
+	}
+	runFixLine(t, f, m[1])
+	if tk := stateOf(t, f.a, id); tk.State != "done" {
+		t.Fatalf("after the fix the task is %s, want done", tk.State)
+	}
+}
+
+// With nothing held, the fix is the plain take then done.
+func TestDoneOnAFinishedTodoTaskWithNothingHeldGivesThePlainTake(t *testing.T) {
+	f := staleBoard(t)
+	id := finishedTodo(t, f, "Finished while todo", false)
+	code, out := runText(f.a, "done", id, "--as", "puffin", "--model", "m")
+	m := staleFixLine.FindStringSubmatch(out)
+	if code != 2 || m == nil || strings.Contains(m[1], "--with") || !strings.HasPrefix(m[1], "hug task take "+id+" ") {
+		t.Fatalf("exit %d, fix %v; want the plain take:\n%s", code, m, out)
+	}
+	runFixLine(t, f, m[1])
+	if tk := stateOf(t, f.a, id); tk.State != "done" {
+		t.Fatalf("after the fix the task is %s, want done", tk.State)
+	}
+}
