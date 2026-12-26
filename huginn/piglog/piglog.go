@@ -11,7 +11,9 @@
 // note, check, done or review, run as a command (bash) or as a task_*
 // tool, whose result is not a refusal. Calls before a session's first
 // touch are unattributed (Task ""), never dropped, so the spends of a
-// file add up to the file's total.
+// file add up to the file's total. A session's count for a task ends at
+// done, at give back and at the task's approval; the calls after are the
+// session's own until its next take (29zwey, touched1 and WithEnds).
 //
 // It takes project folders, not a repository, so any project's sessions
 // can be read (a4zj2d reuses it for cost per member).
@@ -111,7 +113,7 @@ func CacheFile(agentDir string) string {
 }
 
 // cacheVersion changes when what a state holds or means changes.
-const cacheVersion = 3
+const cacheVersion = 4
 
 type cache struct {
 	Version int               `json:"version"`
@@ -218,7 +220,7 @@ func folder(agentDir string, folders []string, load func(time.Time) []touch.Touc
 	}
 	var idx touchIndex
 	if need && load != nil {
-		idx = newTouchIndex(load(from.Add(-time.Hour)))
+		idx = newTouchIndex(WithEnds(load(from.Add(-time.Hour))))
 	}
 	changed := false
 	var all []Spend
@@ -677,7 +679,7 @@ func Read(r io.Reader) ([]Spend, error) { return ReadWith(r, nil) }
 // read as a touch only before the first touch (a log from before hug
 // recorded them reads as it did).
 func ReadWith(r io.Reader, ts []touch.Touch) ([]Spend, error) {
-	st := state{tch: ts, filter: true}
+	st := state{tch: WithEnds(ts), filter: true}
 	rest, err := st.feed(r)
 	if err != nil {
 		return nil, err
@@ -704,10 +706,11 @@ type state struct {
 	// used and the last one's time, and how far in time it read: it goes on
 	// while the touches it used are still the first TchN and every new one
 	// is later than what was read (usable).
-	Ti     int       `json:"ti,omitempty"`     // tch[:Ti] have taken effect
-	TchN   int       `json:"tch_n,omitempty"`  // touches used
-	TchAt  time.Time `json:"tch_at,omitzero"`  // the time of the last one used
-	ReadTo time.Time `json:"read_to,omitzero"` // the latest call time read
+	Closed map[string]bool `json:"closed,omitempty"` // tasks whose count ended for this session (29zwey)
+	Ti     int             `json:"ti,omitempty"`     // tch[:Ti] have taken effect
+	TchN   int             `json:"tch_n,omitempty"`  // touches used
+	TchAt  time.Time       `json:"tch_at,omitzero"`  // the time of the last one used
+	ReadTo time.Time       `json:"read_to,omitzero"` // the latest call time read
 
 	tch    []touch.Touch // the session's touches, in time order; not cached
 	filter bool          // tch holds other sessions' touches too (ReadWith)
@@ -739,8 +742,35 @@ func (st *state) follow(stamp string) {
 		return
 	}
 	for st.Ti < len(st.tch) && !st.tch[st.Ti].At.After(at) {
-		st.Task = st.tch[st.Ti].Task
+		st.touched1(st.tch[st.Ti])
 		st.Ti++
+	}
+}
+
+// touched1 takes one touch into effect (29zwey): a take, or any touch of a
+// task not ended, is the task the next calls are for; done, give back and
+// the approval end the count for that task, and the calls after them are the
+// session's own (Task "") until it takes a task again. A note on a task
+// already ended does not bring its count back; a take does. A review request
+// and a wait end nothing: after an AMEND the session works on the task before
+// it touches it, and that is the task's cost.
+func (st *state) touched1(t touch.Touch) {
+	switch t.Cmd {
+	case "done", "giveback", "approved":
+		if st.Closed == nil {
+			st.Closed = map[string]bool{}
+		}
+		st.Closed[t.Task] = true
+		st.Task = ""
+	case "take":
+		delete(st.Closed, t.Task)
+		st.Task = t.Task
+	default:
+		if st.Closed[t.Task] {
+			st.Task = ""
+		} else {
+			st.Task = t.Task
+		}
 	}
 }
 
@@ -898,6 +928,12 @@ func (st *state) clone() *state {
 	for k, v := range st.Pending {
 		c.Pending[k] = v
 	}
+	if st.Closed != nil {
+		c.Closed = make(map[string]bool, len(st.Closed))
+		for k, v := range st.Closed {
+			c.Closed[k] = v
+		}
+	}
 	c.PendingS = make(map[string][]string, len(st.PendingS))
 	for k, v := range st.PendingS {
 		c.PendingS[k] = v
@@ -1031,4 +1067,46 @@ func headerParent(f string) string {
 		return ""
 	}
 	return h.ParentSession
+}
+
+// WithEnds is ts, in time order, with the end of the count an approval makes
+// (29zwey): an "approve" touch (the answer that approves a task, by another
+// session) is followed by an "approved" touch for every other session whose
+// current task it names, so those sessions' later calls are no longer the
+// task's cost. Nothing else changes.
+func WithEnds(ts []touch.Touch) []touch.Touch {
+	approves := false
+	for _, t := range ts {
+		approves = approves || t.Cmd == "approve"
+	}
+	if !approves {
+		return ts
+	}
+	type cur struct {
+		task, file, member string
+	}
+	now := map[string]cur{} // session -> its current task
+	var out []touch.Touch
+	for _, t := range ts {
+		out = append(out, t)
+		if t.Cmd == "approve" {
+			for sess, c := range now {
+				if sess != t.Session && c.task == t.Task {
+					out = append(out, touch.Touch{At: t.At, Session: sess, SessionFile: c.file, Member: c.member, Task: t.Task, Cmd: "approved"})
+					now[sess] = cur{file: c.file, member: c.member}
+				}
+			}
+			continue
+		}
+		if t.Session == "" {
+			continue
+		}
+		switch t.Cmd {
+		case "done", "giveback":
+			now[t.Session] = cur{file: t.SessionFile, member: t.Member}
+		default:
+			now[t.Session] = cur{task: t.Task, file: t.SessionFile, member: t.Member}
+		}
+	}
+	return out
 }
