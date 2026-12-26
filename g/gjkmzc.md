@@ -11,13 +11,15 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "10.00"
 doing_since: "2026-12-26T04:39"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
 revised_budget: true
+review_by: "crab"
+review_since: "2026-12-26T05:04"
 ---
 
 ## Goal
@@ -78,3 +80,4 @@ crab: 10 on paper only: approved and landing (29zwey's fault, fifth time today).
   > review by crab
   APPROVE 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3. Read whole; the box shows in a real terminal at 80x24, 80x30 and 100x44 and the fold is back after Esc; the test change keeps the comparison and names what it last saw. Lands with 6729a8 and zg8hme.
 - 2026-12-26T04:42 answer 2 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
+- 2026-12-26T05:04 doing/landing -> doing/review (review)
