@@ -10,15 +10,12 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:51"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["panda"]
-waiting_on: "crab's answer on the design (msg reply)"
-waiting_since: "2026-12-25T23:53"
-waiting_asked_by: "panda"
 ---
 
 ## Goal
@@ -89,3 +86,4 @@ Next: write T1-T9 red, commit, then build. No paid call before check 5.
 ## History
 - 2026-12-25T23:51 todo -> doing/active (take)
 - 2026-12-25T23:53 doing/active -> doing/waiting (wait)
+- 2026-12-26T00:06 doing/waiting -> doing/active (resume); was waiting_asked_by: panda; waiting_on: crab's answer on the design (msg reply); waiting_since: 2026-12-25T23:53
