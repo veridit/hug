@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.1.2 - 2026-12-26
+
+- Fixed: building the concept index twice from the same memories gave different concept communities and sometimes different search results; the Louvain pass now visits concepts in ascending id, and jcode memory files are indexed in path order.
+- Fix lines that quote a value, hug task and hug mem commands included, now use single quotes in every shell, so a dollar name or a backtick in the text reaches the command as written; on Windows they used double quotes, which Git Bash and PowerShell expand. A quote inside the text is written for the shell in use (Git Bash if MSYSTEM or a POSIX SHELL is set, else PowerShell). Limits: cmd.exe reads no single quotes and is not served (hug prints the PowerShell line there); Git Bash turns an argument that starts with / into a Windows path when it starts a Windows program, whatever the quoting; Windows PowerShell 5.1 drops a double quote inside a program's argument whatever the quoting; PowerShell 7 and Git Bash keep it.
+
 ## v2612.1.1 - 2026-12-26
 
 - A pig started by hand in a hug project now shows hug's title, status line and widget under the name hug gave it (one line, name and project, when it has no task).
