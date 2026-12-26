@@ -112,16 +112,29 @@ func goQuotedCommands(t *testing.T, name, src string) []int {
 				if e != nil {
 					return true
 				}
-				cmd := commandWord.FindStringIndex(v)
-				q := strings.Index(v, "%q")
-				// "hug apps: unknown argument %q" is prose, not a command:
-				// a colon and a space sit between the words and the %q.
-				prose := cmd != nil && q > cmd[0] && strings.Contains(v[cmd[0]:q], ": ")
-				inCmd := cmd != nil && q > cmd[0] && !prose
-				if q >= 0 && (seenCmd || inCmd) {
+				// A %q is in a command when a command word sits before it with
+				// no ": " or newline between ("hug apps: unknown argument %q"
+				// is prose; "fix: hug task note %s %q" is a command).
+				cmds := commandWord.FindAllStringIndex(v, -1)
+				live := false
+				for _, c := range cmds {
+					m := c[0]
+					for q := strings.Index(v, "%q"); q >= 0; {
+						if seenCmd || (q > m && !strings.ContainsAny(v[m:q], "\n") && !strings.Contains(v[m:q], ": ")) {
+							found = true
+						}
+						next := strings.Index(v[q+2:], "%q")
+						if next < 0 {
+							break
+						}
+						q += 2 + next
+					}
+					live = true
+				}
+				if len(cmds) == 0 && seenCmd && strings.Contains(v, "%q") {
 					found = true
 				}
-				if cmd != nil && !prose {
+				if live {
 					seenCmd = true
 				}
 			case *ast.CallExpr:
