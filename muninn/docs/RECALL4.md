@@ -130,7 +130,10 @@ times: T1..T5 today's order (8f440bedb), S1, S2 sorted (501cc2e46).
   The set is too small to see a difference smaller than one injection in 248
   messages; no regression beyond that.
 - Rows: `unit_communities` had 210327 rows sorted, 212646 to 236420 over five
-  of today's builds, so sorted is 1.1 percent below the lowest of five (the
+  of today's builds (crab's reading of the five; I measured 231562, 230313 and
+  a repeat build of 218438 myself), so sorted is 1.1 percent below the lowest
+  of five. A second build with the sorted order gave 210327 again; the number of
+  communities is 47130 sorted, 47445 today's, 78449 concepts in both (the
   live-copy replay above has one native source, so jcode file order does not
   touch it; the same crab review found `IndexJcode` walking a map of files,
   fixed in the same branch: `JcodeFiles` returns a path-sorted list).
