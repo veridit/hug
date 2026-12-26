@@ -168,13 +168,15 @@ func greensOf(notes, final string) map[string]bool {
 // green and has none yet, from the land's own goroutine.
 func (lr *localRun) recordGreens() {
 	for _, c := range lr.checks() {
+		if lr.mac != nil && c == lr.mac.localCheck {
+			// 3qqbwm: each shard is recorded green as it ends, with its files.
+			lr.recordMacShards()
+			continue
+		}
 		if c.recorded || !c.finished() || c.err != nil {
 			continue
 		}
 		c.recorded = true
-		if c.key == "macos" {
-			lr.saveMac()
-		}
 		lr.e.recordAll(lr.rs, "step: local green %s %s", lr.sha, c.key)
 	}
 }
@@ -191,21 +193,25 @@ func (lr *localRun) stop() {
 	}
 }
 
-// savedDir holds the ran-/all- files of a green macOS run, so test-shards'
-// checks can run on a resumed land without the macOS run.
+// savedDir holds the ran-/all- files of the macOS shards that ran green here
+// on a commit, so test-shards' checks can run on a resumed land without them.
 func savedDir(logs, sha string) string { return filepath.Join(logs, "macos-"+short(sha)+".files") }
 
-func (lr *localRun) saveMac() {
-	dst := savedDir(lr.logs, lr.sha)
-	_ = os.RemoveAll(dst)
-	if os.MkdirAll(dst, 0o755) != nil {
-		return
-	}
-	for _, pat := range []string{"ran-macos-*.txt", "all-macos.txt"} {
-		files, _ := filepath.Glob(filepath.Join(lr.mac.dir, pat))
-		for _, f := range files {
-			_ = copyFile(f, filepath.Join(dst, filepath.Base(f)))
+// recordMacShards writes 'local green SHA macosK' and saves the files for each
+// shard that ended green here since the last call.
+func (lr *localRun) recordMacShards() {
+	for _, k := range lr.mac.takeUnsaved() {
+		dst := savedDir(lr.logs, lr.sha)
+		if os.MkdirAll(dst, 0o755) == nil {
+			files := []string{fmt.Sprintf("ran-macos-%d.txt", k)}
+			if k == 1 {
+				files = append(files, "all-macos.txt")
+			}
+			for _, f := range files {
+				_ = copyFile(filepath.Join(lr.mac.dir, f), filepath.Join(dst, f))
+			}
 		}
+		lr.e.recordAll(lr.rs, "step: local green %s macos%d", lr.sha, k)
 	}
 }
 
@@ -236,18 +242,7 @@ func (e Env) startLocal(ctx context.Context, wt string, rs []Request, sha string
 	lr.fd = fd
 	key := e.pretestKey(wt)
 	runPre := key != "" && !greens[key] && !(key == "extras" && greens["pretest"])
-	saved := savedDir(lr.logs, sha)
-	reuse := e.macLocal() && greens["macos"]
-	if reuse {
-		if _, err := os.Stat(filepath.Join(saved, "all-macos.txt")); err != nil {
-			reuse = false
-		}
-	}
-	runMac := e.macLocal() && !reuse
-	if reuse {
-		lr.mac = e.reuseMac(lr.logs, sha, saved)
-		e.say("macOS tests: green on %s already (recorded); not run again", short(sha))
-	}
+	runMac := e.macLocal()
 	if runMac || runPre {
 		if e.macLocal() {
 			read := e.Idle
@@ -258,8 +253,8 @@ func (e Env) startLocal(ctx context.Context, wt string, rs []Request, sha string
 		}
 	}
 	if runMac {
-		lr.mac = e.startMac(ctx, wt, sha, fd)
-		e.say("macOS tests started on this Mac (%s): %s", e.host(), lr.mac.command)
+		lr.mac = e.startMac(ctx, wt, sha, fd, savedDir(lr.logs, sha), greens)
+		e.say("macOS tests on this Mac (%s): %s, one shard at a time, each only if GitHub has not started it", e.host(), lr.mac.command)
 	}
 	if runPre {
 		lr.extra = e.startPretest(ctx, wt, sha, key, lr.logs, fd)

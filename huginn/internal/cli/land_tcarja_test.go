@@ -63,8 +63,7 @@ case "$1 $2" in
   mkdir -p "$d/shard-ubuntu-1" && cp FAKE/artifacts/* "$d/shard-ubuntu-1/" 2>/dev/null
   # 3qqbwm: a macOS shard artifact is only there when it was asked for by name
   # and the test put it in FAKE/artifacts-gh/NAME; gh fails when none matches.
-  set -f
-  for x in $pats; do
+  for x in $pats; do # the unquoted shard-ubuntu-* matches no file in the cwd
     case "$x" in shard-macos-*)
       [ -d "FAKE/artifacts-gh/$x" ] || { echo "no artifact matches any of the names or patterns provided" >&2; exit 1; }
       mkdir -p "$d/$x" && cp FAKE/artifacts-gh/$x/* "$d/$x/" ;;

@@ -25,6 +25,8 @@ func macJob(k int, state string) string {
 		return `{` + id + `,"name":` + name + `,"status":"in_progress","conclusion":"","steps":[{"name":"Test","status":"in_progress","conclusion":""}]}`
 	case "green":
 		return `{` + id + `,"name":` + name + `,"status":"completed","conclusion":"success","steps":[{"name":"Test","status":"completed","conclusion":"success"}]}`
+	case "timedout": // started a step, then GitHub ended it (the job's time limit)
+		return `{` + id + `,"name":` + name + `,"status":"completed","conclusion":"timed_out","steps":[{"name":"Test","status":"completed","conclusion":"cancelled"}]}`
 	case "nomachine":
 		return `{` + id + `,"name":` + name + `,"status":"completed","conclusion":"cancelled","steps":[]}`
 	}
@@ -173,7 +175,7 @@ func TestLandMacGreenShardWithoutItsArtifactDoesNotLand(t *testing.T) {
 // Check 3: a land that stopped red and is started again on a new commit does
 // not count a shard run on the older one: the macOS command runs again.
 func TestLandMacShardGreenOnAnOlderCommitIsRunAgain(t *testing.T) {
-	f := newLandFix(t, "")
+	f := newLandFix(t, pretestLog("")) // the view turns red once macos and extras are recorded green
 	f.macShards()
 	f.ghMacArtifact(2)
 	f.ghMacArtifact(3)
@@ -197,5 +199,78 @@ func TestLandMacShardGreenOnAnOlderCommitIsRunAgain(t *testing.T) {
 	}
 	if got := f.macShardsRun(); got != "1,1" {
 		t.Fatalf("shards run in both lands: %q, want 1,1 (the first run's shard is of an older commit)", got)
+	}
+}
+
+// macViewEnded is a CI run that has ended red: no job got a machine, and
+// test-shards failed for want of the shard files.
+func macViewEnded(s1, s2, s3 string) string {
+	return strings.Replace(strings.Replace(macView(s1, s2, s3), `"status":"in_progress","conclusion":""`, `"status":"completed","conclusion":"failure"`, 1),
+		`{"databaseId":9004,"name":"test-shards","status":"queued","conclusion":"","steps":[]}`,
+		`{"databaseId":9004,"name":"test-shards","status":"completed","conclusion":"failure","steps":[{"name":"Check","status":"completed","conclusion":"failure"}]}`, 1)
+}
+
+// A macOS job that ran a step on GitHub and then ended timed out is not
+// waited for and not run here: the land stops and names the job.
+func TestLandMacJobThatStartedAndTimedOutStopsTheLand(t *testing.T) {
+	f := newLandFix(t, "")
+	f.macShards()
+	f.ghMacArtifact(1)
+	f.ghMacArtifact(3)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(macView("green", "timedout", "green"))
+	before := f.mainSHA()
+	code, out := f.land(id)
+	if code == 0 || !strings.Contains(out, "test (macos 2/3)=timed_out") || !strings.Contains(out, "fix: ") {
+		t.Fatalf("a macOS job that timed out after a step did not stop the land, naming it: exit %d\n%s", code, out)
+	}
+	if f.mainSHA() != before {
+		t.Fatal("main moved")
+	}
+	if got := f.macShardsRun(); got != "" {
+		t.Fatalf("the local macOS command ran shards %q for a land that is red on GitHub", got)
+	}
+}
+
+// The real case: GitHub gave no machine to any macOS job and the run has
+// already ended. Every shard runs here, one after the other, and it lands.
+func TestLandMacAllShardsRunHereWhenGitHubsRunEndedWithoutMachines(t *testing.T) {
+	f := newLandFix(t, "")
+	f.macShards()
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.setView(macViewEnded("nomachine", "nomachine", "nomachine"))
+	before := f.mainSHA()
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("three shards run here for a run that ended with no machines did not land: exit %d\n%s", code, out)
+	}
+	if f.mainSHA() == before {
+		t.Fatal("main did not move")
+	}
+	if got := f.macShardsRun(); got != "1,2,3" {
+		t.Fatalf("the local macOS command ran shards %q, want 1,2,3", got)
+	}
+}
+
+// The question is asked again before each shard: all three are queued, and
+// while shard 1 runs here GitHub starts shard 2 and ends it green. Shards 1
+// and 3 run here; 2 comes from its artifact.
+func TestLandMacAsksAgainBeforeEachShard(t *testing.T) {
+	f := newLandFix(t, "")
+	f.macFix(strings.ReplaceAll(macShardBody, "FAKE", f.fake)+`
+if [ "$2" = 1 ]; then cp "`+f.fake+`/view-later.json" "`+f.fake+`/view.json"; fi`, shardsCheck3)
+	f.ghMacArtifact(2)
+	id, _ := f.task("Feature", "feature.txt", "feature\n")
+	f.write("view-later.json", macView("queued", "green", "queued"))
+	f.setView(macView("queued", "queued", "queued"))
+	code, out := f.land(id)
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if got := f.macShardsRun(); got != "1,3" {
+		t.Fatalf("the local macOS command ran shards %q, want 1,3 (GitHub took 2 while 1 ran here)", got)
+	}
+	if !strings.Contains(f.calls(), "-p shard-macos-2") {
+		t.Fatalf("shard 2 ran on GitHub: its artifact must be downloaded:\n%s", f.calls())
 	}
 }
