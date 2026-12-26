@@ -50,3 +50,4 @@ check 2: run/ciwake_test.go TestTeamCIHooksEndTheWaitOfAGivenBackTodoTask: after
 ## History
 - 2026-12-26T05:27 todo -> doing/active (take)
 - 2026-12-26T05:38 doing/active -> doing/review (review: panda ticked the last own check)
+- 2026-12-26T05:38 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
