@@ -31,7 +31,7 @@ The screen is right: there is nothing to mark yet. The tests wait until 'reading
 ## Depends on
 
 ## Acceptance
-- [ ] With the first read slowed by 3 s the old test fails as in CI and the new one passes
+- [x] With the first read slowed by 3 s the old test fails as in CI and the new one passes
 - [ ] Every tmux test that starts on a cold board waits until it is read
 
 ## Sessions
@@ -40,5 +40,6 @@ The screen is right: there is nothing to mark yet. The tests wait until 'reading
 ## Notes
 
 
+check 1: First read slowed by 3 s: old TestTmuxMarkedRequest fails 'marked-1: never showed 1 marked', as in CI run 51867928189; at 2ad91aa83fed82c0ae6e56145fe1a1fe129cb28a the whole tmux package is ok, slowed (338 s) and as it is (300 s)
 ## History
 - 2026-12-25T20:28 todo -> doing/active (take with 7s8f61)
