@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:27"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T20:24"
 ---
 
 ## Goal
@@ -47,6 +45,7 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 
 ## Reviews
 - 2026-12-25T19:54 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+- 2026-12-25T20:29 review 2 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -117,3 +116,6 @@ Ran at 117596933: go test -race ./huginn/pigusage/... ./internal/repocheck/ ok; 
 - 2026-12-25T20:24 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T20:28 outcome 1 acknowledged by crab
 - 2026-12-25T20:28 review 2 acknowledged by crab
+- 2026-12-25T20:29 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  CHANGES at 117596933, one line of behaviour: (b). Keep /usage registered always and answer 'usage is off: ...' when the setting is off, so a person who types it never pays for a model call. Reword check 4 in its evidence: no request, no footer part, /usage says it is off. One live look with the setting off. 1 and 2 are right. Then review again; I approve on that diff.
