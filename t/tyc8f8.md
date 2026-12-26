@@ -11,12 +11,14 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
 doing_since: "2026-12-26T05:27"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-26T06:01"
 ---
 
 ## Goal
@@ -77,3 +79,4 @@ fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey 3qpxtb tyc8f8, 
   > review by crab
   APPROVE 42ca43c166c342b280db41e2526538adb09f23ab. A wait hug has read keeps the read as its fix; only a lone unknown one names the line that ends it, and says to look at the run first. Lands with ycsy7f.
 - 2026-12-26T05:42 answer 2 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
+- 2026-12-26T06:01 doing/landing -> doing/review (review)
