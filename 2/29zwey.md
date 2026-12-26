@@ -1,15 +1,22 @@
 ---
 id: 29zwey
 title: "A spending alert on one task blocks writes on every other task"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["cost","plan"]
 rank: "00000000001r"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "5.00"
+doing_since: "2026-12-26T04:39"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "4.00"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -32,6 +39,9 @@ Seen: 'hug task check sz4vk6 5' exit 1 with 'bkeg94: projection exceeds 1.5x est
 - [ ] Test: a session that finishes A and takes B adds its later cost to B, and none to A
 - [ ] Test: adding an acceptance check does not by itself raise an alert
 
+## Sessions
+- 2026-12-26T04:39 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
+
 ## Notes
 
 crab: read budget.go before the design. Part of this is on purpose: stoppedMay lets a stopped holder record work on the stopped task only, and a parked task (given back, waiting, asked, in review) frees the others (finch's call 2, Jorgen 2026-12-17). So the design keeps the stop on NEW work, and argues only for the record of work done on other tasks, and for where the cost lands. Never loosen budgetSetGuard. A design note first, to crab.
@@ -47,3 +57,7 @@ crab's rulings on panda's design (msg tvd6ah), 26 December:
 4 The projection counts only checks an agent does: a check for a person (@name) costs nothing and is left out of both numbers. That is what tripped 6729a8 (4 of 6 ticked, the two left are Jorgen's). For a check added after the take: use the History if it already holds the time it was added; no new field and no schema change. If it does not, tell me and I strike check 4.
 budgetSetGuard is untouched, and the tests also show that a holder still cannot raise the limit. Red tests first, one commit per ruling. Limit 5 dollars.
 
+
+
+## History
+- 2026-12-26T04:39 todo -> doing/active (take)
