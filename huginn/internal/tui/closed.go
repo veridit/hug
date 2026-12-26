@@ -121,8 +121,9 @@ func (m model) readCloses() tea.Cmd {
 	if m.closes == nil || m.store == nil {
 		return nil
 	}
-	closes, root := m.closes, m.store.Root
+	closes, root, commits := m.closes, m.store.Root, m.commits
 	return func() tea.Msg {
+		commits.waitAll() // HEAD after the commit of the write (zg8hme)
 		closes.times(root)
 		return closesMsg{}
 	}

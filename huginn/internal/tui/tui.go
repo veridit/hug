@@ -118,6 +118,8 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 	defer func() { m.release() }()
 	// A delivery started before the quit still records its receipt (109bj2).
 	defer func() { m.waitDeliveries() }()
+	// A commit started before the quit ends first: it has the turn (zg8hme).
+	defer func() { m.waitCommits() }()
 	// A hug that reloaded into this one left its place (j2vwk0).
 	if h := takeHandoff(); h != nil {
 		m.resume(*h)
@@ -169,6 +171,7 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 		// The terminal is restored: hand over and become the new hug (the
 		// watches' goroutines and close-on-exec files go with this process).
 		// Exec returns only on failure; then this hug carries on where it was.
+		done.waitCommits()
 		done.waitDeliveries()
 		err = reloadInto(done.bin.path, done.handoff())
 		done.reloadTo = ""
@@ -391,6 +394,8 @@ type model struct {
 	renameFrom string         // the file the rename prompt is for (65kjn8)
 	ages       *ageLog        // file ages from git (65kjn8)
 	deliveries *deliveryQueue // deliveries asked for and running (109bj2)
+	commits    *committer     // commits running off the UI thread (zg8hme)
+	closesDue  bool           // a write committed off the thread: read the close times after the commit
 	agesDue    bool           // a write refreshed the board: read the ages after this step (109bj2)
 	closedAt   map[string]int64
 	// Opening at once (vnyz8z): ctx ends with the TUI and cancels a running
@@ -579,6 +584,11 @@ func (m model) afterUpdate(cmd tea.Cmd) (tea.Model, tea.Cmd) {
 		}
 		q.pending = nil
 	}
+	cmd = tea.Batch(cmd, m.startCommitWaits())
+	if m.closesDue {
+		m.closesDue = false
+		cmd = tea.Batch(cmd, m.readCloses())
+	}
 	if m.agesDue {
 		m.agesDue = false
 		cmd = tea.Batch(cmd, m.readAges())
@@ -730,6 +740,9 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case deliveredMsg:
 		m.applyDelivered(msg)
 		return m.afterUpdate(nil)
+	case commitDoneMsg:
+		m.applyCommitDone(msg)
+		return m.afterUpdate(nil)
 	case agesMsg:
 		return m.afterUpdate(nil) // the ages are read by the next frame
 	case editorMsg:
@@ -757,7 +770,7 @@ func newModelCtx(ctx context.Context, s *task.Store, o Options) model {
 	// Wherever you can type, the cursor blinks (q3sh69, Jørgen's rule;
 	// qpp30y had only the box's move): the focus sign is still then.
 	input.Cursor.SetMode(cursor.CursorBlink)
-	m := model{store: s, opts: o, width: 100, height: 30, view: "overview", column: -1, input: input, answerBox: newAnswerBox(), closes: &closeLog{}, ages: &ageLog{}, deliveries: &deliveryQueue{}, panes: &paneMemo{forYou: -1}, page: newPageMemo(), defaultOn: true,
+	m := model{store: s, opts: o, width: 100, height: 30, view: "overview", column: -1, input: input, answerBox: newAnswerBox(), closes: &closeLog{}, ages: &ageLog{}, deliveries: &deliveryQueue{}, commits: &committer{}, panes: &paneMemo{forYou: -1}, page: newPageMemo(), defaultOn: true,
 		viewport: viewport.New(100, 24), helpViewport: viewport.New(100, 24), helpModel: help.New(), styles: newTheme()}
 	styleAnswerCursor(&m.answerBox, m.styles.cursor)
 	styleInputCursor(&m.input, m.styles.cursor)
@@ -830,6 +843,20 @@ func (m *model) refresh(path string) {
 	m.apply(loadSnapshot(m.store, m.loads, m.closes, m.opts.Lint), path)
 }
 
+// refreshWritten is refresh after the TUI's own write to the task at path
+// (zg8hme): the other tasks' attachments are not read again.
+func (m *model) refreshWritten(path string) {
+	if m.commits.inflight() {
+		// The commit has not ended: HEAD is not the write's yet. The close
+		// times are read after it, off the thread (zg8hme).
+		m.closesDue = true
+	} else {
+		m.closes.times(m.store.Root)
+	}
+	m.agesDue = true
+	m.apply(loadSnapshotKeeping(m.store, m.loads, m.closes, m.opts.Lint, m.keepFilesExcept(path)), path)
+}
+
 // snapshot is everything refresh reads from disk: the tasks, their parsed
 // files and the lint findings. loadSnapshot builds it without touching the
 // model, so a reload after a change on disk runs off the UI thread (nfv18p).
@@ -847,6 +874,28 @@ type snapshot struct {
 }
 
 func loadSnapshot(s *task.Store, loads *loadCounter, closes *closeLog, lint func() ([]task.Finding, error)) snapshot {
+	return loadSnapshotKeeping(s, loads, closes, lint, nil)
+}
+
+// filesKept is what a reload after the TUI's own write keeps of the last
+// one (zg8hme): the attachments of every task it already knew, except the
+// task that was written. Reading them is a folder walk per group and per
+// task, 0.09 s on 3,100 tasks; the watch's reload reads them all again.
+type filesKept struct {
+	known   map[string]bool     // paths of the tasks shown before
+	files   map[string][]string // their attachments
+	rewrite string              // the written task: read again
+}
+
+func (m model) keepFilesExcept(path string) *filesKept {
+	k := &filesKept{known: make(map[string]bool, len(m.all)), files: m.files, rewrite: path}
+	for _, t := range m.all {
+		k.known[t.Path] = true
+	}
+	return k
+}
+
+func loadSnapshotKeeping(s *task.Store, loads *loadCounter, closes *closeLog, lint func() ([]task.Finding, error), keep *filesKept) snapshot {
 	loads.add()
 	ts, err := s.Tasks()
 	if err != nil {
@@ -864,30 +913,44 @@ func loadSnapshot(s *task.Store, loads *loadCounter, closes *closeLog, lint func
 	if tl, e := task.Tags(s.Root); e == nil {
 		sn.tags = tl.List
 	}
-	// Task folders, from one ReadDir per group instead of a WalkDir per
-	// task (44w1ev: 10,000 walks of folders that mostly do not exist were
-	// half the first screen). Keys are lowercase: taskFiles decides.
-	folders := map[string]bool{}
-	listed := map[string]bool{}
-	for _, t := range ts {
-		g := filepath.Dir(filepath.FromSlash(t.Path))
-		if listed[g] {
-			continue
-		}
-		listed[g] = true
-		entries, _ := os.ReadDir(filepath.Join(s.Root, g))
-		for _, e := range entries {
-			if e.IsDir() {
-				folders[strings.ToLower(filepath.ToSlash(filepath.Join(g, e.Name())))] = true
+	if keep != nil {
+		for _, t := range ts {
+			if keep.known[t.Path] && t.Path != keep.rewrite {
+				if fs, ok := keep.files[t.Path]; ok {
+					sn.files[t.Path] = fs
+				}
+				continue
+			}
+			if fs := taskFiles(s.Root, t); len(fs) > 0 {
+				sn.files[t.Path] = fs
 			}
 		}
-	}
-	for _, t := range ts {
-		if !folders[strings.ToLower(task.FolderOf(t))] {
-			continue
+	} else {
+		// Task folders, from one ReadDir per group instead of a WalkDir per
+		// task (44w1ev: 10,000 walks of folders that mostly do not exist were
+		// half the first screen). Keys are lowercase: taskFiles decides.
+		folders := map[string]bool{}
+		listed := map[string]bool{}
+		for _, t := range ts {
+			g := filepath.Dir(filepath.FromSlash(t.Path))
+			if listed[g] {
+				continue
+			}
+			listed[g] = true
+			entries, _ := os.ReadDir(filepath.Join(s.Root, g))
+			for _, e := range entries {
+				if e.IsDir() {
+					folders[strings.ToLower(filepath.ToSlash(filepath.Join(g, e.Name())))] = true
+				}
+			}
 		}
-		if fs := taskFiles(s.Root, t); len(fs) > 0 {
-			sn.files[t.Path] = fs
+		for _, t := range ts {
+			if !folders[strings.ToLower(task.FolderOf(t))] {
+				continue
+			}
+			if fs := taskFiles(s.Root, t); len(fs) > 0 {
+				sn.files[t.Path] = fs
+			}
 		}
 	}
 	var findings []task.Finding
@@ -1658,7 +1721,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			}
 			if m.opts.Commit != nil {
-				commitErr = m.opts.Commit(subject)
+				commitErr = m.commitNow(subject)
 			}
 			release()
 		}

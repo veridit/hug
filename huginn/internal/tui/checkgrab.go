@@ -155,7 +155,7 @@ func (m *model) dropCheckGrab(t task.Task) {
 	}
 	commitFailed := false
 	if r.Changed && m.opts.Commit != nil {
-		if e := m.opts.Commit("hug task set " + g.id + " --move-check " + strconv.Itoa(g.from+1) + " --to " + strconv.Itoa(g.cur+1)); e != nil {
+		if e := m.commitNow("hug task set " + g.id + " --move-check " + strconv.Itoa(g.from+1) + " --to " + strconv.Itoa(g.cur+1)); e != nil {
 			m.message, commitFailed = e.Error(), true
 		}
 	}

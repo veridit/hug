@@ -377,9 +377,9 @@ func (m *model) bulkOne(k, action, id, value, with string) error {
 	}
 	if r.Changed && m.opts.Commit != nil && !viaTake {
 		if with != "" {
-			return m.opts.Commit("hug task take " + id + " --with " + with)
+			return m.commitNow("hug task take " + id + " --with " + with)
 		}
-		return m.opts.Commit("hug task " + action + " " + id)
+		return m.commitNow("hug task " + action + " " + id)
 	}
 	return nil
 }
@@ -420,6 +420,7 @@ func (m *model) editMarked(ids []string) tea.Cmd {
 	for _, f := range m.editFindings(first) {
 		m.editBefore[f.Problem] = true
 	}
+	m.waitCommits() // the editor opens after the commit of the last write (zg8hme)
 	m.editing = true
 	done := editorMsg{path: first, ids: ids, edited: edited}
 	m.lastExec, m.lastEdit = cmd, done
@@ -553,7 +554,7 @@ func (m *model) dropBlock() {
 	}
 	m.message = fmt.Sprintf("moved %s %s", strings.Join(order, ", "), where)
 	if changed && m.opts.Commit != nil {
-		if e := m.opts.Commit("hug task move " + strings.Join(order, " ")); e != nil {
+		if e := m.commitNow("hug task move " + strings.Join(order, " ")); e != nil {
 			m.message = e.Error()
 		}
 	}
