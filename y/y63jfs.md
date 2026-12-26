@@ -37,7 +37,7 @@ Main at v2612.1.3. The name is in SetStatus("hug", who) in pig/hug/extension.go 
 ## Acceptance
 - [x] Test: no hug line on the bottom holds the name or role, in a member's, the foreman's and a hand-started session; the usage starts the line
 - [x] Test: no hug line holds the model
-- [ ] Test: the foreman's name starts the panel's row, folded and open, at 80 columns with three members and with nobody else live; at rest it is one row
+- [x] Test: the foreman's name starts the panel's row, folded and open, at 80 columns with three members and with nobody else live; at rest it is one row
 - [ ] Test: a member's own widget is one line and never wider than the terminal
 - [ ] Live captures at 80 and 100 columns of a foreman and a member: the name once, the model once
 - [ ] Test: a member's widget has no ctx count (pig's own line shows it) and pig's folder line does not repeat the name, or the note says why pig cannot leave it out
@@ -98,5 +98,6 @@ Not covered: the foreman with nobody else live and the open (F2) panel were not 
 
 check 1: TestNoHugStatusCarriesTheName (internal/repocheck): no SetStatus("hug") in pig/hug; live captures show the bottom line as usage only, for member, foreman (and by hand). Red at the first commit (extension.go:126). Mutant: SetStatus restored -> fails. 059882bfc9c1830a723a7be45849523f665005c2
 check 2: no model anywhere on hug's lines: SelfInfo has no Model/Role/Tokens any more (compile-level), TestSelfLinesAreOneLineOfNameTaskDotsAndCheck; captures. 059882bfc9c1830a723a7be45849523f665005c2
+check 3: TestFoldedPanelStartsWithTheForeman (30..100 cells, three members, nobody else live) and TestOpenPanelStartsWithTheForemanOnItsFirstRow; mutants killed; live boss-100/boss-80 in the note. 059882bfc9c1830a723a7be45849523f665005c2
 ## History
 - 2026-12-26T01:28 todo -> doing/active (take)
