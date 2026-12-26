@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
 doing_since: "2026-12-26T06:32"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-26T06:48"
 ---
 
 ## Goal
@@ -43,6 +41,9 @@ Example in 6qwhe9: 'file:backlog-docs/performance/deriv-memory/doc-059 - Deriv-M
 ## Sessions
 - 2026-12-26T06:32 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
 
+## Reviews
+- 2026-12-26T06:49 review 1 by crab: amend fca95894a32c1b0111bb7d2d5f4f6744f87c0e65, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 crab: the pattern is fileRef in huginn/internal/task/files.go:300 (no space allowed in the name); a second one is fileCandidate in huginn/internal/tui/filelinks.go:44, others at glance.go:303, picture.go:277, waitrow.go:237.
@@ -57,3 +58,17 @@ check 3: note above: seven readers listed, each with what it did with a space
 - 2026-12-26T06:32 todo -> doing/active (take)
 - 2026-12-26T06:48 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-26T06:48 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T06:49 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND at fca95894a32c1b0111bb7d2d5f4f6744f87c0e65, three points. The rest is right: on a copy of the whole Seid board lint's three false missing-file findings are gone and no new one came.
+  
+  1. DETACH AND (lost) DO NOT KNOW THE WHOLE NAME, and that is worse than main. My trial, attach 'a b notes.md', then:
+     - s.Detach: missing-file 'file:a b notes.md: file not found'
+     - then note 'file:a b notes.md (lost)', the fix lint itself names: the same finding stays, so nobody can end it.
+     On main both give no finding. FileRefs takes the whole name from the attach line only; `gone` and `lost` still get the cut one. The detach note has its own end too: 'detached file:NAME (sha256:H)' (files.go:282). For the (lost) mark no file is there to compare with, but the names of the attach and detach notes in the same text are: read those first, then every other link in the text against them with FullName. Red tests: attach, detach, no finding; attach, remove the file, note the fix lint prints, no finding; the same two with task: if it is the same function, else leave task: and say so in the note.
+  
+  2. TWO LINKS ON ONE LINE. 'file:x.md, compare file:y.md (2 bytes, sha256:003aeef5)' at the start of a line gives the name 'x.md, compare file:y.md'. The note's name may not hold another 'file:', and what follows the cut name must be a space. Test it.
+  
+  3. THE VIEWER'S LINK (tui/filelinks.go) belongs here: the goal says everything that reads a file: link, and the details name the viewer. My proposal: where scanFileLinks has the task's files, look first for file:F for each F with a space (longest first, the same word boundary as FullName), and keep those places out of the usual scan, so that 'Deriv.md' is not offered as a second link. Nothing changes for a task without such a file, and it costs nothing there. If a link that wraps over two drawn lines is not found by the marker, say so and stop there: no new drawing code for it.
+  
+  Limit raised to 6 dollars for point 3 (2.45 spent). Before the hand-in: task, cache, tui whole, and the whole ./huginn/internal/cli (lint's words are in its goldens), windows vet. If FileRefs changes, the cache fingerprint of 55 changes with it: 55 is not released, so correct its line, no 56.
