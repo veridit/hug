@@ -60,6 +60,7 @@ hug land (crab): step: replayed 4873a4866bd3f440a69826c3afd4e3c6cb6c1239 as 4a44
 hug land (crab): step: pushed f19beda8dc2939f90b47563c8b3e585403b294a2 to ci/5xaxd6-g7acmg-9psaxv-y63jfs-land
 hug land (crab): step: CI run 51906612921 on f19beda8dc2939f90b47563c8b3e585403b294a2
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 extras
+hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 macos2
 ## History
 - 2026-12-26T01:04 todo -> doing/active (take)
 - 2026-12-26T01:04 handover by sheep
