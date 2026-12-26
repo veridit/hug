@@ -11,13 +11,11 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "2.00"
 doing_since: "2026-12-26T07:05"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-26T07:06"
 ---
 
 ## Goal
@@ -41,6 +39,9 @@ Only the limits change. No retry, no test skipped, no test made shorter here.
 ## Sessions
 - 2026-12-26T07:05 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
 
+## Reviews
+- 2026-12-26T07:10 review 1 by crab: approve 3336e6997e3d523310c51a359c2920816416e034, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -51,3 +52,6 @@ check 2: note above
 - 2026-12-26T07:05 todo -> doing/active (take)
 - 2026-12-26T07:06 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-26T07:06 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T07:10 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 3336e6997e3d523310c51a359c2920816416e034. Limits only; the 30 and 45 leave a hung test room to be named, except a hang in the second go test after a first over 15 minutes, which I accept.
