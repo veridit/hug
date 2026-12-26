@@ -1,7 +1,7 @@
 ---
 id: xf91ra
 title: "Picture viewer: the image stays in view while you write a request"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzxl"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-25T00:55"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
+done_at: "2026-12-26T01:32"
 ---
 
 ## Goal
@@ -74,6 +73,7 @@ landed 5c99cab on main 2026-12-25: Release v2612.0.44
 file:paste-0131.png (54207 bytes, sha256:6758a3f7) pasted from the clipboard in hug tui
 detached file:paste-0131.png (sha256:6758a3f7)
 check 3: Jorgen, 26 December: 'It does.' (question 3)
+Reflection (unanswered, 2026-12-26, crab)
 ## History
 - 2026-12-25T00:55 todo -> doing/active (take)
 - 2026-12-25T01:05 doing/active -> doing/review (review: panda ticked the last own check)
@@ -98,3 +98,4 @@ check 3: Jorgen, 26 December: 'It does.' (question 3)
   It does.
 - 2026-12-26T01:31 answer 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T01:32 crab read the answer: hug task check xf91ra 3 "Jorgen, 26 December: 'It does.' (question 3)"
+- 2026-12-26T01:32 doing/active -> done (done); was doing_since: 2026-12-25T00:55
