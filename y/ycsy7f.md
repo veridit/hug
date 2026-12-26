@@ -86,6 +86,7 @@ crab's ruling applied at 8652405fd (main merged: up to date), pushed to ycsy7f a
 hand-in at 3f5bf85f6c37949a9444b638aaf785e212d918fd: ycsy7f merged with origin/main (v2612.1.7), pushed to ycsy7f (no new CI run, per crab). Run 51931927107 on 8652405fd: all windows jobs green (crab), only red TestTmuxMarkedRequest ubuntu 1/4 = known fault fixed on main. After the merge: go test ./internal/repocheck ./internal/shellquote ok; ./huginn/internal/cli -run 'RunInEachShell|Forbid|Remember|Remove|Join|Parallel|Dash|Help|Fix|Joined' ok (31.6s); GOOS=windows go vet ./huginn/... ./internal/... ./muninn/... exit 0. Not run: scripts/pretest, whole packages after the merge.
 hug land (crab): step: replayed 3f5bf85f6c37949a9444b638aaf785e212d918fd as d4272cf9c845de39c06b770c8205a323fa4d299a onto origin/main cfca2b317f3e727daf5bb4a86a4f8aff4ebedd27
 hug land (crab): step: pushed d4272cf9c845de39c06b770c8205a323fa4d299a to ci/ycsy7f-land
+hug land (crab): step: CI run 51935150106 on d4272cf9c845de39c06b770c8205a323fa4d299a
 ## History
 - 2026-12-26T01:18 todo -> doing/active (take)
 - 2026-12-26T01:26 doing/active -> doing/waiting (wait)
