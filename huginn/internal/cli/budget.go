@@ -126,7 +126,8 @@ func personExempt(s *session, t task.Task, actor string, agent bool) bool {
 // stoppedTasks are the open tasks actor holds or held (holds) that are over
 // budget or projected over 1.5x the estimate, whatever their state and
 // stage, and whether each is parked: given back (todo) or in wait, asked or
-// review, or held now by someone else (actor is only in held_by: its other
+// review, or approved and landing (29zwey: its work is done and its money
+// spent), or held now by someone else (actor is only in held_by: its other
 // work is free, finch's re-review of 8b476285, M1). A person's own take is
 // never stopped, also once given back (call 2 of that review); agent: the
 // session is one hug verifies as an agent, never a person.
@@ -145,7 +146,7 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string, agent bool)
 		}
 		if report := budgetReport(t, piglog.Of(spend, t.ID)); report["stop"] == true {
 			stopped = append(stopped, t)
-			if st := task.Stage(t, ts); t.State != "doing" || !slices.Contains(t.Assignee, actor) || st == "waiting" || st == "asked" || st == "review" {
+			if st := task.Stage(t, ts); t.State != "doing" || !slices.Contains(t.Assignee, actor) || st == "waiting" || st == "asked" || st == "review" || st == "landing" {
 				parked[t.ID] = true
 			}
 		}
