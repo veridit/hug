@@ -1,7 +1,7 @@
 ---
 id: 0stvf7
 title: "A pig started by hand shows hug's widget too"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzzr"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
-doing_since: "2026-12-25T19:11"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T21:04"
 ---
 
 ## Goal
@@ -75,6 +74,7 @@ landed 2829e19 on main 2026-12-25: Test: the newest record of a session names it
 landed 39da51b on main 2026-12-25: An unnamed session in a board draws the line without a name (0stvf7)
 landed 82b57be on main 2026-12-25: Land 0stvf7 on main (0stvf7)
 hug land (crab): on main 82b57bed352aa09630d3423d4930dcdc4235159b (CI RUN 51872126598, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T19:11 todo -> doing/active (take)
 - 2026-12-25T19:22 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -96,3 +96,4 @@ hug land (crab): on main 82b57bed352aa09630d3423d4930dcdc4235159b (CI RUN 518721
   APPROVE 39da51b9e4d62877c6e888f847735a68a961e69a. Branch 0stvf7. Only the unnamed line since 2829e1939; an unnamed session never takes the context-only path, since it has no rows. Goes in the next land, after v2612.0.56.
 - 2026-12-25T19:24 answer 2 delivered to sheep (01a2af71-74b9-7765-b592-19a7652d3592): hug's PiG extension, pid 4270
 - 2026-12-25T19:24 review 2 acknowledged by crab
+- 2026-12-25T21:04 doing/active -> done (done); was doing_since: 2026-12-25T19:11
