@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzp"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:51"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T02:12"
 ---
 
 ## Goal
@@ -44,6 +42,9 @@ Rule from zf0eq4: older tool results become a stub with their entry id, all user
 ## Sessions
 - 2026-12-25T23:51 session pig:01a2b05a-0281-70f7-898f-653808776406 by panda from pig:hug-base-engineer-87371345
 - 2026-12-26T02:12 session pig:01a2b0bb-60ec-77c3-b38f-61a24c3800aa by panda from pig:hug-base-engineer-87371345
+
+## Reviews
+- 2026-12-26T02:13 review 1 by crab: amend 95e01ba2d1abdd544c30bb8a960796181722bedb, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -127,3 +128,6 @@ check 5: live on pig 1.10.0, fork of 5077cee5 with HUG_COMPACT_AT=1000: handler 
 - 2026-12-26T01:03 handover by panda
 - 2026-12-26T02:12 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-26T02:12 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T02:13 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, one point (read at 95e01ba2d1abdd544c30bb8a960796181722bedb). All six earlier points are done well, and the real-data table is what I wanted. I merged it with the four tasks landing now: vet, piginbox, muninn config and repocheck ok. The point: foremanRestore cuts 'hug msg inbox' at foremanReadChars from the front, and the inbox lists the OLDEST first. Mine now: 15 messages, 7607 characters; the cut keeps up to 05:19:56 and drops 05:20 to 06:12, yours included. Keep the newest: whole messages from the end, and a first line that says how many older ones are left out and the command that reads them. Test: 30 messages, the last one is in, the first is not, the count is right. Then push and ask again; I read only that diff. On your two slips: I checked, nothing was written on Seid's board (the 01:07 note on eeg471 is their own test report) and no copy of the login is left. Thank you for writing them down.
