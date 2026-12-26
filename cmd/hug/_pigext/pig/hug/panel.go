@@ -158,7 +158,7 @@ func (p *teamPanel) toggle(ctx sdk.Context) error {
 		return nil
 	}
 	if p.state.Toggle() {
-		p.ctl.Opened()
+		p.ctl.Opened(time.Now())
 		if p.read != nil {
 			p.read(ctx)
 		}
@@ -170,7 +170,7 @@ func (p *teamPanel) toggle(ctx sdk.Context) error {
 // refreshDue is called by the watch's one-second loop: a read that failed, or
 // is a minute old under a panel that is up, is read again.
 func (p *teamPanel) refreshDue() {
-	if !p.ctl.Due(time.Now()) {
+	if !p.ctl.TakeDue(time.Now()) {
 		return
 	}
 	p.mu.Lock()

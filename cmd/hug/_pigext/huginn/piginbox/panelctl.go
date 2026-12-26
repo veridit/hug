@@ -27,8 +27,8 @@ type PanelCtl struct {
 	lastTry  time.Time
 	retryAt  time.Time
 	tries    int
-	forced   bool
-	quick    int // overlays in a row that ended within panelQuick of mounting
+	inflight time.Time // a read began (F2's own, or TakeDue's); zero when none runs
+	quick    int       // overlays in a row that ended within panelQuick of mounting
 }
 
 const (
@@ -56,6 +56,7 @@ func (c *PanelCtl) Apply(now time.Time, r PanelRead) PanelDecision {
 	defer c.mu.Unlock()
 	var d PanelDecision
 	c.lastTry = now
+	c.inflight = time.Time{} // the read that was under way has answered, well or not
 	switch {
 	case !r.CoordOK:
 		c.fail(now)
@@ -63,12 +64,12 @@ func (c *PanelCtl) Apply(now time.Time, r PanelRead) PanelDecision {
 	case !r.IsCoord:
 		d.Unmount = c.mounting
 		c.isCoord, c.rows = false, nil
-		c.retryAt, c.tries, c.forced = time.Time{}, 0, false
+		c.retryAt, c.tries = time.Time{}, 0
 		return d
 	}
 	c.isCoord = true
 	if r.RowsOK {
-		c.rows, c.retryAt, c.tries, c.forced = r.Rows, time.Time{}, 0, false
+		c.rows, c.retryAt, c.tries = r.Rows, time.Time{}, 0
 	} else {
 		c.fail(now)
 	}
@@ -108,11 +109,12 @@ func (c *PanelCtl) Rendered() {
 	c.mu.Unlock()
 }
 
-// Opened is F2: the rows are read again at once.
-func (c *PanelCtl) Opened() {
+// Opened is F2: it reads hug itself, at once, so that read counts as under
+// way and the loop does not ask for a second one.
+func (c *PanelCtl) Opened(now time.Time) {
 	c.mu.Lock()
 	if c.isCoord {
-		c.forced = true
+		c.inflight = now
 		c.quick = 0 // F2 tries to mount again after a give-up
 	}
 	c.mu.Unlock()
@@ -140,16 +142,37 @@ func (c *PanelCtl) Rows() []Row {
 	return c.rows
 }
 
-// Due is whether hug should be read now: a retry's time has come, F2 asked, or
-// the coordinator's panel is up and the last read is a minute old.
-func (c *PanelCtl) Due(now time.Time) bool {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	switch {
-	case !c.retryAt.IsZero() && !now.Before(c.retryAt):
-		return true
-	case c.forced:
+// panelReadMax is how long a read counts as under way when no answer comes
+// (three hug calls of 3 s at most, and a draw that returned early).
+const panelReadMax = 15 * time.Second
+
+func (c *PanelCtl) due(now time.Time) bool {
+	if !c.inflight.IsZero() && now.Sub(c.inflight) < panelReadMax {
+		return false // one read at a time
+	}
+	if !c.retryAt.IsZero() && !now.Before(c.retryAt) {
 		return true
 	}
 	return c.isCoord && c.mounting && now.Sub(c.lastTry) >= panelRefresh
+}
+
+// Due is whether hug should be read now: a retry's time has come, or the
+// coordinator's panel is up and the last try is a minute old; never while a
+// read is under way.
+func (c *PanelCtl) Due(now time.Time) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.due(now)
+}
+
+// TakeDue is Due, and when it is true the read is under way: the caller reads
+// now, and Apply with the answer ends it.
+func (c *PanelCtl) TakeDue(now time.Time) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.due(now) {
+		return false
+	}
+	c.inflight = now
+	return true
 }

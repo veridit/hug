@@ -120,14 +120,6 @@ func TestPanelCtlReadsAgainOnOpenAndEvery60Seconds(t *testing.T) {
 	if c.Due(t0.Add(61 * time.Second)) {
 		t.Fatal("due again right after a read")
 	}
-	c.Opened() // F2
-	if !c.Due(t0.Add(61 * time.Second)) {
-		t.Fatal("opening the panel must read again at once")
-	}
-	c.Apply(t0.Add(61*time.Second), coordRead(Row{Name: "panda"}))
-	if c.Due(t0.Add(62 * time.Second)) {
-		t.Fatal("the open's read did not clear the request")
-	}
 	var other PanelCtl // not a coordinator: nothing is due
 	other.Apply(t0, PanelRead{CoordOK: true})
 	if other.Due(t0.Add(time.Hour)) {
@@ -154,8 +146,58 @@ func TestPanelCtlGivesUpAfterThreeQuickEndsUntilF2(t *testing.T) {
 	if d := c.Apply(now, coordRead(Row{Name: "panda"})); d.Mount {
 		t.Fatal("mounted a fourth time")
 	}
-	c.Opened()
+	c.Opened(now)
 	if d := c.Apply(now, coordRead(Row{Name: "panda"})); !d.Mount {
 		t.Fatal("F2 must try to mount again")
+	}
+}
+
+// Review of bb55489: after F2 with hug failing, the loop asked for a read at
+// every tick (300 reads in 300 s). F2's own read is one read, whatever it
+// answers, and the failures are bounded as without F2.
+func TestPanelCtlOneF2IsOneReadAndFailuresAreBounded(t *testing.T) {
+	run := func(f2 bool) (reads int) {
+		var c PanelCtl
+		c.Apply(t0, coordRead(Row{Name: "panda"}))
+		now := t0.Add(10 * time.Second)
+		if f2 {
+			c.Opened(now) // the handler's own read:
+			reads++
+			if c.Due(now) {
+				t.Fatal("F2's read is under way, and a second one is due")
+			}
+			c.Apply(now, PanelRead{}) // hug fails
+		}
+		for s := 0; s < 300; s++ {
+			now = now.Add(time.Second)
+			if c.TakeDue(now) {
+				reads++
+				c.Apply(now, PanelRead{}) // hug fails
+			}
+		}
+		return reads
+	}
+	without, with := run(false), run(true)
+	if with > without+1 {
+		t.Fatalf("300 s of failing reads: %d with F2, %d without; F2 may add its own one read", with, without)
+	}
+	if with > 12+300/60+1 {
+		t.Fatalf("%d reads in 300 s of failures: not bounded", with)
+	}
+}
+
+// A read that is under way is not asked for again, but one that never answers
+// does not block the loop for ever.
+func TestPanelCtlOneReadAtATime(t *testing.T) {
+	var c PanelCtl
+	c.Apply(t0, coordRead(Row{Name: "panda"}))
+	if !c.TakeDue(t0.Add(60 * time.Second)) {
+		t.Fatal("a minute-old read is not due")
+	}
+	if c.TakeDue(t0.Add(61 * time.Second)) {
+		t.Fatal("a second read while the first is under way")
+	}
+	if !c.TakeDue(t0.Add(76 * time.Second)) {
+		t.Fatal("a read that never answered blocks the loop for ever")
 	}
 }
