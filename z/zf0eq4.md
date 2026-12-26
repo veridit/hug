@@ -121,3 +121,4 @@ check 3: result noted above: B conversation-only recall 36.6% vs A 25.6%, wrong 
 - 2026-12-25T22:43 todo -> doing/active (take)
 - 2026-12-25T22:47 handover by panda
 - 2026-12-25T23:14 doing/active -> doing/review (review: panda ticked the last own check)
+- 2026-12-25T23:14 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
