@@ -34,7 +34,7 @@ Steps: (1) clear old tool results, keep a pointer; (2) after any compaction hug 
 ## Depends on
 
 ## Acceptance
-- [ ] Design note by finch: methods, sessions, blind judging, the bar
+- [x] Design note by finch: methods, sessions, blind judging, the bar
 - [x] Images: how pig carries them in context and in compaction, measured on a session with screenshots, noted
 - [ ] Blind comparison result noted; the default chosen by it
 
@@ -99,5 +99,6 @@ GROUND TRUTH, two groups, scored apart; the second decides. (1) board items: tas
 BAR (replaces my earlier one): B becomes the default if (i) its recall of conversation-only items is at most 5 points below A, (ii) it has no more wrong items than A, (iii) its context after the cut is <= 1.5 x A. Equal is enough (no model call). Otherwise A stays. Pooled over the 6 sessions x 2 samples; the per-item table is noted.
 
 RUN: each arm sample = pig -p --no-extensions --no-tools on a copy of the fork in my scratch; both samples of an arm within 5 minutes (second reads the cache); judge DeepSeek Flash (as kavntb) sees answer + ground truth only. Budget: up to $4, ask at $4.
+check 1: design + revised bar + 6 sessions in the note above; crab approved with changes in v7hm9v
 ## History
 - 2026-12-25T22:43 todo -> doing/active (take)
