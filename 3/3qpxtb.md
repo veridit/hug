@@ -34,7 +34,7 @@ Seen: hug task answer gjkmzc 'AMEND ...' on doing/landing: 'asks nobody: no open
 ## Depends on
 
 ## Acceptance
-- [ ] Test: answer 'AMEND ...' on a landing task by its reviewer is written and the task is active again, or the refusal's fix line is a command that leads there
+- [x] Test: answer 'AMEND ...' on a landing task by its reviewer is written and the task is active again, or the refusal's fix line is a command that leads there
 - [ ] Test: hug land does not push to main when the approval was withdrawn while CI ran
 
 ## Sessions
@@ -43,5 +43,6 @@ Seen: hug task answer gjkmzc 'AMEND ...' on doing/landing: 'asks nobody: no open
 ## Notes
 
 
+check 1: land_3qpxtb_test.go: TestAmendAfterApprovalOnALandingTaskIsWritten (approver's 'AMEND ...' on landing exits 0, stage active, land then stops for want of APPROVE) and TestAnswerOnALandingTaskNamesTheWay (other person or non-AMEND refused with 'fix: hug task review ID --by NAME', stage stays landing). Red first: exit 2 / fix line lacking. Mutants: drop approver check or AMEND check fail the second test.
 ## History
 - 2026-12-26T05:17 todo -> doing/active (take)
