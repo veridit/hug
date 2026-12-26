@@ -11,15 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:42"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-waiting_on: "CI run 51871808612"
-waiting_since: "2026-12-25T20:37"
-waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -57,3 +54,4 @@ Run 2 (51868499779, 090944c08), Windows, shellQuote = double quotes. RECEIVED vs
 - 2026-12-25T20:06 doing/active -> doing/waiting (wait)
 - 2026-12-25T20:28 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 51868499779; waiting_since: 2026-12-25T20:06
 - 2026-12-25T20:37 doing/active -> doing/waiting (wait)
+- 2026-12-25T20:56 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 51871808612; waiting_since: 2026-12-25T20:37
