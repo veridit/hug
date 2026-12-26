@@ -59,6 +59,8 @@ hug land (crab): step: pushed 30672d586b8635a6982e9982be7d02801a31f306 to ci/672
 hug land (crab): step: CI run 51924021227 on 30672d586b8635a6982e9982be7d02801a31f306
 hug land (crab): step: local green 30672d586b8635a6982e9982be7d02801a31f306 extras
 hug land (crab): step: local green 30672d586b8635a6982e9982be7d02801a31f306 macos2
+hug land (crab): not landed: batch 6729a8, gjkmzc, zg8hme: CI run 51924021227 is red: test (windows 2/8)=failure; main unchanged; [land] regenerate was tried once and changed nothing
+fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme, push it, then hug land 6729a8 gjkmzc zg8hme   (a red job is never rerun)
 ## History
 - 2026-12-26T03:26 todo -> doing/active (take)
 - 2026-12-26T03:48 handover by sheep
