@@ -174,6 +174,31 @@ func init() {
 }
 
 func init() {
+	// ygjs8g: the picker says which task a new member starts on by asking
+	// what the member's own first command, hug task next --mine, gives.
+	team.Queued = func(name, dir string) (string, string, error) {
+		var out bytes.Buffer
+		switch code := teamApp(name, dir, &out).Run(context.Background(), []string{"next", "--mine", "--as", name, "--json"}); code {
+		case 0:
+		case 4: // nothing-matches: nothing is queued
+			return "", "", nil
+		default:
+			return "", "", fmt.Errorf("hug task next --mine: exit %d: %s", code, strings.TrimSpace(out.String()))
+		}
+		var r struct {
+			Task struct {
+				ID    string `json:"id"`
+				Title string `json:"title"`
+			} `json:"task"`
+		}
+		if err := json.Unmarshal(out.Bytes(), &r); err != nil {
+			return "", "", err
+		}
+		return r.Task.ID, r.Task.Title, nil
+	}
+}
+
+func init() {
 	// 3cxk52: what waits on a foreman, and who else answers to a name.
 	team.ForemanWaits = func(name, dir string) ([]team.Waiting, error) {
 		ws, err := teamApp(name, dir, &bytes.Buffer{}).WaitsOn(context.Background(), name)

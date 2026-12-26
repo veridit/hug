@@ -30,6 +30,22 @@ var ForemanWaits func(name, dir string) ([]Waiting, error)
 // (hug msg's own reading); hug sets it. nil: none are known.
 var LiveSessions func(name, dir string) ([]string, error)
 
+// coordinatorLive is the board's coordinator and its live sessions in any
+// harness (LiveSessions), "" and nil when there is none or the lookup is
+// unavailable. hug team ls and the picker read the foreman through it, as
+// hug team run foreman does.
+func (c Config) coordinatorLive() (string, []string) {
+	co := c.coordinator()
+	if co == "" || LiveSessions == nil {
+		return "", nil
+	}
+	live, err := LiveSessions(co, c.Cwd)
+	if err != nil {
+		return "", nil
+	}
+	return co, live
+}
+
 // foremanName settles the name a foreman runs as (3cxk52). With no --name it
 // is the board's coordinator name: hug team run foreman is the whole start
 // command. A name that is another's is a trial: it starts, and the returned
@@ -48,13 +64,11 @@ func (c Config) foremanName() (name, trial string, err error) {
 	if !strings.EqualFold(name, co) {
 		return name, name + " is not the coordinator (" + co + " is): reviews and requests still go to " + co + "; hug task coordinator " + name + " moves the role", nil
 	}
-	if LiveSessions == nil {
+	who, live := c.foremanRunning()
+	if who == "" {
 		return name, "", nil
 	}
-	live, lerr := LiveSessions(co, c.Cwd)
-	if lerr != nil || len(live) == 0 {
-		return name, "", nil
-	}
+
 	free := "NAME"
 	held, last := c.heldNames(nil)
 	rnd := c.Rand
@@ -64,7 +78,7 @@ func (c Config) foremanName() (name, trial string, err error) {
 	if n, perr := names.Pick(held, last, c.now().Add(-NameWindow).UTC().Truncate(24*time.Hour), rnd); perr == nil {
 		free = n
 	}
-	return "", "", refuse("the board's coordinator "+co+" is live already, and this foreman would run as "+co+": "+strings.Join(live, "; "),
+	return "", "", refuse(foremanBusy(who, live)+" ("+strings.Join(live, "; ")+"), and this foreman would run as "+co,
 		"end that session, or start this foreman under another name (a trial): hug team run foreman --name "+free+"   (reviews and requests still go to "+co+" until hug task coordinator "+free+")")
 }
 
