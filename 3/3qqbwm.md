@@ -1,7 +1,7 @@
 ---
 id: 3qqbwm
 title: "Land runs only the macOS shards GitHub has not started"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -9,13 +9,13 @@ labels: ["land", "cost"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T23:17"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
+done_at: "2026-12-26T01:23"
+done_release: "v2612.1.3"
 ---
 
 ## Goal
@@ -82,6 +82,7 @@ hug land (crab): on main 251c44722dcbc5ef44db4baa2f93f2af3ff444c5 (CI RUN 519003
 landed c7559d7 on main 2026-12-25: Tests first: the local macOS run asks before each shard which GitHub has not…
 landed ae9f6da on main 2026-12-26: land: the local macOS run asks before each shard which GitHub has not started…
 landed 251c447 on main 2026-12-26: Land 3qqbwm on main (3qqbwm)
+shipped in v2612.1.3 (c7559d7)
 ## History
 - 2026-12-25T23:17 todo -> doing/active (take)
 - 2026-12-25T23:57 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -107,3 +108,4 @@ landed 251c447 on main 2026-12-26: Land 3qqbwm on main (3qqbwm)
   > review by crab
   APPROVE ae9f6da65c2bbcfd74a2168908a152c4d99b127e. The same approval as my answer to question 1, given now as the review: diff since 92f68fb8a read; vet, repocheck, land and the new land tests -race -count=8 green.
 - 2026-12-26T00:14 answer 3 delivered to sheep (01a2b07f-7e38-7393-98ff-3fe01700a540): hug's PiG extension, pid 17620
+- 2026-12-26T01:23 doing/active -> done (done, by release v2612.1.3: every check holds); was doing_since: 2026-12-25T23:17

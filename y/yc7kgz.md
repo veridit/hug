@@ -154,6 +154,8 @@ landed 45902a7 on main 2026-12-26: Usage footer: used/time passed, no window nam
 landed aa18785 on main 2026-12-26: Land yc7kgz on main (yc7kgz)
 landed 256173b on main 2026-12-26: Merge remote-tracking branch 'origin/main' into yc7kgz
 hug land (crab): on main aa187856070508cf6b0f2fd7515ac583ec4a3b5b (CI RUN 51900397332 18/18)
+shipped in v2612.1.3 (5c7b20b)
+handed on after v2612.1.3: check 6 open, panda's active work
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
 - 2026-12-25T19:53 doing/active -> doing/review (review)
