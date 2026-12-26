@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:42"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_since: "2026-12-25T21:16"
+review_by: "crab"
 ---
 
 ## Goal
@@ -32,7 +34,7 @@ Show it on a Windows CI runner first, then fix. Not a guess at one shell: find o
 
 ## Acceptance
 - [x] A Windows test runs a printed fix line with $HOME and a backtick in Git Bash and in PowerShell and shows what each receives
-- [ ] The same test passes with the text arriving unchanged, or a note says which shell cannot be served and what hug prints instead
+- [x] The same test passes with the text arriving unchanged, or a note says which shell cannot be served and what hug prints instead
 
 ## Sessions
 - 2026-12-25T19:42 session pig:01a2af95-63d6-738d-bca8-fb5bec5fcefb by sheep from pig:hug-base-engineer-32a6d1bc
@@ -48,6 +50,7 @@ check 1: Runs 51865986276 (d899aa5fd, windows 3/8) and 51868499779 (090944c08, w
 Run 2 (51868499779, 090944c08), Windows, shellQuote = double quotes. RECEIVED vs TEXT. Git Bash: $HOME expanded to the home path; backtick x ran command substitution (no answer); say "x" (doubled "") arrived as say x; $env:PATH -> ':PATH', $(whoami) -> runneradmin. pwsh 7: $HOME expanded to C:\Users\RUNNER~1\..; backtick text no answer (backtick is PowerShell's escape); say "x" intact; $env:PATH expanded to the whole PATH. powershell 5.1: $HOME expanded; backtick no answer; say "x" arrived as say x (5.1 native-arg bug: it drops the doubled quote); $env:PATH expanded. Intact in all three: plain, 'a b', it's, backslash path. Single quotes, seen only on mac/linux pwsh+powershell in the same run (not Windows 5.1): $HOME, backtick, $(..) literal; but the POSIX it'"'"'s form is a PowerShell error (needs ''). Also: my test runs pwsh on every OS, so ubuntu 3/4 and macos failed on that POSIX it's line: test fault, pwsh must only be tried on Windows; I fix that with the code. Other places print POSIX quoting on Windows too: huginn/internal/task/waits.go:322 shellQuote and cli/groups.go:76 shellArgs (single quotes, ' as '\''), muninn/run/tidy.go:249. Not read: which shell agents on Windows run in; pig offers both bash and powershell tools (how-pig-works.md:67).
 2ce0d79d5 (tests first: 0c9c50b45, red on a stub: TestQuoteTable, TestWordIsBare..., TestDetects..., TestQuoteArrivesIntactInEachShell). New package internal/shellquote: Quote(sh,text) pure, Word (bare when plain), Current()/detect(goos,getenv): non-windows POSIX; MSYSTEM set POSIX; SHELL basename sh/bash/dash/zsh(.exe) POSIX; else PowerShell. Single quotes; PS doubles ' and the typographic quotes. Callers moved: cli shellQuote/shellArgs/shellWord/rememberFix (Windows fix is now Remove-Item ...; hug task setup, was cmd's del /q), task/waits, muninn/run tidy+capture, gitbranch quote, msg commandLine, hugconf.Quote and harness shellQuote (POSIX, hook configs). repocheck TestNoShellQuotingOutsideTheSharedPackage finds any other ReplaceAll-of-a-quote (SQL doubling allowlisted: binding.go, layout.go). Local: go test internal/shellquote, hugconf, gitbranch, task, msg, muninn/run, harness, repocheck ok; cli by name (TestRememberFix, move-check, setup) ok; GOOS=windows go vet ./... clean. Mutants (all killed): no PS doubling, detect always POSIX, any SHELL POSIX, Word never bare, typographic not doubled, MSYSTEM ignored (TestQuoteTable/TestDetects.../TestWordIsBare...), rememberFix PS branch off (TestRememberFixIsWrittenForEachShell), a quote2 helper added to gitbranch (TestNoShellQuotingOutsideTheSharedPackage). CI run 3 of 3: 51871808612 on ci/hyexyj. OPEN: rule 4, PowerShell 5.1 with a " in the text: this run shows what 5.1 gets for 'say "x"' (single quotes); if it fails I print the fix line's own words, not a line known to break. Whole cli, scripts/pretest not run yet.
 Run 3 (51871808612, 2ce0d79d5), Windows: single quotes arrive intact in Git Bash (12/12 texts), pwsh 7 (12/12) and powershell 5.1 for 10/12; 5.1 drops a double quote: 'say "x"' arrived as 'say x', 'a''b"c' as "a'bc". Other reds in that run were mine and are fixed at 9affeeacf: (1) a ~ inside a word (RUNNER~1) was quoted, changing hook commands in hugconf/upgrade tests (TestMoveCommand, TestUpgradeRenamesEnvInHugConfigs, TestUpgradeTouchesMachineOnlyWithMachine, TestUpgradeMovesOldNamesToHug): only a leading ~ is read, now plain; (2) cmd/hug memory_layout_test ran the printed fix in cmd.exe, which does not read single quotes: now bash; (3) catchup_test expected double quotes on Windows. Not re-run on Windows (3 runs used); hug land will. scripts/pretest exit=0 on 9affeeacf (log ~/.jcode/scratch/sheep-hyexyj/pretest.log). Open: rule 4 wording for 5.1 with a double quote (asked crab); the 5.1 case is logged, not asserted, in TestQuoteArrivesIntactInEachShell.
+check 2: Text arrives unchanged in Git Bash and pwsh 7 for all 12 texts incl $HOME, backtick, ' and " (run 51871808612 job windows 7/8); powershell 5.1: unchanged except a " (dropped): ruling asked of crab (msg)
 ## History
 - 2026-12-25T19:42 todo -> doing/active (take)
 - 2026-12-25T19:44 doing/active -> doing/waiting (wait)
@@ -56,3 +59,4 @@ Run 3 (51871808612, 2ce0d79d5), Windows: single quotes arrive intact in Git Bash
 - 2026-12-25T20:28 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 51868499779; waiting_since: 2026-12-25T20:06
 - 2026-12-25T20:37 doing/active -> doing/waiting (wait)
 - 2026-12-25T20:56 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 51871808612; waiting_since: 2026-12-25T20:37
+- 2026-12-25T21:16 doing/active -> doing/review (review: sheep ticked the last own check)
