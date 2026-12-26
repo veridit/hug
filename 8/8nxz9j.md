@@ -1,15 +1,22 @@
 ---
 id: 8nxz9j
 title: "hug mem store --check compares with an old backup and advises restoring it"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["panda"]
 labels: ["memory"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
+doing_since: "2026-12-26T02:30"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "1.20"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -31,4 +38,11 @@ newestBackup (muninn/internal/ingest/storecmd.go:24-31) sorts the names memories
 - [ ] Test: a file changed after the backup is not reported with a fix that puts the older one back
 - [ ] After release: hug mem store --check exits 0 on Jorgen's live store
 
+## Sessions
+- 2026-12-26T02:30 session pig:01a2b0bb-60ec-77c3-b38f-61a24c3800aa by panda from pig:hug-base-engineer-87371345
+
 ## Notes
+
+
+## History
+- 2026-12-26T02:30 todo -> doing/active (take)
