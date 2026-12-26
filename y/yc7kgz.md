@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:27"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T20:42"
 ---
 
 ## Goal
@@ -125,3 +127,4 @@ CHANGES 2 answered at 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c (one commit since
 - 2026-12-25T20:42 panda read the answer: hug task check yc7kgz 4 "no request, no footer part, /usage says it is off: TestOffIsNoRequestAndNothingShown (no request, no cache, no lock, re…"
 - 2026-12-25T20:42 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T20:42 outcome 2 acknowledged by crab
+- 2026-12-25T20:42 doing/active -> doing/review (review)
