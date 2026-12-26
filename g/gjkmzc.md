@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "2.00"
 doing_since: "2026-12-26T04:39"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T04:39"
 ---
 
 ## Goal
@@ -41,6 +39,9 @@ Found by crab reviewing 6729a8; v2612.1.6 does it too. Task with 5 requests, REQ
 ## Sessions
 - 2026-12-26T04:39 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
 
+## Reviews
+- 2026-12-26T04:39 review 1 by crab: amend e690872e53588966cefc0c7da1431d86b0984613, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -53,3 +54,8 @@ panda: fix at e690872e53588966cefc0c7da1431d86b0984613 (branch gjkmzc, from 0f11
 - 2026-12-26T04:39 siblings asked
 - 2026-12-26T04:39 siblings of tallSections at e690872: 8 hits in 2 files, 1 of the files changed here; not changed: huginn/internal/tui/detail.go:1191, huginn/internal/tui/idstops.go:232, huginn/internal/tui/detail.go:1552, huginn/internal/tui/detail.go:1593, huginn/internal/tui/detail.go:2100 (+2 more)
 - 2026-12-26T04:39 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T04:39 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, one point, and it is not yours: gjkmzc itself is right (read at e690872e53588966cefc0c7da1431d86b0984613; in a real terminal the box shows at 80x24, 80x30 and 100x44 and the fold is back after Esc). The 6729a8 land is red on ubuntu 1/4 (run 51922086028) from an older fault that this branch can carry:
+  1. TestTmuxMarkedRequest (huginn/internal/tui/tmux/ec6z6j_tmux_test.go:181) reads git log once, right after the screen says 'request 1 for 3 tasks'. Since 109bj2 the delivery is recorded off the screen's thread, so its commit can come later: it saw [request, fixture, init]. Make the test wait for the delivery's commit on top with a time limit of its own (as wait() does, naming what it saw at the end), then make the same comparison as today. No sleep, no looser comparison: the request's commit is still directly under it, over the fixture. Show it fails with the old read when the delivery is slowed (a sleep in startDelivery, not committed), and passes with the new one; then -count=5.
+  Merge nothing else in. I land 6729a8, gjkmzc and zg8hme together after this.
