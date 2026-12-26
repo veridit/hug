@@ -115,3 +115,4 @@ check 6: No ctx: TestSelfLinesAreOneLineOfNameTaskDotsAndCheck asserts no 'ctx' 
   1. A session without a name in this repository now says 'hug · hug', which is the kind of thing this task removes; and pig's next line has the folder. Make it 'hug · no name yet' (no project). Update that test.
   2. The comment at the top of pig/hug/extension.go, 'Who and widget', still says footer, two-line widget, role and context used/window. Say what is true now.
   New tip with _pigext regenerated, piginbox and repocheck. Then 9psaxv as answered there (join done only when every check is settled; whole cli package once). I land all four together the moment both are in.
+- 2026-12-26T01:41 answer 1 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
