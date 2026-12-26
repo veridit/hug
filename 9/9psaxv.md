@@ -93,3 +93,4 @@ fix: fix the defect on the branch of 5xaxd6 g7acmg 9psaxv, push it, then hug lan
 - 2026-12-26T02:02 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 6cdb7b0046f64c2d7ce2b027ef29e24c76179982. The done is joined only when every check is settled, tested both ways. I ran the whole cli package on the merge with y63jfs, 5xaxd6 and g7acmg: ok, 652 s.
+- 2026-12-26T02:02 answer 4 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
