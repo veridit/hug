@@ -11,12 +11,14 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "5.00"
 doing_since: "2026-12-26T04:39"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-26T05:02"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Seen: 'hug task check sz4vk6 5' exit 1 with 'bkeg94: projection exceeds 1.5x est
 ## Acceptance
 - [x] Test: with task A over its limit, note, check, review, answer and done on task B work, and on A too
 - [x] Test: take of A, or more work on A, is still refused with the ask
-- [ ] Test: a session that finishes A and takes B adds its later cost to B, and none to A
+- [x] Test: a session that finishes A and takes B adds its later cost to B, and none to A
 - [ ] ~~Test: adding an acceptance check does not by itself raise an alert~~ (not relevant: The History holds no time for an added check, and a new field for it is more than the fault is worth; leaving checks for a person out of the projection (ruling 4) removes the alerts we had., crab, 2026-12-26)
 
 ## Sessions
@@ -61,5 +63,7 @@ budgetSetGuard is untouched, and the tests also show that a holder still cannot 
 
 check 1: budget_29zwey_test.go TestStopOnActiveTaskStillLetsTheRecordOfOtherTasksThrough (note, check, strike, review, answer, done on B pass while A is over and active; red first: 'note ... code 1 ... over budget'), TestStopOnLandingTaskFreesTheHoldersOtherTasks (take/note on B pass, note on A too); three old tests that held the opposite updated. Mutants: old stoppedMay fails the first; landing not parked fails the second.
 check 2: same tests: next and set on A and on B are refused with the ask while A is active and over; set --priority on a landing A is refused.
+check 3: piglog/end_29zwey_test.go: TestCountEndsAtDoneAndGiveBackAndTheNextTakeStartsAgain (A=1, session's own=10, B=100), TestCountEndsAtTheApprovalAndOnlyATakeBringsItBack, TestReviewRequestAndWaitDoNotEndTheCount, TestApprovalEndsOnlyTheSessionsOnThatTask; cli/touch_test.go TestGiveBackAndApprovalWriteTheirOwnTouch. Mutants: Closed logic off, WithEnds off fail. piglog, touch, internal/task, internal/cli whole ok.
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
+- 2026-12-26T05:02 doing/active -> doing/review (review: panda ticked the last own check)
