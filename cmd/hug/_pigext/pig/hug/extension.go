@@ -48,6 +48,13 @@
 //     blocked before it runs, with the reason and a fix: line, by the check
 //     every harness shares (huginn/guard). No model call, no prompt.
 //
+//   - Usage (yc7kgz): /usage and one footer part show, for every account pig is
+//     signed in to, how much of each limit is used against how much of its
+//     time has passed (usage.go; the reading is huginn/pigusage). Sessions
+//     share one read per five minutes through a cache in hug's data folder.
+//     "pig": {"usage": false} in hug's config.json (hug mem config shows where) turns it
+//     off: no request, no footer part.
+//
 // Load it: pig -e PATH/TO/hug/pig/hug, or pig install PATH/TO/hug/pig/hug.
 package hug
 
@@ -72,6 +79,8 @@ import (
 // Extension is the factory pig calls.
 func Extension() *sdk.Extension {
 	e := sdk.New("hug")
+	tp := &teamPanel{} // the coordinator's panel (h89d0c): panel.go
+	tp.install(e)
 	// shown is the name this session's title, status and widget carry
 	// (0stvf7): HUG_USER for a team member; for a pig started by hand the name
 	// hug gave its session (the agents record of its id), inside a folder with
@@ -117,6 +126,7 @@ func Extension() *sdk.Extension {
 			who := piginbox.WhoLine(name, piginbox.TeamRole(os.Getenv))
 			ctx.SetTitle(who)
 			ctx.SetStatus("hug", who)
+			hugPartShown.Store(true)
 		}
 	}
 	// The widget and, for the coordinator, the team heading: redrawn at events
@@ -159,6 +169,28 @@ func Extension() *sdk.Extension {
 		return piginbox.SelfLines(v, fit(w))
 	}
 	_, member := piginbox.TeamMember(os.Getenv)
+	// The two widgets above the input: the session's own line, and for the
+	// coordinator the team lines, until its panel has drawn (h89d0c).
+	showWidgets := func(ctx sdk.Context) {
+		ctx.SetWidgetRenderer("hug", selfWidget)
+		viewMu.Lock()
+		n := len(viewRow)
+		viewMu.Unlock()
+		if n == 0 {
+			ctx.SetWidgetRenderer("hug-team", nil)
+			return
+		}
+		ctx.SetWidgetRenderer("hug-team", func(w int) []string {
+			viewMu.Lock()
+			defer viewMu.Unlock()
+			return piginbox.TeamLines(viewRow, fit(w), time.Now())
+		})
+	}
+	clearWidgets := func(ctx sdk.Context) {
+		ctx.SetWidgetRenderer("hug", nil)
+		ctx.SetWidgetRenderer("hug-team", nil)
+	}
+	tp.showWidgets, tp.clearWidgets = showWidgets, clearWidgets
 	draw := piginbox.NewCoalescer(func(q drawReq) {
 		name := q.in.Name
 		if name == "" { // not named yet: the line without a name, nothing asked of hug
@@ -172,48 +204,55 @@ func Extension() *sdk.Extension {
 			viewMu.Lock()
 			viewIn.Tokens, viewIn.Window, viewIn.Model = q.in.Tokens, q.in.Window, q.in.Model
 			viewMu.Unlock()
-			q.ctx.SetWidgetRenderer("hug", selfWidget) // sets the renderer again: pig draws it
+			if !tp.ctl.HidesWidgets() { // the panel stands in for it once drawn
+				q.ctx.SetWidgetRenderer("hug", selfWidget) // sets the renderer again: pig draws it
+			}
 			return
 		}
 		mine := q.mine
 		if mine == nil {
 			var ok bool
 			if mine, ok = doingRows(q.cwd, name); !ok {
+				tp.ctl.Apply(time.Now(), piginbox.PanelRead{}) // not a quiet team: read again in 5 s
 				return
 			}
 		}
 		in := q.in
 		in.Row = piginbox.BoardRows(mine, time.Local)[name]
-		var rows []piginbox.Row
-		coordinator := false
+		// h89d0c: what hug said, and whether it said anything. A read that
+		// fails is not an empty team: PanelCtl keeps what was shown and asks
+		// for the draw again in 5 s.
+		read := piginbox.PanelRead{CoordOK: true}
+		var all, live []byte
 		if member { // the team lines are a member's; a session shown by hand asks nothing more
-			co, _ := hugOut(q.cwd, "task", "coordinator", "--json")
-			coordinator = piginbox.CoordinatorName(co) == name
-		}
-		if coordinator {
-			if all, ok := hugOut(q.cwd, "task", "ls", "--state", "doing", "--jsonl"); ok {
-				board := piginbox.BoardRows(all, time.Local)
-				live, _ := hugOut(q.cwd, "team", "ls")
-				for _, n := range piginbox.LiveNames(live) {
-					r := board[n]
-					r.Name = n
-					rows = append(rows, r)
-				}
+			co, ok := hugOut(q.cwd, "task", "coordinator", "--json")
+			read.CoordOK = ok
+			read.IsCoord = ok && piginbox.CoordinatorName(co) == name
+			if read.IsCoord {
+				var ok1, ok2 bool
+				all, ok1 = hugOut(q.cwd, "task", "ls", "--state", "doing", "--jsonl")
+				live, ok2 = hugOut(q.cwd, "team", "ls")
+				read.RowsOK = ok1 && ok2
 			}
 		}
+		if read.RowsOK {
+			board := piginbox.BoardRows(all, time.Local)
+			for _, n := range piginbox.LiveNames(live) {
+				r := board[n]
+				r.Name = n
+				read.Rows = append(read.Rows, r)
+			}
+		}
+		hides := tp.apply(q.ctx, name, read)
+		rows := tp.ctl.Rows() // the coordinator's last good rows; none for anyone else
 		viewMu.Lock()
 		viewIn, viewRow, viewMine = in, rows, mine
 		viewMu.Unlock()
-		q.ctx.SetWidgetRenderer("hug", selfWidget)
-		if rows == nil {
-			q.ctx.SetWidgetRenderer("hug-team", nil)
+		if hides { // the panel has drawn: it stands in for both widgets
+			clearWidgets(q.ctx)
 			return
 		}
-		q.ctx.SetWidgetRenderer("hug-team", func(w int) []string {
-			viewMu.Lock()
-			defer viewMu.Unlock()
-			return piginbox.TeamLines(viewRow, fit(w), time.Now())
-		})
+		showWidgets(q.ctx)
 	})
 	// redraw asks for a draw; mine is this member's doing rows when the
 	// handler read them already (agent_end), nil to read them.
@@ -229,6 +268,7 @@ func Extension() *sdk.Extension {
 		}
 		draw.Do(drawReq{ctx: ctx, in: in, cwd: ctx.Cwd(), mine: mine})
 	}
+	tp.read = func(ctx sdk.Context) { redraw(ctx, nil) }
 	// A finished tool call is the moment the task or the context use changed
 	// inside a long turn (takvrv): a hug task write reads the rows again, an old
 	// context use is redrawn with the rows already read, anything else does
@@ -526,6 +566,7 @@ func Extension() *sdk.Extension {
 			defer t.Stop()
 			for {
 				piginbox.Take(dir, pid, sessionID(), send)
+				tp.refreshDue() // a failed read, or a minute-old one under a panel that is up (h89d0c)
 				select {
 				case <-s:
 					return
@@ -538,6 +579,7 @@ func Extension() *sdk.Extension {
 		end()
 		return nil, nil
 	})
+	addUsage(e) // usage against time passed (yc7kgz): usage.go
 	return e
 }
 

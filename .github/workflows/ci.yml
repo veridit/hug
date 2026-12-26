@@ -79,6 +79,10 @@ jobs:
         # job (rcsaf2). Not matrix.exclude: GitHub applies exclude before include
         # and every entry here is an include. 4 + 3 + 8 = 15 test jobs.
         include: ${{ fromJSON(needs.secrets.outputs.matrix) }}
+    # 3qqbwm: the land waits for a GitHub macOS job that has started a step;
+    # without a limit a hung job holds it for GitHub's 360 minutes. The slowest
+    # green shard of the last 25 runs took 13.1 minutes.
+    timeout-minutes: 30
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4

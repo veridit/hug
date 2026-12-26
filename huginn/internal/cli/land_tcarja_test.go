@@ -59,8 +59,16 @@ case "$1 $2" in
   if [ -f "FAKE/cancel-fail" ]; then echo "HTTP 502: bad gateway" >&2; exit 1; fi
   git --git-dir "ORIGIN" for-each-ref refs/heads/ci/ >> "FAKE/cancel-saw"; exit 0 ;;
 "run download")
-  d=; while [ $# -gt 0 ]; do [ "$1" = -D ] && d=$2; shift; done
+  d=; pats=; while [ $# -gt 0 ]; do [ "$1" = -D ] && d=$2; [ "$1" = -p ] && pats="$pats $2"; shift; done
   mkdir -p "$d/shard-ubuntu-1" && cp FAKE/artifacts/* "$d/shard-ubuntu-1/" 2>/dev/null
+  # 3qqbwm: a macOS shard artifact is only there when it was asked for by name
+  # and the test put it in FAKE/artifacts-gh/NAME; gh fails when none matches.
+  for x in $pats; do # the unquoted shard-ubuntu-* matches no file in the cwd
+    case "$x" in shard-macos-*)
+      [ -d "FAKE/artifacts-gh/$x" ] || { echo "no artifact matches any of the names or patterns provided" >&2; exit 1; }
+      mkdir -p "$d/$x" && cp FAKE/artifacts-gh/$x/* "$d/$x/" ;;
+    esac
+  done
   exit 0 ;;
 "run rerun") n=$(cat "FAKE/reran" 2>/dev/null || echo 0); echo $((n+1)) > "FAKE/reran"; exit 0 ;;
 "run list")

@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/huginn/pigusage"
 )
 
 // The extension finds hug's settings file by the rule piginbox.SettingsPath repeats
@@ -71,5 +72,30 @@ func TestSaveKeepsCompactClearOff(t *testing.T) {
 	s, err := piginbox.LoadCompactSettings(filepath.Join(ConfigDir(), "config.json"))
 	if err != nil || s.Clear == nil || s.ClearOn() {
 		t.Fatalf("after Save: %+v %v, want clear:false kept", s, err)
+	}
+}
+
+// hug's own Save keeps pig.usage (yc7kgz): turning the usage display off must
+// survive a hug mem command that rewrites config.json, or it turns itself on.
+func TestSaveKeepsPigUsageOff(t *testing.T) {
+	t.Setenv("HUG_HOME", t.TempDir())
+	if err := os.MkdirAll(ConfigDir(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(ConfigDir(), "config.json")
+	if err := os.WriteFile(path, []byte(`{"embedder": "none", "pig": {"usage": false}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Embedder = "auto"
+	if err := Save(c); err != nil {
+		t.Fatal(err)
+	}
+	if (&pigusage.Reader{SettingsFile: path}).Enabled() {
+		b, _ := os.ReadFile(path)
+		t.Fatalf("pig.usage false was lost by Save: %s", b)
 	}
 }

@@ -5,10 +5,14 @@
 # (macOS runs plain tests); shard 1 also runs the reflow module's tests and the
 # pure-Go build, as the job does. Writes DIR/ran-macos-K.txt and DIR/all-macos.txt as
 # the job's artifacts do; exits 1 on the first red shard.
-# Usage: scripts/ci-local-macos DIR      (from the repository root; hug land niced it)
+# 3qqbwm: with shard numbers after DIR it runs only those shards (hug land runs
+# the ones GitHub has not started); without, all of them.
+# Usage: scripts/ci-local-macos DIR [K...]   (from the repository root; hug land niced it)
 set -uo pipefail
 dir="${1:?DIR}"
+shift
 shards=3
+if [ "$#" -gt 0 ]; then only="$*"; else only="$(seq 1 "$shards")"; fi
 mkdir -p "$dir"
 . "$(dirname "$0")/real-git.sh"; prefer_real_git   # jtjv0k
 export CGO_ENABLED=1
@@ -17,7 +21,7 @@ export CGO_ENABLED=1
 # folder (sggx9p, run 51218935815). Take the system's own, as they do.
 sys_tmp="$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null || true)"
 if [ -n "$sys_tmp" ]; then export TMPDIR="$sys_tmp"; fi
-for k in $(seq 1 "$shards"); do
+for k in $only; do
   scripts/ci-shard.sh plan "$k" "$shards" > "$dir/plan-$k.txt" || { echo "FAIL ci-shard.sh plan $k $shards"; echo "fix: scripts/ci-shard.sh plan $k $shards"; exit 1; }
   if [ "$k" = 1 ]; then
     go vet ./... || { echo "FAIL go vet ./..."; echo "fix: go vet ./..."; exit 1; }
