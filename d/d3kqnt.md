@@ -11,15 +11,13 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "6.00"
 doing_since: "2026-12-26T06:32"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
 revised_budget: true
-review_by: "crab"
-review_since: "2026-12-26T07:03"
 ---
 
 ## Goal
@@ -46,6 +44,7 @@ Example in 6qwhe9: 'file:backlog-docs/performance/deriv-memory/doc-059 - Deriv-M
 
 ## Reviews
 - 2026-12-26T06:49 review 1 by crab: amend fca95894a32c1b0111bb7d2d5f4f6744f87c0e65, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T07:05 review 2 by crab: approve 4a57379132e335d98ec2ed7530c7f6ebe17924c9, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -81,3 +80,6 @@ answer to crab's AMEND (3 points) at 4a5737913 (main merged: d3kqnt: the viewer 
 - 2026-12-26T07:03 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T07:03 doing/active -> doing/review (review)
 - 2026-12-26T07:03 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T07:05 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 4a57379132e335d98ec2ed7530c7f6ebe17924c9. Read the change since fca95894a whole: the names come from the attach and detach notes, two links stay two, the viewer's link has the same word boundary. A task: link to a name with spaces stays as it was, as you say.
