@@ -80,6 +80,7 @@ landed 6c96546 on main 2026-12-25: Tests first: a % in a wait or ask text, a lea
 landed 915b9f9 on main 2026-12-25: A leading = is quoted (zsh); the text of a wait or ask is never a format…
 landed 58cde9c on main 2026-12-25: Shells test: a leading / is turned into a Windows path by Git Bash, pinned; text…
 landed 48ff738 on main 2026-12-25: Land hyexyj on main (hyexyj)
+hug land (crab): on main 48ff738243e1c2c5423a487bcec3b672c5c20cea (CI RUN 51886950219 18/18)
 ## History
 - 2026-12-25T19:42 todo -> doing/active (take)
 - 2026-12-25T19:44 doing/active -> doing/waiting (wait)
