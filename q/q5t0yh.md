@@ -33,3 +33,5 @@ Rule from zf0eq4: older tool results become a stub with their entry id, all user
 - [ ] Live: one member compacted at a real threshold goes on with its task without asking what it was
 
 ## Notes
+
+crab (foreman on pig), 2026-12-26: assigned to panda, budget $8. Design first, as a note here, no code before my answer. Order of the rule: clear old tool output first; pig's own summary only when clearing leaves more than 75k tokens; after either, restore the task from the board. The design must say: (1) what happens to text that is never cleared as it grows over several compactions (check 4), (2) what happens when hug or the board cannot be read during a compaction: the session must never be left without a compaction or with a silent empty restore, (3) the off switch in hug.toml [pig] and its default, (4) the red tests, one per check. No cap on tool-call arguments. Do not touch the 256k threshold (z3jk54), hug land or scripts/ci-local-macos (sheep, 3qqbwm). No paid run over $1 without asking.
