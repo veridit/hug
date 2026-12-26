@@ -1965,10 +1965,14 @@ func (m model) questionRecord(t task.Task, markAt func(string, int) string) []st
 		}
 		// A file it names is a stop (zbdbtm), marked where it stands.
 		w := markAt(stopRecord, 2*k)
-		out = append(out, m.hangStyled("   ", markPlain(safe(strings.TrimRight(q.Text, "\n")), w, false), 3, w, style)...)
+		if q.Answer == nil && q.Withdrawn != nil {
+			out = append(out, m.hangStyled("   ", markPlain(safe(strings.TrimRight(q.Text, "\n")), w, false), 3, w, style)...) // withdrawn: dim, as typed
+		} else {
+			out = append(out, m.hangMarkdown("   ", q.Text, 3, w, style)...)
+		}
 		if a := q.Answer; a != nil {
 			w := markAt(stopRecord, 2*k+1)
-			out = append(out, m.hangStyled("   └ "+oneLine(a.By)+": ", markPlain(safe(strings.TrimRight(a.Text, "\n")), w, false), 5, w, m.styles.status["done"])...)
+			out = append(out, m.hangMarkdown("   └ "+oneLine(a.By)+": ", a.Text, 5, w, m.styles.status["done"])...)
 		}
 	}
 	return out

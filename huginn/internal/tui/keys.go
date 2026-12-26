@@ -111,7 +111,7 @@ func (m model) barHints() []bkey.Binding {
 	case m.prompt == "/":
 		hints = []bkey.Binding{hint("↑↓", "pick"), hint("Enter", "results"), hint("Tab", "keep as filter"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
 	case m.boxPrompt():
-		hints = []bkey.Binding{hint("Enter", "send"), hint("Alt-Enter", "new line"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
+		hints = []bkey.Binding{hint("Enter", "send"), hint("Alt-Enter", "new line"), hint("Ctrl-X", "editor"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
 	case m.prompt != "":
 		hints = []bkey.Binding{hint("Enter", "submit"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
 	case m.detail:
