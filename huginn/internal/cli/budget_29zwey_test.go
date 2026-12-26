@@ -33,3 +33,27 @@ func TestStopOnLandingTaskFreesTheHoldersOtherTasks29zwey(t *testing.T) {
 	stopped(t, a, "set", one, "--priority", "high") // new work on itself: still refused
 	allowed(t, a, "note", one, "the record of what was done")
 }
+
+// Ruling 2: while A is still worked on and over its limit, new work is
+// refused everywhere, but writing down finished work on OTHER tasks is not
+// new spending: note, check, strike, review, done and answer go through.
+func TestStopOnActiveTaskStillLetsTheRecordOfOtherTasksThrough29zwey(t *testing.T) {
+	t.Parallel()
+	a, one, two := costBoard(t)
+	execute(t, a, "take", two, "--model", "m")
+	execute(t, a, "set", two, "--accept", "second item")
+	execute(t, a, "take", one, "--with", two, "--budget", "90", "--model", "m")
+	if _, out := runText(a, "show", one); !strings.Contains(out, "over budget: stop and ask") || !strings.Contains(out, "active") {
+		t.Fatalf("task one is not over budget and active:\n%s", out)
+	}
+	stopped(t, a, "next")
+	stopped(t, a, "set", two, "--priority", "high")
+	stopped(t, a, "set", one, "--priority", "high")
+	allowed(t, a, "note", two, "work done on the other task")
+	allowed(t, a, "check", two, "1", "evidence for one")
+	allowed(t, a, "check", two, "2", "evidence for two")
+	allowed(t, a, "strike", two, "2", "--reason", "not needed after all")
+	allowed(t, a, "review", two, "--by", "crab")
+	allowed(t, a, "answer", two, "APPROVE a4f1e4f41234567 green", "--as", "crab")
+	allowed(t, a, "done", two)
+}
