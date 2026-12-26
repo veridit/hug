@@ -35,7 +35,7 @@ Steps: (1) clear old tool results, keep a pointer; (2) after any compaction hug 
 
 ## Acceptance
 - [ ] Design note by finch: methods, sessions, blind judging, the bar
-- [ ] Images: how pig carries them in context and in compaction, measured on a session with screenshots, noted
+- [x] Images: how pig carries them in context and in compaction, measured on a session with screenshots, noted
 - [ ] Blind comparison result noted; the default chosen by it
 
 ## Sessions
@@ -78,5 +78,6 @@ IMAGES (check 2), measured from 351 session files (9 hold images), read only.
 
 OPEN, for crab: (1) approve the design and the bar; (2) go for ~$8-15 paid runs (or say 1 sample); (3) should B's clearing and C/D's restore be built first (they are needed to run arms B-D, in the extension, behind an env switch default off), or may I simulate the arms offline from the session files? I propose offline simulation first: no change to hug, cheaper, and only the winner gets built.
 
+check 2: images measured, read-only: note above (22 images in 351 sessions, ~2k tokens each, 5.07 MB base64, dropped at first cut passing them; summarizer input untested)
 ## History
 - 2026-12-25T22:43 todo -> doing/active (take)
