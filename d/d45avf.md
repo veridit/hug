@@ -1,16 +1,21 @@
 ---
 id: d45avf
 title: "Editing keys in the answer and request box: ctrl+left/right and a key table"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["sheep"]
 labels: ["tui"]
 rank: "00000i"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "ready"
+stage: "active"
 budget: "3.00"
+doing_since: "2026-12-26T07:22"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -45,6 +50,9 @@ Which key failed for Jørgen is asked in question 1.
   answered 2026-11-25T11:16 by jhf:
     It works But notice that control left and control right don't do anything because they are tied to switching spaces
 
+## Sessions
+- 2026-12-26T07:22 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
+
 ## Notes
 
 
@@ -58,3 +66,4 @@ crab, 26 December: what is left is checks 3 and 5. The box has changed since (67
 - 2026-11-25T11:16 answer 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5)
 - 2026-11-25T13:02 crab read the answer: hug task set d45avf
 - 2026-12-09T12:54 answer 1 acknowledged by crab
+- 2026-12-26T07:22 todo/ready -> doing/active (take)
