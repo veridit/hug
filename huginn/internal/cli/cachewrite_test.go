@@ -10,6 +10,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/veridit/hug/internal/shellquote"
 )
 
 // TestCacheWriteRacesReads (557s7n): setup's remembered checks are
@@ -151,5 +153,18 @@ func TestSetupSaysWhenItCannotRemember(t *testing.T) {
 		if fi, e := os.Stat(p); e != nil || !fi.Mode().IsRegular() {
 			t.Fatalf("after the fix lines %s is still not remembered: %v %v", p, fi, e)
 		}
+	}
+}
+
+// hyexyj: the remembered-check fix line is written for the shell it is pasted
+// into, with a quote or a dollar sign in the path kept literal.
+func TestRememberFixIsWrittenForEachShell(t *testing.T) {
+	t.Parallel()
+	const p = `C:\Users\a b\it's $HOME\.git\check`
+	if got, want := rememberFix(shellquote.POSIX, p), `rm -rf 'C:\Users\a b\it'\''s $HOME\.git\check' && hug task setup`; got != want {
+		t.Errorf("POSIX: %s, want %s", got, want)
+	}
+	if got, want := rememberFix(shellquote.PowerShell, p), `Remove-Item -Recurse -Force 'C:\Users\a b\it''s $HOME\.git\check'; hug task setup`; got != want {
+		t.Errorf("PowerShell: %s, want %s", got, want)
 	}
 }

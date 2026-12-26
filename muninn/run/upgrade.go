@@ -104,7 +104,7 @@ of the store next to it, folds, and reindexes.`,
 				if st, err = ingest.FoldTwins(path, false); err != nil {
 					return fmt.Errorf("%w; the store is unchanged or restorable from %s", err, backup)
 				}
-				defer fmt.Fprintf(out, "memory: backup %s (restore: cp %q %q, then hug mem index)\n", filepath.Base(backup), backup, path)
+				defer fmt.Fprintf(out, "memory: backup %s (restore: cp %s %s, then hug mem index)\n", filepath.Base(backup), shellQuote(backup), shellQuote(path))
 				if err := withApp(func(ctx context.Context, a *app.App) error {
 					_, err := a.Reindex(ctx)
 					return err

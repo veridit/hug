@@ -16,6 +16,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+
+	"github.com/veridit/hug/internal/shellquote"
 )
 
 // Server is the MCP server name hug installs.
@@ -83,12 +85,7 @@ func HugBeside(old, fallback string) string {
 }
 
 // Quote quotes a path for a shell hook command when it needs it.
-func Quote(s string) string {
-	if !strings.ContainsAny(s, " '\"$`\\") {
-		return s
-	}
-	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
-}
+func Quote(s string) string { return shellquote.Word(shellquote.POSIX, s) }
 
 // HookCommand is the recall hook command for harness h (claude, codex,
 // jcode) run by bin: `bin mem hook h`, or the old `bin hook h` when bin is

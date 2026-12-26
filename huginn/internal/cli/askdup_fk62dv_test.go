@@ -53,7 +53,7 @@ func TestAskWithdrawLeavesPersonsList(t *testing.T) {
 	}
 	before := taskFile(t, a, id)
 	code, out := runText(a, "ask", id, "--withdraw", "1", "--as", "piglet")
-	if want := "fix: hug msg send nautilus \"withdraw question 1 on " + id + "\"\n"; !strings.HasSuffix(out, want) || strings.Contains(out, "--as") {
+	if want := "fix: hug msg send nautilus 'withdraw question 1 on " + id + "'\n"; !strings.HasSuffix(out, want) || strings.Contains(out, "--as") {
 		t.Fatalf("want the fix to end %q and carry no --as:\n%s", want, out)
 	}
 	if code != 2 || !strings.Contains(out, "was asked by nautilus") || taskFile(t, a, id) != before {

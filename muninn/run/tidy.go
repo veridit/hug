@@ -6,8 +6,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
+
+	"github.com/veridit/hug/internal/shellquote"
 
 	"github.com/spf13/cobra"
 	"github.com/veridit/hug/muninn/internal/app"
@@ -246,7 +247,7 @@ func duplicatesCmd() *cobra.Command {
 	c.Flags().Float64Var(&reviewThreshold, "review-cosine", .88, "override configured same-fact review threshold for this scan")
 	return c
 }
-func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'" }
+func shellQuote(s string) string { return shellquote.Quote(shellquote.Current(), s) }
 func saveTidyPlan(path string, p tidy.Plan) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return err

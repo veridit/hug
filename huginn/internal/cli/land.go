@@ -6,9 +6,10 @@ import (
 
 	"context"
 	"fmt"
-	"github.com/veridit/hug/huginn/gitbranch"
 	"strings"
 	"time"
+
+	"github.com/veridit/hug/huginn/gitbranch"
 
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/land"
@@ -61,7 +62,7 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 		CacheDir: a.landCacheDir(), MacCommand: a.LandMacCommand, ShardsCommand: a.LandShardsCommand, Idle: a.LandIdle,
 		Record: func(id, line string) {
 			if e := a.landRecord(ctx, id, caller, line); e != nil {
-				fmt.Fprintf(a.Err, "hug land: could not write the step note on %s: %v\nfix: hug task note %s %q\n", id, e, id, line)
+				fmt.Fprintf(a.Err, "hug land: could not write the step note on %s: %v\nfix: hug task note %s %s\n", id, e, id, shellQuote(line))
 			}
 		},
 		Out: func(line string) {
@@ -108,7 +109,7 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 			}
 		}
 		if e := a.landRecord(ctx, id, caller, text); e != nil {
-			fmt.Fprintf(a.Err, "hug land: could not write the note on %s: %v\nfix: hug task note %s %q\n", id, e, id, text)
+			fmt.Fprintf(a.Err, "hug land: could not write the note on %s: %v\nfix: hug task note %s %s\n", id, e, id, shellQuote(text))
 		}
 		if lerr == nil {
 			if after, e := a.landAfter(ctx, id, releases); e != nil {

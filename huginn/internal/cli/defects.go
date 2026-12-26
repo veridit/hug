@@ -258,7 +258,8 @@ func defectFiles(ctx context.Context, top string, globs []string) (files, noFile
 	for _, g := range globs {
 		out, e := defectGit(ctx, top, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ":(glob)"+g)
 		if e != nil {
-			return nil, nil, &OperationError{Problem: "hug task defects could not list the files of pattern " + strconv.Quote(g) + ": " + e.Error(),
+			pattern := strconv.Quote(g) // prose in a message, not a command
+			return nil, nil, &OperationError{Problem: "hug task defects could not list the files of pattern " + pattern + ": " + e.Error(),
 				Fix: "run  git -C " + top + " ls-files -- ':(glob)" + g + "'  and fix what it says, or correct the pattern in hug.toml [defects]"}
 		}
 		found := false

@@ -264,7 +264,7 @@ func (s *Store) answerer(id, who, what string) (string, error) {
 	}
 	owner, _ := Owner(people)
 	return "", usageErr(id, "nobody here is called "+strconv.Quote(who)+": --to takes a person in hug.toml [people] ("+PeopleList(people)+") or an agent working on this board; to call a person by another name, add alias = [\"NAME\"] to their [people] entry",
-		"hug task ask "+id+" --to "+owner.Short+" "+strconv.Quote(oneLineFix(what)))
+		"hug task ask "+id+" --to "+owner.Short+" "+shq(oneLineFix(what)))
 }
 
 // PeopleList names the people for a message: "jhf (Jørgen H. Fjeld),

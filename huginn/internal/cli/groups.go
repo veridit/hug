@@ -2,6 +2,8 @@ package cli
 
 import (
 	"strings"
+
+	"github.com/veridit/hug/internal/shellquote"
 )
 
 // Groups are tags now (0r39a5, Jørgen 2026-12-02 19:32Z): a task has one
@@ -72,10 +74,7 @@ func groupFlag(args []string) (string, int, int, bool) {
 func shellArgs(args []string) string {
 	out := make([]string, len(args))
 	for i, a := range args {
-		if a == "" || strings.ContainsAny(a, " \t\"'$`\\!*?;&|<>()[]{}#~") {
-			a = shellQuote(a)
-		}
-		out[i] = a
+		out[i] = shellquote.Word(shellquote.Current(), a)
 	}
 	return strings.Join(out, " ")
 }

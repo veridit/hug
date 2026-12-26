@@ -277,7 +277,7 @@ func (s *Store) RequestFor(refs []string, text, by string) (Result, error) {
 	if len(unknown) > 0 {
 		fix := "hug task ls"
 		if len(ids) > 0 {
-			fix = "hug task request " + list + " " + strconv.Quote(oneLineFix(text))
+			fix = "hug task request " + list + " " + shq(oneLineFix(text))
 		}
 		word := "no task "
 		if len(unknown) > 1 {
@@ -292,7 +292,7 @@ func (s *Store) RequestFor(refs []string, text, by string) (Result, error) {
 		return Result{}, usageErr(ids[0], "request needs the request", "hug task request "+list+` "what you want changed"`)
 	}
 	if by == "" {
-		return Result{}, usageErr(ids[0], "request needs who asks: --as NAME, or HUG_USER", "hug task request "+list+" "+strconv.Quote(oneLineFix(text))+" --as NAME")
+		return Result{}, usageErr(ids[0], "request needs who asks: --as NAME, or HUG_USER", "hug task request "+list+" "+shq(oneLineFix(text))+" --as NAME")
 	}
 	home, _, e := s.load(ids[0])
 	if e != nil {
@@ -396,7 +396,7 @@ func (s *Store) Resolve(ref string, n int, text, by string) (Result, error) {
 		return Result{}, usageErr(d.Task.ID, "resolve needs what you changed", "hug task resolve "+d.Task.ID+" "+strconv.Itoa(n)+` "what changed"`)
 	}
 	if by == "" {
-		return Result{}, usageErr(d.Task.ID, "resolve needs who resolves: --as NAME, or HUG_USER", "hug task resolve "+d.Task.ID+" "+strconv.Itoa(n)+" "+strconv.Quote(oneLineFix(text))+" --as NAME")
+		return Result{}, usageErr(d.Task.ID, "resolve needs who resolves: --as NAME, or HUG_USER", "hug task resolve "+d.Task.ID+" "+strconv.Itoa(n)+" "+shq(oneLineFix(text))+" --as NAME")
 	}
 	// The request's block ends at the next request head or the section end.
 	lines := append([]string(nil), d.lines...)

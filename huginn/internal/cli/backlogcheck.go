@@ -9,11 +9,12 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"runtime"
 	"sort"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/veridit/hug/internal/shellquote"
 
 	"github.com/veridit/hug/huginn/internal/importer"
 	"github.com/veridit/hug/huginn/internal/task"
@@ -360,21 +361,22 @@ func (a *App) remember(ctx context.Context, path string, b []byte) {
 	m.once.Do(func() {
 		// Only this remembered check: removing it is always safe (the next
 		// setup computes it again), and it clears a path left in the way.
-		fix := "rm -rf " + shellQuote(path) + " && hug task setup"
-		if runtime.GOOS == "windows" {
-			fix = "del /q " + shellQuote(path) + " && hug task setup"
-		}
+		fix := rememberFix(shellquote.Current(), path)
 		fmt.Fprintf(m.w, "hug setup: could not remember this check (%v); the next hug task setup runs it again\nfix: %s\n", e, fix)
 	})
 }
 
-// shellQuote quotes s for the shell a fix: line is pasted into.
-func shellQuote(s string) string {
-	if runtime.GOOS == "windows" {
-		return "\"" + strings.ReplaceAll(s, "\"", "\"\"") + "\""
+// rememberFix is the fix: line that clears a remembered check's path and runs
+// setup again. Windows PowerShell has no && and no rm -rf (del /q is cmd's).
+func rememberFix(sh shellquote.Shell, path string) string {
+	if sh == shellquote.PowerShell {
+		return "Remove-Item -Recurse -Force " + shellquote.Quote(sh, path) + "; hug task setup"
 	}
-	return "'" + strings.ReplaceAll(s, "'", "'\"'\"'") + "'"
+	return "rm -rf " + shellquote.Quote(sh, path) + " && hug task setup"
 }
+
+// shellQuote quotes s for the shell a fix: line is pasted into.
+func shellQuote(s string) string { return shellquote.Quote(shellquote.Current(), s) }
 
 // layout is the board layout this hug reads (App.Layout, else task.Layout).
 func (a *App) layout() int {

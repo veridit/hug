@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/internal/shellquote"
+
 	"github.com/veridit/hug/internal/hugconf"
 )
 
@@ -549,9 +551,4 @@ func tomlStrings(v string) ([]string, error) {
 	}
 }
 
-func shellQuote(s string) string {
-	if !strings.ContainsAny(s, " '\"$`\\") {
-		return s
-	}
-	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
-}
+func shellQuote(s string) string { return shellquote.Word(shellquote.POSIX, s) }

@@ -1767,11 +1767,11 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		labels := append([]string(nil), f.values["label"]...)
 		for _, tag := range f.values["tag"] {
 			name := strings.TrimSpace(tag)
-			if e = task.CheckTagWord("", name, "hug task new "+strconv.Quote(f.args[0])+" --tag "); e != nil {
+			if e = task.CheckTagWord("", name, "hug task new "+shellQuote(f.args[0])+" --tag "); e != nil {
 				return nil, e
 			}
 			if name == "" {
-				return nil, usage("--tag needs a tag: NAME", "hug task new "+strconv.Quote(f.args[0])+" --tag NAME")
+				return nil, usage("--tag needs a tag: NAME", "hug task new "+shellQuote(f.args[0])+" --tag NAME")
 			}
 			if !slices.Contains(labels, name) {
 				labels = append(labels, name)
@@ -1870,7 +1870,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			if len(f.args) > 0 {
 				ref = f.args[0]
 			}
-			return nil, usage("wait is for things with no person to answer (CI, a release); a question to a person is hug task ask", "hug task ask "+ref+" --to "+who+" "+strconv.Quote(q))
+			return nil, usage("wait is for things with no person to answer (CI, a release); a question to a person is hug task ask", "hug task ask "+ref+" --to "+who+" "+shellQuote(q))
 		}
 		// --ci RUN (h31csj): the wait names a CI run; hug team run checks it
 		// with gh and wakes the member's session when the run has finished.
