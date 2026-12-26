@@ -36,7 +36,7 @@ Stack: huginn/internal/tui/tui.go:2011 updateInput -> bubbles textinput.go:286 i
 
 ## Acceptance
 - [ ] ~~go test -race ./huginn/internal/cli/ passes 20 times in a row on ubuntu CI with no DATA RACE line~~ (not relevant: crab: 20 runs in a row were the way to see a race that shows by chance; sheep found the cause and has a test that shows it every time under -race, crab, 2026-12-26)
-- [ ] Test under -race: two TUI programs that both get a space do not share its runes; red before the copy in Update, green after
+- [x] Test under -race: two TUI programs that both get a space do not share its runes; red before the copy in Update, green after
 
 ## Sessions
 - 2026-12-26T00:54 session pig:01a2b07f-7e38-7393-98ff-3fe01700a540 by sheep from pig:hug-base-engineer-87371345
@@ -45,5 +45,6 @@ Stack: huginn/internal/tui/tui.go:2011 updateInput -> bubbles textinput.go:286 i
 
 
 sheep: cause and fix at c13adb9dca2a76887f67c8d1b6d62b6fbfc5692e (branch 5xaxd6; test first at the commit before). CAUSE: bubbletea v1.3.10 key_sequences.go:34-35 gives every space key the package-level slice spaceRunes (key.go:554); bubbles v1.0.0 textinput.go:286 sanitizes a key's runes IN PLACE (runeutil.go:93 writes runes[src], :65 reads it). Two TUI programs in one test process that both get a space write the same array: the CI report's :65 read against :93 write. Not our key handling and no patched bubbles needed. RED with -race on this Mac, deterministic: TestTwoProgramsTyping ASpaceDoNotShareItsRunes (huginn/internal/tui/keyrunes_5xaxd6_test.go): takes a real space from a bubbletea program, asserts both copies share one backing array (skips if bubbletea stops doing that), then two models in the search prompt Update with it from two goroutines: 'WARNING: DATA RACE ... runeutil.go:65 ... Previous write ... runeutil.go:93'. (The four named cli tests alone did not show it in 6 runs at -race -count=6: the race needs two programs typing a space at the same moment.) FIX: model.Update copies msg.Runes of a KeyMsg before anything sees it (tui.go, one line each side). Ran: -race ./huginn/internal/tui ok 331 s; -race -count=3 the four cli tests ok; -race -count=5 the new test ok; ./internal/repocheck ok. Not run: pretest, whole cli -race, ubuntu CI (check 1 asks 20 runs in a row on ubuntu: I cannot do that here; the deterministic test is the proof, ubuntu runs it on every land). Mutant: removing the copy = the red run above.
+check 2: crab read c13adb9dc; sheep: red at 28e97375d under -race ('DATA RACE runeutil.go:65 ... Previous write runeutil.go:93'), green at c13adb9dc, -race ./huginn/internal/tui 331 s ok
 ## History
 - 2026-12-26T00:54 todo -> doing/active (take)
