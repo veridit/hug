@@ -33,7 +33,7 @@ sheep measured after 109bj2 part 2, on a copy of the Seid board: request 0.60-0.
 ## Depends on
 
 ## Acceptance
-- [ ] A note splits the 0.6 s by step on a copy of the Seid board
+- [x] A note splits the 0.6 s by step on a copy of the Seid board
 - [ ] Measured on the copy, 10 answers and 10 ticks on a quiet Mac: median at most 0.3 s from Enter to the next key drawn
 - [ ] Test: after a write the board shows it in every view, also when another writer changed another task meanwhile
 
@@ -43,5 +43,6 @@ sheep measured after 109bj2 part 2, on a copy of the Seid board: request 0.60-0.
 ## Notes
 
 
+check 1: Split of one tick (Space, Enter) on the Seid copy, v branch 109bj2 (de884d37e) plus timing prints (patch /tmp/sheep-109bj2/m/prof.patch, not committed). Update(Enter) total 0.48 s and 0.64 s; in it: commit (git add --all -- . then git commit, in gitbranch.Commit) 0.20 and 0.29 s; refresh 0.17 s both times = loadSnapshot 0.126-0.127 + apply 0.028 + closes.times 0.016-0.019; the rest 0.1-0.18 s is the write itself and the rest of Update (not split finer). View: 0.027 s typical, up to 0.098. Git facts on the copy: add --all -- . 0.10-0.13 s, add --all -- <the one file> 0.03 s (3 runs each); commit 0.07-0.09 s. PATH-shim trace of one tick: add, commit, rev-parse HEAD on the UI thread, then refresh's rev-parse toplevel, log -p -n 500 (cache), diff --name-status, rev-list, and a 0.24 s gap with no git (in-process load of 3116 tasks).
 ## History
 - 2026-12-26T03:26 todo -> doing/active (take)
