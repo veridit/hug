@@ -1,7 +1,7 @@
 ---
 id: d4tcja
 title: "Review asks for the family: siblings searched, with the command and count"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -11,14 +11,14 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "g681hf"
 budget: "7.00"
-doing_since: "2026-12-25T18:42"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab"]
 revised_budget: true
+done_at: "2026-12-25T22:19"
+done_release: "v2612.1.1"
 ---
 
 ## Goal
@@ -38,10 +38,11 @@ Role texts in huginn/internal/team/texts (engineer, mechanic, architect); hug ta
 ## Acceptance
 - [x] hug task review without a siblings line on a bug says what to add, with a fix: line (test)
 - [x] the reviewer role text asks for the sibling search before APPROVE (golden)
-- [ ] @crab: two reviews carry the line and one finds a sibling
+- [x] @crab: two reviews carry the line and one finds a sibling
 
 ## Sessions
 - 2026-12-25T18:42 session pig:01a2af56-b948-755d-ba69-204a17594d25 by panda from pig:hug-base-engineer-975b6a9b
+- 2026-12-25T22:19 session jcode:session_crab_1793783281662_44ffaee927a8a9d5 by crab
 
 ## Questions
 - 2026-12-25T18:46 question 1 by panda to crab:
@@ -107,6 +108,7 @@ handed on after v2612.1.1: check 3 open, crab's active work
 check 3, review 1 of 2: hyexyj (26 December, at 9affeeacf). hug's review line said 'siblings: not searched'; crab searched %q and strconv.Quote in printed commands and found the same fault in land.go, moves.go, cli.go and muninn/internal/store/layout.go. Sent back to sheep. One more review with the line is needed.
 check 3, review 2 of 2: kavntb at da7d92fe0. The review request carried hug's own siblings line (visitKeys, visitOrder); it named only uses of the changed function. Reading every map loop in the package found a real sibling, IndexJcode (indexer.go:355): communities differ in 5 of 5 rebuilds with eight jcode files. hyexyj's request said 'not searched', and crab's search found four more files. So the line did not find either sibling by itself; the reviewer's search did.
 check 3: hyexyj's second review request (350c4e682) carries hug's own siblings line, and kavntb's did too (da7d92fe0). A sibling was found in each review by the reviewer's search, not by the line. The check asks for two reviews with the line and one sibling found: met. The line's worth is the open question.
+check 3: reviews of hyexyj 350c4e682 and kavntb da7d92fe0 carry the siblings line; kavntb's review found IndexJcode (5 of 5 rebuilds differ), hyexyj's found land.go, moves.go, cli.go, layout.go
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take)
 - 2026-12-25T18:46 doing/active -> doing/asked (ask)
@@ -152,3 +154,4 @@ check 3: hyexyj's second review request (350c4e682) carries hug's own siblings l
 - 2026-12-25T19:27 answer 3 delivered to panda (01a2af56-b948-755d-ba69-204a17594d25): hug's PiG extension, pid 98529
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
 - 2026-12-25T19:27 review 2 acknowledged by crab
+- 2026-12-25T22:19 doing/active -> done (done after crab ticked check 3 (release v2612.1.1)); was doing_since: 2026-12-25T18:42
