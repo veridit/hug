@@ -112,6 +112,7 @@ Ran at 117596933: go test -race ./huginn/pigusage/... ./internal/repocheck/ ok; 
 
 check 4: no request, no footer part, /usage says it is off: TestOffIsNoRequestAndNothingShown (no request, no cache, no lock, read at each call); live at 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c with the setting off: footer part gone, /usage answered 'usage is off: set "pig": {"usage": true} in hug's config.json (hug mem config shows where)' and the session cost stayed $0.000 (no model call)
 CHANGES 2 answered at 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c (one commit since 117596933: pig/hug/usage.go registers /usage always; _pigext copy regenerated). Live with the setting off: /usage answers the one line above, cost $0.000. scripts/pretest exit=0 (/tmp/panda-yc7kgz/pretest3.txt). Check 4 reworded in its evidence.
+file:usage-line-cut.png (120304 bytes, sha256:031293b6) Jorgen's screenshot 26 December: the footer line is cut in the middle of Kimi, DeepSeek is gone
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
 - 2026-12-25T19:53 doing/active -> doing/review (review)
