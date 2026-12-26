@@ -63,7 +63,7 @@ func TestBudgetStoppedHolderMayHandOver(t *testing.T) {
 	allowed(t, a, "note", one, "handover: where it stands")
 	stopped(t, a, "set", one, "--priority", "high")
 	stopped(t, a, "next")
-	stopped(t, a, "note", two, "elsewhere")
+	allowed(t, a, "note", two, "elsewhere") // the record of finished work passes on any task (29zwey)
 	stopped(t, a, "set", one, "--priority", "low")
 	stopped(t, a, "set", one, "--state", "todo", "--priority", "low")
 	stopped(t, a, "set", one, "--state", "done")
