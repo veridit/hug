@@ -178,7 +178,19 @@ func TestTmuxMarkedRequest(t *testing.T) {
 	wait("sent", []string{"request 1 for 3 tasks, on " + ids[0]}, "◆ ")
 	// One request commit, then its one delivery record (gmzd87), on the
 	// home: nothing per other target.
-	log := strings.Split(strings.TrimSpace(run("git", "-C", tasks, "log", "-3", "--format=%s")), "\n")
+	// The delivery is recorded off the screen's thread (109bj2): its commit
+	// may come after the screen says "sent", so the log is read until the
+	// delivery is on top, within a limit of its own, as wait() has one.
+	var log []string
+	for deadline := time.Now().Add(12 * time.Second); ; time.Sleep(50 * time.Millisecond) {
+		log = strings.Split(strings.TrimSpace(run("git", "-C", tasks, "log", "-3", "--format=%s")), "\n")
+		if strings.HasPrefix(log[0], "hug task request 1 on "+ids[0]+" ") {
+			break
+		}
+		if !time.Now().Before(deadline) {
+			t.Fatalf("the delivery's commit never came on top of the request's; the last log read was %q", log)
+		}
+	}
 	if want := "hug task request " + strings.Join(ids, ","); len(log) < 3 || log[1] != want || !strings.HasPrefix(log[0], "hug task request 1 on "+ids[0]+" ") || log[2] != "fixture tasks" {
 		t.Fatalf("commits %q, want the delivery on %s over %q over the fixture", log, ids[0], want)
 	}
