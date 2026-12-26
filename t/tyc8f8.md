@@ -34,7 +34,7 @@ The refusal names the command that works. No task is freed on a guess: an unknow
 ## Depends on
 
 ## Acceptance
-- [ ] Test: take of a task held by a condition prints the dep --remove line for that condition as its fix, and the line works
+- [x] Test: take of a task held by a condition prints the dep --remove line for that condition as its fix, and the line works
 - [ ] Test: hug team run ends a CI wait on a todo task when the run has finished, as on a doing one
 
 ## Sessions
@@ -43,5 +43,6 @@ The refusal names the command that works. No task is freed on a guess: an unknow
 ## Notes
 
 
+check 1: take_tyc8f8_test.go TestTakeHeldByAConditionNamesTheDepRemoveLine: take of a task with 'when ci run N finished' exits 3 with 'fix: hug task dep ID --remove 'when ci run N finished'' (red: fix was 'hug task show'), and after running that line take succeeds. store.go unmetFixes, quoted with shq.
 ## History
 - 2026-12-26T05:27 todo -> doing/active (take)
