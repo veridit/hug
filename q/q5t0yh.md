@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["panda"]
 labels: ["team"]
-rank: "zzzzzzzzzzzv"
+rank: "zzzzzzzzzzzp"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:51"
