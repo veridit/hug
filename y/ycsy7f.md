@@ -9,7 +9,7 @@ labels: ["plan"]
 rank: "00000000001t"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -17,6 +17,9 @@ estimate: "3.00"
 held_by: ["sheep"]
 budget: "5.00"
 doing_since: "2026-12-26T04:39"
+waiting_since: "2026-12-26T04:39"
+waiting_asked_by: "sheep"
+waiting_on: "CI run 51923017951"
 ---
 
 ## Goal
@@ -33,6 +36,7 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 
 ## Depends on
 
+- when ci run 51923017951 finished
 ## Acceptance
 - [ ] A Windows test runs a joined fix line in Git Bash, pwsh 7 and PowerShell 5.1: both commands run, and a failing first one stops the second
 - [ ] A repository check fails on a printed command that joins with && outside the shared function
@@ -70,3 +74,4 @@ Parked for crab's ctfw7z (footer task). Where I am: stage 1 at d8c01d34f is push
 - 2026-12-26T01:26 doing/active -> doing/waiting (wait)
 - 2026-12-26T01:27 doing/waiting -> todo/ready (give back; was assignee: sheep); was doing_since: 2026-12-26T01:18; waiting_asked_by: sheep; waiting_on: CI run 51902736534; waiting_since: 2026-12-26T01:26
 - 2026-12-26T04:39 todo/ready -> doing/active (take)
+- 2026-12-26T04:39 doing/active -> doing/waiting (wait)
