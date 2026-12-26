@@ -57,3 +57,4 @@ check 5: TestLandMacRunsNothingWhenGitHubHasAllMachines (running jobs, then gree
 ## History
 - 2026-12-25T23:17 todo -> doing/active (take)
 - 2026-12-25T23:57 doing/active -> doing/review (review: sheep ticked the last own check)
+- 2026-12-25T23:57 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
