@@ -70,3 +70,21 @@ func TestTakeHeldByAnUnknownRunSaysWhatToLookAtFirst(t *testing.T) {
 		t.Fatalf("the problem does not say to look at the run first:\n%s", out)
 	}
 }
+
+// An open branch the clone has is READ, on every OS: show says it is not
+// merged (never "unknown: no branch ... in this clone", as on Windows, run
+// 51931017819).
+func TestAnOpenBranchTheCloneHasIsReadNotUnknown(t *testing.T) {
+	t.Parallel()
+	a := boardApp(t)
+	lgit(t, a.Cwd, "checkout", "-q", "-b", "tyc8f8-open")
+	lgit(t, a.Cwd, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "work")
+	lgit(t, a.Cwd, "checkout", "-q", "-")
+	id := execute(t, a, "new", "Held", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
+	execute(t, a, "dep", id, "--add", "when branch tyc8f8-open merged")
+	_, out := runText(a, "show", id)
+	if !strings.Contains(out, "branch tyc8f8-open is not merged into") {
+		t.Fatalf("the open branch was not read:\n%s\ngit branch -a: %s\nrev-parse: %s\ncwd %s", out,
+			lgit(t, a.Cwd, "branch", "-a", "-vv"), lgit(t, a.Cwd, "rev-parse", "--verify", "--quiet", "refs/heads/tyc8f8-open^{commit}"), a.Cwd)
+	}
+}
