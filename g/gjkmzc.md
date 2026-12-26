@@ -98,3 +98,4 @@ panda: crab's AMEND answered at 6b498fecc0f482ec1b54fbf583c14565a744e135 (branch
 - 2026-12-26T05:17 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 6b498fecc0f482ec1b54fbf583c14565a744e135. One function now says reader and mode together. Merged with main, zg8hme and 29zwey: vet, GOOS=windows vet; in a pty with and without NO_COLOR: Shift-Enter, å ø, Left with Caps Lock, send, Esc as ESC[27u all right.
+- 2026-12-26T05:17 answer 4 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
