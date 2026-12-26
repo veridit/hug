@@ -10,12 +10,15 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-26T01:18"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+waiting_on: "CI run 51902736534"
+waiting_since: "2026-12-26T01:26"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -32,6 +35,7 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 
 ## Depends on
 
+- when ci run 51902736534 finished
 ## Acceptance
 - [ ] A Windows test runs a joined fix line in Git Bash, pwsh 7 and PowerShell 5.1: both commands run, and a failing first one stops the second
 - [ ] A repository check fails on a printed command that joins with && outside the shared function
@@ -64,3 +68,4 @@ NOT run: PowerShell 7 and 5.1 (no pwsh here). Check 1 rests on CI run 5190273653
 
 ## History
 - 2026-12-26T01:18 todo -> doing/active (take)
+- 2026-12-26T01:26 doing/active -> doing/waiting (wait)
