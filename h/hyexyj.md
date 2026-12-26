@@ -31,7 +31,7 @@ Show it on a Windows CI runner first, then fix. Not a guess at one shell: find o
 ## Depends on
 
 ## Acceptance
-- [ ] A Windows test runs a printed fix line with $HOME and a backtick in Git Bash and in PowerShell and shows what each receives
+- [x] A Windows test runs a printed fix line with $HOME and a backtick in Git Bash and in PowerShell and shows what each receives
 - [ ] The same test passes with the text arriving unchanged, or a note says which shell cannot be served and what hug prints instead
 
 ## Sessions
@@ -44,6 +44,7 @@ Crab: base on origin/main. First show the fault on a real Windows machine: a bra
 
 d899aa5fd: test only, huginn/internal/cli/shellquote_shells_test.go TestShellQuoteDeliversTheTextToEachShell. Runs the line shellQuote makes in bash, pwsh and powershell (Windows requires all three) with the test binary as the receiving program, 9 texts incl $HOME, backtick, it's, say "x", a backslash path, $(whoami). Local mac: bash passes 9/9 (go test -run ... -v: PASS 0.30s); repocheck ok; GOOS=windows go vet clean. Pushed to ci/hyexyj only (run 1 of at most 2). Waiting on its windows jobs; next: read what each shell received, then design in five lines to crab.
 Run 1 (51865986276, d899aa5fd), job windows 3/8, log read. Git Bash, with shellQuote's double quotes: $HOME arrived as C:/Users/RUNNER~1/AppData/Local/Temp/hug-test-home-696781097 (expanded); "`x`" and "$HOME `x`" ran command substitution (no answer); say "x" -> "say ""x""" arrived as 'say x' (bash has no doubled-quote escape); "50% $env:PATH $(whoami)" arrived as '50% :PATH runneradmin'. plain, a b, it's, backslash path arrived intact. So the fault is shown for Git Bash. pwsh and powershell: my harness fault, not hug's: PowerShell split unquoted -test.run=X at the dot ('flag provided but not defined: -test'), so they showed nothing. Fixed in 090944c08 (flag quoted), pushed to ci/hyexyj: run 2 of 2: 51868499779. Ubuntu 3/4 also failed in run 1; not read yet, probably unrelated, I check it. Next: read run 2 for pwsh/powershell, then design to crab.
+check 1: Runs 51865986276 (d899aa5fd, windows 3/8) and 51868499779 (090944c08, windows jobs): TestShellQuoteDeliversTheTextToEachShell prints what bash, pwsh 7 and powershell 5.1 received for shellQuote's double-quoted line; see the note on this task for the table.
 ## History
 - 2026-12-25T19:42 todo -> doing/active (take)
 - 2026-12-25T19:44 doing/active -> doing/waiting (wait)
