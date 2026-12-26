@@ -8,8 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/veridit/hug/huginn/piginbox"
-	"github.com/veridit/hug/internal/fresh"
 	"io"
 	"net"
 	"os"
@@ -18,6 +16,10 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/internal/fresh"
+	"github.com/veridit/hug/internal/shellquote"
 
 	"github.com/veridit/hug/huginn/agents"
 	"github.com/veridit/hug/huginn/internal/harness"
@@ -1445,10 +1447,7 @@ func agentMarker(getenv func(string) string) string {
 func commandLine(prefix string, args []string) string {
 	out := prefix
 	for _, a := range args {
-		if a == "" || strings.ContainsAny(a, " \t\n'\"$`\\;&|<>()*?![]{}#~") {
-			a = "'" + strings.ReplaceAll(a, "'", `'\''`) + "'"
-		}
-		out += " " + a
+		out += " " + shellquote.Word(shellquote.Current(), a)
 	}
 	return out
 }

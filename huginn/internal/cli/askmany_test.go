@@ -25,7 +25,7 @@ func TestAskRefusesNumberedQuestions(t *testing.T) {
 	}
 	for _, q := range several {
 		code, out := runText(a, "ask", id, "--to", "jhf", q, "--as", "nautilus")
-		if code != 2 || !strings.Contains(out, "fix: ask each question on its own: hug task ask "+id+" --to jhf \"") {
+		if code != 2 || !strings.Contains(out, "fix: ask each question on its own: hug task ask "+id+" --to jhf '") {
 			t.Errorf("ask %q: exit %d, want 2 with the fix\n%s", q, code, out)
 		}
 		if strings.Contains(taskFile(t, a, id), "asked_what") {

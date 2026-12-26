@@ -167,16 +167,14 @@ func TestMemoryLayoutRealBinaryKeepsSearchAndNativeBytes(t *testing.T) {
 	}
 }
 
-// Feed the exact printed command to the native shell. exec.Command's Windows
+// Feed the exact printed command to bash. exec.Command's Windows
 // argument quoting follows CommandLineToArgvW, not cmd.exe's /C grammar, and
 // passing a quoted command as an argument can leave literal quotes in paths.
 func runMemoryLayoutPrintedFix(root string, env []string, fix string) (string, error) {
-	cmd := exec.Command("sh")
+	// Git Bash on Windows: a fix line is single-quoted, which cmd.exe does
+	// not read (hyexyj).
+	cmd := exec.Command("bash")
 	input := fix + "\n"
-	if runtime.GOOS == "windows" {
-		cmd = exec.Command("cmd", "/D", "/Q")
-		input = fix + "\r\nexit /b %errorlevel%\r\n"
-	}
 	cmd.Dir, cmd.Env = root, env
 	cmd.Stdin = strings.NewReader(input)
 	out, err := cmd.CombinedOutput()
@@ -191,11 +189,7 @@ func TestMemoryLayoutPrintedFixKeepsQuotedPathAndExitCode(t *testing.T) {
 	if out, err := exec.Command("git", "init", "-q", root).CombinedOutput(); err != nil {
 		t.Fatalf("init: %v\n%s", err, out)
 	}
-	exit := "exit 5"
-	if runtime.GOOS == "windows" {
-		exit = "exit /b 5"
-	}
-	out, err := runMemoryLayoutPrintedFix(root, os.Environ(), `git -C "`+root+`" rev-parse --is-inside-work-tree && `+exit)
+	out, err := runMemoryLayoutPrintedFix(root, os.Environ(), `git -C "`+root+`" rev-parse --is-inside-work-tree && exit 5`)
 	if e, ok := err.(*exec.ExitError); !ok || e.ExitCode() != 5 || !strings.Contains(out, "true") {
 		t.Fatalf("quoted recovery command: %v\n%s", err, out)
 	}

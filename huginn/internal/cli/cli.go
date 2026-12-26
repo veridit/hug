@@ -701,7 +701,7 @@ var allowedFlags = map[string]string{
 	"ask":         "as model to check show after top withdraw reason",
 	"note":        "as model handover read-handover",
 	"check":       "as model",
-	"review":      "as model by show",
+	"review":      "as model by show siblings why",
 	"answer":      "as model",
 	"request":     "as model task",
 	"resolve":     "as model",
@@ -1392,6 +1392,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	newWithTag := false // hug task new was given a tag or label (np32aj)
 	// reviewStarted: a check's tick handed the task to review (5yh7hr).
 	var reviewStarted bool
+	// siblingsGiven: hug task review was given its siblings word (d4tcja);
+	// the reviewer gets the line even when the task was already in review.
+	var siblingsGiven bool
 	switch cmd {
 	case "init":
 		if e = f.count(0); e != nil {
@@ -1764,11 +1767,11 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		labels := append([]string(nil), f.values["label"]...)
 		for _, tag := range f.values["tag"] {
 			name := strings.TrimSpace(tag)
-			if e = task.CheckTagWord("", name, "hug task new "+strconv.Quote(f.args[0])+" --tag "); e != nil {
+			if e = task.CheckTagWord("", name, "hug task new "+shellQuote(f.args[0])+" --tag "); e != nil {
 				return nil, e
 			}
 			if name == "" {
-				return nil, usage("--tag needs a tag: NAME", "hug task new "+strconv.Quote(f.args[0])+" --tag NAME")
+				return nil, usage("--tag needs a tag: NAME", "hug task new "+shellQuote(f.args[0])+" --tag NAME")
 			}
 			if !slices.Contains(labels, name) {
 				labels = append(labels, name)
@@ -1867,7 +1870,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			if len(f.args) > 0 {
 				ref = f.args[0]
 			}
-			return nil, usage("wait is for things with no person to answer (CI, a release); a question to a person is hug task ask", "hug task ask "+ref+" --to "+who+" "+strconv.Quote(q))
+			return nil, usage("wait is for things with no person to answer (CI, a release); a question to a person is hug task ask", "hug task ask "+ref+" --to "+who+" "+shellQuote(q))
 		}
 		// --ci RUN (h31csj): the wait names a CI run; hug team run checks it
 		// with gh and wakes the member's session when the run has finished.
@@ -1990,6 +1993,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, usage("review needs who reviews: --by NAME", "hug task review "+f.args[0]+" --by NAME")
 		}
 		if e = s.readyToHand("review", f.args[0], f.get("by"), false); e != nil {
+			return nil, e
+		}
+		if siblingsGiven, e = a.reviewSiblings(ctx, s, f); e != nil {
 			return nil, e
 		}
 		r, e = s.s.Review(f.args[0], f.get("by"), f.get("show"))
@@ -2161,6 +2167,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 				}
 				r.Next = task.NextAt(r.Task, s.r.Dir, s.s.Actor)
 				r.Said = ticked + "; every own check holds: " + r.Task.ID + " is in review by " + by + " (doing/review); " + by + " answers it"
+				if hint := siblingsHint(s, r.Task.ID, by); hint != "" {
+					r.Said += "; " + hint
+				}
 				reviewStarted = true
 			}
 		}
@@ -2535,7 +2544,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	}
 	// A review asked by command reaches its reviewer as a tick's does, by the
 	// same Deliver and receipt (33yvtg); Deliver sends nothing to the typer.
-	if e == nil && cmd == "review" && r.Changed {
+	if e == nil && cmd == "review" && (r.Changed || siblingsGiven) {
 		var rv string
 		if rv, e = a.Deliver(s.s, s.r.Dir, s.r.Root, r.Task.ID, "review", a.actor(f), s.commit); e == nil && rv != "" {
 			reply["review_receipt"] = rv

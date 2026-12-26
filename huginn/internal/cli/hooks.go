@@ -517,7 +517,8 @@ func (a *App) runUpgrade(ctx context.Context, f flags) (Reply, error) {
 			}
 			line := fmt.Sprintf("%d %s on a person left waiting (it asks nothing: no '?', no check named, no request such as approve); waiting_for goes:", len(left), noun)
 			for _, l := range left {
-				line += fmt.Sprintf(" %s waiting_for %s: %s (if it is a question: hug task ask %s --to %s \"...?\");", l.ID, l.For, strconv.Quote(l.What), l.ID, l.For)
+				what := strconv.Quote(l.What) // prose in a line, not a command
+				line += fmt.Sprintf(" %s waiting_for %s: %s (if it is a question: hug task ask %s --to %s \"...?\");", l.ID, l.For, what, l.ID, l.For)
 			}
 			tasks = append(tasks, would(strings.TrimSuffix(line, ";")))
 		}

@@ -69,7 +69,7 @@ func TestNewTakesTagAtBirth(t *testing.T) {
 		t.Fatalf("a tagged new offers tags again: %v", r["next"])
 	}
 	code, out := runText(a, "new", "Bad", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--tag", "two words")
-	if code != 2 || !strings.Contains(out, `a tag is one word: "two words"`) || !strings.Contains(out, `fix: hug task new "Bad" --tag two-words`) {
+	if code != 2 || !strings.Contains(out, `a tag is one word: "two words"`) || !strings.Contains(out, `fix: hug task new 'Bad' --tag two-words`) {
 		t.Fatalf("two words: exit %d\n%s", code, out)
 	}
 	// One check for both: set --tag words it the same way.

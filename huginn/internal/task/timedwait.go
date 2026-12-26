@@ -3,7 +3,6 @@ package task
 import (
 	"fmt"
 	"regexp"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -38,14 +37,18 @@ func parseDay(s string) (time.Time, error) {
 
 // dayArg checks a --until or --after date: YYYY-MM-DD and after today (a
 // date that has come is no wait). fix gets the date to suggest (%s).
-func dayArg(id, flag, v, fix string) (string, error) {
+// dayArg checks a date flag. The fix line is before + the next day + after:
+// the text a person typed sits in after, never in a format (a % in it came
+// out as !o(MISSING)).
+func dayArg(id, flag, v, before, after string) (string, error) {
 	tomorrow := today().AddDate(0, 0, 1).Format(dayLayout)
+	fix := before + tomorrow + after
 	d, err := parseDay(v)
 	if err != nil {
-		return "", &Error{Kind: "usage", ID: id, Value: fmt.Sprintf("%s takes a date YYYY-MM-DD, not %q", flag, v), Fix: fmt.Sprintf(fix, tomorrow)}
+		return "", &Error{Kind: "usage", ID: id, Value: fmt.Sprintf("%s takes a date YYYY-MM-DD, not %q", flag, v), Fix: fix}
 	}
 	if !d.After(today()) {
-		return "", &Error{Kind: "usage", ID: id, Value: fmt.Sprintf("%s %s has come already (today is %s): a wait for a date ends the day it comes", flag, d.Format(dayLayout), today().Format(dayLayout)), Fix: fmt.Sprintf(fix, tomorrow)}
+		return "", &Error{Kind: "usage", ID: id, Value: fmt.Sprintf("%s %s has come already (today is %s): a wait for a date ends the day it comes", flag, d.Format(dayLayout), today().Format(dayLayout)), Fix: fix}
 	}
 	return d.Format(dayLayout), nil
 }
@@ -124,14 +127,14 @@ func (s *Store) WaitUntil(ref, on, until, by string) (Result, error) {
 	// check 4 ..." as a wait is in nobody's ASKED.
 	if people, _ := People(s.Root); len(people) > 0 {
 		if w, ok := AddressesPerson(people, on, len(d.Task.Acceptance)); ok {
-			return Result{}, usageErr(id, "wait is for things with no person to answer (CI, a release); a question to a person is hug task ask: "+strconv.Quote(oneLineFix(on))+" is for "+w.For, w.AskCommand(id))
+			return Result{}, usageErr(id, "wait is for things with no person to answer (CI, a release); a question to a person is hug task ask: "+shq(oneLineFix(on))+" is for "+w.For, w.AskCommand(id))
 		}
 	}
 	if d.Task.State != "doing" {
 		return Result{}, refuse(d.Task, "doing/waiting", "hug task take "+id+" --model MODEL")
 	}
 	if until != "" {
-		if until, e = dayArg(id, "--until", until, "hug task wait "+id+" --until %s "+strconv.Quote(oneLineFix(on))); e != nil {
+		if until, e = dayArg(id, "--until", until, "hug task wait "+id+" --until ", " "+shq(oneLineFix(on))); e != nil {
 			return Result{}, e
 		}
 	}
@@ -179,13 +182,14 @@ func (s *Store) AskAfter(ref string, q Question, after, by string) (Result, erro
 	// --after parks the asker's own doing task until the day; a todo task
 	// has nobody to park (yphbra): ask it now, or take it first.
 	if d.Task.State != "doing" {
-		return Result{}, refuse(d.Task, "doing/waiting", "hug task ask "+id+" --to "+who+" "+strconv.Quote(oneLineFix(what)))
+		return Result{}, refuse(d.Task, "doing/waiting", "hug task ask "+id+" --to "+who+" "+shq(oneLineFix(what)))
 	}
-	fix := "hug task ask " + id + " --to " + who + " --after %s"
+	fix := "hug task ask " + id + " --to " + who + " --after "
+	tail := ""
 	if check != "" {
-		fix += " --check " + check
+		tail = " --check " + check
 	}
-	if after, e = dayArg(id, "--after", after, fix+" "+strconv.Quote(oneLineFix(what))); e != nil {
+	if after, e = dayArg(id, "--after", after, fix, tail+" "+shq(oneLineFix(what))); e != nil {
 		return Result{}, e
 	}
 	f := d.Task.Fields
@@ -294,7 +298,7 @@ func untilFindings(t Task) []Finding {
 		return nil
 	}
 	return []Finding{{Path: t.Path, Line: 1, Problem: fmt.Sprintf("invalid waiting_until %q: a date YYYY-MM-DD, or the wait never ends on its own", v),
-		Fix: "hug task wait " + t.ID + " --until " + today().AddDate(0, 0, 1).Format(dayLayout) + " " + strconv.Quote(oneLineFix(t.Fields["waiting_on"]))}}
+		Fix: "hug task wait " + t.ID + " --until " + today().AddDate(0, 0, 1).Format(dayLayout) + " " + shq(oneLineFix(t.Fields["waiting_on"]))}}
 }
 
 // askFields0 are the waiting_ask_* fields a timed question holds until it

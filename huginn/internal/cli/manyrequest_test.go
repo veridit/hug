@@ -89,7 +89,7 @@ func TestRequestForUnknownCLI(t *testing.T) {
 	x := execute(t, a, "new", "Tags", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	before := git(t, filepath.Join(a.Cwd, TaskDir), "rev-parse", "HEAD")
 	code, out := runText(a, "request", x+",zzzzzz", "fix it", "--as", "jhf")
-	if code != 2 || !strings.Contains(out, "no task zzzzzz: nothing was written") || !strings.Contains(out, "fix: hug task request "+x+` "fix it"`) {
+	if code != 2 || !strings.Contains(out, "no task zzzzzz: nothing was written") || !strings.Contains(out, "fix: hug task request "+x+` 'fix it'`) {
 		t.Fatalf("exit %d:\n%s", code, out)
 	}
 	if after := git(t, filepath.Join(a.Cwd, TaskDir), "rev-parse", "HEAD"); after != before {

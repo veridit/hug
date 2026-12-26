@@ -376,7 +376,7 @@ func (s *Store) askable(d *Document, q Question) (what, who, check, show string,
 		if to == "" {
 			to = "NAME"
 		}
-		return "", "", "", "", usageErr(id, fmt.Sprintf("that is %d questions in one ask: each gets its own answer, so ask each on its own", len(qs)), "ask each question on its own: hug task ask "+id+" --to "+to+" "+strconv.Quote(oneLineFix(qs[0])))
+		return "", "", "", "", usageErr(id, fmt.Sprintf("that is %d questions in one ask: each gets its own answer, so ask each on its own", len(qs)), "ask each question on its own: hug task ask "+id+" --to "+to+" "+shq(oneLineFix(qs[0])))
 	}
 	if who == "" {
 		return "", "", "", "", usageErr(id, "ask needs who must answer: --to NAME", "hug task ask "+id+` --to NAME "`+oneLineFix(what)+`"`)
@@ -388,14 +388,14 @@ func (s *Store) askable(d *Document, q Question) (what, who, check, show string,
 		return "", "", "", "", e
 	}
 	if n := len(d.Task.Acceptance); q.Check != 0 && (q.Check < 1 || q.Check > n) {
-		return "", "", "", "", &Error{Kind: "bad-check", ID: id, Value: fmt.Sprintf("--check %d: %s has %d checks", q.Check, id, n), Fix: fmt.Sprintf("hug task ask %s --to %s --check %d %q", id, who, max(1, n), oneLineFix(what))}
+		return "", "", "", "", &Error{Kind: "bad-check", ID: id, Value: fmt.Sprintf("--check %d: %s has %d checks", q.Check, id, n), Fix: fmt.Sprintf("hug task ask %s --to %s --check %d %s", id, who, max(1, n), shq(oneLineFix(what)))}
 	}
 	// A tick is the answer (qsqhpe): a ticked check is not asked about.
 	if q.Check > 0 && d.Task.Acceptance[q.Check-1].Checked {
-		fix := fmt.Sprintf("hug task set %s --accept %q", id, oneLineFix(what))
+		fix := fmt.Sprintf("hug task set %s --accept %s", id, shq(oneLineFix(what)))
 		for i, a := range d.Task.Acceptance {
 			if !a.Checked && !a.Struck {
-				fix = fmt.Sprintf("hug task ask %s --to %s --check %d %q", id, who, i+1, oneLineFix(what))
+				fix = fmt.Sprintf("hug task ask %s --to %s --check %d %s", id, who, i+1, shq(oneLineFix(what)))
 				break
 			}
 		}
@@ -875,7 +875,7 @@ func (s *Store) Withdraw(ref string, n int, by, reason string) (Result, error) {
 		if coordinator != "" && !SameName(coordinator, q.By) {
 			who += " or the coordinator " + coordinator
 		}
-		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" was asked by "+q.By+": only "+who+" withdraws it", "hug msg send "+q.By+" "+strconv.Quote("withdraw question "+strconv.Itoa(n)+" on "+id))
+		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" was asked by "+q.By+": only "+who+" withdraws it", "hug msg send "+q.By+" "+shq("withdraw question "+strconv.Itoa(n)+" on "+id))
 	}
 	why := "withdrawn by " + by
 	if r := strings.Join(strings.Fields(reason), " "); r != "" {

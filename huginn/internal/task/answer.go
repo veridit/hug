@@ -266,7 +266,7 @@ func (s *Store) AnswerQuestion(ref string, n int, text, by string) (Result, erro
 		return Result{}, usageErr(d.Task.ID, "answer needs the answer", "hug task answer "+d.Task.ID+` "the answer"`)
 	}
 	if by == "" {
-		return Result{}, usageErr(d.Task.ID, "answer needs who answers: --as NAME, or HUG_USER", "hug task answer "+d.Task.ID+" "+strconv.Quote(oneLineFix(text))+" --as NAME")
+		return Result{}, usageErr(d.Task.ID, "answer needs who answers: --as NAME, or HUG_USER", "hug task answer "+d.Task.ID+" "+shq(oneLineFix(text))+" --as NAME")
 	}
 	q := 0
 	// A todo task asked without taking it (yphbra) numbers its questions
@@ -281,7 +281,7 @@ func (s *Store) AnswerQuestion(ref string, n int, text, by string) (Result, erro
 		}
 		q = picked.N
 	} else if n > 0 {
-		return Result{}, usageErr(d.Task.ID, d.Task.ID+" has no numbered questions: answer it without a number", "hug task answer "+d.Task.ID+" "+strconv.Quote(oneLineFix(text)))
+		return Result{}, usageErr(d.Task.ID, d.Task.ID+" has no numbered questions: answer it without a number", "hug task answer "+d.Task.ID+" "+shq(oneLineFix(text)))
 	}
 	if e = answerOn(d, ts, q, text, by); e != nil {
 		return Result{}, e

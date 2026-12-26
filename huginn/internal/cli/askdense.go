@@ -6,6 +6,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/veridit/hug/internal/shellquote"
+
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -89,13 +91,6 @@ func keptFlags(f flags, names ...string) []string {
 	return out
 }
 
-var plainWord = regexp.MustCompile(`^[A-Za-z0-9_./:@%+=,-]+$`)
-
 // shellWord is v as one shell word: bare when it needs no quoting, else in
 // single quotes.
-func shellWord(v string) string {
-	if plainWord.MatchString(v) {
-		return v
-	}
-	return "'" + strings.ReplaceAll(v, "'", `'\''`) + "'"
-}
+func shellWord(v string) string { return shellquote.Word(shellquote.Current(), v) }

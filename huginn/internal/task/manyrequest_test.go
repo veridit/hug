@@ -98,7 +98,7 @@ func TestRequestForUnknownWritesNothing(t *testing.T) {
 	if !errors.As(e, &te) || te.ExitCode() != 2 {
 		t.Fatalf("exit code: %v", e)
 	}
-	for _, want := range []string{"no task zzzzzz", "nothing was written", "fix: hug task request " + ids[0] + "," + ids[2] + ` "fix it"`} {
+	for _, want := range []string{"no task zzzzzz", "nothing was written", "fix: hug task request " + ids[0] + "," + ids[2] + ` 'fix it'`} {
 		if !strings.Contains(e.Error(), want) {
 			t.Fatalf("error lacks %q: %v", want, e)
 		}

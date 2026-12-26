@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"runtime"
 	"strings"
 	"testing"
 )
@@ -88,38 +87,5 @@ func TestTheMoveCheckFixLineIsShellSafe(t *testing.T) {
 	code, out := runText(a, "set", id, "--move-check", "1", "--to", "2", "--expect", "$HOME `x`", "--title", "t")
 	if code == 0 || !strings.Contains(out, "--expect "+shellQuote("$HOME `x`")) {
 		t.Errorf("exit %d, want a fix line with the text quoted for the shell:\n%s", code, out)
-	}
-}
-
-// shellQuote itself, with literal results per system: the fix-line test above
-// compares with shellQuote, so this is what says the quoting is safe.
-func TestShellQuoteTable(t *testing.T) {
-	t.Parallel()
-	posix := map[string]string{
-		"plain":   `'plain'`,
-		"a b":     `'a b'`,
-		"it's":    `'it'"'"'s'`,
-		"$HOME":   `'$HOME'`,
-		"`x`":     "'`x`'",
-		`say "x"`: `'say "x"'`,
-		"":        `''`,
-	}
-	windows := map[string]string{
-		"plain":   `"plain"`,
-		"a b":     `"a b"`,
-		"it's":    `"it's"`,
-		"$HOME":   `"$HOME"`,
-		"`x`":     "\"`x`\"",
-		`say "x"`: `"say ""x"""`,
-		"":        `""`,
-	}
-	want := posix
-	if runtime.GOOS == "windows" {
-		want = windows
-	}
-	for in, w := range want {
-		if got := shellQuote(in); got != w {
-			t.Errorf("shellQuote(%q) = %s, want %s", in, got, w)
-		}
 	}
 }

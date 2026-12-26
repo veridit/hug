@@ -95,7 +95,7 @@ func TestTmuxZhvkmjFilesOnItself(t *testing.T) {
 		last := ""
 		for deadline := time.Now().Add(12 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
 			last = tmux("capture-pane", "-p", "-t", "zhv:0.0")
-			if strings.Contains(last, want) {
+			if strings.Contains(last, want) && boardRead(last) {
 				return last
 			}
 		}

@@ -247,7 +247,8 @@ func JcodeImportItems(dir, prefix string) ([]Imported, error) {
 		return nil, err
 	}
 	var out []Imported
-	for path, scope := range files {
+	for _, f := range files {
+		path, scope := f.Path, f.Scope
 		mems, err := ReadJcodeFile(path)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", path, err)

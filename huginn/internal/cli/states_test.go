@@ -67,7 +67,7 @@ func TestMoveCommands(t *testing.T) {
 		{[]string{"take", id}, 0, ""},
 		{[]string{"resume", id}, 2, "hug task show " + id},
 		{[]string{"wait", id, "CI run 7", "--as", "nautilus"}, 0, ""},
-		{[]string{"wait", id, "--on", "jhf", "approve the look", "--as", "nautilus"}, 2, "hug task ask " + id + ` --to jhf "approve the look"`},
+		{[]string{"wait", id, "--on", "jhf", "approve the look", "--as", "nautilus"}, 2, "hug task ask " + id + ` --to jhf 'approve the look'`},
 		{[]string{"resume", id}, 0, ""},
 		{[]string{"ask", id, "--to", "jhf", "approve the look", "--as", "nautilus"}, 0, ""},
 		{[]string{"resume", id}, 0, ""},

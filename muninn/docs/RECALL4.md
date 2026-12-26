@@ -103,3 +103,37 @@ development snapshot are over 600, and 48 of 253 injected on development are
 longer). A likely reason, not tested: the long memories that match are found
 by rare ids that whole-memory BM25 already ranks. The code stays on the
 branch only: no option without a measured gain.
+
+## Concept communities, deterministic (kavntb, 2026-12-26)
+
+`visitKeys` (muninn/internal/index/louvain.go) visited Go map order, so every
+`hug mem index` of the same memories gave another community partition. It now
+visits ascending id. Replay sets: `~/.jcode/scratch/recall-sets` (README there:
+how made, SHA-256; nothing of them is in git; the frozen recall3 sets are gone).
+
+248 real messages (160 human, 28 long, 60 templated; 79 sessions; after
+2026-11-14; development 178 / held-out 70, split before any run), replayed with
+`-asof` against one scratch copy of the live store, indexed from scratch seven
+times: T1..T5 today's order (8f440bedb), S1, S2 sorted (501cc2e46).
+
+- Today's order: five different `unit_communities` (five different sha256);
+  sorted: S1 and S2 byte-equal.
+- Injections: messages whose injected set differs, T vs T 1-3 of 248, sorted vs
+  T 1-3 of 248 (T1-T2 1, T1-T3 2, T1-T4 2, T1-T5 2, T2-T3 1, T2-T4 1, T2-T5 2,
+  T3-T4 2, T3-T5 3, T4-T5 1; S vs T1 3, T2 2, T3 1, T4 1, T5 2). 373 of 375
+  distinct (message, memory) pairs are injected in every arm; two differ, both
+  judged blind (DeepSeek Flash, recall3's rubric): 200124/9ws0vx irrelevant
+  (T4, T5, S1, S2), 200198/6kaj3g relevant (T1 only).
+- Per arm against the shared 373: rel +1 (T1) or 0 (T2-T5, S); irr +1 (T4, T5,
+  S) or 0 (T1-T3). Sorted is inside today's own chance spread on both
+  (bar written before the first run: rel/msg(S) >= min(T), irr/msg(S) <= max(T)).
+  The set is too small to see a difference smaller than one injection in 248
+  messages; no regression beyond that.
+- Rows: `unit_communities` had 210327 rows sorted, 212646 to 236420 over five
+  of today's builds (crab's reading of the five; I measured 231562, 230313 and
+  a repeat build of 218438 myself), so sorted is 1.1 percent below the lowest
+  of five. A second build with the sorted order gave 210327 again; the number of
+  communities is 47130 sorted, 47445 today's, 78449 concepts in both (the
+  live-copy replay above has one native source, so jcode file order does not
+  touch it; the same crab review found `IndexJcode` walking a map of files,
+  fixed in the same branch: `JcodeFiles` returns a path-sorted list).

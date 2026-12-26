@@ -23,7 +23,7 @@ func TestAskSetsStageAsked(t *testing.T) {
 	}
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	code, out := runText(a, "ask", id, "--to", "jhf", "--check", "9", "look at the rows", "--as", "nautilus")
-	if code != 2 || !strings.Contains(out, "--check 9: "+id+" has 2 checks") || !strings.Contains(out, "fix: hug task ask "+id+" --to jhf --check 2 \"look at the rows\"\n") {
+	if code != 2 || !strings.Contains(out, "--check 9: "+id+" has 2 checks") || !strings.Contains(out, "fix: hug task ask "+id+" --to jhf --check 2 'look at the rows'\n") {
 		t.Fatalf("--check 9 of 2: exit %d\n%s", code, out)
 	}
 	if code, out = runText(a, "ask", id, "look at the rows", "--as", "nautilus"); code != 2 || !strings.Contains(out, "--to NAME") {
@@ -52,7 +52,7 @@ func TestWaitOnRefusesWithAsk(t *testing.T) {
 	id := execute(t, a, "new", "Wait", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "take", id, "--as", "nautilus", "--model", "m")
 	code, out := runText(a, "wait", id, "--on", "jhf", "approve it", "--as", "nautilus")
-	if code != 2 || !strings.Contains(out, "a question to a person is hug task ask") || !strings.Contains(out, "fix: hug task ask "+id+" --to jhf \"approve it\"\n") {
+	if code != 2 || !strings.Contains(out, "a question to a person is hug task ask") || !strings.Contains(out, "fix: hug task ask "+id+" --to jhf 'approve it'\n") {
 		t.Fatalf("wait --on: exit %d\n%s", code, out)
 	}
 	if file := taskFile(t, a, id); strings.Contains(file, "waiting_") || strings.Contains(file, "asked_") {
@@ -159,7 +159,7 @@ func TestAskOnTickedCheckRefused(t *testing.T) {
 	} {
 		code, out := runText(a, args...)
 		if code != 2 || !strings.Contains(out, "check 1 is already ticked: ask about an open check, or add one with hug task set "+id+" --accept ...") ||
-			!strings.Contains(out, "fix: hug task ask "+id+" --to jhf --check 2 \"does it hold?\"\n") {
+			!strings.Contains(out, "fix: hug task ask "+id+" --to jhf --check 2 'does it hold?'\n") {
 			t.Fatalf("%v: exit %d\n%s", args, code, out)
 		}
 	}
@@ -169,7 +169,7 @@ func TestAskOnTickedCheckRefused(t *testing.T) {
 	// Every check ticked: the fix adds one.
 	execute(t, a, "check", id, "2")
 	code, out := runText(a, "ask", id, "--to", "jhf", "--check", "2", "does it hold?", "--as", "nautilus")
-	if code != 2 || !strings.Contains(out, "fix: hug task set "+id+" --accept \"does it hold?\"\n") {
+	if code != 2 || !strings.Contains(out, "fix: hug task set "+id+" --accept 'does it hold?'\n") {
 		t.Fatalf("all ticked: exit %d\n%s", code, out)
 	}
 }

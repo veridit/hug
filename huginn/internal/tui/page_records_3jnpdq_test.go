@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/muesli/termenv"
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -16,7 +17,16 @@ import (
 
 func askedPage(t *testing.T, q string, w int, check ...int) (model, string) {
 	t.Helper()
+	return askedPageIn(t, termenv.Ascii, q, w, check...)
+}
+
+// askedPageIn is askedPage drawn with the colour profile given; the text
+// returned has its colour codes stripped, the model keeps them.
+func askedPageIn(t *testing.T, profile termenv.Profile, q string, w int, check ...int) (model, string) {
+	t.Helper()
 	m := stageBoard(t)
+	m.styles.renderer.SetColorProfile(profile)
+	m.styles.renderer.SetHasDarkBackground(true)
 	m.opts.User = "jhf"
 	ask := task.Question{What: q, For: "jhf"}
 	if len(check) > 0 {
@@ -49,15 +59,33 @@ func TestHeaderAskedLineHasNoMarks(t *testing.T) {
 // the markdown renderer puts around a list or a code block: asked on a check
 // (drawn in the check's row) and asked without one. A code block keeps the
 // blank lines written in it.
+//
+// It runs plain and in colour: in colour the renderer's margins are spaces
+// inside colour codes, which only a trim that strips the codes first sees.
 func TestQuestionPiecesAreOneBlankLineApart(t *testing.T) {
-	t.Setenv("NO_COLOR", "1")
+	for _, colour := range []bool{false, true} {
+		profile := termenv.Ascii
+		if colour {
+			profile = termenv.TrueColor
+		} else {
+			t.Setenv("NO_COLOR", "1")
+		}
+		questionPiecesAreOneBlankLineApart(t, colour, profile)
+	}
+}
+
+func questionPiecesAreOneBlankLineApart(t *testing.T, colour bool, profile termenv.Profile) {
+	t.Helper()
 	q := "Which runner starts the nightly?\n\n```\ncron: 30 21 * * * nightly\n\n\nrunner: mac\n```\n\n- **(a)** the Mac, always on\n- **(b)** yarlung, quiet\n\nI recommend **(b)**."
 	for _, check := range []int{0, 2} {
 		for _, w := range []int{80, 140} {
-			_, body := askedPage(t, q, w, check)
+			m, body := askedPageIn(t, profile, q, w, check)
+			if colour && !strings.Contains(m.viewport.View(), "\x1b[38;") {
+				t.Fatalf("check %d at %d: the colour run drew no colour codes, so it proves nothing", check, w)
+			}
 			i, j := strings.Index(body, "Which runner"), strings.Index(body, "I recommend")
 			if i < 0 || j < i {
-				t.Fatalf("check %d at %d the question is not on the page:\n%s", check, w, body)
+				t.Fatalf("colour %v check %d at %d the question is not on the page:\n%s", colour, check, w, body)
 			}
 			var runs []int
 			run := 0
@@ -77,7 +105,7 @@ func TestQuestionPiecesAreOneBlankLineApart(t *testing.T) {
 			// pieces: the heading line, code (with 2 blank lines in it), list
 			want := []int{1, 2, 1, 1}
 			if fmt.Sprint(runs) != fmt.Sprint(want) {
-				t.Errorf("check %d at %d: blank runs %v, want %v (one between pieces, the code block's own two kept):\n%s", check, w, runs, want, body[i:j])
+				t.Errorf("colour %v check %d at %d: blank runs %v, want %v (one between pieces, the code block's own two kept):\n%s", colour, check, w, runs, want, body[i:j])
 			}
 		}
 	}
@@ -126,8 +154,13 @@ func TestSessionsAndReviewsAreFoldedWithACount(t *testing.T) {
 		}
 		m = press(m, "enter")
 		open := detailPlain(m)
-		if !strings.Contains(open, "▸ "+name+" · Enter folds") || !strings.Contains(open, "pig:019b2c") && !strings.Contains(open, "approve e930a0919") {
-			t.Errorf("Enter did not open %s:\n%s", name, open)
+		// Each fold shows its own text and not the other's.
+		own, other := "pig:019b2c", "approve e930a0919"
+		if name == "REVIEWS (2)" {
+			own, other = other, own
+		}
+		if !strings.Contains(open, "▸ "+name+" · Enter folds") || !strings.Contains(open, own) || strings.Contains(open, other) {
+			t.Errorf("Enter did not open %s alone (want %q shown, %q not):\n%s", name, own, other, open)
 		}
 		if m = press(m, "enter"); strings.Contains(detailPlain(m), "pig:019b2c") || strings.Contains(detailPlain(m), "approve e930a0919") {
 			t.Errorf("a second Enter did not shut %s:\n%s", name, detailPlain(m))
