@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:27"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T20:24"
 ---
 
 ## Goal
@@ -111,3 +113,4 @@ Ran at 117596933: go test -race ./huginn/pigusage/... ./internal/repocheck/ ok; 
 - 2026-12-25T19:54 answer 1 delivered to panda (01a2af87-fa2a-7186-bf99-174e8bebe9eb): hug's PiG extension, pid 97497
 - 2026-12-25T20:24 panda read the answer: hug task note yc7kgz (from stdin)
 - 2026-12-25T20:24 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T20:24 doing/active -> doing/review (review)
