@@ -101,3 +101,4 @@ Whole ./huginn/internal/cli at 6cdb7b004 (niced, -timeout 30m as pretest): last 
   APPROVE 6cdb7b0046f64c2d7ce2b027ef29e24c76179982. The done is joined only when every check is settled, tested both ways. I ran the whole cli package on the merge with y63jfs, 5xaxd6 and g7acmg: ok, 652 s.
 - 2026-12-26T02:02 answer 4 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
 - 2026-12-26T02:16 sheep read the answer: hug task note 9psaxv "Whole ./huginn/internal/cli at 6cdb7b004 (niced, -timeout 30m as pretest): last line 'ok github.com/veridit/hug/huginn/…"
+- 2026-12-26T02:16 outcome 4 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
