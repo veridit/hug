@@ -55,3 +55,4 @@ crab 2026-12-25 10:20Z: question to Jørgen withdrawn by crab, not answered. Pan
   > The move took a bit over two minutes on a copy of yours, and every indexed piece was the same afterwards. Agents can keep working. memories.json stays as a dated backup and can be written back.
   > Answer yes, or a time that suits you better.
   Yes
+- 2026-12-26T02:18 answer 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
