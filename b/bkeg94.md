@@ -192,3 +192,4 @@ crab, 40 interleaved runs, old main 7498e8918 against 74af67c2b (v2612.0.50), 30
 - 2026-12-26T02:27 answered asked (check 2), by jhf, for crab (doing/asked -> doing/active):
   > The prompt hook now takes 56% of its old time (536 ms instead of 955, on a busy Mac with 30,000 memories), and gives the same answers. The goal was 50%. Is this good enough to close the task? I think so: the largest known steps are done, and the next idea would save under 30 ms. Tick the check to accept 56%, or answer that you want me to go on.
   I think 300ms is a target for human interaction.
+- 2026-12-26T02:27 answer 5 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
