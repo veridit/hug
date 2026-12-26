@@ -11,12 +11,14 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
 doing_since: "2026-12-26T06:32"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-26T06:48"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Example in 6qwhe9: 'file:backlog-docs/performance/deriv-memory/doc-059 - Deriv-M
 ## Acceptance
 - [x] Test: the three seid lines, copied, give no finding while their files are there, and a missing-file finding with the whole name when one is not
 - [x] Test: a hand-typed link to an attached name with spaces is found; a plain word after a link is not taken as part of the name
-- [ ] Note: every place that reads a file: link, and what each does with a space
+- [x] Note: every place that reads a file: link, and what each does with a space
 
 ## Sessions
 - 2026-12-26T06:32 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
@@ -50,5 +52,7 @@ check 3, readers of a file: link and what each does with a space in the name (re
 at fca95894a (branch d3kqnt, red tests at ef7c33c4e: 4 failed with the cut name 'file:...doc-059: file not found'). One reader: task.FullName(name, tail, files) plus attachNoteName (files.go): a line that starts with file: takes its name to the note's own ' (N bytes, sha256:'; any other link takes the longest attached name the words after it spell, at a word boundary, else the cut reading. Ref.Tail carries the rest of the line (cache schema 55, fingerprint added). Users: lint (a miss re-reads the folder's names; fix line quotes the name with shellquote.Word), renameRefs, tui markAttachments (waitrow.go) and pictureNamed (picture.go). Tests: task/filespace_d3kqnt_test.go (three Seid lines copied from panda-scratch/seid-clone, read only: attached = no missing-file; one removed = one finding with the whole name and --name quoted; hand-typed link and 'plain word after a link'; rename), tui/filespace_d3kqnt_test.go. Mutants: attachNoteName off -> TestMissingFileWithSpacesNamesTheWholeName fails; FullName never extends -> HandTyped and Rename fail; tui no extension -> TestAFileWithSpacesIsMarkedAndPictured fails; rename without FullName -> TestRenameFollowsANameWithSpaces fails. Ran: go test ./huginn/internal/task ./cache ./tui (267 s) ok, ./huginn/board ok, cli -run File|Lint|Attach|Detach|Rename|Link|Parallel ok, GOOS=windows vet ok. NOT done: tui/filelinks.go fileCandidate (the viewer's link, a regex without a space: a link with spaces still opens the cut word); task: links with spaces; scripts/pretest; whole cli. Needs a design call: the viewer link needs the files at scan time (resolveFileAt) — I left it, say if you want it here or its own task.
 check 1: TestAttachedNamesWithSpacesAreNotMissing and TestMissingFileWithSpacesNamesTheWholeName at fca95894a (red at ef7c33c4e)
 check 2: TestHandTypedLinkToAnAttachedNameWithSpaces at fca95894a: file:v2.1 design notes.md found, 'file:report.md is long' stays report.md
+check 3: note above: seven readers listed, each with what it did with a space
 ## History
 - 2026-12-26T06:32 todo -> doing/active (take)
+- 2026-12-26T06:48 doing/active -> doing/review (review: sheep ticked the last own check)
