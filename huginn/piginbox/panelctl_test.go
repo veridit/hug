@@ -200,4 +200,12 @@ func TestPanelCtlOneReadAtATime(t *testing.T) {
 	if !c.TakeDue(t0.Add(76 * time.Second)) {
 		t.Fatal("a read that never answered blocks the loop for ever")
 	}
+	// an answer, even a failed one, ends the read: its retry is taken in 5 s
+	var d PanelCtl
+	d.Apply(t0, coordRead(Row{Name: "panda"}))
+	d.TakeDue(t0.Add(60 * time.Second))
+	d.Apply(t0.Add(60*time.Second), PanelRead{})
+	if !d.TakeDue(t0.Add(65 * time.Second)) {
+		t.Fatal("the retry after a failed read waited for the 15 s limit: Apply did not end the read")
+	}
 }
