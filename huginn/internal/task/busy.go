@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/veridit/hug/internal/sharefile"
+	"github.com/veridit/hug/internal/shellquote"
 
 	"github.com/veridit/hug/huginn/gitbranch"
 )
@@ -117,7 +118,7 @@ func BusyFixes(id string) []string {
 	return []string{
 		"hug task done " + id,
 		"hug task wait " + id + ` "on what"`,
-		"hug task set " + id + " --state todo && hug task note " + id + ` "why it goes back"`,
+		join("hug task set "+id+" --state todo", "hug task note "+id+` "why it goes back"`),
 	}
 }
 
@@ -129,7 +130,7 @@ func MergedFixes(id string) []string {
 	return []string{
 		"hug task wait " + id + ` "branch ` + id + ` merged"`,
 		"hug task done " + id,
-		"hug task set " + id + " --state todo && hug task note " + id + ` "why it goes back"`,
+		join("hug task set "+id+" --state todo", "hug task note "+id+` "why it goes back"`),
 	}
 }
 
@@ -147,7 +148,7 @@ func AllSettled(t Task) bool {
 // to ref as a detour; active waits on it as a dependency, so it is not
 // active work, and is active again when ref is done.
 func DetourFix(active, ref string) string {
-	return "hug task dep " + active + " --add " + ref + " && hug task note " + active + ` "where I was"`
+	return join("hug task dep "+active+" --add "+ref, "hug task note "+active+` "where I was"`)
 }
 
 // WithFix is the fifth way out (byj479): take ref with active, when they
@@ -231,3 +232,7 @@ func takeHint(t Task, who Taker, ts []Task, active func(name, except string, ts 
 	}
 	return "hug task take " + t.ID + who.args()
 }
+
+// join is the fix: line that runs each command only when the one before it
+// succeeded, in the shell it is pasted into (ycsy7f).
+func join(cmds ...string) string { return shellquote.Join(shellquote.Current(), cmds...) }

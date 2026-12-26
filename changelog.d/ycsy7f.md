@@ -1,0 +1,1 @@
+- Fix lines that join commands now work in Windows PowerShell 5.1, which has no `&&`: each next command waits in an `if ($?)`, so a failed first command still stops the second (POSIX shells and Git Bash see the same lines as before).

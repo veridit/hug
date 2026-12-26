@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sort"
 	"strconv"
 	"strings"
 	"testing"
@@ -43,99 +42,32 @@ func joinKey(s string) string {
 }
 
 // joinAllowed are the literals that may still hold " && ": file and text,
-// never a line number. Each is a line to move to shellquote.Join (the list
-// empties in the one commit that does it) or text no shell reads.
+// never a line number. Each is text a POSIX shell reads on purpose, with its
+// reason: a line to move to shellquote.Join does not belong here.
 var joinAllowed = map[string][]string{
-	"huginn/gitbranch/catchup.go": {
-		" && ",
-	},
+	// install hints for another machine's package manager: POSIX on purpose.
 	"huginn/gitbranch/gitbranch.go": {
-		" && ",
-		"git config --global user.name \"Your Name\" && git config --global user.email \"you",
-		" && git -C ",
-		" worktree prune && git -C ",
 		"sudo apt-get update && sudo apt-get install git && git --version",
 		"brew install git && git --version",
-		" && ",
-		" add --all && git -C ",
-		" && hug upgrade",
-		" && hug upgrade",
-		" && hug upgrade",
-		" && hug upgrade",
 	},
-	"huginn/gitbranch/unborn.go": {
-		" add --all && git -C ",
-		" && hug upgrade",
-		" && hug upgrade",
-	},
-	"huginn/internal/cli/backlogcheck.go": {
-		" && hug task setup",
-	},
-	"huginn/internal/cli/cleanup.go": {
-		"cd /path/to/your/git/repo && hug task import backlog DIR",
-		" && ",
-		" && git -C ",
-	},
-	"huginn/internal/cli/cli.go": {
-		"this board is newer than this hug: the board has layout %d (hug.toml on branch %",
-		"cd /path/to/your/git/repo && hug task init",
-		" && hug task done ",
-		" && ",
-	},
+	// the hook script is written into .git/hooks and run by git's own sh.
 	"huginn/internal/cli/commitmsg.go": {
 		"\n# Installed by hug task install commit-msg; hug task uninstall commit-msg\n# rem",
 		"\" '\n\t$0 == \"@@hug-trailers@@\" { t = 1; next }\n\t!t {\n\t\tline = $0; sub(/#.*/, \"\", ",
-		"cd /path/to/your/git/repo && hug task install commit-msg",
 	},
-	"huginn/internal/cli/defects.go": {
-		"cd /path/to/your/git/repo && hug task defects",
-	},
+	// help prose that describes the command in bash words.
 	"huginn/internal/cli/help.go": {
 		"Pulls, checks dependencies and ownership, sets doing, commits and pushes as a lo",
 	},
-	"huginn/internal/cli/memory_layout.go": {
-		" && hug upgrade",
-	},
-	"huginn/internal/cli/people.go": {
-		" && hug task people add ",
-	},
-	"huginn/internal/cli/setup.go": {
-		"cd /path/to/your/git/repo && hug task setup",
-		" --dry-run && hug task import backlog ",
-		" --dry-run && hug task import files ",
-		" && hug task lint; afterwards cite files as file:NAME (this task) or task:ID/NAM",
-		" && git -C ",
-		" && git -C ",
-		" && hug task lint --code forbidden-citation",
-		"hug apps install --dry-run && hug apps install, then restart those apps",
-		"hug apps install --dry-run && hug apps install, then restart pig",
-		"hug apps install --dry-run && hug apps install, then start a new agy session",
-	},
-	"huginn/internal/land/cleanup.go": {
-		"git fetch %s %s && git log --oneline %s/main..FETCH_HEAD",
-		"git fetch %s %s && git log --oneline %s/main..FETCH_HEAD",
-		"git fetch %s %s && git log --oneline %s/main..FETCH_HEAD",
-		" && ",
-	},
-	"huginn/internal/task/busy.go": {
-		" --state todo && hug task note ",
-		" --state todo && hug task note ",
-		" && hug task note ",
-	},
-	"huginn/internal/team/stop.go": {
-		" && hug team stop ",
-	},
+	// the worktree commands in a member's brief are POSIX shell scripts (T=...,
+	// [ -e ], $(...)) that a member runs in its bash tool.
 	"huginn/internal/team/team.go": {
-		" && ",
 		" fetch origin && if ",
 		" fetch origin && if ",
 	},
+	// shown for a person on another machine, who installs from source in a POSIX shell.
 	"huginn/internal/tui/reload.go": {
 		"git clone https://github.com/veridit/hug && cd hug && go install ./cmd/hug",
-	},
-	"muninn/internal/app/binding.go": {
-		" scope %q is not visible from %s: a memory stored there would be hidden from thi",
-		"cwd %s: %v\nfix: cd %s && hug mem status",
 	},
 }
 
@@ -162,20 +94,6 @@ func TestJoinedCommandsGoThroughShellquoteJoin(t *testing.T) {
 			continue
 		}
 		found[rel] = lits
-	}
-	if os.Getenv("YCSY7F_DUMP") != "" {
-		var files []string
-		for f, l := range found {
-			if len(l) > 0 {
-				files = append(files, f)
-			}
-		}
-		sort.Strings(files)
-		for _, f := range files {
-			for _, l := range found[f] {
-				t.Logf("ALLOW %s %q", f, l)
-			}
-		}
 	}
 	// A multiset: an entry stands for one literal, so a second " && " in a file
 	// that has one is a finding.

@@ -369,10 +369,7 @@ func (a *App) remember(ctx context.Context, path string, b []byte) {
 // rememberFix is the fix: line that clears a remembered check's path and runs
 // setup again. Windows PowerShell has no && and no rm -rf (del /q is cmd's).
 func rememberFix(sh shellquote.Shell, path string) string {
-	if sh == shellquote.PowerShell {
-		return "Remove-Item -Recurse -Force " + shellquote.Quote(sh, path) + "; hug task setup"
-	}
-	return "rm -rf " + shellquote.Quote(sh, path) + " && hug task setup"
+	return shellquote.Join(sh, shellquote.Remove(sh, shellquote.Quote(sh, path), true), "hug task setup")
 }
 
 // shellQuote quotes s for the shell a fix: line is pasted into.

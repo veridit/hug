@@ -146,7 +146,7 @@ type hookPlace struct {
 func findHooks(ctx context.Context, cwd string) (hookPlace, error) {
 	out, e := exec.CommandContext(ctx, gitbin.Path(), "-C", cwd, "rev-parse", "--path-format=absolute", "--git-common-dir", "--show-toplevel").Output()
 	if e != nil {
-		return hookPlace{}, &OperationError{Problem: "the commit-msg gate needs a Git checkout as its working directory", Fix: "cd /path/to/your/git/repo && hug task install commit-msg"}
+		return hookPlace{}, &OperationError{Problem: "the commit-msg gate needs a Git checkout as its working directory", Fix: joinFix("cd /path/to/your/git/repo", "hug task install commit-msg")}
 	}
 	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
 	p := hookPlace{common: filepath.Join(filepath.Clean(lines[0]), "hooks")}

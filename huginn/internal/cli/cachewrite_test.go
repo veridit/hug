@@ -164,7 +164,7 @@ func TestRememberFixIsWrittenForEachShell(t *testing.T) {
 	if got, want := rememberFix(shellquote.POSIX, p), `rm -rf 'C:\Users\a b\it'\''s $HOME\.git\check' && hug task setup`; got != want {
 		t.Errorf("POSIX: %s, want %s", got, want)
 	}
-	if got, want := rememberFix(shellquote.PowerShell, p), `Remove-Item -Recurse -Force 'C:\Users\a b\it''s $HOME\.git\check'; hug task setup`; got != want {
+	if got, want := rememberFix(shellquote.PowerShell, p), `Remove-Item -Recurse -Force -LiteralPath 'C:\Users\a b\it''s $HOME\.git\check'; if ($?) { hug task setup }`; got != want {
 		t.Errorf("PowerShell: %s, want %s", got, want)
 	}
 }

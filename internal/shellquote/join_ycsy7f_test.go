@@ -35,6 +35,21 @@ func TestJoinText(t *testing.T) {
 	}
 }
 
+func TestRemoveAndMoveText(t *testing.T) {
+	for _, c := range []struct{ got, want string }{
+		{Remove(POSIX, "'a b'", false), "rm 'a b'"},
+		{Remove(POSIX, "'a b'", true), "rm -rf 'a b'"},
+		{Remove(PowerShell, "'a b'", false), "Remove-Item -LiteralPath 'a b'"},
+		{Remove(PowerShell, "'a b'", true), "Remove-Item -Recurse -Force -LiteralPath 'a b'"},
+		{Move(POSIX, "'a'", "'b'"), "mv 'a' 'b'"},
+		{Move(PowerShell, "'a'", "'b'"), "Move-Item -LiteralPath 'a' 'b'"},
+	} {
+		if c.got != c.want {
+			t.Errorf("got %q, want %q", c.got, c.want)
+		}
+	}
+}
+
 const joinMarker = "JOINSTEP"
 
 // TestJoinStopsAtTheFirstFailureInEachShell runs joined lines in the real

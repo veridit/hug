@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/veridit/hug/internal/gitbin"
+	"github.com/veridit/hug/internal/shellquote"
 
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/task"
@@ -66,7 +67,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 		if ctx.Err() != nil {
 			return nil, interrupted(ctx)
 		}
-		return nil, &OperationError{Problem: "hug task setup needs a Git checkout as its working directory", Fix: "cd /path/to/your/git/repo && hug task setup"}
+		return nil, &OperationError{Problem: "hug task setup needs a Git checkout as its working directory", Fix: joinFix("cd /path/to/your/git/repo", "hug task setup")}
 	}
 	root := strings.TrimSpace(string(out))
 	// The task branch is checked out in the main worktree, also when setup
@@ -137,7 +138,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 			recorded, retired, _ = task.FindImport(filepath.Join(board, TaskDir), backlogDir)
 		}
 		done, detail := false, backlogDir+"/ exists. Import it; safe to repeat, edits in huginn win, the newest copy of each task wins."
-		do := "hug task import backlog " + backlogDir + " --dry-run && hug task import backlog " + backlogDir
+		do := joinFix("hug task import backlog "+backlogDir+" --dry-run", "hug task import backlog "+backlogDir)
 		if retired {
 			// ggydj2: an import recorded in hug.toml is never offered again;
 			// the folder is a leftover copy (restored, or checked out from an
@@ -211,8 +212,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 			}
 		}
 		add("import task files", done, detail,
-			"hug task import files "+cand+" --cite "+cand+" --dry-run && hug task import files "+cand+" --cite "+cand+
-				" && hug task lint; afterwards cite files as file:NAME (this task) or task:ID/NAME, and attach new ones with hug task attach ID FILE")
+			joinFix("hug task import files "+cand+" --cite "+cand+" --dry-run", "hug task import files "+cand+" --cite "+cand, "hug task lint")+afterwards()+" cite files as file:NAME (this task) or task:ID/NAME, and attach new ones with hug task attach ID FILE")
 	}
 
 	// Scratch folders get deleted (cvbpdy): a repo whose agents work in
@@ -226,7 +226,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 		}
 		// Appending is safe only while hug.toml has no forbid_cite line;
 		// with one, the prefix goes into that list by hand.
-		do := "printf '\\nforbid_cite = [\"" + scratchPrefix + "\"]\\n' >> " + TaskDir + "/" + task.ConfigName + " && git -C " + TaskDir + " add " + task.ConfigName + " && git -C " + TaskDir + " commit -m 'hug.toml: forbid_cite " + scratchPrefix + "' " + task.ConfigName + " && hug task lint --code forbidden-citation"
+		do := forbidCiteLine(shellquote.Current(), scratchPrefix)
 		if forbid != nil {
 			do = "add \"" + scratchPrefix + "\" to the forbid_cite list in " + TaskDir + "/" + task.ConfigName + ", commit it on branch " + TaskBranch + ", then hug task lint --code forbidden-citation"
 		}
@@ -309,7 +309,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 		if len(missing) > 0 {
 			detail += "; missing in " + strings.Join(missing, ", ")
 		}
-		add("app MCP", len(missing) == 0, detail, "hug apps install --dry-run && hug apps install, then restart those apps")
+		add("app MCP", len(missing) == 0, detail, joinFix("hug apps install --dry-run", "hug apps install")+", then restart those apps")
 	}
 	// hug's PiG extension (6stht9): only where pig is on PATH; done when
 	// hug apps says ok.
@@ -319,7 +319,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 			if d != "" {
 				detail += " (" + d + ")"
 			}
-			add("PiG extension", st == "ok" || st == "newer", detail, "hug apps install --dry-run && hug apps install, then restart pig")
+			add("PiG extension", st == "ok" || st == "newer", detail, joinFix("hug apps install --dry-run", "hug apps install")+", then restart pig")
 		}
 	}
 	// hug's hook in Antigravity's hooks.json (sqrsna): only where
@@ -330,7 +330,7 @@ func (a *App) runSetup(ctx context.Context, f flags) (Reply, error) {
 			if d != "" {
 				detail += " (" + d + ")"
 			}
-			add("Antigravity hooks", st == "ok", detail, "hug apps install --dry-run && hug apps install, then start a new agy session")
+			add("Antigravity hooks", st == "ok", detail, joinFix("hug apps install --dry-run", "hug apps install")+", then start a new agy session")
 		}
 	}
 
@@ -443,3 +443,27 @@ func mcpServers(path string) (huginn, backlog bool) {
 // ReleaseAskRule is what every agent-facing text says about an owner-confirm
 // question on shipped work (75mxf3).
 const ReleaseAskRule = `An owner-confirm question on shipped work is asked on the shipped ticket and answered from the release view (hug task ls --release TAG), never on a release ticket.`
+
+// afterwards is the words that join a fix: line to the prose after it: a
+// semicolon ends the command in a POSIX shell, but a PowerShell would run the
+// next word.
+func afterwards() string {
+	if shellquote.Current() == shellquote.PowerShell {
+		return ", then afterwards"
+	}
+	return "; afterwards"
+}
+
+// forbidCiteLine appends forbid_cite to the board's hug.toml, commits it and
+// lints (ycsy7f): printf is POSIX, so PowerShell appends with Add-Content.
+func forbidCiteLine(sh shellquote.Shell, prefix string) string {
+	conf := TaskDir + "/" + task.ConfigName
+	add := "printf '\\nforbid_cite = [\"" + prefix + "\"]\\n' >> " + conf
+	if sh == shellquote.PowerShell {
+		add = "Add-Content -LiteralPath " + conf + " -Value (\"`nforbid_cite = [`\"" + prefix + "`\"]\")"
+	}
+	return shellquote.Join(sh, add,
+		"git -C "+TaskDir+" add "+task.ConfigName,
+		"git -C "+TaskDir+" commit -m 'hug.toml: forbid_cite "+prefix+"' "+task.ConfigName,
+		"hug task lint --code forbidden-citation")
+}

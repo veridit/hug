@@ -79,7 +79,7 @@ func Unborn(root, fromBranch, fromDir, toBranch, toDir string) (at string, halfM
 		return at, halfMoved, e
 	} else if st != "" {
 		return at, halfMoved, &Error{Op: "upgrade", Detail: rel + " is an empty checkout of " + fromBranch + " with uncommitted changes; nothing changed",
-			Fix: "git -C " + quote(at) + " add --all && git -C " + quote(at) + " commit -m " + quote("Save before upgrade") + " && hug upgrade"}
+			Fix: join("git -C "+quote(at)+" add --all", "git -C "+quote(at)+" commit -m "+quote("Save before upgrade"), "hug upgrade")}
 	}
 	var with []string
 	if has("refs/heads/" + toBranch) {
@@ -92,7 +92,7 @@ func Unborn(root, fromBranch, fromDir, toBranch, toDir string) (at string, halfM
 	}
 	if len(with) != 0 {
 		return at, halfMoved, &Error{Op: "upgrade", Detail: rel + " is an empty checkout of " + fromBranch + ", and " + strings.Join(with, " and ") + " has commits, which it would show as deleted on " + toBranch + "; nothing changed",
-			Fix: "git -C " + quote(root) + " worktree remove " + quote(at) + " && hug upgrade"}
+			Fix: join("git -C "+quote(root)+" worktree remove "+quote(at), "hug upgrade")}
 	}
 	return at, halfMoved, nil
 }

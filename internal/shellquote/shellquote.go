@@ -114,6 +114,32 @@ func Join(sh Shell, cmds ...string) string {
 	return cmds[0] + "; if ($?) { " + Join(sh, cmds[1:]...) + " }"
 }
 
+// Remove is the command that deletes path, already quoted by the caller
+// (ycsy7f). POSIX is rm (rm -rf for a folder); in PowerShell rm is an alias of
+// Remove-Item, which has no -rf.
+func Remove(sh Shell, quotedPath string, recursive bool) string {
+	if sh == PowerShell {
+		if recursive {
+			return "Remove-Item -Recurse -Force -LiteralPath " + quotedPath
+		}
+		return "Remove-Item -LiteralPath " + quotedPath
+	}
+	if recursive {
+		return "rm -rf " + quotedPath
+	}
+	return "rm " + quotedPath
+}
+
+// Move is the command that renames from to to, both already quoted: mv in
+// POSIX, Move-Item in PowerShell (mv is an alias there, but -LiteralPath is
+// the one that reads [ and ] as themselves).
+func Move(sh Shell, quotedFrom, quotedTo string) string {
+	if sh == PowerShell {
+		return "Move-Item -LiteralPath " + quotedFrom + " " + quotedTo
+	}
+	return "mv " + quotedFrom + " " + quotedTo
+}
+
 // Current is the shell a fix: line printed now is pasted into.
 func Current() Shell { return detect(runtime.GOOS, os.Getenv) }
 
