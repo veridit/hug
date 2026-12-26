@@ -190,6 +190,13 @@ func TestThreeWritesCommitInOrderEachWithItsOwnMessage(t *testing.T) {
 // beside it.
 func TestSecondWriteWaitsForTheFirstCommit(t *testing.T) {
 	r := newCommitRig(t)
+	// The board's turn does not lock here (the session's fallback): the
+	// wait is the model's own.
+	r.m.opts.Turn = func() func() { return func() {} }
+	waiting := make(chan struct{}, 4)
+	wait := func() { waiting <- struct{}{} }
+	commitWaiting.Store(&wait)
+	t.Cleanup(func() { commitWaiting.Store(nil) })
 	r.request(t, "ffffff", "first")
 	<-r.opened
 	m := r.m
@@ -203,13 +210,11 @@ func TestSecondWriteWaitsForTheFirstCommit(t *testing.T) {
 	}
 	step := make(chan struct{})
 	go func() { defer close(step); m, _ = key(m, "enter") }()
-	// Its own commit cannot start before the first one ended.
+	// Its step waits for the first commit; it does not run beside it.
 	select {
-	case <-r.opened:
-		t.Fatal("the second commit started while the first still runs")
+	case <-waiting:
 	case <-step:
-		t.Fatal("the second write was made while the first commit still holds the turn")
-	default:
+		t.Fatal("the second write was made while the first commit still runs")
 	}
 	r.open()
 	<-step
@@ -253,12 +258,16 @@ func TestQuitAndEditorWaitForTheCommit(t *testing.T) {
 	r := newCommitRig(t)
 	m, _ := r.request(t, "ffffff", "make it so")
 	<-r.opened
+	waiting := make(chan struct{}, 4)
+	wait := func() { waiting <- struct{}{} }
+	commitWaiting.Store(&wait)
+	t.Cleanup(func() { commitWaiting.Store(nil) })
 	returned := make(chan struct{})
 	go func() { defer close(returned); m.waitCommits() }() // Run's quit and reload call this
 	select {
+	case <-waiting:
 	case <-returned:
 		t.Fatal("waitCommits returned while the commit runs")
-	default:
 	}
 	r.open()
 	<-returned
@@ -274,12 +283,16 @@ func TestEditorOpensAfterTheCommit(t *testing.T) {
 	m, _ := r.request(t, "ffffff", "make it so")
 	<-r.opened
 	tk, _ := m.selected()
+	waiting := make(chan struct{}, 4)
+	wait := func() { waiting <- struct{}{} }
+	commitWaiting.Store(&wait)
+	t.Cleanup(func() { commitWaiting.Store(nil) })
 	opened := make(chan struct{})
 	go func() { defer close(opened); m.runEditor(tk) }()
 	select {
+	case <-waiting:
 	case <-opened:
 		t.Fatal("the editor was opened while the commit runs")
-	default:
 	}
 	r.open()
 	<-opened
@@ -338,12 +351,16 @@ func TestCloseTimesAreReadAfterTheCommit(t *testing.T) {
 		t.Fatal("the close times were read on the step, before the commit ended")
 	}
 	cmds := m.readCloses()
+	waiting := make(chan struct{}, 4)
+	wait := func() { waiting <- struct{}{} }
+	commitWaiting.Store(&wait)
+	t.Cleanup(func() { commitWaiting.Store(nil) })
 	got := make(chan struct{})
 	go func() { defer close(got); cmds() }()
 	select {
+	case <-waiting:
 	case <-got:
 		t.Fatal("readCloses returned before the commit ended")
-	default:
 	}
 	r.open()
 	<-got

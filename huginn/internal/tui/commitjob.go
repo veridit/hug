@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -41,6 +42,11 @@ type committer struct {
 	pending []*commitJob // started in this step: afterUpdate asks for their end
 }
 
+// commitWaiting, when set, is called each time a wait is about to block on a
+// commit that is still running: a test learns that the step waits (it cannot
+// tell a wait from a step that is slow).
+var commitWaiting atomic.Pointer[func()]
+
 // waitAll returns when every commit started has ended.
 func (c *committer) waitAll() {
 	if c == nil {
@@ -56,7 +62,14 @@ func (c *committer) waitAll() {
 		if j == nil {
 			return
 		}
-		<-j.done
+		select {
+		case <-j.done:
+		default:
+			if h := commitWaiting.Load(); h != nil {
+				(*h)()
+			}
+			<-j.done
+		}
 	}
 }
 
