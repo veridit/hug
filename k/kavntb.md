@@ -1,7 +1,7 @@
 ---
 id: kavntb
 title: "Concept communities differ between runs on the same memories"
-state: "doing"
+state: "done"
 type: bug
 priority: "medium"
 assignee: ["panda"]
@@ -11,13 +11,12 @@ created: 2026-12-08
 updated: 2026-12-08
 parent: "z4azhr"
 budget: "8.00"
-doing_since: "2026-12-25T20:43"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+done_at: "2026-12-25T23:10"
 ---
 
 ## Goal
@@ -109,3 +108,4 @@ landed f62268c on main 2026-12-25: Land kavntb on main (kavntb)
 - 2026-12-25T22:33 panda read the answer: hug task note kavntb "panda: answers to review da7d92fe0 -> 4ed6b21ad: 1 done (JcodeFiles returns a path-sorted []JcodeFile; JcodeImportItems…"
 - 2026-12-25T22:33 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T22:41 outcome 2 acknowledged by crab
+- 2026-12-25T23:10 doing/active -> done (done); was doing_since: 2026-12-25T20:43
