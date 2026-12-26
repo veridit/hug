@@ -34,7 +34,7 @@ Code: huginn/internal/land/macos.go (macDecide, judgeMac, downloadShards, localS
 
 ## Acceptance
 - [x] Test: fake run with 2 green jobs and 1 queued: the local command gets shard 1 only
-- [ ] Test: a GitHub job that started and was cancelled with no step gets its shard run here
+- [x] Test: a GitHub job that started and was cancelled with no step gets its shard run here
 - [ ] Test: land started again after a red run does not count a shard from an older SHA
 - [ ] Test: a GitHub-green shard whose artifact is missing stops the land (mutant killed)
 - [ ] Test: when no shard is left, the local run waits and asks again until every macOS job ended green or is covered
@@ -48,5 +48,6 @@ Code: huginn/internal/land/macos.go (macDecide, judgeMac, downloadShards, localS
 
 sheep: red tests committed on branch 3qqbwm at c7559d7d8231ea82d00643fef917602a04b2d66a: huginn/internal/cli/land_3qqbwm_test.go (5 tests, fake gh in land_tcarja_test.go serves shard-macos-K only by name). Run: go test ./huginn/internal/cli -run 'TestLandMac(RunsOnly|ShardThat|RunsNothing|GreenShard|ShardGreen)': all 5 fail; first: 'test-shards' checks failed ... FAIL missing ran-macos-1.txt' (command got no shard number), TestLandMacShardGreenOnAnOlderCommitIsRunAgain: 'first land: shards run "", want 1'. The older-SHA test would pass today by its nature once a shard number exists; it guards the per-shard record. Design: waitCI publishes each GitHub view to the local goroutine (no second gh poller, so tests' call counts hold); the goroutine picks the next shard with no step on GitHub and not run here, runs 'command DIR K'; per-shard green records 'local green SHA macosK' and per-shard saved files; downloadShards also fetches shard-macos-K of GitHub-green shards not run here.
 check 1: TestLandMacRunsOnlyTheShardGitHubHasNotStarted: shards run "1", artifacts of 2,3 fetched; 92f68fb8a5a084a05fa182eddbdc7bf66bd1d8c8
+check 2: TestLandMacShardThatGotNoMachineIsRunHere (runs shard 2 only); TestPlanMac 'no machine' case
 ## History
 - 2026-12-25T23:17 todo -> doing/active (take)
