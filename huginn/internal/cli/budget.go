@@ -157,7 +157,7 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string, agent bool)
 // stoppedMay says what a stopped holder may still do (finch's call 2,
 // Jørgen 2026-12-17; 1a8gpv, crab): read anything but next, ask, wait, answer
 // and file a new task on any task, and on the stopped task the record of work
-// done: note, tick, strike, review, done, and give it back (set --state todo,
+// done: note, tick, strike, review, done (on any task, 29zwey), and give it back (set --state todo,
 // no other field). A stop refuses new work only: take, next, edit and other
 // writes wait for the answer. onStopped: the command names a stopped
 // task. people add is not here: an agent's word does not make it a person;
@@ -172,7 +172,9 @@ func stoppedMay(cmd string, f flags, onStopped bool) bool {
 	case "people":
 		return len(f.args) == 0
 	case "note", "check", "strike", "review", "done":
-		return onStopped
+		// Writing down finished work is not new spending: on the stopped task
+		// and on any other (29zwey). Take, next, edit and set stay refused.
+		return true
 	case "set":
 		if !onStopped || f.get("state") != "todo" {
 			return false

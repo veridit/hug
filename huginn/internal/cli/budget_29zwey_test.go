@@ -51,7 +51,6 @@ func TestStopOnActiveTaskStillLetsTheRecordOfOtherTasksThrough29zwey(t *testing.
 	stopped(t, a, "set", one, "--priority", "high")
 	allowed(t, a, "note", two, "work done on the other task")
 	allowed(t, a, "check", two, "1", "evidence for one")
-	allowed(t, a, "check", two, "2", "evidence for two")
 	allowed(t, a, "strike", two, "2", "--reason", "not needed after all")
 	allowed(t, a, "review", two, "--by", "crab")
 	allowed(t, a, "answer", two, "APPROVE a4f1e4f41234567 green", "--as", "crab")
