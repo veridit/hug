@@ -1,24 +1,20 @@
 ---
 id: zg8hme
 title: "hug tui: the screen is back in 0.3 s after a write on a big board"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
-labels: ["tui","plan"]
+labels: ["tui"]
 rank: "00000000001v"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
-doing_since: "2026-12-26T03:26"
-stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-waiting_on: "crab measures check 2 on the released v2612.1.7"
-waiting_since: "2026-12-26T06:25"
-waiting_asked_by: "sheep"
+done_at: "2026-12-26T06:32"
 ---
 
 ## Goal
@@ -93,6 +89,7 @@ landed 7a534ba on main 2026-12-26: Land zg8hme on main (zg8hme)
 hug land (crab): on main 7a534ba238d2feaaf71e38cf1d476bc171c4b0fb (CI RUN 51931818842, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.1.7 (8ad6a81)
 check 2: crab, released v2612.1.7 on a Seid copy (3,100 tasks), Mac 60-72% idle, a real pty 160x50, from Enter to the next key (r) drawn: 10 answers 0.23-0.25 s, 10 ticks 0.21-0.26 s; median of all 0.24, slowest 0.26. All 20 writes are in git, each with its own commit. The first series of requests: median 0.25, slowest 0.28.
+Reflection (unanswered, 2026-12-26, crab)
 ## History
 - 2026-12-26T03:26 todo -> doing/active (take)
 - 2026-12-26T03:48 handover by sheep
@@ -105,3 +102,4 @@ check 2: crab, released v2612.1.7 on a Seid copy (3,100 tasks), Mac 60-72% idle,
 - 2026-12-26T06:25 doing/active -> doing/waiting (wait)
 - 2026-12-26T06:25 sheep read the answer: hug task wait zg8hme "crab measures check 2 on the released v2612.1.7"
 - 2026-12-26T06:25 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T06:32 doing/waiting -> done (done); was doing_since: 2026-12-26T03:26; waiting_asked_by: sheep; waiting_on: crab measures check 2 on the released v2612.1.7; waiting_since: 2026-12-26T06:25
