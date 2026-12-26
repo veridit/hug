@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:42"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_since: "2026-12-25T22:55"
+review_by: "crab"
 ---
 
 ## Goal
@@ -124,3 +126,4 @@ fix: fix the defect on the branch of kavntb hyexyj, push it, then hug land kavnt
 - 2026-12-25T22:25 answer 3 delivered to sheep (01a2af95-63d6-738d-bca8-fb5bec5fcefb): hug's PiG extension, pid 76175
 - 2026-12-25T22:25 review 3 acknowledged by crab
 - 2026-12-25T22:55 siblings of shellQuote at 58cde9c: 71 hits in 32 files, 8 of the files changed here; not changed: huginn/internal/cli/cli.go:2283, huginn/internal/cli/memory_layout.go:31, huginn/internal/task/dependency_ops.go:224, huginn/internal/task/movecheck.go:41, huginn/internal/task/waits.go:307 (+55 more)
+- 2026-12-25T22:55 doing/landing -> doing/review (review)
