@@ -284,7 +284,11 @@ func Extension() *sdk.Extension {
 	e.OnEvent(sdk.EventSessionBeforeCompact, func(ctx sdk.Context, data map[string]any) (any, error) {
 		member, isMember := piginbox.TeamMember(os.Getenv)
 		settings, _ := piginbox.LoadCompactSettings(piginbox.SettingsPath(os.Getenv, os.UserConfigDir, os.UserHomeDir))
-		res, out := piginbox.BeforeCompact(data, os.Getenv, settings)
+		file := ""
+		if f, err := ctx.GetSessionFile(); err == nil && f != nil {
+			file = *f
+		}
+		res, out := piginbox.BeforeCompactFrom(data, os.Getenv, settings, file)
 		if !isMember {
 			return res, nil
 		}
@@ -313,7 +317,7 @@ func Extension() *sdk.Extension {
 		}
 		known, _ := lastTasks.Load().(string)
 		text := piginbox.RestoreText(func(args ...string) ([]byte, error) { return hugRun(ctx.Cwd(), args...) }, member, piginbox.TeamRole(os.Getenv), known, lastBefore.Load())
-		ctx.SendMessage("hug.compacted", text, true, sdk.SendMessageOptions{TriggerTurn: sdk.Bool(false)})
+		ctx.SendMessage(piginbox.RestoreType, text, true, sdk.SendMessageOptions{TriggerTurn: sdk.Bool(false)})
 		return nil, nil
 	})
 	compactor := &piginbox.Compactor{}

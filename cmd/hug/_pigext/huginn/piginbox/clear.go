@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // q5t0yh. A team member's compaction clears old tool output first, with no
@@ -27,13 +28,16 @@ import (
 const ClearLimitTokens = 75_000
 
 // tokensPerChar is what a context of cleared text cost the provider, system
-// prompt and tools included: 0.349 to 0.427 over the six sessions of zf0eq4
-// (summary and kept-tail characters against the first call after clearing).
-// 0.4 sits above five of the six and at most 7 percent under the sixth; a rate
-// taken from tokensBefore over all characters would be 0.26-0.34, because tool
-// output costs less per character than prose, and would miss the two sessions
-// that must fall back.
-const tokensPerChar = 0.4
+// prompt and tools included, per character as keptChars and the summary count
+// them. Over the six sessions of zf0eq4, cut where pig cut them, the provider's
+// count on the first call after clearing divided by those characters is 0.399
+// to 0.474 (8c86db62 the highest). 0.46 is above five of the six and 3 percent
+// under the sixth, so the estimate errs high for the sessions near the limit
+// (e42ace2e 70.4k against 68.9k counted, e5d1bc54 70.7k against 66.0k). A rate
+// from tokensBefore over all characters would be 0.26-0.34, because tool output
+// costs less per character than prose, and would miss the two sessions that
+// must fall back.
+const tokensPerChar = 0.46
 
 // ContextAfter is the estimated size, in tokens, of a context of chars
 // characters of cleared summary and kept tail.
@@ -48,6 +52,9 @@ type CompactInput struct {
 	TokensBefore       int
 	Reason             string
 	CustomInstructions string
+	// SessionFile is the session's .jsonl, named in the summary so a cleared
+	// result can be read back; empty when pig cannot say.
+	SessionFile string
 	// Older are the entries the summary stands for: from the previous
 	// compaction's cut (what the model sees after its summary) to this cut.
 	Older []map[string]any
@@ -165,18 +172,29 @@ func preview(s string) string {
 	return strconv.Quote(string(r))
 }
 
+// RestoreType is the custom type of the restore message sent after a
+// compaction (the extension's SendMessage).
+const RestoreType = "hug.compacted"
+
 // ClearSummary is the text that stands for in.Older, and the number of
 // characters in.Kept will cost. It takes no model client: it cannot call one.
-func ClearSummary(in CompactInput) (summary string, keptChars int, err error) {
+func ClearSummary(in CompactInput) (summary string, kept int, err error) {
 	var out []string
+	where := "the session file (the .jsonl of this session)"
+	if in.SessionFile != "" {
+		where = in.SessionFile
+	}
+	out = append(out, "[Mechanical compaction: tool output older than the kept tail is cleared (no model call). User and assistant text are whole. To read a cleared result back, take its entry id from the stub and grep it in "+where+": every entry is one line, grep '\"id\":\"ID\"' FILE.]", "")
 	if strings.TrimSpace(in.PreviousSummary) != "" {
 		out = append(out, in.PreviousSummary, "")
 	}
-	out = append(out, "[Mechanical compaction: tool output older than the kept tail is cleared (no model call). User and assistant text are whole; the full session file keeps every result.]", "")
 	for _, e := range in.Older {
 		id, _ := e["id"].(string)
 		switch e["type"] {
 		case "custom_message":
+			if e["customType"] == RestoreType {
+				continue // the restore this compaction sends replaces every earlier one
+			}
 			text, images := contentText(e["content"], id)
 			out = append(out, "[context note] "+text)
 			out = append(out, images...)
@@ -219,15 +237,71 @@ func ClearSummary(in CompactInput) (summary string, keptChars int, err error) {
 			}
 		}
 	}
-	for _, e := range in.Kept {
-		if m, ok := e["message"]; ok {
-			b, _ := json.Marshal(m)
-			keptChars += len(b)
-		} else if s, ok := e["content"].(string); ok {
-			keptChars += len(s)
+	return strings.Join(out, "\n"), keptChars(in.Kept), nil
+}
+
+// imageChars is what an image in the kept tail counts as, whatever its size:
+// about 1.6k tokens at tokensPerChar, a typical screenshot, never its base64.
+const imageChars = 4_000
+
+// keptChars is what the entries cost the provider, counted as the rate was
+// measured: the characters of user and assistant text, thinking text,
+// tool-call names and arguments, tool-result text and custom messages. Not the
+// JSON of the message: a thinking signature, the usage numbers and an image's
+// base64 are not that text (5.2M characters of signature against 0.8M of text
+// in this repo's last 40 sessions).
+func keptChars(entries []map[string]any) int {
+	n := 0
+	for _, e := range entries {
+		switch {
+		case e["message"] != nil:
+			m, _ := e["message"].(map[string]any)
+			n += messageChars(m)
+		case e["type"] == "custom_message":
+			n += contentChars(e["content"])
+		case e["type"] == "branch_summary":
+			s, _ := e["summary"].(string)
+			n += utf8.RuneCountInString(s)
 		}
 	}
-	return strings.Join(out, "\n"), keptChars, nil
+	return n
+}
+
+func messageChars(m map[string]any) int {
+	if m["role"] == "bashExecution" {
+		c, _ := m["command"].(string)
+		o, _ := m["output"].(string)
+		return utf8.RuneCountInString(c) + utf8.RuneCountInString(o)
+	}
+	return contentChars(m["content"])
+}
+
+func contentChars(content any) int {
+	switch c := content.(type) {
+	case string:
+		return utf8.RuneCountInString(c)
+	case []any:
+		n := 0
+		for _, x := range c {
+			b, _ := x.(map[string]any)
+			switch b["type"] {
+			case "text":
+				s, _ := b["text"].(string)
+				n += utf8.RuneCountInString(s)
+			case "thinking":
+				s, _ := b["thinking"].(string)
+				n += utf8.RuneCountInString(s)
+			case "image":
+				n += imageChars
+			case "toolCall":
+				name, _ := b["name"].(string)
+				args, _ := json.Marshal(b["arguments"])
+				n += utf8.RuneCountInString(name) + utf8.RuneCount(args)
+			}
+		}
+		return n
+	}
+	return 0
 }
 
 // ClearOutcome says what the handler did, for the compaction log: Status is
@@ -238,7 +312,15 @@ type ClearOutcome struct{ Status, Reason string }
 // BeforeCompact answers a session_before_compact event: the compaction object
 // (clearing, no model call), or nil, which leaves pig's own summary to run.
 func BeforeCompact(data map[string]any, getenv func(string) string, s CompactSettings) (any, ClearOutcome) {
-	return decide(data, getenv, s, ClearSummary)
+	return BeforeCompactFrom(data, getenv, s, "")
+}
+
+// BeforeCompactFrom is BeforeCompact for a session whose file is known.
+func BeforeCompactFrom(data map[string]any, getenv func(string) string, s CompactSettings, sessionFile string) (any, ClearOutcome) {
+	return decide(data, getenv, s, func(in CompactInput) (string, int, error) {
+		in.SessionFile = sessionFile
+		return ClearSummary(in)
+	})
 }
 
 func decide(data map[string]any, getenv func(string) string, s CompactSettings, build func(CompactInput) (string, int, error)) (res any, out ClearOutcome) {
@@ -268,7 +350,7 @@ func decide(data map[string]any, getenv func(string) string, s CompactSettings, 
 	if strings.TrimSpace(summary) == "" {
 		return fallback("error: empty summary")
 	}
-	if ContextAfter(len(summary)+kept) > ClearLimitTokens {
+	if ContextAfter(utf8.RuneCountInString(summary)+kept) > ClearLimitTokens {
 		return fallback("over the limit")
 	}
 	return map[string]any{"compaction": map[string]any{
@@ -311,8 +393,8 @@ func RestoreText(read func(args ...string) ([]byte, error), member, role, known 
 		memberRestore(&b, read, member, known)
 	}
 	text := b.String()
-	if len(text) > RestoreMaxChars {
-		text = text[:RestoreMaxChars]
+	if r := []rune(text); len(r) > RestoreMaxChars {
+		text = string(r[:RestoreMaxChars])
 		if i := strings.LastIndex(text, "\n"); i > 0 {
 			text = text[:i+1]
 		}
@@ -405,16 +487,25 @@ func taskRestore(b *strings.Builder, read func(args ...string) ([]byte, error), 
 		b.WriteString("  next: " + v.Next + "\n")
 	}
 	notes := t.Notes
-	cut := false
-	if len(notes) > notesTailChars {
-		notes = notes[len(notes)-notesTailChars:]
+	cut, midLine := false, false
+	if r := []rune(notes); len(r) > notesTailChars {
+		notes = string(r[len(r)-notesTailChars:])
 		if i := strings.Index(notes, "\n"); i >= 0 {
 			notes = notes[i+1:]
+		} else {
+			midLine = true // no line break to cut at: the tail starts inside a line
 		}
 		cut = true
 	}
 	if strings.TrimSpace(notes) != "" {
-		b.WriteString("  newest notes, whole:\n" + indent(strings.TrimRight(notes, "\n")) + "\n")
+		head := "  newest notes, whole:\n"
+		if cut {
+			head = "  newest notes (older ones cut):\n"
+			if midLine {
+				head = "  newest notes (older ones cut, the first line starts mid-line):\n"
+			}
+		}
+		b.WriteString(head + indent(strings.TrimRight(notes, "\n")) + "\n")
 		if cut {
 			b.WriteString("  (older notes cut) read the rest: hug task show " + id + "\n")
 		}
@@ -426,8 +517,9 @@ func indent(s string) string { return "    " + strings.ReplaceAll(s, "\n", "\n  
 func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
 
 func cutChars(s string, n int, cmd string) string {
-	if len(s) <= n {
+	r := []rune(s)
+	if len(r) <= n {
 		return s
 	}
-	return s[:n] + "\n(cut) read the rest: " + cmd
+	return string(r[:n]) + "\n(cut) read the rest: " + cmd
 }

@@ -134,22 +134,24 @@ func TestClearKeepsTextAndStubsOldToolResults(t *testing.T) {
 	}
 }
 
-// Check 2: the six sessions of zf0eq4 (summary chars + kept-tail chars, and the
-// context the provider counted on the first call after clearing). The limit
-// must fall back for 8c86db62 and cf201a7a and for no other, and the estimate
-// must not sit more than 10 percent under what the provider counted.
+// Check 2: the six sessions of zf0eq4, cut where pig cut them (the Acomp
+// forks): summary chars and kept-tail chars as ClearSummary counts them (run
+// over the real session files, see the note on the task), and the context the
+// provider counted on the first call after clearing. The limit must fall back
+// for 8c86db62 and cf201a7a and for no other, and the estimate must not sit
+// more than 10 percent under what the provider counted.
 func TestLimitFallsBackAtTheMeasuredNumbers(t *testing.T) {
 	t.Parallel()
 	for _, c := range []struct {
 		sid                 string
 		summary, tail, real int
 	}{
-		{"2e5b7c2c", 32806, 94317, 44405},
-		{"5077cee5", 37923, 83985, 43962},
-		{"e42ace2e", 91357, 81529, 68954},
-		{"8c86db62", 140663, 82083, 95201},
-		{"cf201a7a", 133420, 81008, 89103},
-		{"e5d1bc54", 87999, 91873, 66027},
+		{"2e5b7c2c", 31897, 71070, 44405},
+		{"5077cee5", 27008, 83172, 43962},
+		{"e42ace2e", 71874, 81167, 68954},
+		{"8c86db62", 121339, 79342, 95201},
+		{"cf201a7a", 124724, 78324, 89103},
+		{"e5d1bc54", 73146, 80557, 66027},
 	} {
 		est := ContextAfter(c.summary + c.tail)
 		if over, want := est > ClearLimitTokens, c.real > ClearLimitTokens; over != want {
@@ -214,16 +216,15 @@ func TestThreeCompactionsStayUnderLimit(t *testing.T) {
 		} else {
 			summary, _ = compactionOf(t, res)["summary"].(string)
 		}
-		kept := 0
-		for _, e := range branch[cut:] {
-			b, _ := json.Marshal(e["message"])
-			kept += len(b)
-		}
+		kept := keptChars(branch[cut:])
 		if after := ContextAfter(len(summary) + kept); after > ClearLimitTokens {
 			t.Errorf("round %d: %d tokens after, over %d", round, after, ClearLimitTokens)
 		}
 		branch = append(branch, map[string]any{"id": "c" + strconv.Itoa(round), "type": "compaction", "summary": summary, "firstKeptEntryId": first})
 		prev = summary
+		// The restore the member is sent after every compaction (24k chars): an
+		// entry of the next round, kept or cleared.
+		branch = append(branch, typedCustomE("restore"+strconv.Itoa(round), "hug.compacted", strings.Repeat("r", RestoreMaxChars)))
 	}
 	if fallbacks == 0 {
 		t.Error("three rounds of 60k new chars never fell back: the text that is never cleared would grow without limit")
@@ -412,7 +413,7 @@ func TestExtensionWiresTheCompactionHandlers(t *testing.T) {
 		t.Fatal(err)
 	}
 	src := string(b)
-	for _, want := range []string{"sdk.EventSessionBeforeCompact", "sdk.EventSessionCompact,", "piginbox.BeforeCompact(", "piginbox.RestoreText(", "Why:"} {
+	for _, want := range []string{"sdk.EventSessionBeforeCompact", "sdk.EventSessionCompact,", "piginbox.BeforeCompactFrom(", "piginbox.RestoreText(", "Why:"} {
 		if !strings.Contains(src, want) {
 			t.Errorf("extension.go lacks %s", want)
 		}
