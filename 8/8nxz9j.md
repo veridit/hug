@@ -34,7 +34,7 @@ newestBackup (muninn/internal/ingest/storecmd.go:24-31) sorts the names memories
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a folder with bak-upgrade-OLD and bak-NEW: check and adopt use bak-NEW, and exit 0 right after a move
+- [x] Test: a folder with bak-upgrade-OLD and bak-NEW: check and adopt use bak-NEW, and exit 0 right after a move
 - [ ] Test: a file changed after the backup is not reported with a fix that puts the older one back
 - [ ] After release: hug mem store --check exits 0 on Jorgen's live store
 
@@ -45,5 +45,6 @@ newestBackup (muninn/internal/ingest/storecmd.go:24-31) sorts the names memories
 
 
 panda: red tests committed (compile-red first, then with stubs red for the reason): 'right after a move: diffs [] from .../memories.json.bak-upgrade-20261117T230203Z (want .../memories.json.bak-20261226)'; fix line 'advises "put each file"'. Fix on 5bda12ef715886b2a96ce7bc4fb0262fe5b0f456 (branch 8nxz9j, pushed, main merged, pretest exit=0 /tmp/panda-q5t0yh/pretest4.out): baselineBackup() = the backup memories/.migrated names, else newestBackup() which now orders by file mtime (ties: name), used by --check (sourceRows) and --adopt; CheckFilesFrom names the source, the error says 'compared with BAK'; CheckFixLine names the backup and says copy back only when damaged, the backup is older than any change since, hug mem forget ID for removals. PlanMigration and migrate.go:311 only count backups, no order. Tests: TestCheckAndAdoptUseTheBackupOfTheMoveNotAnOlderUpgradeBackup (also asserts the old name sorts after, else the test proves nothing), TestCheckUsesTheBackupTheMarkerNames (other backup has mtime +48h), TestAFileChangedAfterTheBackupIsNotAskedToBePutBack; all in temp folders, live store untouched. Mutants: mtime order -> name order fails the first; marker ignored fails the second; old fix text fails the third. Not done: check 3 (live, after release). Not tested: the CLI wording itself in an end-to-end run.
+check 1: TestCheckAndAdoptUseTheBackupOfTheMoveNotAnOlderUpgradeBackup green on 5bda12ef715886b2a96ce7bc4fb0262fe5b0f456
 ## History
 - 2026-12-26T02:30 todo -> doing/active (take)
