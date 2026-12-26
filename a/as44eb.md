@@ -1,14 +1,22 @@
 ---
 id: as44eb
 title: "Screen tests press keys before the board is read"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-25T20:28"
+doing_with: "7s8f61"
+stage: "active"
+model: "claude-opus-5-6"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "2.00"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -26,4 +34,11 @@ The screen is right: there is nothing to mark yet. The tests wait until 'reading
 - [ ] With the first read slowed by 3 s the old test fails as in CI and the new one passes
 - [ ] Every tmux test that starts on a cold board waits until it is read
 
+## Sessions
+- 2026-12-25T20:28 session jcode:session_crab_1793783281662_44ffaee927a8a9d5 by crab
+
 ## Notes
+
+
+## History
+- 2026-12-25T20:28 todo -> doing/active (take with 7s8f61)
