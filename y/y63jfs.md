@@ -5,10 +5,12 @@ state: todo
 type: feature
 priority: ""
 assignee: []
-labels: []
+labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-26
 updated: 2026-12-26
+parent: "ezjqqz"
+budget: "4.00"
 ---
 
 ## Goal
