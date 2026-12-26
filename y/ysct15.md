@@ -11,12 +11,17 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T03:17"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab"]
+asked_by: "crab"
+asked_check: "4"
+asked_what: "Is linking a task by part of its id easy now? A minute in `hug tui`:\n\n- open any task and type `:link`, then pick dependency\n- type `74ct`: it should offer `hd74ct` (Esc leaves without a change)\n- press `?` while it lists choices: help should open\n\nTick the check if it feels right, or say what does not."
+asked_for: "jhf"
+asked_since: "2026-12-26T01:28"
 ---
 
 ## Goal
@@ -43,6 +48,14 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
 - 2026-12-25T05:36 question 1 by crab to jhf (check 4):
   @jhf: link dependency 74ct finds hd74ct, and ? shows help
   withdrawn 2026-12-26T01:28 (withdrawn by crab: crab: said what should work, not how to try it; asked again with the steps)
+- 2026-12-26T01:28 question 2 by crab to jhf (check 4):
+  Is linking a task by part of its id easy now? A minute in `hug tui`:
+  
+  - open any task and type `:link`, then pick dependency
+  - type `74ct`: it should offer `hd74ct` (Esc leaves without a change)
+  - press `?` while it lists choices: help should open
+  
+  Tick the check if it feels right, or say what does not.
 
 ## Notes
 
@@ -89,3 +102,4 @@ shipped in v2612.0.47 (9b8eff7)
 - 2026-12-25T05:36 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T05:35
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
 - 2026-12-26T01:28 withdrew question 1 of jhf (doing/asked -> doing/active)
+- 2026-12-26T01:28 doing/active -> doing/asked (ask)
