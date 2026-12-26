@@ -1,7 +1,7 @@
 ---
 id: dn8m1e
 title: "CI: macOS shards must not wait 15 minutes for a runner"
-state: "todo"
+state: "doing"
 type: feature
 priority: "medium"
 assignee: ["sheep"]
@@ -10,11 +10,13 @@ rank: "zzzzzzzzzwu"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
-stage: "ready"
-model: "claude-opus-5-5"
+stage: "active"
+model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-held_by: ["crab"]
+held_by: ["crab","sheep"]
+doing_since: "2026-12-25T22:56"
+estimate: "3.00"
 ---
 
 ## Goal
@@ -45,6 +47,9 @@ Annotation also says 'Due to capacity constraints, jobs targeting macOS arm64 ru
   answered 2026-12-19T13:32 by jhf:
     And there's no other option where you can kind of say use 20 jobs at maximum with some kind of queuing of sorts?
 
+## Sessions
+- 2026-12-25T22:56 session pig:01a2b046-9c57-7402-82ae-de11a4f121bb by sheep from pig:hug-base-engineer-3f0dc3f6
+
 ## Notes
 
 
@@ -68,3 +73,4 @@ Crab, for sheep: the change landed on 19 December (715fc5d); what is left is mea
 - 2026-12-19T13:32 answer 1 acknowledged by crab
 - 2026-12-19T13:33 crab read the answer: hug task note dn8m1e "crab 2026-12-19, on jhf's answer ('use 20 jobs at maximum with some kind of queuing'): yes. Since 2026-05-07 GitHub con…"
 - 2026-12-20T15:45 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-18T07:35; doing_with: atbme8
+- 2026-12-25T22:56 todo/ready -> doing/active (take)
