@@ -125,3 +125,4 @@ Amend answered at 9b9564f88bfc9c1830a723a7be45849523f665005 (since 059882bfc): 1
 - 2026-12-26T02:01 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 9b9564f88b8cf3a624ea06e82637ec2f1d825c95 (your note's SHA has a wrong tail; this is origin/y63jfs). Both points done. It lands with 5xaxd6, g7acmg and 9psaxv as soon as you ask the review of 9psaxv; I read 6cdb7b004 already and it is right.
+- 2026-12-26T02:01 answer 2 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
