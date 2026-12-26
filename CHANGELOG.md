@@ -4,6 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.1.5 - 2026-12-26
+
+- hug tui no longer freezes for seconds after a write on a board with a long history: the file ages are read after the write, off the screen's thread, and only from the commits since the last read
+- A team member's PiG session now compacts by clearing old tool output first, with no model call: older tool results become stubs with their entry id, all user and assistant text stays whole, and pig's own summary runs only when that would leave more than 75k tokens or on any failure (reason in compactions.jsonl; off with team.compact.clear = false in config.json). After every compaction the member gets one message with its task, unticked checks, newest notes and next command from the board (the foreman: plan, requests, inbox, wakes).
+- hug mem store --check and --adopt compare the memory files with the backup of the move itself (the one memories/.migrated names, else the backup written last), no longer with whichever backup sorts last by name (hug upgrade's memories.json.bak-upgrade-... sorted after the move's and gave thousands of false differences); the fix line no longer advises putting back older files.
+
 ## v2612.1.4 - 2026-12-26
 
 - Fixed: hug tui no longer shares the runes of a key with bubbletea's own slice, a data race under -race when two TUI programs run in one process (tests on Linux).
