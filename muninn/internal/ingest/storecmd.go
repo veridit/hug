@@ -1,6 +1,7 @@
 package ingest
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -20,14 +21,39 @@ import (
 // back to a memories.json an older hug reads. Every fix: line of the
 // migration names one of them.
 
-// newestBackup is the last dated memories.json.bak-*, "" when there is none.
+// newestBackup is the dated memories.json.bak-* written last, "" when there is
+// none. The order is when a backup was written, never its name: 'bak-upgrade-
+// 20261117...' sorts after 'bak-20261226...' and is the older file. Equal times
+// fall back to the name, so the answer does not depend on directory order.
 func newestBackup(dir string) string {
-	b := existingBackups(dir)
-	if len(b) == 0 {
-		return ""
+	best, bestT := "", time.Time{}
+	for _, p := range existingBackups(dir) {
+		fi, err := os.Stat(p)
+		if err != nil {
+			continue
+		}
+		if best == "" || fi.ModTime().After(bestT) || (fi.ModTime().Equal(bestT) && p > best) {
+			best, bestT = p, fi.ModTime()
+		}
 	}
-	sort.Strings(b)
-	return b[len(b)-1]
+	return best
+}
+
+// baselineBackup is the backup the files are compared with: the one the marker
+// (memories/.migrated) names, the backup of the move itself; only a folder
+// without a marker, or whose named backup is gone, falls back to newestBackup.
+func baselineBackup(dir string) string {
+	if mb, err := os.ReadFile(store.MigratedMarker(dir)); err == nil {
+		var mk migrationMarker
+		if json.Unmarshal(mb, &mk) == nil && mk.Backup != "" {
+			for _, p := range []string{mk.Backup, filepath.Join(dir, filepath.Base(mk.Backup))} {
+				if fileExists(p) {
+					return p
+				}
+			}
+		}
+	}
+	return newestBackup(dir)
 }
 
 // sourceRows are the memories the files are compared with: memories.json while
@@ -44,7 +70,7 @@ func sourceRows(nativePath string) (rows []NativeMemory, from string, strict boo
 	} else if rerr != nil && !errors.Is(rerr, os.ErrNotExist) {
 		return nil, "", false, rerr
 	}
-	bak := newestBackup(filepath.Dir(nativePath))
+	bak := baselineBackup(filepath.Dir(nativePath))
 	if bak == "" {
 		return nil, "", false, errors.New("hug: there is no memories.json with memories and no memories.json.bak-* to compare the memory files with\nfix: hug mem store --migrate (when memories.json is the store)")
 	}
@@ -101,11 +127,27 @@ func firstLine(err error) string {
 // CheckFiles lists the differences between the memory files and the source
 // they were copied from (see sourceRows); none means they agree.
 func CheckFiles(nativePath string) ([]string, error) {
-	rows, _, strict, err := sourceRows(nativePath)
+	diffs, _, err := CheckFilesFrom(nativePath)
+	return diffs, err
+}
+
+// CheckFilesFrom is CheckFiles that also names the source compared with.
+func CheckFilesFrom(nativePath string) ([]string, string, error) {
+	rows, from, strict, err := sourceRows(nativePath)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return FileStore{Root: filesOf(nativePath).Root}.compareFiles(rows, strict)
+	diffs, err := FileStore{Root: filesOf(nativePath).Root}.compareFiles(rows, strict)
+	return diffs, from, err
+}
+
+// CheckFixLine is the fix: line of a check that found n differences with the
+// source from (a path); filesMode is whether the files are the store.
+func CheckFixLine(filesMode bool, from string, n int) string {
+	if filesMode {
+		return fmt.Sprintf("fix: %d files differ from %s, the backup made by the move; a file written since is newer than it and is no difference. For each file named: hug mem forget ID if you removed that memory on purpose; else copy it back from that backup only when it is damaged: the backup is older than any change since", n, filepath.Base(from))
+	}
+	return "fix: hug mem store --migrate (it copies again), or restore the files named"
 }
 
 func refuseDiffs(what string, diffs []string) error {
@@ -158,7 +200,7 @@ func AdoptFiles(nativePath string, buildIndex func() error) (MigrateReport, erro
 	if len(have) == 0 {
 		return rep, errors.New("hug: there are no memory files to adopt\nfix: hug mem store --migrate (when memories.json is the store)")
 	}
-	bak := newestBackup(dir)
+	bak := baselineBackup(dir)
 	if bak == "" {
 		return rep, fmt.Errorf("hug: %s holds %d memory files and there is no memories.json.bak-* to check them against\nfix: hug mem store --check, or put the dated backup next to the store", root, len(have))
 	}

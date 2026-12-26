@@ -170,9 +170,7 @@ func (a *App) runTUI(ctx context.Context, s *session, f flags) (Reply, error) {
 		// / search ranks by the cache's index, as hug task search (49n9kw).
 		Search: func(query string) ([]string, error) { return s.c.Rank(ctx, query) },
 		// r and a deliver as hug task request and answer do (gmzd87).
-		Deliver: func(id, kind, by string) (string, error) {
-			return a.Deliver(s.s, s.r.Dir, s.r.Root, id, kind, by, s.commit)
-		}}
+		Deliver: a.tuiDeliver(s)}
 	// / and : histories (xfv9pw): per board, in the git dir beside the task
 	// cache (one repository, every worktree, one history), never on the
 	// task branch.
@@ -787,4 +785,20 @@ func citeArg(cite string) string {
 		return ""
 	}
 	return " --cite " + cite
+}
+
+// tuiDeliver is hug tui's delivery (gmzd87). It runs off the screen's thread
+// after the write that asked for it (109bj2), so it writes with its own Store
+// value: the screen goes on writing with s.s, and Actor, Action and the
+// receipt's quiet mark are plain fields. It takes the board's turn only for
+// its writes (DeliverIn).
+func (a *App) tuiDeliver(s *session) func(id, kind, by string) (string, error) {
+	// Copied now, on the screen's thread, and never written: each delivery
+	// copies this one, so no two deliveries and not the screen share a Store.
+	base := *s.s
+	base.Invalidate()
+	return func(id, kind, by string) (string, error) {
+		own := base
+		return a.DeliverIn(&own, s.r.Dir, s.r.Root, id, kind, by, s.commit, s.turn)
+	}
 }

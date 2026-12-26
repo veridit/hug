@@ -4,6 +4,23 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.1.6 - 2026-12-26
+
+- hug tui: the screen no longer waits for the message to the agent after you answer, tick or request on a big board: the message goes out and its receipt is written in the background, and shows on the task when it is done; hug task answer and the other commands that deliver also ask git once per session folder, not for a folder that is gone
+
+## v2612.1.5 - 2026-12-26
+
+- hug tui no longer freezes for seconds after a write on a board with a long history: the file ages are read after the write, off the screen's thread, and only from the commits since the last read
+- A team member's PiG session now compacts by clearing old tool output first, with no model call: older tool results become stubs with their entry id, all user and assistant text stays whole, and pig's own summary runs only when that would leave more than 75k tokens or on any failure (reason in compactions.jsonl; off with team.compact.clear = false in config.json). After every compaction the member gets one message with its task, unticked checks, newest notes and next command from the board (the foreman: plan, requests, inbox, wakes).
+- hug mem store --check and --adopt compare the memory files with the backup of the move itself (the one memories/.migrated names, else the backup written last), no longer with whichever backup sorts last by name (hug upgrade's memories.json.bak-upgrade-... sorted after the move's and gave thousands of false differences); the fix line no longer advises putting back older files.
+
+## v2612.1.4 - 2026-12-26
+
+- Fixed: hug tui no longer shares the runes of a key with bubbletea's own slice, a data race under -race when two TUI programs run in one process (tests on Linux).
+- hug team run no longer reports a member as hung while its tool call waits in a timed sleep of 15 minutes or more that is not over; the silence counts again from the sleep's end (not on Windows, which has no process view: there a sleep is judged by the log as before)
+- A finished task still in todo (every check ticked) can be taken and closed while you hold a doing task untouched for 24 hours; new work is still refused, and the reply to a tick on a todo task now says the tick is written
+- A PiG session's name now stands once on hug's upper line (a member's own line, the foreman's panel row) and no longer on the bottom line, which holds only the usage; a member's line drops the model, the role and the context use that pig's own lines show
+
 ## v2612.1.3 - 2026-12-26
 
 - On a Mac, hug land runs only the macOS shards GitHub has not started a step on (one at a time, asked again before each) and takes the others' results from GitHub's artifacts; a land where GitHub gives every macOS job a machine runs nothing here.

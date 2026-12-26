@@ -116,6 +116,8 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 	m := startModel(ctx, store, opts)
 	// Quitting never waits for a refresh or the watches (vnyz8z).
 	defer func() { m.release() }()
+	// A delivery started before the quit still records its receipt (109bj2).
+	defer func() { m.waitDeliveries() }()
 	// A hug that reloaded into this one left its place (j2vwk0).
 	if h := takeHandoff(); h != nil {
 		m.resume(*h)
@@ -157,6 +159,7 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 		// The terminal is restored: hand over and become the new hug (the
 		// watches' goroutines and close-on-exec files go with this process).
 		// Exec returns only on failure; then this hug carries on where it was.
+		done.waitDeliveries()
 		err = reloadInto(done.bin.path, done.handoff())
 		done.reloadTo = ""
 		done.message = fmt.Sprintf("reload into the hug at %s failed (%v); still on hug %s\nfix: quit with q, then run hug tui", done.bin.path, err, opts.Version)
@@ -372,8 +375,10 @@ type model struct {
 	// closes reads close times from git for RECENTLY CLOSED (zaec08);
 	// closedAt is the last snapshot's copy.
 	closes     *closeLog
-	renameFrom string  // the file the rename prompt is for (65kjn8)
-	ages       *ageLog // file ages from git (65kjn8)
+	renameFrom string         // the file the rename prompt is for (65kjn8)
+	ages       *ageLog        // file ages from git (65kjn8)
+	deliveries *deliveryQueue // deliveries asked for and running (109bj2)
+	agesDue    bool           // a write refreshed the board: read the ages after this step (109bj2)
 	closedAt   map[string]int64
 	// Opening at once (vnyz8z): ctx ends with the TUI and cancels a running
 	// refresh; refreshSince is when the running load began (the spinner
@@ -552,6 +557,19 @@ func (m *model) applyKeeping(sn snapshot) {
 // close, once it has closed.
 func (m model) afterUpdate(cmd tea.Cmd) (tea.Model, tea.Cmd) {
 	m.remember()
+	if q := m.deliveries; q != nil {
+		q.started = nil
+		for _, d := range q.pending {
+			c := m.startDelivery(d)
+			q.started = append(q.started, c)
+			cmd = tea.Batch(cmd, c)
+		}
+		q.pending = nil
+	}
+	if m.agesDue {
+		m.agesDue = false
+		cmd = tea.Batch(cmd, m.readAges())
+	}
 	if m.stale && !m.busy() && !m.loading {
 		cmd = tea.Batch(cmd, m.reload())
 	}
@@ -571,6 +589,13 @@ func (m model) afterUpdate(cmd tea.Cmd) (tea.Model, tea.Cmd) {
 // Update is one step, after which a message left from another screen
 // goes (clearStaleMessage, tz9z14).
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	// 5xaxd6: bubbletea hands every space key one package-level slice, and
+	// bubbles' textinput cleans the runes of a key in place, so two programs in
+	// one process (the tests') wrote the same memory. A key's runes are ours.
+	if k, ok := msg.(tea.KeyMsg); ok && len(k.Runes) > 0 {
+		k.Runes = append([]rune(nil), k.Runes...)
+		msg = k
+	}
 	// A message set outside a step (Run's "reloaded hug") belongs to the
 	// screen it first shows on.
 	if m.message != "" && m.messageAt == "" {
@@ -689,6 +714,9 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case closesMsg:
 		m.applyCloses()
 		return m.afterUpdate(nil)
+	case deliveredMsg:
+		m.applyDelivered(msg)
+		return m.afterUpdate(nil)
 	case agesMsg:
 		return m.afterUpdate(nil) // the ages are read by the next frame
 	case editorMsg:
@@ -716,7 +744,7 @@ func newModelCtx(ctx context.Context, s *task.Store, o Options) model {
 	// Wherever you can type, the cursor blinks (q3sh69, Jørgen's rule;
 	// qpp30y had only the box's move): the focus sign is still then.
 	input.Cursor.SetMode(cursor.CursorBlink)
-	m := model{store: s, opts: o, width: 100, height: 30, view: "overview", column: -1, input: input, answerBox: newAnswerBox(), closes: &closeLog{}, ages: &ageLog{}, panes: &paneMemo{forYou: -1}, page: newPageMemo(), defaultOn: true,
+	m := model{store: s, opts: o, width: 100, height: 30, view: "overview", column: -1, input: input, answerBox: newAnswerBox(), closes: &closeLog{}, ages: &ageLog{}, deliveries: &deliveryQueue{}, panes: &paneMemo{forYou: -1}, page: newPageMemo(), defaultOn: true,
 		viewport: viewport.New(100, 24), helpViewport: viewport.New(100, 24), helpModel: help.New(), styles: newTheme()}
 	styleAnswerCursor(&m.answerBox, m.styles.cursor)
 	styleInputCursor(&m.input, m.styles.cursor)
@@ -783,7 +811,9 @@ func (m *model) refresh(path string) {
 	// After the TUI's own write, which committed with git already: the
 	// close times are read here, not after (a reload's are, adqdfe).
 	m.closes.times(m.store.Root)
-	m.ages.times(m.store.Root)
+	// The file ages are a git log over the whole history: never here, on the
+	// UI thread. The next afterUpdate asks for them as a command (109bj2).
+	m.agesDue = true
 	m.apply(loadSnapshot(m.store, m.loads, m.closes, m.opts.Lint), path)
 }
 

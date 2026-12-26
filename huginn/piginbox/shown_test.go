@@ -78,11 +78,11 @@ func TestPlainSessionWidgetIsOneLineWithoutATask(t *testing.T) {
 		t.Errorf("no task: want one line with name and project, got %q", lines)
 	}
 	in.Row = Row{Task: "0stvf7", Total: 3}
-	if lines := SelfLines(in, 80); len(lines) != 2 || !strings.Contains(lines[1], "0stvf7") {
-		t.Errorf("with a task: want two lines naming it, got %q", lines)
+	if lines := SelfLines(in, 80); len(lines) != 1 || !strings.Contains(lines[0], "0stvf7") {
+		t.Errorf("with a task: want one line naming it, got %q", lines)
 	}
-	if lines := SelfLines(SelfInfo{Name: "wren"}, 80); len(lines) != 2 {
-		t.Errorf("a team member without a task keeps its two lines, got %q", lines)
+	if lines := SelfLines(SelfInfo{Name: "wren"}, 80); len(lines) != 1 {
+		t.Errorf("a team member without a task is one line too, got %q", lines)
 	}
 }
 
@@ -147,12 +147,11 @@ func TestAgentNameTakesTheNewestRecord(t *testing.T) {
 // message): its widget is the one line without a name, so the empty session
 // says hug is on.
 func TestUnnamedSessionInABoardDrawsTheLineWithoutAName(t *testing.T) {
-	n := 4000
-	got := SelfLines(SelfInfo{Project: "hug", Model: "deepseek/deepseek-flash", Tokens: &n, Window: 1_000_000}, 80)
-	if want := []string{"hug · deepseek-flash · hug · ctx 4k/1.0M"}; len(got) != 1 || got[0] != want[0] {
+	got := SelfLines(SelfInfo{Project: "hug"}, 80)
+	if want := []string{"hug · no name yet"}; len(got) != 1 || got[0] != want[0] {
 		t.Errorf("got %q, want %q", got, want)
 	}
-	if got := SelfLines(SelfInfo{Model: "m"}, 80); got != nil {
+	if got := SelfLines(SelfInfo{}, 80); got != nil {
 		t.Errorf("no name and no board: want no lines, got %q", got)
 	}
 }

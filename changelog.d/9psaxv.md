@@ -1,1 +1,0 @@
-- A finished task still in todo (every check ticked) can be taken and closed while you hold a doing task untouched for 24 hours; new work is still refused, and the reply to a tick on a todo task now says the tick is written

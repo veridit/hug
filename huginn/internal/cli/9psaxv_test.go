@@ -124,3 +124,15 @@ func TestDoneOnAFinishedTodoTaskWithNothingHeldGivesThePlainTake(t *testing.T) {
 		t.Fatalf("after the fix the task is %s, want done", tk.State)
 	}
 }
+
+// Amend: with a check still open, done's fix is the take alone: the done after
+// it would be refused at once.
+func TestDoneOnATodoTaskWithAnOpenCheckGivesTheTakeAlone(t *testing.T) {
+	f := staleBoard(t)
+	id := finishedTodo(t, f, "One of two ticked", true)
+	code, out := runText(f.a, "done", id, "--as", "puffin", "--model", "m")
+	m := staleFixLine.FindStringSubmatch(out)
+	if code != 2 || m == nil || strings.Contains(m[1], "&&") || m[1] != "hug task take "+id+" --model m --as puffin" {
+		t.Fatalf("exit %d, fix %v; want the take alone:\n%s", code, m, out)
+	}
+}

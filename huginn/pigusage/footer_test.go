@@ -70,41 +70,17 @@ func TestFooterBalanceIsDollarsOrTheCurrency(t *testing.T) {
 	}
 }
 
-// Check 7: after "🦀 crab · foreman · " (the creature is 2 wide) the four
-// accounts fit 80 columns, calm and with one hot 5h window. A longer member
-// name or role takes the room: the footer is not cut by hug, pig cuts it at
-// the right end, DeepSeek first.
-func TestFooterWithFourAccountsFitsEightyColumnsAfterCrabForeman(t *testing.T) {
+// Check 7: the four accounts fit 80 columns on their own, calm and with one
+// hot 5h window: the line is only usage (y63jfs), the name is not before it.
+func TestFooterWithFourAccountsFitsEightyColumns(t *testing.T) {
 	t.Parallel()
 	now := time.Date(2026, 12, 26, 12, 0, 0, 0, time.UTC)
 	hot := fourAccounts(now)
 	hot.Accounts[0].Windows[0] = footerAt(now, "5h", 92, 40, 5*hour)
-	prefix := "🦀 crab · foreman · "
 	for name, c := range map[string]Cache{"calm": fourAccounts(now), "one hot 5h": hot} {
-		line := prefix + plain(Footer(c, now))
-		if w := utf8.RuneCountInString(line) + 1; w > 80 { // the creature is two columns
+		line := plain(Footer(c, now))
+		if w := utf8.RuneCountInString(line) + 1; w > 80 {
 			t.Errorf("%s: %d columns: %q", name, w, line)
-		}
-	}
-}
-
-// pig joins the footer parts with one space, hug's part first: with hug's
-// part shown the usage part starts with " ·" so "foreman Claude" does not read
-// as one thing; with none it must not start with a stray dot.
-func TestStatusTextHasADotOnlyAfterHugsPart(t *testing.T) {
-	t.Parallel()
-	for _, c := range []struct {
-		line     string
-		afterHug bool
-		want     string
-	}{
-		{"Claude ▲1/2%", true, "· Claude ▲1/2%"},
-		{"Claude ▲1/2%", false, "Claude ▲1/2%"},
-		{"", true, ""},
-		{"", false, ""},
-	} {
-		if got := StatusText(c.line, c.afterHug); got != c.want {
-			t.Errorf("%+v: got %q", c, got)
 		}
 	}
 }

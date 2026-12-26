@@ -25,8 +25,10 @@ type fakeJcode struct {
 	wd   string // the folder its sessions work in (at), "" until set
 	live map[string]bool
 	hook func(sid string)
-	mu   sync.Mutex
-	got  []string
+	// block, when set, runs when a message arrives, before the daemon answers (109bj2).
+	block func()
+	mu    sync.Mutex
+	got   []string
 }
 
 func newFakeJcode(t *testing.T, live ...string) *fakeJcode {
@@ -153,6 +155,9 @@ func (f *fakeJcode) serve(c net.Conn) {
 			req.ID = int(n)
 		}
 		reply := func(v map[string]any) { b, _ := json.Marshal(v); c.Write(append(b, '\n')) }
+		if req.Type == "notify_session" && f.block != nil {
+			f.block()
+		}
 		reply(map[string]any{"type": "ack", "id": req.ID})
 		if req.Type != "notify_session" {
 			continue
