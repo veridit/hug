@@ -150,6 +150,7 @@ hug land (crab): on main 74af67c2bf329ed474fd05812307226711401069 (CI RUN 517963
 landed 74af67c on main 2026-12-25: Land bkeg94-split on main (bkeg94)
 shipped in v2612.0.50 (eb1e6ca)
 crab, 40 interleaved runs, old main 7498e8918 against 74af67c2b (v2612.0.50), 30,001 synthetic memories, on mains power. A new session per prompt, 5 prompts, every answer the same in old and new (0 of 40 differ): one file per memory 955 -> 536 ms median (0.561), memories.json 925 -> 522 (0.564), load 15-21. The same prompt repeated in one session, where nothing new is shown: 559 -> 308 (0.551) and 569 -> 321 (0.564), load 6-12. So 44 to 45% off, not half. Script: /Users/jhf/.jcode/scratch/bkeg94-40/ab2.pl. The gain came from the sketch scan, overlapped waits, fewer git processes (5dvty2) and the Ollama version check.
+TARGET now from Jorgen (2026-12-26, question 5): 'I think 300ms is a target for human interaction.' Where it stood at v2612.0.50: 536 ms (new session), 308 ms (same prompt again), of which recall itself about 240 ms, ensureFresh 46, Ollama probe about 58 before the version check. His own log's numbers: see the next note.
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
 - 2026-12-25T07:01 doing/active -> doing/review (review)
