@@ -70,3 +70,4 @@ panda: built at e88dd0f25b7387cb6faaed186b2834a6dbfb0330 (branch 29zwey, main me
 - 2026-12-26T05:02 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-26T05:02 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:02 siblings of stoppedMay at e88dd0f: 7 hits in 2 files, 2 of the files changed here; not changed: huginn/internal/cli/budget.go:158, huginn/internal/cli/budget_review2_test.go:139, huginn/internal/cli/budget.go:166, huginn/internal/cli/budget.go:222, huginn/internal/cli/budget.go:247 (+2 more)
+- 2026-12-26T05:02 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
