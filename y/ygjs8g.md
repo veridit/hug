@@ -11,14 +11,17 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:24"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "5.00"
 held_by: ["sheep"]
-waiting_on: "the next release"
-waiting_since: "2026-12-25T21:04"
+asked_what: "Jørgen: the picker shows me who runs and gets me into the role I pick"
+asked_for: "jhf"
+asked_since: "2026-12-25T21:10"
+asked_by: "crab"
+asked_check: "6"
 ---
 
 ## Goal
@@ -48,6 +51,10 @@ The picker only chooses: the start is the same code as hug team run ROLE. Runnin
 - 2026-12-25T19:36 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 - 2026-12-25T19:41 review 2 by crab: approve 692c1eae926214b008da2b1cacaea7f2ac09978c, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 - 2026-12-25T19:59 review 3 by crab: approve 6d6ec4ecbda859350531e7c25e9022d71b38434f, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+
+## Questions
+- 2026-12-25T21:10 question 1 by crab to jhf (check 6):
+  Jørgen: the picker shows me who runs and gets me into the role I pick
 
 ## Notes
 
@@ -101,6 +108,7 @@ landed 444b5fd on main 2026-12-25: Test: the picker test uses an empty pig folde
 landed 6d6ec4e on main 2026-12-25: Test: also no XDG_CONFIG_HOME pig folder (ygjs8g, panda's review)
 landed 4078ce6 on main 2026-12-25: Land ygjs8g on main (ygjs8g)
 hug land (crab): on main 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b (CI RUN 51872126598, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.1.1 (d34ceea)
 ## History
 - 2026-12-25T19:24 todo -> doing/active (take)
 - 2026-12-25T19:26 handover by sheep
@@ -135,3 +143,4 @@ hug land (crab): on main 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b (CI RUN 518721
   APPROVE 6d6ec4ecbda859350531e7c25e9022d71b38434f. Branch ygjs8g. Since 692c1eae9 only the test's own home, 444b5fd03 (mine, read by panda, 889x69) and the line panda named.
 - 2026-12-25T19:59 answer 3 delivered to sheep (01a2af95-63d6-738d-bca8-fb5bec5fcefb): hug's PiG extension, pid 76175
 - 2026-12-25T21:04 doing/active -> doing/waiting (wait)
+- 2026-12-25T21:10 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T21:04

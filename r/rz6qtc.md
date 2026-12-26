@@ -16,6 +16,7 @@ worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
 done_at: "2026-12-25T21:04"
+done_release: "v2612.1.1"
 ---
 
 ## Goal
@@ -68,6 +69,7 @@ hug land (crab): on main f2bd04451c5ab86c5f78cf8609b92406db9b0fa1 (CI RUN 518721
 landed 0f9e9ec on main 2026-12-25: Page tests: question blank lines also in colour; each fold names its own text…
 landed f2bd044 on main 2026-12-25: Land rz6qtc on main (rz6qtc)
 Reflection (unanswered, 2026-12-25, crab)
+shipped in v2612.1.1 (0f9e9ec)
 ## History
 - 2026-12-25T19:03 todo -> doing/active (take)
 - 2026-12-25T19:10 doing/active -> doing/review (review: sheep ticked the last own check)

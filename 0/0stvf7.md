@@ -16,6 +16,7 @@ worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
 done_at: "2026-12-25T21:04"
+done_release: "v2612.1.1"
 ---
 
 ## Goal
@@ -75,6 +76,7 @@ landed 39da51b on main 2026-12-25: An unnamed session in a board draws the line 
 landed 82b57be on main 2026-12-25: Land 0stvf7 on main (0stvf7)
 hug land (crab): on main 82b57bed352aa09630d3423d4930dcdc4235159b (CI RUN 51872126598, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (unanswered, 2026-12-25, crab)
+shipped in v2612.1.1 (1029bd2)
 ## History
 - 2026-12-25T19:11 todo -> doing/active (take)
 - 2026-12-25T19:22 doing/active -> doing/review (review: sheep ticked the last own check)

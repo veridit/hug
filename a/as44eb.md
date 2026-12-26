@@ -15,6 +15,7 @@ worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["crab"]
 done_at: "2026-12-25T21:04"
+done_release: "v2612.1.1"
 ---
 
 ## Goal
@@ -55,6 +56,7 @@ landed 7752c77 on main 2026-12-25: Screen tests wait until the first board is re
 landed 2ad91aa on main 2026-12-25: Screen tests: the other eight files wait for the board too (as44eb)
 landed 5538b44 on main 2026-12-25: Land as44eb on main (as44eb)
 Reflection (unanswered, 2026-12-25, crab)
+shipped in v2612.1.1 (7752c77)
 ## History
 - 2026-12-25T20:28 todo -> doing/active (take with 7s8f61)
 - 2026-12-25T20:39 doing/active -> doing/review (review)
