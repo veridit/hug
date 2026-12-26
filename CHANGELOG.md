@@ -4,6 +4,15 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.1.7 - 2026-12-26
+
+- hug tui draws a request, its account, and a question and its answer in the Questions record as formatted Markdown (bold, code, lists, code blocks), as the Goal is; the stored text is as typed.
+- hug tui: Shift-Enter starts a new line in the answer and request boxes where the terminal reports it (iTerm2, kitty, WezTerm; not inside tmux or on Windows, Alt-Enter works everywhere; hug asks for kitty keyboard flag 1 only while a box is open and gives it back on close, editor, quit and crash), and Ctrl-X takes the text so far into your editor and brings it back into the box, unsent.
+- hug tui: r always shows its box: REQUESTS opens while the request box is open (it was folded away at 80x24 and 80x30 on a task with a long record) and folds again when the box closes.
+- hug tui: on a big board the next key is drawn in about 0.3 s after an answer, a tick or a request (was 0.6 s): the task's file is saved and shown at once, its git commit follows in the background (a failed one is shown with the task's id and a fix line, and the next hug write commits the file), and only the written task's attachments are read again
+- hug task: a task over its limit stops new work on itself only while it is worked on; an approved task in landing no longer stops its holder's other tasks, and note, check, strike, review, done and answer on other tasks are never refused for money. A session's cost for a task ends at done, give back and approval (the calls after are the session's own until its next take), and the projection leaves out checks for a person (@name).
+- hug task answer: the reviewer who approved a task now in landing takes the approval back with `hug task answer ID "AMEND ..."` in one command; anyone else is told `hug task review ID --by NAME`. hug land re-reads each approval before it pushes to main and stops, pushing nothing, when it was taken back while CI ran.
+
 ## v2612.1.6 - 2026-12-26
 
 - hug tui: the screen no longer waits for the message to the agent after you answer, tick or request on a big board: the message goes out and its receipt is written in the background, and shows on the task when it is done; hug task answer and the other commands that deliver also ask git once per session folder, not for a folder that is gone

@@ -1965,10 +1965,14 @@ func (m model) questionRecord(t task.Task, markAt func(string, int) string) []st
 		}
 		// A file it names is a stop (zbdbtm), marked where it stands.
 		w := markAt(stopRecord, 2*k)
-		out = append(out, m.hangStyled("   ", markPlain(safe(strings.TrimRight(q.Text, "\n")), w, false), 3, w, style)...)
+		if q.Answer == nil && q.Withdrawn != nil {
+			out = append(out, m.hangStyled("   ", markPlain(safe(strings.TrimRight(q.Text, "\n")), w, false), 3, w, style)...) // withdrawn: dim, as typed
+		} else {
+			out = append(out, m.hangMarkdown("   ", q.Text, 3, w, style)...)
+		}
 		if a := q.Answer; a != nil {
 			w := markAt(stopRecord, 2*k+1)
-			out = append(out, m.hangStyled("   └ "+oneLine(a.By)+": ", markPlain(safe(strings.TrimRight(a.Text, "\n")), w, false), 5, w, m.styles.status["done"])...)
+			out = append(out, m.hangMarkdown("   └ "+oneLine(a.By)+": ", a.Text, 5, w, m.styles.status["done"])...)
 		}
 	}
 	return out
@@ -2101,6 +2105,23 @@ func foldIndex(folds []fold, key string) int {
 // own rule (foldTall). Acceptance with a check that carries a question to a
 // person never folds. The value is the lines the body takes.
 func (m model) tallSections(t task.Task) map[string]int {
+	out := m.tallMeasured(t)
+	if _, folded := out["requests"]; folded && m.prompt == requestPrompt {
+		// The open box sits in REQUESTS: the section is open while it is,
+		// and folds again when the box closes (gjkmzc).
+		open := make(map[string]int, len(out))
+		for k, v := range out {
+			if k != "requests" {
+				open[k] = v
+			}
+		}
+		return open
+	}
+	return out
+}
+
+// tallMeasured is tallSections by size alone, memoised.
+func (m model) tallMeasured(t task.Task) map[string]int {
 	if m.noTall || m.viewport.Height <= 0 {
 		return nil
 	}

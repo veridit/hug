@@ -60,6 +60,10 @@ func (a *App) runLand(ctx context.Context, f flags) (Reply, error) {
 	label := strings.Join(idList, " ")
 	env := land.Env{Dir: a.Cwd, Now: a.LandNow, GH: a.GH, Model: model, Pretest: pretest, Generated: generated, Regenerate: regenerate, AllowSkip: f.has("allow-skip"), Pid: osPid(), Running: harness.PIDRunning, OS: a.LandOS,
 		CacheDir: a.landCacheDir(), MacCommand: a.LandMacCommand, ShardsCommand: a.LandShardsCommand, Idle: a.LandIdle,
+		Review: func(id string) (string, bool) {
+			_, _, review, _, _, err := a.landTask(ctx, id)
+			return review, err == nil
+		},
 		Record: func(id, line string) {
 			if e := a.landRecord(ctx, id, caller, line); e != nil {
 				fmt.Fprintf(a.Err, "hug land: could not write the step note on %s: %v\nfix: hug task note %s %s\n", id, e, id, shellQuote(line))

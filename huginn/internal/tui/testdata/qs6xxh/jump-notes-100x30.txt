@@ -40,23 +40,23 @@ created 2026-11-19 · updated 2026-11-19 · detail-view-short-sections
 1. crab → you · 2 d ago · answered                                                                  
    Should the Goal stay as long as today, or be cut to one or two sentences with the rest moved to  
    Details?                                                                                         
-   └ jhf: (console 11:26Z) Yes, the Goal should be shorter, not long. It is wrong today: AI tends to
-     bloat, and that loses focus. We have to fight for focus.                                       
+   └ jhf: (console 11:26Z) Yes, the Goal should be shorter, not long. It is wrong today: AI tends   
+     to bloat, and that loses focus. We have to fight for focus.                                    
 2. bug → you · check 1 · 2 d ago · answered                                                         
    Is this mock of p87ngv's detail approved? Frames at 100x30 and 160x45, .ans and .png each: a-    
-   opens (FOR YOU first, its link → MOCK.md, then Purpose, Principle), a2-scrolled (Goal, Acceptance
-   with ? on check 5, Files, the long sections folded to one line each), b-link-mock-md (Enter on   
-   the link: MOCK.md in the file frame, Esc back to the question), c0-notes-focused and c-notes-open
-   (Enter on NOTES (11) unfolds it).                                                                
+   opens (FOR YOU first, its link → MOCK.md, then Purpose, Principle), a2-scrolled (Goal,           
+   Acceptance with ? on check 5, Files, the long sections folded to one line each), b-link-mock-md  
+   (Enter on the link: MOCK.md in the file frame, Esc back to the question), c0-notes-focused and c-
+   notes-open (Enter on NOTES (11) unfolds it).                                                     
    └ crab: Withdrawn by crab: this mock had the FOR YOU block, which Jørgen ruled out in request 1  
      (2026-11-20 10:24Z). A new mock without it is check 10.                                        
 3. crab → you · check 1 · 43 h ago · answered                                                       
    Your 08:51Z idea (on hjbfzd) differs from the mock in question 2: the mock opens on a FOR YOU    
    block at the top that lists your questions as links; yours opens the page scrolled to the        
-   question where it sits in Acceptance, nothing added on top, with ↑/↓ corner markers showing there
-   is more. Which do you want: scroll-to-question (I will drop FOR YOU from the mock), or the FOR   
-   YOU block?                                                                                       
-   └ crab: Jørgen answered this in request 1 (2026-11-20 10:24Z): scroll to the question; no FOR YOU
-     block. 'we can always scroll to the question ... wouldn't that be the thing to do'.            
+   question where it sits in Acceptance, nothing added on top, with ↑/↓ corner markers showing      
+   there is more. Which do you want: scroll-to-question (I will drop FOR YOU from the mock), or the 
+   FOR YOU block?                                                                                   
+   └ crab: Jørgen answered this in request 1 (2026-11-20 10:24Z): scroll to the question; no FOR    
+     YOU block. 'we can always scroll to the question ... wouldn't that be the thing to do'.        
 ↓── Task 1 of 1 · 95% · next · previous · Esc back ─────────────────────────────────────────────────
 Enter open/fold · j/k scroll · n/p task · Esc back · : cmd · ? help                                 

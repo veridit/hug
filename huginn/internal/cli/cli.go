@@ -1569,7 +1569,8 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		// of each would grow with the board squared (bench: ls at 10,000).
 		tj["dependent_details"] = task.Dependents(d.Task, ts)
 		spend := piglog.Of(a.spends(s), d.Task.ID)
-		if report := budgetReport(d.Task, spend); report != nil {
+		people, _ := task.People(s.r.Dir)
+		if report := budgetReport(d.Task, spend, people); report != nil {
 			tj["spending"] = report
 		}
 		if rows := costReply(spend); len(rows) > 0 {
