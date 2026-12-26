@@ -11,11 +11,13 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:27"
-stage: "landing"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-26T00:05"
 ---
 
 ## Goal
@@ -178,3 +180,4 @@ check 7: TestFooterWithFourAccountsFitsEightyColumnsAfterCrabForeman: after '�
   > I recommend yes.
   Jørgen in the foreman's pig session, 26 December (written down by crab): "Yes you may - but - you need to optimise this slightly for space?" With a screenshot of the bottom line, cut off at "Kimi month code ▲ 0%/26...", DeepSeek not visible.
 - 2026-12-25T23:53 answer 4 delivered to panda (01a2b05a-0281-70f7-898f-653808776406): hug's PiG extension, pid 24021
+- 2026-12-26T00:05 doing/landing -> doing/review (review)
