@@ -69,7 +69,7 @@ func TestQuoteArrivesIntactInEachShell(t *testing.T) {
 			forms = append(forms, form{"Quote", text, Quote(sh.sh, text)})
 		}
 		// Word is bare for plain text, so these show what a bare word reaches.
-		for _, text := range append(texts, "a,b", "@x", "-a.b=c", "a=~/x", "=ls", "a=ls", "C:/Users/RUNNER~1/x", "/Users/jørgen/bin/hug", "--accept") {
+		for _, text := range append(texts, "a,b", "@x", "-a.b=c", "a=~/x", "=ls", "a=ls", "C:/Users/RUNNER~1/x", "C:/Users/jørgen/bin/hug", "/usr/bin/hug", "--accept") {
 			forms = append(forms, form{"Word", text, Word(sh.sh, text)})
 		}
 		for _, f := range forms {
@@ -95,6 +95,16 @@ func TestQuoteArrivesIntactInEachShell(t *testing.T) {
 				// PowerShell 5.1 drops a " from a native program's argument
 				// (run 51871808612: say "x" arrived as say x); pwsh 7 and
 				// Git Bash keep it. The limit is in changelog.d/hyexyj.md.
+				continue
+			}
+			if runtime.GOOS == "windows" && sh.name == "bash" && strings.HasPrefix(f.text, "/") {
+				// Git Bash turns an argument that starts with / into a Windows
+				// path when it starts a Windows program, quoted or not (run
+				// 51885576740: /Users/x arrived as C:/Program Files/Git/Users/x).
+				// Pinned: it does not arrive as written, and the text is its tail.
+				if got[0] == f.text || !strings.HasSuffix(got[0], f.text) {
+					t.Errorf("bash on Windows: %s(%q) arrived as %q, want a Windows path ending in the text (the known Git Bash limit)", f.how, f.text, got[0])
+				}
 				continue
 			}
 			if got[0] != f.text {
