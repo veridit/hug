@@ -35,15 +35,22 @@ func TestPigIDsAvoidTestNames(t *testing.T) {
 		}
 		src.Write(b)
 	}
-	cfg := team.Config{DataDir: t.TempDir(), Procs: func() ([]team.Proc, error) { return nil, nil }}
+	cfg := team.Config{DataDir: t.TempDir(), Cwd: t.TempDir(), Procs: func() ([]team.Proc, error) { return nil, nil }}
+	seen := map[string]bool{}
 	for n := 1; n <= len(pigSeeds); n++ {
 		id := pigSessionID(n)
 		name, err := cfg.PickForSession(id, nil)
 		if err != nil {
 			t.Fatalf("%s: %v", id, err)
 		}
+		seen[name] = true
 		if strings.Contains(src.String(), `"`+name+`"`) {
 			t.Errorf("pig run %d (%s) is given the name %q, which a test in this package uses itself", n, id, name)
 		}
+	}
+	// Every seed giving one name means the pick reads something besides the id
+	// (a board of this repo, the day): the test would prove nothing.
+	if len(seen) < 3 {
+		t.Errorf("%d seeds give only %d different names %v: the pick does not depend on the id here", len(pigSeeds), len(seen), seen)
 	}
 }

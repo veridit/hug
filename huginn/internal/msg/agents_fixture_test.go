@@ -43,7 +43,7 @@ type agyConv struct {
 // test uses itself (8xb201). The seeds are those whose picked name no test of
 // this package quotes (TestPigIDsAvoidTestNames checks it; when a test starts
 // using another name, it names the seed to drop).
-var pigSeeds = []int{2, 3, 4, 5, 7, 8, 9, 14, 16, 17, 18, 21, 22, 23, 24, 26, 27, 29, 32, 34, 36}
+var pigSeeds = []int{2, 3, 4, 5, 7, 8, 9, 14, 16, 17, 18, 22, 23, 24, 26, 27, 29, 32, 36}
 
 func pigSessionID(n int) string {
 	if n < 1 || n > len(pigSeeds) {
