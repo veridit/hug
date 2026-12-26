@@ -119,6 +119,7 @@ shipped in v2612.0.52 (52bd1d9)
 handed on after v2612.0.52: check 3 open, panda's active work
 Check 3, v2612.0.52 on a made-up board (~/.jcode/scratch/defects-trial): with lists = known-red*.tsv naming 7gp21f (last in order), hug task next offers 7gp21f before Feature B, which is first on the board; hug task plan lists it as not in the plan; hug task done on its epic s8pqh5: exit 1, 'its tasks have 1 row(s) in the known-defect lists: known-red.tsv:2 (7gp21f)'. Row removed: next offers Feature B.
 orangutan 26 December 01:32Z (bnh2ae): Seid's gate30 landed, and hug task defects there went from 214 rows on 8 tasks to 207 on 2 (b6ezs6, 30z20h). Seven rows on six tasks had been idle for up to three months; the list and the owners set from it made them visible. Check 4 stays open: this does not say that an idle agent was poked. Asked orangutan.
+orangutan (p627y4): none of the seven rows moved by a poke; Jorgen asked about the list on 25 December and orangutan set owners on six tasks that had none. Possible live case: b6ezs6 (206 rows, orangutan's, idle 13 days, waits for Jorgen's word on a Linux run). orangutan reports if poked.
 ## History
 - 2026-12-25T12:43 todo -> doing/active (take)
 - 2026-12-25T12:51 doing/active -> doing/review (review)
