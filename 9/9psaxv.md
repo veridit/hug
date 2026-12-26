@@ -75,6 +75,7 @@ landed ad46a8f on main 2026-12-26: 9psaxv: a todo task with every check ticked p
 landed 87136db on main 2026-12-26: 9psaxv: done on a todo task gives the take that works now (with the active…
 landed 6cdb7b0 on main 2026-12-26: 9psaxv: done's fix joins 'hug task done' only when every check is settled; tests…
 landed f2299a8 on main 2026-12-26: Land 9psaxv on main (9psaxv)
+hug land (crab): on main f2299a8542862171a49e63085b2d82ceb77df72d (CI RUN 51906612921, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 19 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2026-12-26T01:09 todo -> doing/active (take)
 - 2026-12-26T01:14 doing/active -> doing/review (review: sheep ticked the last own check)
