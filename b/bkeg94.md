@@ -10,7 +10,7 @@ rank: "000000000018"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T06:14"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,11 +18,6 @@ estimate: "3.00"
 held_by: ["panda","crab"]
 revised_budget: true
 budget: "10.00"
-asked_what: "The prompt hook now takes 56% of its old time (536 ms instead of 955, on a busy Mac with 30,000 memories), and gives the same answers. The goal was 50%. Is this good enough to close the task? I think so: the largest known steps are done, and the next idea would save under 30 ms. Tick the check to accept 56%, or answer that you want me to go on."
-asked_for: "jhf"
-asked_since: "2026-12-25T11:47"
-asked_by: "crab"
-asked_check: "2"
 ---
 
 ## Goal
@@ -47,6 +42,8 @@ Numbers and fixture in the notes of 5dvty2. Not known yet: how much is reading t
 ## Questions
 - 2026-12-25T11:47 question 1 by crab to jhf (check 2):
   The prompt hook now takes 56% of its old time (536 ms instead of 955, on a busy Mac with 30,000 memories), and gives the same answers. The goal was 50%. Is this good enough to close the task? I think so: the largest known steps are done, and the next idea would save under 30 ms. Tick the check to accept 56%, or answer that you want me to go on.
+  answered 2026-12-26T02:27 by jhf:
+    I think 300ms is a target for human interaction.
 
 ## Notes
 
@@ -192,3 +189,6 @@ crab, 40 interleaved runs, old main 7498e8918 against 74af67c2b (v2612.0.50), 30
 - 2026-12-25T09:29 outcome 4 acknowledged by crab
 - 2026-12-25T11:47 doing/waiting -> doing/asked (ask); was waiting_asked_by: panda; waiting_on: the land, then the 40 runs; waiting_since: 2026-12-25T09:29
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
+- 2026-12-26T02:27 answered asked (check 2), by jhf, for crab (doing/asked -> doing/active):
+  > The prompt hook now takes 56% of its old time (536 ms instead of 955, on a busy Mac with 30,000 memories), and gives the same answers. The goal was 50%. Is this good enough to close the task? I think so: the largest known steps are done, and the next idea would save under 30 ms. Tick the check to accept 56%, or answer that you want me to go on.
+  I think 300ms is a target for human interaction.
