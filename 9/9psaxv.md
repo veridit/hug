@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-26T01:09"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-26T01:14"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ Candidate: the 24 hour rule and the one-task-in-doing rule let take through when
 
 ## Acceptance
 - [x] Test: with a stale doing task, a todo task whose checks are all ticked can be closed with the commands its fix lines name
-- [ ] Test: with a stale doing task, taking a todo task with an open check is refused as today, exit 3
+- [x] Test: with a stale doing task, taking a todo task with an open check is refused as today, exit 3
 
 ## Sessions
 - 2026-12-26T01:09 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
@@ -47,5 +49,7 @@ orangutan (crekpm): confirmed, the ticks were written and the advice line was re
 
 
 check 1: TestStaleGateLetsATodoTaskWithEveryCheckTickedBeClosed: stale doing tasks held, take --with of a finished todo task exits 0, done closes it, the stale four stay doing. Red before the fix: 'exit 3, want 0'.
+check 2: TestStaleGateStillRefusesATodoTaskWithAnOpenCheck: 1 of 2 ticked and none ticked both exit 3 with the stale list. Mutant (gate exempts any todo task, AllSettled removed) fails it.
 ## History
 - 2026-12-26T01:09 todo -> doing/active (take)
+- 2026-12-26T01:14 doing/active -> doing/review (review: sheep ticked the last own check)
