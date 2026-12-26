@@ -4,6 +4,10 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.1.6 - 2026-12-26
+
+- hug tui: the screen no longer waits for the message to the agent after you answer, tick or request on a big board: the message goes out and its receipt is written in the background, and shows on the task when it is done; hug task answer and the other commands that deliver also ask git once per session folder, not for a folder that is gone
+
 ## v2612.1.5 - 2026-12-26
 
 - hug tui no longer freezes for seconds after a write on a board with a long history: the file ages are read after the write, off the screen's thread, and only from the commits since the last read
