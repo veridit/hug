@@ -1,0 +1,34 @@
+---
+id: 29zwey
+title: "A spending alert on one task blocks writes on every other task"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzy"
+created: 2026-12-26
+updated: 2026-12-26
+---
+
+## Goal
+An alert stops new work on its own task only, and a session's cost lands on the task it worked on.
+
+## Purpose
+26 December, twice in one night: sheep could not write its notes on y63jfs because h89d0c, long finished, was over its limit; crab could not tick Jorgen's approval on sz4vk6 because of bkeg94. The answer each time was to raise a limit nobody had used up.
+
+## Principle
+The limit still holds where the money is spent. Recording what is done (note, check, review, answer, done) is never refused for money. No cost is dropped: what fits no task is shown as the session's own.
+
+## Details
+Seen: 'hug task check sz4vk6 5' exit 1 with 'bkeg94: projection exceeds 1.5x estimate: stop and ask'. h89d0c grew after its work was done, since its holder's session went on with other tasks (6.52 of 8.00). The code: huginn/internal/cli/cost.go. The projection is spent divided by the share of ticked checks, so adding a check to a task raises it: look at that too.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: with task A over its limit, note, check, review, answer and done on task B work, and on A too
+- [ ] Test: take of A, or more work on A, is still refused with the ask
+- [ ] Test: a session that finishes A and takes B adds its later cost to B, and none to A
+- [ ] Test: adding an acceptance check does not by itself raise an alert
+
+## Notes
