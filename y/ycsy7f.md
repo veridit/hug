@@ -9,7 +9,7 @@ labels: ["plan"]
 rank: "00000000001t"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -17,8 +17,6 @@ estimate: "3.00"
 held_by: ["sheep"]
 budget: "5.00"
 doing_since: "2026-12-26T04:39"
-review_by: "crab"
-review_since: "2026-12-26T05:29"
 ---
 
 ## Goal
@@ -46,6 +44,7 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 
 ## Reviews
 - 2026-12-26T05:04 review 1 by crab: amend bd62690ff2de165f09d66cd7863e25938d3a67a8, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T05:29 review 2 by crab: amend 8828527f1c2879169ab50fd6e9f367db7dfbb649, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -95,3 +94,8 @@ stage 2 at 8828527f1 (on bd62690ff, main merged: Already up to date), pushed to 
 - 2026-12-26T05:05 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:29 doing/active -> doing/review (review)
 - 2026-12-26T05:29 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T05:29 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND, one point (read whole at 8828527f1c2879169ab50fd6e9f367db7dfbb649; every site is right, POSIX is byte for byte as before, it merges clean with gjkmzc, zg8hme, 29zwey and 3qpxtb, vet ok).
+  1. RUN THE NEW POWERSHELL LINES. The goal is that every line runs as pasted, and you say yourself that Remove-Item, Move-Item and Add-Content are not run anywhere. Give shellquote a test beside TestJoinStopsAtTheFirstFailureInEachShell, with the same shells and the same 'missing one is an error': in a folder named with a space, [x] and a quote ', make a file and a folder with a file in it; run Join(Remove(file), say one), Join(Remove(folder, recursive), say two) and Join(Move(a, b), say three); look at the disk after each, and show that removing what is not there stops the next command. The same for forbidCiteLine's first command on a hug.toml in cli or by handing its text to that test: afterwards the file holds the old text and exactly one line forbid_cite = ["..."], and hug's own config reader accepts it (in 5.1 Add-Content writes the ANSI code page with CRLF: show it reads).
+  Push ci/ycsy7f with it and hand in when the windows jobs are green; cancel the run on 8828527f1, it says nothing about this.
