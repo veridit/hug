@@ -52,6 +52,7 @@ func pasteKey(s string) tea.KeyMsg {
 func press(m model, ks ...string) model {
 	for _, k := range ks {
 		m, _ = key(m, k)
+		m = settleDeliveries(m)
 		// Most key tests want the settled file page. Async/spinner tests
 		// use key directly and withhold the result (tmz060). Do not run
 		// unrelated commands, watches or repeating spinner ticks here.
@@ -342,4 +343,19 @@ func TestLayoutBounds(t *testing.T) {
 			}
 		}
 	}
+}
+
+// settleDeliveries runs, in line, the deliveries the last step started and
+// takes their end, as the program does when each command answers (109bj2).
+func settleDeliveries(m model) model {
+	if m.deliveries == nil {
+		return m
+	}
+	started := m.deliveries.started
+	m.deliveries.started = nil
+	for _, d := range started {
+		next, _ := m.Update(m.deliverCmd(d)())
+		m = next.(model)
+	}
+	return m
 }

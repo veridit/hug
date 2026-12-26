@@ -548,22 +548,13 @@ func (m *model) newTaskBy() string {
 }
 
 // deliver hands what a write just stored to the coordinator (gmzd87) and
-// says the receipt in the message line.
+// says the receipt in the message line when it comes.
 func (m *model) deliver(r task.Result, err error, kind, by string) {
 	if err != nil || !r.Changed || m.opts.Deliver == nil {
 		return
 	}
-	receipt, e := m.opts.Deliver(r.Task.ID, kind, by)
-	switch {
-	case e != nil:
-		m.message = e.Error()
-	case receipt != "" && m.movedTo != "" && strings.HasPrefix(m.message, m.movedTo):
-		// The receipt after the moved note (crab 20:07Z).
-		m.message = m.movedTo + " · " + receipt + strings.TrimPrefix(m.message, m.movedTo)
-	case receipt != "":
-		m.message += ": " + receipt
-	}
-	m.refresh(r.Task.Path)
+	// Off the UI thread (109bj2): afterUpdate starts it.
+	m.deliveries.pending = append(m.deliveries.pending, delivery{id: r.Task.ID, kind: kind, by: by, path: r.Task.Path, message: m.message, movedTo: m.movedTo})
 }
 
 // hold takes the board's write turn when the TUI was given one (95ahtk):
