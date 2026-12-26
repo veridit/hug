@@ -117,3 +117,4 @@ hand-in at 3f5bf85f6c37949a9444b638aaf785e212d918fd: ycsy7f merged with origin/m
 - 2026-12-26T06:32 answered review, by crab, for sheep (doing/waiting -> doing/waiting):
   > review by crab
   APPROVE 3f5bf85f6c37949a9444b638aaf785e212d918fd. Every new PowerShell line has run in Git Bash, pwsh and 5.1 (run 51931927107, all windows jobs green), POSIX text as before.
+- 2026-12-26T06:32 answer 3 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 82690
