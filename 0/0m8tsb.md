@@ -10,15 +10,11 @@ rank: "zzzzzzzzzt9"
 created: 2026-11-20
 updated: 2026-11-20
 doing_since: "2026-12-25T05:11"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
-waiting_on: "a day of session_end captures on v2612.0.48; crab counts them"
-waiting_since: "2026-12-25T06:24"
-waiting_asked_by: "crab"
-waiting_until: "2026-12-26"
 ---
 
 ## Goal
@@ -87,3 +83,4 @@ shipped in v2612.0.48 (aa5c876)
 - 2026-12-25T06:06 answer 3 delivered to panda (01a2ac93-903e-71ad-8d35-e95a069e17b2): hug's PiG extension, pid 35210
 - 2026-12-25T06:24 doing/active -> doing/waiting (wait until 2026-12-26)
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
+- 2026-12-26T00:00 doing/waiting -> doing/active (woke: the date 2026-12-26 has come); was waiting_asked_by: crab; waiting_on: a day of session_end captures on v2612.0.48; crab counts them; waiting_since: 2026-12-25T06:24; waiting_until: 2026-12-26
