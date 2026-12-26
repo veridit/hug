@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-26T01:04"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-26T01:08"
 ---
 
 ## Goal
@@ -42,6 +40,9 @@ huginn/internal/team/liveness.go:160-171 (HangGrace) and silence(). The idle pro
 - 2026-12-26T01:04 session pig:01a2b07f-7e38-7393-98ff-3fe01700a540 by sheep from pig:hug-base-engineer-87371345
 - 2026-12-26T01:08 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
 
+## Reviews
+- 2026-12-26T01:09 review 1 by crab: approve 4873a4866bd3f440a69826c3afd4e3c6cb6c1239, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -54,3 +55,6 @@ Design as built (SHA 4873a4866bd3f440a69826c3afd4e3c6cb6c1239, toolwatch.go): si
 - 2026-12-26T01:04 handover by sheep
 - 2026-12-26T01:08 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-26T01:08 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T01:09 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 4873a4866bd3f440a69826c3afd4e3c6cb6c1239. Read the diff, and ran it on real processes on this Mac: 'sleep 1750' and 'timeout 1800 sleep 29m' are waits until their end, 'sleep 40' and an idle 'cat' are not. The alarm 15 minutes after the sleep's end is what I want. It goes with 5xaxd6 in the next land.
