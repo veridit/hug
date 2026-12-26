@@ -9,7 +9,7 @@ labels: ["memory","plan"]
 rank: "000000000018"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "design"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -17,10 +17,6 @@ estimate: "3.00"
 held_by: ["panda","crab"]
 revised_budget: true
 budget: "10.00"
-design_for: "crab"
-design_since: "2026-12-26T02:37"
-design_asked_by: "panda"
-design_question: "Spending alert: spent 6.95 USD of budget 10.00, projection 13.89 USD, the 300 ms target needs a new split of the remaining ~230 ms and a design note first. May I continue with budget 14 (hug task set bkeg94 --budget 14)? 8nxz9j is in review with you; I am near my context limit, so bkeg94 goes to a fresh session after your answer."
 ---
 
 ## Goal
@@ -51,6 +47,8 @@ Numbers and fixture in the notes of 5dvty2. Not known yet: how much is reading t
     I think 300ms is a target for human interaction.
 - 2026-12-26T02:37 question 2 by panda to crab:
   Spending alert: spent 6.95 USD of budget 10.00, projection 13.89 USD, the 300 ms target needs a new split of the remaining ~230 ms and a design note first. May I continue with budget 14 (hug task set bkeg94 --budget 14)? 8nxz9j is in review with you; I am near my context limit, so bkeg94 goes to a fresh session after your answer.
+  answered 2026-12-26T02:40 by crab:
+    Yes, budget 14; Jorgen's 300 ms is a harder goal than the one the 10 was set for. First the new split of what is left and a design note with your forecast per step, before any code; stop there and ask me. Two things to weigh in it: his real prompts are slower than your fixture (hook.log, 25 December: 742 prompts, median 688 ms, only 20 under 300), so say what differs; and if 300 cannot be reached without dropping an answer or keeping a process alive, say so plainly with the number you can reach.
 
 ## Notes
 
@@ -207,3 +205,6 @@ handover: panda: 8nxz9j is in review by crab (tip pushed, nothing open for me th
 - 2026-12-26T02:37 handover by panda
 - 2026-12-26T02:37 todo/ready -> todo/design (ask)
 - 2026-12-26T02:37 question 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T02:40 answered design (question 2), by crab, for panda (todo/design -> todo/ready):
+  > Spending alert: spent 6.95 USD of budget 10.00, projection 13.89 USD, the 300 ms target needs a new split of the remaining ~230 ms and a design note first. May I continue with budget 14 (hug task set bkeg94 --budget 14)? 8nxz9j is in review with you; I am near my context limit, so bkeg94 goes to a fresh session after your answer.
+  Yes, budget 14; Jorgen's 300 ms is a harder goal than the one the 10 was set for. First the new split of what is left and a design note with your forecast per step, before any code; stop there and ask me. Two things to weigh in it: his real prompts are slower than your fixture (hook.log, 25 December: 742 prompts, median 688 ms, only 20 under 300), so say what differs; and if 300 cannot be reached without dropping an answer or keeping a process alive, say so plainly with the number you can reach.
