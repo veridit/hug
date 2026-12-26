@@ -92,6 +92,12 @@ func (a *App) staleGate(ctx context.Context, s *session, ref string, who taker) 
 	if d, err := s.s.Get(ref); err == nil && d.Task.State == "doing" && task.IsAssignee(d.Task, name) {
 		return "", "", nil
 	}
+	// 9psaxv: finished work is closed, not held back: a todo task with every
+	// check ticked adds no new work. The way is still take, then done
+	// (Jørgen: done comes only from doing).
+	if d, err := s.s.Get(ref); err == nil && d.Task.State == "todo" && task.AllSettled(d.Task) {
+		return "", "", nil
+	}
 	st, skipped, e := s.staleOf(ctx, a.Cwd, name)
 	if e != nil {
 		return "", "", e
