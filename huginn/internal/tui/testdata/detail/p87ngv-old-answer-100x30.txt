@@ -59,7 +59,7 @@ to the clarified result and removing the mark. The dialogue that led there (the 
 and when) is appended to a history file attached to the task, never kept in the ticket.             
                                                                                                     
 ↓── Task 1 of 1 · 0% · next · previous · Esc back ──────────────────────────────────────────────────
-Enter send · Alt-Enter new line · Esc cancel · F1 help                                              
+Enter send · Alt-Enter new line · Ctrl-X editor · Esc cancel · F1 help                              
 == question 2 answered
 HUG · overview › ASKED                                                       Q · 2 questions for you
 [todo]  [design]  [feature]  unassigned                                                             

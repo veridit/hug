@@ -1164,6 +1164,12 @@ func (m model) paletteFooter() string {
 // terminal can (2qndsd): imageOverlay's codes go before the first line
 // and after the last, taking no cells.
 func (m model) View() string {
+	defer func() {
+		if r := recover(); r != nil {
+			m.keys.set(false)
+			panic(r)
+		}
+	}()
 	frame := m.frameView()
 	before, after := m.imageOverlay()
 	if before == "" && after == "" {
