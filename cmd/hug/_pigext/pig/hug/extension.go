@@ -39,7 +39,10 @@
 //     open check (or wait, with how long) and context used/window. The
 //     coordinator's session also shows the team heading: one row per live
 //     member. Drawn at load and at the start and end of each run, never on a
-//     timer; the hug calls run off the handler's path.
+//     timer; the hug calls run off the handler's path. A pig started by hand
+//     (no HUG_USER) shows the same under the name hug gave its run (0stvf7),
+//     inside a folder with a hug board: with no task one line, name and
+//     project. It is drawing only; it is not a team member.
 //   - Guard (y70rra): at tool_call, a bash command that can end processes this
 //     session did not start (pkill, killall, kill -1, kill fed by pgrep) is
 //     blocked before it runs, with the reason and a fix: line, by the check
@@ -52,6 +55,7 @@ import (
 	"context"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -66,8 +70,48 @@ import (
 // Extension is the factory pig calls.
 func Extension() *sdk.Extension {
 	e := sdk.New("hug")
+	// shown is the name this session's title, status and widget carry
+	// (0stvf7): HUG_USER for a team member; for a pig started by hand the name
+	// hug gave its session (the agents record of its id), inside a folder with
+	// a hug board. The board folder is looked for once; the name is read again
+	// at load and at the start and end of a run (hug msg name may rename a
+	// session), never at a tool result and never on a timer. Showing is
+	// drawing only: compaction, pokes and restart keep following HUG_USER.
+	var (
+		idMu     sync.Mutex
+		idName   string
+		idBoard  string
+		idLooked bool
+	)
+	shownName := func(ctx sdk.Context, look bool) string {
+		idMu.Lock()
+		defer idMu.Unlock()
+		if n, ok := piginbox.TeamMember(os.Getenv); ok {
+			return n
+		}
+		if !idLooked {
+			idLooked, idBoard = true, piginbox.BoardRoot(ctx.Cwd())
+		}
+		if look && idBoard != "" {
+			if dir, err := sdk.AgentDir(); err == nil {
+				sid, _ := ctx.GetSessionID()
+				idName, _ = piginbox.Shown(os.Getenv, dir, piginbox.DataDir(os.Getenv, os.UserHomeDir), os.Getpid(), sid, idBoard)
+			}
+		}
+		return idName
+	}
+	shown := func(ctx sdk.Context) string { return shownName(ctx, false) }
+	project := func() string {
+		idMu.Lock()
+		defer idMu.Unlock()
+		if _, ok := piginbox.TeamMember(os.Getenv); ok || idBoard == "" {
+			return ""
+		}
+		return filepath.Base(idBoard)
+	}
+	// showWho reads the name again (a run's start, its end, the load).
 	showWho := func(ctx sdk.Context) {
-		if name, ok := piginbox.TeamMember(os.Getenv); ok {
+		if name := shownName(ctx, true); name != "" {
 			who := piginbox.WhoLine(name, piginbox.TeamRole(os.Getenv))
 			ctx.SetTitle(who)
 			ctx.SetStatus("hug", who)
@@ -112,8 +156,16 @@ func Extension() *sdk.Extension {
 		v.Now = time.Now()
 		return piginbox.SelfLines(v, fit(w))
 	}
-	name, member := piginbox.TeamMember(os.Getenv)
+	_, member := piginbox.TeamMember(os.Getenv)
 	draw := piginbox.NewCoalescer(func(q drawReq) {
+		name := q.in.Name
+		if name == "" { // not named yet: the line without a name, nothing asked of hug
+			viewMu.Lock()
+			viewIn = q.in
+			viewMu.Unlock()
+			q.ctx.SetWidgetRenderer("hug", selfWidget)
+			return
+		}
 		if q.ctxOnly {
 			viewMu.Lock()
 			viewIn.Tokens, viewIn.Window, viewIn.Model = q.in.Tokens, q.in.Window, q.in.Model
@@ -131,8 +183,12 @@ func Extension() *sdk.Extension {
 		in := q.in
 		in.Row = piginbox.BoardRows(mine, time.Local)[name]
 		var rows []piginbox.Row
-		co, _ := hugOut(q.cwd, "task", "coordinator", "--json")
-		if piginbox.CoordinatorName(co) == name {
+		coordinator := false
+		if member { // the team lines are a member's; a session shown by hand asks nothing more
+			co, _ := hugOut(q.cwd, "task", "coordinator", "--json")
+			coordinator = piginbox.CoordinatorName(co) == name
+		}
+		if coordinator {
 			if all, ok := hugOut(q.cwd, "task", "ls", "--state", "doing", "--jsonl"); ok {
 				board := piginbox.BoardRows(all, time.Local)
 				live, _ := hugOut(q.cwd, "team", "ls")
@@ -160,11 +216,12 @@ func Extension() *sdk.Extension {
 	// redraw asks for a draw; mine is this member's doing rows when the
 	// handler read them already (agent_end), nil to read them.
 	redraw := func(ctx sdk.Context, mine []byte) {
-		if !member {
+		name := shown(ctx)
+		if name == "" && project() == "" {
 			return
 		}
 		refresh.Drawn(time.Now())
-		in := piginbox.SelfInfo{Name: name, Role: piginbox.TeamRole(os.Getenv), Model: ctx.ModelQualified()}
+		in := piginbox.SelfInfo{Name: name, Project: project(), Role: piginbox.TeamRole(os.Getenv), Model: ctx.ModelQualified()}
 		if u, err := ctx.GetContextUsage(); err == nil && u != nil {
 			in.Tokens, in.Window = u.Tokens, u.ContextWindow
 		}
@@ -175,14 +232,14 @@ func Extension() *sdk.Extension {
 	// context use is redrawn with the rows already read, anything else does
 	// nothing.
 	e.OnEvent("tool_result", func(ctx sdk.Context, data map[string]any) (any, error) {
-		if !member {
+		if shown(ctx) == "" && project() == "" {
 			return nil, nil
 		}
 		switch refresh.AfterTool(data, time.Now()) {
 		case piginbox.RefreshTask:
 			redraw(ctx, nil)
 		case piginbox.RefreshContext:
-			in := piginbox.SelfInfo{Model: ctx.ModelQualified()}
+			in := piginbox.SelfInfo{Name: shown(ctx), Model: ctx.ModelQualified()}
 			if u, err := ctx.GetContextUsage(); err == nil && u != nil {
 				in.Tokens, in.Window = u.Tokens, u.ContextWindow
 			}
@@ -209,7 +266,11 @@ func Extension() *sdk.Extension {
 			return nil, nil
 		}
 		sid, _ := ctx.GetSessionID()
-		if res := pigrecall.BeforeAgentStart(context.Background(), data, sid, ctx.Cwd(), pigrecall.Hug(bin)); res != nil {
+		res := pigrecall.BeforeAgentStart(context.Background(), data, sid, ctx.Cwd(), pigrecall.Hug(bin))
+		// The hook above names a session that has no name yet: show it now.
+		showWho(ctx)
+		redraw(ctx, nil)
+		if res != nil {
 			return res, nil
 		}
 		return nil, nil
@@ -226,6 +287,7 @@ func Extension() *sdk.Extension {
 		showWho(ctx)
 		member, ok := piginbox.TeamMember(os.Getenv)
 		if !ok {
+			redraw(ctx, nil) // a session shown by hand: drawn, nothing more
 			return nil, nil
 		}
 		// Work follows this agent_end (a retry, or a queued message such as
@@ -390,6 +452,10 @@ func Extension() *sdk.Extension {
 				if id, err := ctx.GetSessionID(); err == nil && id != "" {
 					sid = id
 					register()
+					// The id is known only now at a load: a resumed session's
+					// name is found by it (no new timer: the watch's tick).
+					showWho(ctx)
+					redraw(ctx, nil)
 				}
 			}
 			return sid
