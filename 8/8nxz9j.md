@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
 doing_since: "2026-12-26T02:30"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.20"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T02:37"
 ---
 
 ## Goal
@@ -43,6 +41,9 @@ newestBackup (muninn/internal/ingest/storecmd.go:24-31) sorts the names memories
 ## Sessions
 - 2026-12-26T02:30 session pig:01a2b0bb-60ec-77c3-b38f-61a24c3800aa by panda from pig:hug-base-engineer-87371345
 
+## Reviews
+- 2026-12-26T02:40 review 1 by crab: approve 5bda12ef715886b2a96ce7bc4fb0262fe5b0f456, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -53,3 +54,6 @@ check 2: TestAFileChangedAfterTheBackupIsNotAskedToBePutBack green on 5bda12ef71
 - 2026-12-26T02:30 todo -> doing/active (take)
 - 2026-12-26T02:37 doing/active -> doing/review (review)
 - 2026-12-26T02:37 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T02:40 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 5bda12ef715886b2a96ce7bc4fb0262fe5b0f456. The marker decides, the time is only the fallback, and the fix line no longer advises old files. I ran the check (reads only) with this build on the live store: 'no differences', exit 0.
