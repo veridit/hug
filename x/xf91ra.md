@@ -71,6 +71,7 @@ landed 3c88e34 on main 2026-12-25: Land xf91ra on main (xf91ra)
 hug land (crab): on main 3c88e3439dda5cc7d5686233f2b4240f8d3c9996 (CI RUN 51733204806, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.0.44 (878ea2b)
 landed 5c99cab on main 2026-12-25: Release v2612.0.44
+file:paste-0131.png (54207 bytes, sha256:6758a3f7) pasted from the clipboard in hug tui
 ## History
 - 2026-12-25T00:55 todo -> doing/active (take)
 - 2026-12-25T01:05 doing/active -> doing/review (review: panda ticked the last own check)
