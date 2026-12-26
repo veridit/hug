@@ -34,7 +34,7 @@ pig 1.7.0 exposes SetStatus, SetWidget, SetFooter, SetHeader and SetTitle to ext
 
 ## Acceptance
 - [ ] A PiG session shows the widget with name, role, model and current task, shown by a frame Jørgen approves
-- [ ] A usage graph in the footer from data PiG exposes, shown by a frame Jørgen approves
+- [x] A usage graph in the footer from data PiG exposes, shown by a frame Jørgen approves
 - [x] A team heading (pig SetWidget/SetHeader), like jcode's swarm plan view: one row per live member with its creature icon, name, progress dots for its task's checks, current check text, and a waiting line with how long (from hug team live files and the board), shown by a frame Jørgen approves
 - [x] Every creature name in hug's name list has one Unicode icon (🦊 fox, 🐻 bear, 🐢 turtle …), shown wherever the name is (test: the list has no name without an icon, no two names share one)
 
@@ -51,6 +51,9 @@ pig 1.7.0 exposes SetStatus, SetWidget, SetFooter, SetHeader and SetTitle to ext
   The widget at the bottom of a team member's PiG session now follows the work inside a long turn (v2612.0.39). See it live: tmux -L team attach -t eng-fr2205 (leave with Ctrl-B, then D). Three lines at the bottom: name, role and model, then the task with its progress and context, and the name once more at the very end. Is this what you want to see there?
   answered 2026-12-26T01:28 by jhf:
     I can't find the session?
+
+## Sessions
+- 2026-12-26T01:28 session pig:01a2b078-cd64-76d3-81e0-d96516a06d88 by crab from pig:hug-base-foreman-b7d5f012
 
 ## Notes
 
@@ -134,6 +137,7 @@ crab 2026-12-24 23:06Z: withdrew the question on check 1. sheep and panda starte
 Check 2 (usage graph): Jorgen has had another agent write a pig extension, ~/.pig/agent/extensions/usage-pace (2026-12-25): /usage shows used against time passed per account and window, and one footer line. It does what his 11:09Z note asks. hug draws no usage of its own; strike check 2 when he says so. The missing widget in his own session is 0stvf7.
 Jorgen 23:08Z: yes, and move the code into hug. Check 2 is built as yc7kgz; tick it here when that is released.
 crab: Jorgen's answer 'I can't find the session?': eng-fr2205 ended days ago, and the question described the old three lines. Overtaken by his words today (y63jfs: the name once, at the top; the model once, on pig's line). Check 1 is asked again when y63jfs is released, with the picture in the question itself and no session to attach to.
+check 2: yc7kgz, released in v2612.1.3: used against time passed per account on the bottom line, /usage for the graph; Jorgen saw the picture and asked only for less space (yc7kgz question 1), done.
 ## History
 - 2026-12-23T18:19 todo -> doing/active (take)
 - 2026-12-23T19:00 doing/active -> doing/asked (ask)
