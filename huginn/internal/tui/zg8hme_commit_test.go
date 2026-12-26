@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -28,6 +29,7 @@ type commitRig struct {
 	err      error // what Commit returns
 	boom     bool  // Commit panics
 	opened   chan struct{}
+	cmd      tea.Cmd // what the last request step returned
 }
 
 func newCommitRig(t *testing.T) *commitRig {
@@ -92,7 +94,7 @@ func (r *commitRig) request(t *testing.T, id, text string) (model, bool) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		m, _ = key(m, "enter")
+		m, r.cmd = key(m, "enter")
 	}()
 	select {
 	case <-done:
@@ -362,9 +364,19 @@ func TestCloseTimesAreReadAfterTheCommit(t *testing.T) {
 	case <-got:
 		t.Fatal("readCloses returned before the commit ended")
 	}
+	msgs := messagesOf(r.cmd)
 	r.open()
 	<-got
 	if early.Load() {
 		t.Fatal("the close times were read before the commit ended")
+	}
+	// The write itself asks for them, after its commit.
+	for done := false; !done; {
+		select {
+		case msg := <-msgs:
+			_, done = msg.(closesMsg)
+		case <-time.After(10 * time.Second):
+			t.Fatal("the write asked for no close times after its commit")
+		}
 	}
 }
