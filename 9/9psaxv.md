@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-26T01:09"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
-review_since: "2026-12-26T01:36"
-review_by: "crab"
 ---
 
 ## Goal
@@ -44,6 +42,7 @@ Candidate: the 24 hour rule and the one-task-in-doing rule let take through when
 ## Reviews
 - 2026-12-26T01:14 review 1 by crab: amend ad46a8f647bb3819b301147e4fe6faac21a64127, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2026-12-26T01:18 review 2 by crab: approve 87136dbd90817bb3d5aed06d2e8248aeddbd263a, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T01:36 review 3 by crab: amend 87136dbd9, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -81,3 +80,10 @@ fix: fix the defect on the branch of 5xaxd6 g7acmg 9psaxv, push it, then hug lan
   APPROVE 87136dbd90817bb3d5aed06d2e8248aeddbd263a. Read the diff since ad46a8f64: done names the take that works now, then done, and the tests run that line as it stands. It goes in the next land with 5xaxd6 and g7acmg.
 - 2026-12-26T01:18 answer 2 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
 - 2026-12-26T01:36 doing/landing -> doing/review (review)
+- 2026-12-26T01:36 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND (87136dbd9; the land was red: CI run 51903175320, windows 1/8, TestLifecycleJSONContract, cli_test.go:272. It fails on every system; my fault too, I approved without a whole cli run).
+  1. The test shows a real flaw: that task has 0 of 2 checks ticked, and done now says 'hug task take ID ... && hug task done ID'; the done part would be refused at once. Join '&& hug task done ID' only when every check is settled (task.AllSettled); else the fix is the take alone. Test for the open-check case.
+  2. Then update cli_test.go:271 to the take that is printed (it names the real model and name now, which is better than MODEL).
+  3. Run the WHOLE ./huginn/internal/cli package once, niced, and write its last line in the note.
+  y63jfs goes first: Jorgen waits for it. Do this right after you hand that in; I land them together with 5xaxd6 and g7acmg.
