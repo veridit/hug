@@ -2,6 +2,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -2428,8 +2429,16 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		if err != nil {
 			return nil, err
 		}
-		if e = c.Run(); e != nil {
-			return nil, a.editorFailed(d.Task.ID, ed, filepath.Join(s.r.Dir, d.Task.Path), original, e)
+		runErr := c.Run()
+		// A file the editor wrote before it failed is taken as a good exit
+		// takes it (vj1wrm): re-checked and committed, and the failure said.
+		changed := false
+		if runErr != nil {
+			now, rerr := os.ReadFile(filepath.Join(s.r.Dir, d.Task.Path))
+			if rerr != nil || bytes.Equal(now, original) {
+				return nil, a.editorFailed(d.Task.ID, ed, false, runErr)
+			}
+			changed = true
 		}
 		if e = a.afterEdit(ctx, s, d.Task, original); e != nil {
 			return nil, e
@@ -2441,6 +2450,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		release()
 		if e != nil {
 			return nil, e
+		}
+		if changed {
+			return nil, a.editorFailed(d.Task.ID, ed, true, runErr)
 		}
 		fs, err := s.c.Lint(ctx)
 		if err != nil {
