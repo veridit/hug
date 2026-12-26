@@ -18,10 +18,10 @@ func TestOnlyOffPaceIsColoured(t *testing.T) {
 		used, left float64
 		want       string
 	}{
-		{20, 0.2, "\x1b[32m▲ 20%"},
-		{80, 0.2, "A 7d ● 80%"},
-		{80, 0.8, "\x1b[38;5;208m▼ 80%"},
-		{100, 0.5, "\x1b[31m■ 100%"},
+		{20, 0.2, "\x1b[32m▲20/80%"},
+		{80, 0.2, "A ●80/80%"},
+		{80, 0.8, "\x1b[38;5;208m▼80/20%"},
+		{100, 0.5, "\x1b[31m■100/50%"},
 	} {
 		w := pace.Window{Name: "7d", Used: c.used, Length: 7 * day, Reset: now.Add(time.Duration(c.left * float64(7*day)))}
 		cache := Cache{Accounts: []Account{{Short: "A", Title: "A", Windows: []pace.Window{w}}}}

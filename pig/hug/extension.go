@@ -122,6 +122,7 @@ func Extension() *sdk.Extension {
 			who := piginbox.WhoLine(name, piginbox.TeamRole(os.Getenv))
 			ctx.SetTitle(who)
 			ctx.SetStatus("hug", who)
+			hugPartShown.Store(true)
 		}
 	}
 	// The widget and, for the coordinator, the team heading: redrawn at events

@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
@@ -23,6 +24,10 @@ import (
 // extension this replaces, so that one line shows, never two, in a pig that
 // still has both.
 const usageStatusKey = "usage-pace"
+
+// hugPartShown is set once hug's own footer part ("🦀 crab · foreman") is
+// shown: pig puts it before this one, joined by a space.
+var hugPartShown atomic.Bool
 
 func usageReader(ctx sdk.Context) *pigusage.Reader {
 	// An agent folder that cannot be found leaves AgentDir empty: the Reader
@@ -99,7 +104,7 @@ func addUsage(e *sdk.Extension) {
 				case <-done:
 					return
 				default:
-					ctx.SetStatus(usageStatusKey, line)
+					ctx.SetStatus(usageStatusKey, pigusage.StatusText(line, hugPartShown.Load()))
 				}
 				select {
 				case <-done:
@@ -166,7 +171,7 @@ func (p *usagePanel) refresh(force bool) {
 	if f != nil {
 		f()
 	}
-	p.ctx.SetStatus(usageStatusKey, pigusage.Footer(c, time.Now()))
+	p.ctx.SetStatus(usageStatusKey, pigusage.StatusText(pigusage.Footer(c, time.Now()), hugPartShown.Load()))
 }
 
 func (p *usagePanel) Render(width int) []string {

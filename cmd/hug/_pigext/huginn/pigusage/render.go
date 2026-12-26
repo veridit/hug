@@ -121,8 +121,8 @@ func plain(s string) string {
 	return b.String()
 }
 
-// footer names one window per account: the one to slow down for, or else the
-// longest, since unused time there is what is lost.
+// Footer names one window per account: the one to slow down for, or else the
+// longest, since unused time there is what is lost. Used/time passed, one %.
 func Footer(c Cache, now time.Time) string {
 	var parts []string
 	for _, a := range c.Accounts {
@@ -131,15 +131,22 @@ func Footer(c Cache, now time.Time) string {
 			continue
 		}
 		if a.Balance != nil {
-			parts = append(parts, fmt.Sprintf("%s %.0f %s", a.Short, *a.Balance, a.Unit))
+			if a.Unit == "USD" {
+				parts = append(parts, fmt.Sprintf("%s $%.0f", a.Short, *a.Balance))
+			} else {
+				parts = append(parts, fmt.Sprintf("%s %.0f %s", a.Short, *a.Balance, a.Unit))
+			}
 			continue
 		}
 		if len(a.Windows) == 0 {
 			continue
 		}
-		pick := -1
+		pick, calm := -1, 0
 		var pr pace.Result
 		for i, w := range a.Windows {
+			if w.Length > a.Windows[calm].Length {
+				calm = i
+			}
 			r := pace.Judge(w, now)
 			hot := r.Verdict >= pace.Over
 			if pick < 0 || hot && (pr.Verdict < pace.Over || r.Verdict > pr.Verdict) ||
@@ -148,8 +155,17 @@ func Footer(c Cache, now time.Time) string {
 			}
 		}
 		w := a.Windows[pick]
-		parts = append(parts, fmt.Sprintf("%s %s ", a.Short, w.Name)+
-			paint(pr.Verdict, fmt.Sprintf("%s %.0f%%/%.0f%%t", pr.Verdict.Mark(), w.Used, pr.Elapsed)))
+		// The window is named only when it is not the one shown while nothing
+		// is hot (the longest, the first of equals): then the name is needed.
+		name := a.Short + " "
+		if pick != calm {
+			name += w.Name + " "
+		}
+		mark := pr.Verdict.Mark()
+		if pr.Verdict <= pace.Early {
+			mark = "" // "·" says nothing the numbers do not
+		}
+		parts = append(parts, name+paint(pr.Verdict, fmt.Sprintf("%s%.0f/%.0f%%", mark, w.Used, pr.Elapsed)))
 	}
 	return strings.Join(parts, " · ")
 }
@@ -168,4 +184,14 @@ func windowRow(w pace.Window, r pace.Result, width int) []string {
 		fmt.Sprintf("  %-11s%s  %.0f%%/%.0f%%t  %s", w.Name, b, w.Used, r.Elapsed, left),
 		"    " + advice,
 	}
+}
+
+// StatusText is the footer text to set: pig joins the parts with one space,
+// hug's own part first, so behind it a dot keeps "foreman" and "Claude" apart.
+// An empty line stays empty, and without hug's part nothing starts with a dot.
+func StatusText(line string, afterHug bool) string {
+	if line == "" || !afterHug {
+		return line
+	}
+	return "· " + line
 }
