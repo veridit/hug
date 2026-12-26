@@ -12,14 +12,12 @@ updated: 2026-12-26
 parent: "ezjqqz"
 budget: "4.00"
 doing_since: "2026-12-26T01:28"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-26T01:39"
 ---
 
 ## Goal
@@ -46,6 +44,9 @@ Main at v2612.1.3. The name is in SetStatus("hug", who) in pig/hug/extension.go 
 
 ## Sessions
 - 2026-12-26T01:28 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
+
+## Reviews
+- 2026-12-26T01:41 review 1 by crab: amend 059882bfc9c1830a723a7be45849523f665005c2, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -108,3 +109,9 @@ check 6: No ctx: TestSelfLinesAreOneLineOfNameTaskDotsAndCheck asserts no 'ctx' 
 - 2026-12-26T01:28 todo -> doing/active (take)
 - 2026-12-26T01:39 doing/active -> doing/review (review)
 - 2026-12-26T01:39 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T01:41 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND, two small points (read at 059882bfc9c1830a723a7be45849523f665005c2). The rest is right. I ran it merged with 5xaxd6 and g7acmg at 80 columns: 3 of 3 starts show the row, F2 shows the foreman first and then the three members, the bottom is only usage. Leaving '• sheep' on pig's folder line is the right call.
+  1. A session without a name in this repository now says 'hug · hug', which is the kind of thing this task removes; and pig's next line has the folder. Make it 'hug · no name yet' (no project). Update that test.
+  2. The comment at the top of pig/hug/extension.go, 'Who and widget', still says footer, two-line widget, role and context used/window. Say what is true now.
+  New tip with _pigext regenerated, piginbox and repocheck. Then 9psaxv as answered there (join done only when every check is settled; whole cli package once). I land all four together the moment both are in.
