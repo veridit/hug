@@ -62,3 +62,4 @@ panda: built at 27e34544aaea228bc9e4784bc70a8d360a4b9376 (branch vj1wrm = gjkmzc
 - 2026-12-26T05:43 todo -> doing/active (take)
 - 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-26T06:50 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T06:50 siblings of exec.Command at 27e3454: 438 hits in 244 files, 7 of the files changed here; not changed: cmd/hug/_pigext/huginn/piginbox/poke.go:280, cmd/hug/_pigext/huginn/piginbox/procs_other.go:28, cmd/hug/_pigext/muninn/pigrecall/pigrecall.go:68, cmd/hug/_pigext/pig/hug/extension.go:601, cmd/hug/apps_pigext.go:96 (+431 more)
