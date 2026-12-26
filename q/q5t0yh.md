@@ -34,7 +34,7 @@ Rule from zf0eq4: older tool results become a stub with their entry id, all user
 
 ## Acceptance
 - [x] Test: old tool results are stubs, every user and assistant text is whole, the last 20k tokens are whole, no model call is made
-- [ ] Test: when clearing leaves more than 75k tokens, pig's own summary runs instead
+- [x] Test: when clearing leaves more than 75k tokens, pig's own summary runs instead
 - [ ] Test: after either, the member is given task, open checks, open SHAs and runs, and the next command from the board
 - [ ] Test: a session compacted three times in a row stays under the limit
 - [ ] Live: one member compacted at a real threshold goes on with its task without asking what it was
@@ -113,6 +113,7 @@ The outcome is right for all six; no estimate is more than 3 percent under the p
 6 DONE live, real pig 1.10.0 building pig/hug from the _pigext copy (pig -ne -e EXT --no-tools, copy of zf0eq4's 5077cee5 fork with its cwd set to a fixture repo, scratch agent dir, fixture board with one task, HUG_COMPACT_AT=1000): compactions.jsonl 'handler: cleared' (tokens_before 155537), then the restore ONCE (task, unticked check 2, next: hug task check 77z439 2, newest notes), the prompt 'which task, next command, do not ask' answered 'Task 77z439 (Live compaction fixture); next command: hug task check 77z439 2.'; hug's own second compaction (57040 tokens) 'cleared' again with its restore once. Forced fallback, config team.compact.clear=false: handler 'fallback' why 'off', pig's own summary ran, restore once, answer 'I'm on task 77z439 ..., next command hug task check 77z439 2'. Mutants (each removed, named test fails): image counted by bytes / signature counted -> TestKeptTail...; older restores kept -> TestOlderRestoresAreDropped...; byte cut -> TestCutsAreInRunes; mid-line head says whole -> TestCutsAreInRunes; no session path -> TestSummaryNames....
 TWO THINGS I GOT WRONG on the way, both mine: (a) my first live run inherited this session's PI_SESSION_ID and HUG_TEAM_* and used the fork's own cwd (/Users/jhf/Veridit/src/seid-lang): the extension then answered for the owner's seid-lang board ('You are rhino' message in the fork, read only as far as I can see) and my fixture 'take --as pandalive' registered a name for this session. The task file seid-lang/.hug/tasks/e/eeg471.md has a newer mtime than 01:05; I did not touch it and cannot say who did. Later runs used an empty environment, a fixture repo and a scratch HUG_HOME. (b) I copied ~/.pig/agent/auth.json into the scratch agent dir; the stale copy's anthropic refresh failed once (invalid_grant) before I recopied it; the real file was rewritten by the real pig at 01:44 and holds a different refresh token, so I did not break it. The scratch copy is deleted (ls /tmp/panda-q5t0yh/agent: no auth.json).
 check 1: TestClearKeepsTextAndStubsOldToolResults + TestKeptTailCountsTextNotSignaturesOrImages green on 95e01ba2d; pretest exit=0 (note: answers to crab's review)
+check 2: TestOverLimitFallsBackToPigSummary, TestLimitFallsBackAtTheMeasuredNumbers; real-data table in the note: 8c86db62 and cf201a7a fall back, the other four clear, on 95e01ba2d
 ## History
 - 2026-12-25T23:51 todo -> doing/active (take)
 - 2026-12-25T23:53 doing/active -> doing/waiting (wait)
