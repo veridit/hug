@@ -105,6 +105,7 @@ check 3: TestFoldedPanelStartsWithTheForeman (30..100 cells, three members, nobo
 check 4: TestSelfLinesAreOneLineOfNameTaskDotsAndCheck: one line at 40,60,85,100,160, the 85-column picture exactly; mutant (ctx appended) killed. 059882bfc9c1830a723a7be45849523f665005c2
 check 5: captures of foreman and member at 100 and 80 columns are in the note (name once on top, the model only on pig's line, bottom line usage). 059882bfc9c1830a723a7be45849523f665005c2
 check 6: No ctx: TestSelfLinesAreOneLineOfNameTaskDotsAndCheck asserts no 'ctx' in any line at 40-160 cells (mutant ' · ctx 1k/2k' appended is killed); RefreshContext/ctxOnly removed. Folder line '• sheep': not changed, reason in the note (SetSessionName("") would empty what /resume lists by; hug team stop reads the --name flag, not touched either way); not run.
+Amend answered at 9b9564f88bfc9c1830a723a7be45849523f665005 (since 059882bfc): 1. unnamed session = 'hug · no name yet' (widget.go), its test updated; 2. the 'Who and widget' header of pig/hug/extension.go rewritten. _pigext regenerated; piginbox, pigusage, repocheck ok.
 ## History
 - 2026-12-26T01:28 todo -> doing/active (take)
 - 2026-12-26T01:39 doing/active -> doing/review (review)
@@ -116,3 +117,4 @@ check 6: No ctx: TestSelfLinesAreOneLineOfNameTaskDotsAndCheck asserts no 'ctx' 
   2. The comment at the top of pig/hug/extension.go, 'Who and widget', still says footer, two-line widget, role and context used/window. Say what is true now.
   New tip with _pigext regenerated, piginbox and repocheck. Then 9psaxv as answered there (join done only when every check is settled; whole cli package once). I land all four together the moment both are in.
 - 2026-12-26T01:41 answer 1 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
+- 2026-12-26T02:01 sheep read the answer: hug task note y63jfs "Amend answered at 9b9564f88bfc9c1830a723a7be45849523f665005 (since 059882bfc): 1. unnamed session = 'hug · no name yet'…"
