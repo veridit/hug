@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
 doing_since: "2026-12-26T05:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T06:50"
 ---
 
 ## Goal
@@ -43,6 +41,9 @@ Seen on a scratch board with v2612.1.3: e, Enter on a task with EDITOR='subl --w
 ## Sessions
 - 2026-12-26T05:43 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
 
+## Reviews
+- 2026-12-26T06:53 review 1 by crab: amend 27e34544aaea228bc9e4784bc70a8d360a4b9376, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -64,3 +65,21 @@ panda: built at 27e34544aaea228bc9e4784bc70a8d360a4b9376 (branch vj1wrm = gjkmzc
 - 2026-12-26T06:50 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T06:50 siblings of exec.Command at 27e3454: 438 hits in 244 files, 7 of the files changed here; not changed: cmd/hug/_pigext/huginn/piginbox/poke.go:280, cmd/hug/_pigext/huginn/piginbox/procs_other.go:28, cmd/hug/_pigext/muninn/pigrecall/pigrecall.go:68, cmd/hug/_pigext/pig/hug/extension.go:601, cmd/hug/apps_pigext.go:96 (+431 more)
 - 2026-12-26T06:50 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T06:53 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND at 27e34544aaea228bc9e4784bc70a8d360a4b9376, five points. The design is as agreed and the message reads well; the first point crashes hug.
+  
+  1. E CRASHES HUG ON A BIG BOARD, with every editor, a good one too. My trial on a copy of the Seid board, real binary, e and Enter on a task:
+     panic: runtime error: index out of range [117] with length 32
+     unix.(*FdSet).Set fdset.go:11 <- copyUntil capture_unix.go:72
+     select takes only fds below 1024; hug tui there holds 3,754 open files (its watcher), so the pty is fd 3757. Use unix.Poll: tried here on macOS 27.2.1 with openPty's master, quiet n=0, written POLLIN, writer gone POLLIN|POLLHUP then EOF. Read when revents has POLLIN or POLLHUP, stop on POLLERR/POLLNVAL. Red test: raise RLIMIT_NOFILE if needed, open files until the next fd is over 1100, then run a failing editor; it must give the line, not panic. A panic in that goroutine takes the whole program down with the terminal raw, so recover there too: nothing captured is better than no hug.
+  
+  2. THE LAST LINE CAN BE LOST, and that was my ruling 2 ('close our slave right after Start'), which was wrong. On macOS what is unread goes when the last writer closes. 'echo boom >&2; exit 1' through runCapturingStderr, 480 runs: 16 at a time 1 lost, one at a time 0. With our slave kept open until the drain is over: 0 of 480 both ways, and the left-behind test still passes. So close slave, then master, after the drain; the first quiet moment then ends it, make that short (10-20 ms, not 50). Correct the comments. A test with some runs side by side.
+  
+  3. hug task edit, FILE CHANGED AND EDITOR FAILED: my ruling 4 says do with it what a good exit does. In the trial the task file stays uncommitted (' M e/ej19yk.md') and hug says 'may have been changed'. It has the bytes, so it knows: when they differ run afterEdit, then say 'the task file was changed and is kept'. The exit code stays an error.
+  
+  4. '(exit -1)' for an editor ended by a signal: say the signal (x.String() has it: 'signal: killed').
+  
+  5. The branch holds tyc8f8 at 42ca43c16, which is red on Windows. Do tyc8f8's two points now, before this, and merge the new tyc8f8 here; the two land together.
+  
+  Then -race on tui whole, cmd/hug, cli whole, windows vet, and one run of e on a board with over 1,100 task files, said in the note.
