@@ -98,6 +98,19 @@ func (r *Reader) Enabled() bool {
 	return *f.Pig.Usage
 }
 
+// Problem is why nothing can be read or shown, one line, or "". Without an
+// absolute agent folder auth.json would be looked for in the current folder,
+// and without an absolute cache path the cache would land there.
+func (r *Reader) Problem() string {
+	switch {
+	case !filepath.IsAbs(r.AgentDir):
+		return "no PiG agent folder, so pig's logins cannot be read"
+	case !filepath.IsAbs(r.CacheFile):
+		return "no hug data folder, so the shared cache has no place"
+	}
+	return ""
+}
+
 func (r *Reader) authPath() string { return filepath.Join(r.AgentDir, "auth.json") }
 
 // logins is the providers pig is signed in to. Only the names are read.
@@ -116,6 +129,9 @@ func (r *Reader) logins() map[string]bool {
 // out of are gone.
 func (r *Reader) ReadCache() Cache {
 	var c Cache
+	if r.Problem() != "" {
+		return c
+	}
 	b, err := os.ReadFile(r.CacheFile)
 	switch {
 	case err == nil:
@@ -185,7 +201,7 @@ func (r *Reader) lock() (unlock func(), ok bool) {
 // return the cache they have at once, busy true, and ask again a little
 // later. With pig.usage off nothing is read and the cache is empty.
 func (r *Reader) Load(force bool) (c Cache, busy bool) {
-	if !r.Enabled() {
+	if !r.Enabled() || r.Problem() != "" {
 		return Cache{}, false
 	}
 	c = r.ReadCache()
@@ -211,6 +227,26 @@ func (r *Reader) Load(force bool) (c Cache, busy bool) {
 	c = merge(c, r.fetchAll(ctx), r.clock())
 	r.saveCache(c)
 	return c, false
+}
+
+// LoadWaiting is Load that does not say it is done when it read nothing: while
+// another session holds the lock it looks at the cache again after each wait()
+// and returns the first one newer than this call's start; wait sleeps a
+// moment and says false when the time is up, and then the cache it has comes
+// back (the caller shows what there is, quietly). Without waiting a refresh
+// (r in /usage) would show the old numbers as if they were new.
+func (r *Reader) LoadWaiting(force bool, wait func() bool) Cache {
+	start := r.clock()
+	c, busy := r.Load(force)
+	for busy {
+		if !wait() {
+			return c
+		}
+		if n := r.ReadCache(); !n.At.Before(start) {
+			return n
+		}
+	}
+	return c
 }
 
 func (r *Reader) deadline() (context.Context, context.CancelFunc) {

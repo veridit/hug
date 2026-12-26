@@ -25,6 +25,8 @@ import (
 const usageStatusKey = "usage-pace"
 
 func usageReader(ctx sdk.Context) *pigusage.Reader {
+	// An agent folder that cannot be found leaves AgentDir empty: the Reader
+	// then reads and shows nothing (Problem), it does not look in this folder.
 	agent, _ := sdk.AgentDir()
 	var (
 		once   sync.Once
@@ -85,7 +87,7 @@ func addUsage(e *sdk.Extension) {
 				r := usageReader(ctx)
 				wait := time.Minute
 				line := ""
-				if r.Enabled() {
+				if r.Enabled() && r.Problem() == "" {
 					c, busy := r.Load(false)
 					line = pigusage.Footer(c, time.Now())
 					if busy {
@@ -120,6 +122,10 @@ func addUsage(e *sdk.Extension) {
 				ctx.Notify("usage is off: set \"pig\": {\"usage\": true} in hug's config.json (hug mem config shows where)", "info")
 				return nil
 			}
+			if why := r.Problem(); why != "" {
+				ctx.Notify("usage: "+why, "warn")
+				return nil
+			}
 			if ctx.Mode() != "tui" {
 				c, _ := r.Load(false)
 				ctx.Notify(strings.Join(pigusage.Render(c, time.Now(), 100, false, usageTrunc), "\n"), "info")
@@ -145,7 +151,13 @@ type usagePanel struct {
 func (p *usagePanel) SetInvalidate(f func()) { p.mu.Lock(); p.invalidate = f; p.mu.Unlock() }
 
 func (p *usagePanel) refresh(force bool) {
-	c, _ := p.r.Load(force)
+	// While another session reads, this one keeps "reading…" and takes that
+	// read when it lands, for 30 s at most (pigusage.LoadWaiting).
+	start := time.Now()
+	c := p.r.LoadWaiting(force, func() bool {
+		time.Sleep(time.Second)
+		return time.Since(start) < pigusage.FetchTimeout
+	})
 	p.mu.Lock()
 	p.cache, p.busy = c, false
 	f := p.invalidate

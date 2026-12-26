@@ -542,3 +542,101 @@ func TestCacheIsHugsOwnFileAndPrivate(t *testing.T) {
 		t.Errorf("only the cache is left in its folder: %v", ents)
 	}
 }
+
+// r in /usage while another session reads: the panel waits for that read and
+// shows it, and does not call old numbers new.
+func TestLoadWaitingTakesTheReadOfTheSessionHoldingTheLock(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t, "deepseek")
+	old := e.another()
+	old.Load(false) // a cache from before
+	*e.now = t0.Add(MaxAge + time.Minute)
+	lock := e.r.CacheFile + ".lock"
+	if err := os.WriteFile(lock, []byte("1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(lock, *e.now, *e.now); err != nil {
+		t.Fatal(err)
+	}
+	other := e.another()
+	waits := 0
+	c := e.r.LoadWaiting(true, func() bool {
+		waits++
+		if waits == 3 { // the other session's read ends
+			os.Remove(lock)
+			other.Load(true)
+		}
+		return true
+	})
+	if waits != 3 || !c.At.Equal(*e.now) {
+		t.Errorf("waits %d, cache from %v, want the read made at %v", waits, c.At, *e.now)
+	}
+	if n := e.fakes["deepseek"].total(); n != 2 {
+		t.Errorf("%d reads: the first, and the other session's; none by the waiter", n)
+	}
+}
+
+func TestLoadWaitingGivesUpQuietlyWithTheCacheItHas(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t, "deepseek")
+	e.r.Load(false)
+	*e.now = t0.Add(MaxAge + time.Minute)
+	lock := e.r.CacheFile + ".lock"
+	if err := os.WriteFile(lock, []byte("1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(lock, *e.now, *e.now); err != nil {
+		t.Fatal(err)
+	}
+	waits := 0
+	c := e.r.LoadWaiting(true, func() bool { waits++; return waits < 30 })
+	if waits != 30 || !c.At.Equal(t0) || len(c.Accounts) != 1 {
+		t.Errorf("waits %d, At %v, rows %d: want 30 waits, the old cache", waits, c.At, len(c.Accounts))
+	}
+	if n := e.fakes["deepseek"].total(); n != 1 {
+		t.Errorf("a waiter read: %d", n)
+	}
+	// Not busy: no waiting at all.
+	os.Remove(lock)
+	if c := e.r.LoadWaiting(false, func() bool { t.Error("waited with no lock held"); return false }); !c.At.Equal(*e.now) {
+		t.Errorf("a free lock reads at once: %v", c.At)
+	}
+}
+
+// No agent folder (sdk.AgentDir failed) or no data folder: nothing is read,
+// nothing is asked, nothing is shown, and it says why in one line.
+func TestWithoutAnAgentOrDataFolderNothingIsReadOrAsked(t *testing.T) {
+	t.Parallel()
+	for name, mod := range map[string]func(*Reader){
+		"no agent folder": func(r *Reader) { r.AgentDir = "" },
+		"relative agent":  func(r *Reader) { r.AgentDir = "agent" },
+		"no data folder":  func(r *Reader) { r.CacheFile = "" },
+		"relative cache":  func(r *Reader) { r.CacheFile = "data/usage-pace.json" },
+	} {
+		e := newEnv(t, allLogins...)
+		// An auth.json in the current folder must not be found instead.
+		mod(e.r)
+		if e.r.Problem() == "" || strings.Contains(e.r.Problem(), "\n") {
+			t.Errorf("%s: problem %q", name, e.r.Problem())
+		}
+		for _, force := range []bool{false, true} {
+			if c, busy := e.r.Load(force); busy || len(c.Accounts) != 0 || Footer(c, t0) != "" {
+				t.Errorf("%s: busy=%v rows=%d", name, busy, len(c.Accounts))
+			}
+		}
+		for l, f := range e.fakes {
+			if f.total() != 0 {
+				t.Errorf("%s: %s asked %d times", name, l, f.total())
+			}
+		}
+	}
+	// Nothing was written in the current folder either.
+	for _, p := range []string{"data", "agent", "auth.json", "usage-pace.json"} {
+		if _, err := os.Stat(p); err == nil {
+			t.Errorf("%s was created in the current folder", p)
+		}
+	}
+	if e := newEnv(t, "deepseek"); e.r.Problem() != "" {
+		t.Errorf("a full setup has no problem: %q", e.r.Problem())
+	}
+}
