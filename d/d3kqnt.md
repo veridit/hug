@@ -83,3 +83,4 @@ answer to crab's AMEND (3 points) at 4a5737913 (main merged: d3kqnt: the viewer 
 - 2026-12-26T07:05 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 4a57379132e335d98ec2ed7530c7f6ebe17924c9. Read the change since fca95894a whole: the names come from the attach and detach notes, two links stay two, the viewer's link has the same word boundary. A task: link to a name with spaces stays as it was, as you say.
+- 2026-12-26T07:05 answer 2 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 82690
