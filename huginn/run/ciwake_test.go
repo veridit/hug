@@ -158,3 +158,28 @@ func TestTeamCIWakeResolvesOnlyItsOwnRun(t *testing.T) {
 		t.Fatalf("the wake of a run whose task is already active failed on the board: %v", err)
 	}
 }
+
+// tyc8f8 check 2: a task given back while it waited on a CI run (todo, the
+// condition still in Depends on) is found by the watcher and its wait ends as
+// on a doing one: the condition goes, the task stays todo.
+func TestTeamCIHooksEndTheWaitOfAGivenBackTodoTask(t *testing.T) {
+	dir, do := ciBoard(t)
+	id := ciTask(t, do)
+	do("wait", id, "--ci", "888", "--as", "wren")
+	do("set", id, "--state", "todo")
+	w, err := team.CIWaits("wren", dir)
+	if err != nil || len(w) != 1 || w[0].Task != id || w[0].Run != "888" {
+		t.Fatalf("CIWaits = %v, %v; want the todo task %s on run 888", w, err, id)
+	}
+	if o, _ := team.CIWaits("other", dir); len(o) != 0 {
+		t.Fatalf("another member sees wren's given-back wait: %v", o)
+	}
+	team.CIWake("wren", dir, w[0], "hug: CI run 888 finished")
+	got := do("show", id)
+	if strings.Contains(got, "ci run 888 finished") || !strings.Contains(got, "todo") {
+		t.Fatalf("after the wake the condition stays or the task left todo:\n%s", got)
+	}
+	if w, _ := team.CIWaits("wren", dir); len(w) != 0 {
+		t.Fatalf("the wait is still found after the wake: %v", w)
+	}
+}
