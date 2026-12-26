@@ -128,6 +128,7 @@ func runOnce(ctx context.Context, m model, popts ...tea.ProgramOption) (model, e
 		m.answers.setSend(p.Send)
 	}
 	final, err := p.Run()
+	m.keys.set(false) // a quit already gave it back; this is for a killed program
 	done, ok := final.(model)
 	if !ok {
 		done = m

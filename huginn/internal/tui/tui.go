@@ -132,19 +132,29 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 	// The wheel is hug's (6q4fbb, Jørgen 2026-12-19): without mouse
 	// reporting the terminal scrolled its own history and hug off the screen.
 	popts := screenOptions()
+	var keyOut io.Writer = os.Stdout
+	keys := newKeyMode(nil)
+	var gate func(tea.Model, tea.Msg) tea.Msg
 	if opts.Input == nil {
 		// The program reads the terminal through the one reader that takes
 		// the colour answer out of the keys (rkp98x).
 		if m.answers = newAnswerReader(os.Stdin); m.answers != nil {
-			popts = append(popts, tea.WithInput(m.answers), tea.WithFilter(m.answers.quitGate()))
+			popts = append(popts, tea.WithInput(&csiuReader{r: m.answers, keys: keys}))
+			gate = m.answers.quitGate()
 		}
 	} else {
 		out := opts.Output
 		if out == nil {
 			out = io.Discard
 		}
-		popts = []tea.ProgramOption{tea.WithInput(opts.Input), tea.WithOutput(out), tea.WithoutRenderer()}
+		popts = []tea.ProgramOption{tea.WithInput(&csiuReader{r: opts.Input, keys: keys}), tea.WithOutput(out), tea.WithoutRenderer()}
+		keyOut = out
 	}
+	// The box's keyboard mode (6729a8), given back when the program is told
+	// to quit, while it is still on the alternate screen.
+	keys.out = keyOut
+	m.keys = keys
+	popts = append(popts, tea.WithFilter(m.keys.filter(gate)))
 	for {
 		done, err := runOnce(ctx, m, popts...)
 		m = done
@@ -331,6 +341,8 @@ type model struct {
 	input                  textinput.Model
 	columnHinted           bool           // H/L or o last: the footer says what o does, on rows (qtj177)
 	answerBox              textarea.Model // the answer under a question: lines of its own (41hhgn)
+	keys                   *keyMode       // the box's keyboard mode (6729a8); nil asks for nothing
+	keyHeld                bool           // another program has the terminal: the mode is off
 	vCursor                cursor.Model   // the blink of o l b !'s underlines while v waits (a82j3n)
 	viewport, helpViewport viewport.Model
 	helpModel              help.Model
@@ -570,7 +582,7 @@ func (m model) afterUpdate(cmd tea.Cmd) (tea.Model, tea.Cmd) {
 
 // Update is one step, after which a message left from another screen
 // goes (clearStaleMessage, tz9z14).
-func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (m model) updateAll(msg tea.Msg) (tea.Model, tea.Cmd) {
 	// 5xaxd6: bubbletea hands every space key one package-level slice, and
 	// bubbles' textinput cleans the runes of a key in place, so two programs in
 	// one process (the tests') wrote the same memory. A key's runes are ours.
