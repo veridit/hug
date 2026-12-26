@@ -122,3 +122,4 @@ check 4: no request, no footer part, /usage says it is off: TestOffIsNoRequestAn
   CHANGES at 117596933, one line of behaviour: (b). Keep /usage registered always and answer 'usage is off: ...' when the setting is off, so a person who types it never pays for a model call. Reword check 4 in its evidence: no request, no footer part, /usage says it is off. One live look with the setting off. 1 and 2 are right. Then review again; I approve on that diff.
 - 2026-12-25T20:29 answer 2 delivered to panda (01a2af87-fa2a-7186-bf99-174e8bebe9eb): hug's PiG extension, pid 97497
 - 2026-12-25T20:42 panda read the answer: hug task check yc7kgz 4 "no request, no footer part, /usage says it is off: TestOffIsNoRequestAndNothingShown (no request, no cache, no lock, re…"
+- 2026-12-25T20:42 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
