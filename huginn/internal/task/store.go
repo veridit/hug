@@ -3,6 +3,7 @@ package task
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/veridit/hug/internal/cond"
 	"os"
 	"path/filepath"
 	"sort"
@@ -824,7 +825,7 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 		// begin.
 		if unmet := Unmet(d.Task, ts, status == "done"); len(unmet) > 0 {
 			if policy != "warn" {
-				return Result{}, &Error{Kind: "blocked", ID: d.Task.ID, Field: "waits", Value: WaitSummary(unmet), Waits: unmet, Fix: unmetFixes(d.Task.ID, unmet)[0], Fixes: unmetFixes(d.Task.ID, unmet)}
+				return Result{}, &Error{Kind: "blocked", ID: d.Task.ID, Field: "waits", Value: unmetProblem(unmet), Waits: unmet, Fix: unmetFixes(d.Task.ID, unmet)[0], Fixes: unmetFixes(d.Task.ID, unmet)}
 			}
 			warnings = append(warnings, "unmet conditions")
 		}
@@ -1265,10 +1266,37 @@ func holdBy(d *Document, names ...string) error {
 	return d.SetField("held_by", held)
 }
 
-// unmetFixes are the ways out of waits that hold a task back (tyc8f8): the
-// command that ends the first one, which the person decides is over (a wait
-// on a CI run hug team run checks, not a read, stays a wait until it is
-// removed), then the read.
+// onlyUnknown: the one unmet wait hug cannot read here (a CI run is checked
+// by hug team run, not by a read), and no other holds the task.
+func onlyUnknown(unmet []WaitDetail) (WaitDetail, bool) {
+	if len(unmet) == 1 && unmet[0].Unknown {
+		return unmet[0], true
+	}
+	return WaitDetail{}, false
+}
+
+// unmetFixes are the ways out of waits that hold a task back (tyc8f8). A
+// condition hug has read and found not met (a date, a load, a branch) keeps
+// the read as its fix: an agent runs the fix line as it stands, and the wait
+// is a person's and simply not over. Only a lone condition hug cannot read
+// gets the line that ends it first, and unmetProblem says what to look at
+// before.
 func unmetFixes(id string, unmet []WaitDetail) []string {
-	return []string{"hug task dep " + id + " --remove " + shq("when "+unmet[0].Text), "hug task show " + id}
+	show := "hug task show " + id
+	if w, ok := onlyUnknown(unmet); ok {
+		return []string{"hug task dep " + id + " --remove " + shq("when "+w.Text), show}
+	}
+	return []string{show}
+}
+
+// unmetProblem is WaitSummary, and for a lone CI run hug cannot read says to
+// look at the run before the wait is removed.
+func unmetProblem(unmet []WaitDetail) string {
+	s := WaitSummary(unmet)
+	if w, ok := onlyUnknown(unmet); ok {
+		if c, err := cond.Parse(w.Text); err == nil && c.Kind == cond.CI {
+			s += "; first look at the run: if CI run " + c.Ref + " has finished (gh run view " + c.Ref + "), end the wait"
+		}
+	}
+	return s
 }
