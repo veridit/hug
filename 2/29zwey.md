@@ -37,7 +37,7 @@ Seen: 'hug task check sz4vk6 5' exit 1 with 'bkeg94: projection exceeds 1.5x est
 - [ ] Test: with task A over its limit, note, check, review, answer and done on task B work, and on A too
 - [ ] Test: take of A, or more work on A, is still refused with the ask
 - [ ] Test: a session that finishes A and takes B adds its later cost to B, and none to A
-- [ ] Test: adding an acceptance check does not by itself raise an alert
+- [ ] ~~Test: adding an acceptance check does not by itself raise an alert~~ (not relevant: The History holds no time for an added check, and a new field for it is more than the fault is worth; leaving checks for a person out of the projection (ruling 4) removes the alerts we had., crab, 2026-12-26)
 
 ## Sessions
 - 2026-12-26T04:39 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
