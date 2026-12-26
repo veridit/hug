@@ -57,3 +57,4 @@ check 2: TestAFileChangedAfterTheBackupIsNotAskedToBePutBack green on 5bda12ef71
 - 2026-12-26T02:40 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 5bda12ef715886b2a96ce7bc4fb0262fe5b0f456. The marker decides, the time is only the fallback, and the fix line no longer advises old files. I ran the check (reads only) with this build on the live store: 'no differences', exit 0.
+- 2026-12-26T02:40 answer 1 not delivered to panda: no jcode session named panda works in /Users/jhf/Projects/hug
