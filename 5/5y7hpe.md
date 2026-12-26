@@ -1,16 +1,21 @@
 ---
 id: 5y7hpe
 title: "Move Jørgen's memories to one file per memory"
-state: todo
+state: "doing"
 type: chore
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: ["memory"]
 rank: "zzzzzzzzzzw"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-stage: "ready"
+stage: "active"
+doing_since: "2026-12-26T03:03"
+model: "claude-opus-5-6"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -42,6 +47,9 @@ Run: hug mem store --migrate --yes, then hug mem store --check. Release v2612.0.
   answered 2026-12-26T02:18 by jhf:
     Yes
 
+## Sessions
+- 2026-12-26T03:03 session pig:01a2b078-cd64-76d3-81e0-d96516a06d88 by crab from pig:hug-base-foreman-b7d5f012
+
 ## Notes
 
 
@@ -60,3 +68,4 @@ check 2: v2612.1.5: hug mem store --check: 'no differences', exit 0. 33,675 befo
   Yes
 - 2026-12-26T02:18 answer 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T02:26 crab read the answer: hug task check 5y7hpe 1 "Jorgen 2026-12-26 02:18: 'Yes'"
+- 2026-12-26T03:03 todo/ready -> doing/active (take)
