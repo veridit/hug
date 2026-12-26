@@ -16,7 +16,7 @@ import (
 
 // pigExtDirs are the repo folders the embedded extension copies, each file but
 // tests, and where each lands in the copy (the same relative path).
-var pigExtDirs = []string{"pig/hug", "huginn/guard", "huginn/piginbox", "muninn/pigrecall"}
+var pigExtDirs = []string{"pig/hug", "huginn/guard", "huginn/piginbox", "muninn/pigrecall", "huginn/pigusage", "huginn/pigusage/pace"}
 
 const pigExtFix = "fix: HUG_UPDATE_GOLDEN=1 go test -run TestPigExtensionCopy ./internal/repocheck/ (rewrites cmd/hug/_pigext), then commit it"
 
