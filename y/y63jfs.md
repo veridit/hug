@@ -12,12 +12,14 @@ updated: 2026-12-26
 parent: "ezjqqz"
 budget: "4.00"
 doing_since: "2026-12-26T01:28"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-26T02:01"
 ---
 
 ## Goal
@@ -119,3 +121,4 @@ Amend answered at 9b9564f88bfc9c1830a723a7be45849523f665005 (since 059882bfc): 1
 - 2026-12-26T01:41 answer 1 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
 - 2026-12-26T02:01 sheep read the answer: hug task note y63jfs "Amend answered at 9b9564f88bfc9c1830a723a7be45849523f665005 (since 059882bfc): 1. unnamed session = 'hug · no name yet'…"
 - 2026-12-26T02:01 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T02:01 doing/active -> doing/review (review)
