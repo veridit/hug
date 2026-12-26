@@ -11,12 +11,15 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:42"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+waiting_on: "CI run 51871808612"
+waiting_since: "2026-12-25T20:37"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -30,6 +33,7 @@ Show it on a Windows CI runner first, then fix. Not a guess at one shell: find o
 
 ## Depends on
 
+- when ci run 51871808612 finished
 ## Acceptance
 - [x] A Windows test runs a printed fix line with $HOME and a backtick in Git Bash and in PowerShell and shows what each receives
 - [ ] The same test passes with the text arriving unchanged, or a note says which shell cannot be served and what hug prints instead
@@ -53,3 +57,4 @@ Run 2 (51868499779, 090944c08), Windows, shellQuote = double quotes. RECEIVED vs
 - 2026-12-25T20:04 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 51865986276; waiting_since: 2026-12-25T19:44
 - 2026-12-25T20:06 doing/active -> doing/waiting (wait)
 - 2026-12-25T20:28 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 51868499779; waiting_since: 2026-12-25T20:06
+- 2026-12-25T20:37 doing/active -> doing/waiting (wait)
