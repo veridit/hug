@@ -36,7 +36,6 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 
 ## Depends on
 
-- when ci run 51923017951 finished
 ## Acceptance
 - [ ] A Windows test runs a joined fix line in Git Bash, pwsh 7 and PowerShell 5.1: both commands run, and a failing first one stops the second
 - [ ] A repository check fails on a printed command that joins with && outside the shared function
