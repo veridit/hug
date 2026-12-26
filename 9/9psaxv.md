@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzu"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-26T01:09"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+review_since: "2026-12-26T01:36"
+review_by: "crab"
 ---
 
 ## Goal
@@ -78,3 +80,4 @@ fix: fix the defect on the branch of 5xaxd6 g7acmg 9psaxv, push it, then hug lan
   > review by crab
   APPROVE 87136dbd90817bb3d5aed06d2e8248aeddbd263a. Read the diff since ad46a8f64: done names the take that works now, then done, and the tests run that line as it stands. It goes in the next land with 5xaxd6 and g7acmg.
 - 2026-12-26T01:18 answer 2 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
+- 2026-12-26T01:36 doing/landing -> doing/review (review)
