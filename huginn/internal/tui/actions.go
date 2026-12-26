@@ -312,7 +312,7 @@ func (m *model) finish(r task.Result, err error, action string) {
 	if m.detail {
 		m.detailPath = r.Task.Path
 	}
-	m.refresh(r.Task.Path)
+	m.refreshWritten(r.Task.Path)
 	if m.movedTo = m.movedNote(r.Task.ID, before); m.movedTo != "" {
 		// Where it went, in place of what was done (crab 20:07Z): the
 		// warnings and a failed commit stay on the lines after it.
