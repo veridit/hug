@@ -3,6 +3,8 @@ package tui
 import (
 	"bufio"
 	"context"
+	"errors"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -419,5 +421,82 @@ func TestHelpInTheBoxNamesTheEditorKey6729a8(t *testing.T) {
 		if !strings.Contains(screen, want) {
 			t.Errorf("F1 in the box lacks %q:\n%s", want, screen)
 		}
+	}
+}
+
+// crab's review, point 1: with flag 1 on, a key without text comes with the
+// lock bits (64, 128) in its modifier field, which bubbletea does not know:
+// they are taken off, the field with them when nothing is left.
+func TestLockBitsAreTakenOffKeysWithoutText6729a8(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct{ in, want string }{
+		{"\x1b[1;65D", "\x1b[D"},    // Left, Caps Lock
+		{"\x1b[1;129C", "\x1b[C"},   // Right, Num Lock
+		{"\x1b[1;193A", "\x1b[A"},   // both
+		{"\x1b[1;65H", "\x1b[H"},    // Home
+		{"\x1b[1;65F", "\x1b[F"},    // End
+		{"\x1b[1;65P", "\x1bOP"},    // F1
+		{"\x1b[1;129S", "\x1bOS"},   // F4
+		{"\x1b[3;65~", "\x1b[3~"},   // Delete
+		{"\x1b[5;129~", "\x1b[5~"},  // Page Up
+		{"\x1b[1;67D", "\x1b[1;3D"}, // Alt-Left with Caps Lock: Alt stays
+		{"\x1b[3;69~", "\x1b[3;5~"},
+		{"\x1b[1;3D", "\x1b[1;3D"}, // no lock bit: untouched
+		{"\x1b[3~", "\x1b[3~"},
+		{"\x1b[1;5P", "\x1b[1;5P"},
+		{"\x1b[15;65~", "\x1b[15~"}, // F5
+	} {
+		b := []byte(c.in)
+		if got := string(b[:translateInput(b)]); got != c.want {
+			t.Errorf("%q: got %q, want %q", c.in, got, c.want)
+		}
+	}
+}
+
+func TestArrowWithCapsLockMovesTheCursorInTheBox6729a8(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	final, _ := boxRun(t, []string{"r", "abc", "\x1b[1;65D", "\x1b[1;129D", "X", "\r", "\x03"})
+	if got := requestTexts(t, final); len(got) != 1 || got[0] != "aXbc" {
+		t.Errorf("stored %q, want \"aXbc\" (Left twice with Caps and Num Lock, then X)", got)
+	}
+}
+
+// Point 2: a failed editor's file is kept when it holds what he wrote.
+func TestFailedEditorKeepsWhatItWrote6729a8(t *testing.T) {
+	t.Parallel()
+	box := func() model {
+		m := stageBoard(t)
+		m.prompt = requestPrompt
+		m.answerBox.SetValue("old text")
+		return m
+	}
+	write := func(text string) string {
+		p := filepath.Join(t.TempDir(), "hug-box.md")
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	fail := errors.New("exit status 1")
+
+	p := write("old text\nwhat he typed\n")
+	m := box().boxEdited(boxEditedMsg{path: p, given: "old text\n", err: fail})
+	if _, err := os.Stat(p); err != nil {
+		t.Errorf("the file with his text was removed: %v", err)
+	}
+	if !strings.Contains(m.message, p) || m.answerBox.Value() != "old text" {
+		t.Errorf("message %q, box %q: want the file named and the old text kept", m.message, m.answerBox.Value())
+	}
+
+	p = write("old text\n") // unchanged: nothing to keep
+	m = box().boxEdited(boxEditedMsg{path: p, given: "old text\n", err: fail})
+	if _, err := os.Stat(p); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("an unchanged file was kept: %v", err)
+	}
+
+	p = write("new text\n") // success: its text is in the box, the file goes
+	m = box().boxEdited(boxEditedMsg{path: p, given: "old text\n"})
+	if _, err := os.Stat(p); !errors.Is(err, fs.ErrNotExist) || m.answerBox.Value() != "new text" {
+		t.Errorf("after a good edit: file %v, box %q", err, m.answerBox.Value())
 	}
 }

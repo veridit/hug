@@ -124,7 +124,7 @@ func (m model) contextHelp() helpSection {
 	case "prompt":
 		rows := []helpRow{row("Enter", "submit", "enter"), row("Esc", "cancel", "esc")}
 		if m.boxPrompt() {
-			rows = []helpRow{row("Enter", "send the answer", "enter"), row("Alt-Enter ctrl-j", "a new line (Shift-Enter too where the terminal reports it); a paste keeps its lines", "ctrl+j"), row("ctrl-x", "go on in the editor: the text comes back here, unsent", "ctrl+x"), row("Esc", "cancel: nothing is written", "esc")}
+			rows = []helpRow{row("Enter", "send the answer", "enter"), row("Alt-Enter ctrl-j", "a new line (Shift-Enter too where the terminal reports it; not inside tmux, where Alt-Enter works); a paste keeps its lines", "ctrl+j"), row("ctrl-x", "go on in the editor: the text comes back here, unsent", "ctrl+x"), row("Esc", "cancel: nothing is written", "esc")}
 		}
 		return helpSection{"IN THIS PROMPT", rows}
 	case "picture":

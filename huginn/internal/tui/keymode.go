@@ -131,12 +131,54 @@ func translateInput(b []byte) int {
 				i = j + 1
 				continue
 			}
+			if j < len(b) && j > i+2 {
+				if fixed, ok := unlockedKey(b[i : j+1]); ok {
+					out += copy(b[out:], fixed)
+					i = j + 1
+					continue
+				}
+			}
 		}
 		b[out] = b[i]
 		out++
 		i++
 	}
 	return out
+}
+
+// unlockedKey is a key without text (an arrow, Home, End, F1-F4, Delete,
+// Page keys) the terminal reported with Caps Lock or Num Lock in its modifier
+// field: ESC[1;65D, ESC[3;129~. With flag 1 on the terminal adds the lock
+// bits to these, and bubbletea does not know such a sequence. They are taken
+// off (64 and 128), and the field with them when nothing else is left; F1-F4
+// then go back to ESC O P..S. ok is false for a sequence with no lock bit.
+func unlockedKey(seq []byte) ([]byte, bool) {
+	final := seq[len(seq)-1]
+	if !strings.ContainsRune("ABCDEFHPQS~", rune(final)) {
+		return nil, false
+	}
+	f := strings.Split(string(seq[2:len(seq)-1]), ";")
+	if len(f) != 2 || f[0] == "" {
+		return nil, false
+	}
+	v, err := strconv.Atoi(strings.Split(f[1], ":")[0])
+	if err != nil || v < 1 || (v-1)&(64|128) == 0 {
+		return nil, false
+	}
+	mods := (v-1)&^(64|128) + 1
+	switch {
+	case final == '~' && mods == 1:
+		return []byte("\x1b[" + f[0] + "~"), true
+	case final == '~':
+		return []byte("\x1b[" + f[0] + ";" + strconv.Itoa(mods) + "~"), true
+	case mods == 1 && strings.ContainsRune("PQS", rune(final)):
+		return []byte("\x1bO" + string(final)), true
+	case mods == 1 && f[0] == "1":
+		return []byte("\x1b[" + string(final)), true
+	case f[0] == "1":
+		return []byte("\x1b[1;" + strconv.Itoa(mods) + string(final)), true
+	}
+	return nil, false
 }
 
 // translateCSIu is the bytes a terminal without the mode sends for the key an

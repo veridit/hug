@@ -188,8 +188,9 @@ const boxEditorKey = "ctrl+x"
 
 // boxEditedMsg is the editor closed on the box's text, in the file at path.
 type boxEditedMsg struct {
-	path string
-	err  error
+	path  string
+	given string // the text the editor was given
+	err   error
 }
 
 // editBoxText writes the box's text to a file of its own and runs the
@@ -217,25 +218,35 @@ func (m model) editBoxText() (tea.Model, tea.Cmd) {
 	cmd.Stdin = os.Stdin // the terminal itself, as an editor needs; bubbletea would copy its reader into a pipe
 	path := f.Name()
 	m.keyHeld = true
-	return m, tea.ExecProcess(cmd, func(e error) tea.Msg { return boxEditedMsg{path: path, err: e} })
+	return m, tea.ExecProcess(cmd, func(e error) tea.Msg { return boxEditedMsg{path: path, given: text, err: e} })
 }
 
 // boxEdited brings the edited text back into the box, unsent.
 func (m model) boxEdited(e boxEditedMsg) model {
 	m.keyHeld = false
 	b, err := os.ReadFile(e.path)
-	_ = os.Remove(e.path)
 	switch {
 	case e.err != nil:
-		m.message = "the editor failed: " + e.err.Error() + " (the text stays in the box)"
+		// A failed editor may still have written what he typed: that file is
+		// kept, and named, unless it is what the editor was given.
+		if err == nil && string(b) != e.given {
+			m.message = "the editor failed: " + e.err.Error() + "; what it wrote is kept in " + e.path + " (the box has the old text)"
+		} else {
+			_ = os.Remove(e.path)
+			m.message = "the editor failed: " + e.err.Error() + " (the text stays in the box)"
+		}
 	case err != nil:
+		_ = os.Remove(e.path)
 		m.message = "the edited text is not readable: " + err.Error() + " (the text stays in the box)"
 	case m.boxPrompt():
+		_ = os.Remove(e.path)
 		text := strings.TrimRight(strings.ReplaceAll(string(b), "\r\n", "\n"), "\n")
 		m.answerBox.SetValue(text)
 		m.fitAnswerBox()
 		m.syncDetail()
 		m.message = "text back from the editor: Enter sends it"
+	default:
+		_ = os.Remove(e.path)
 	}
 	return m
 }
