@@ -1,7 +1,7 @@
 ---
 id: yc7kgz
 title: "hug's pig extension shows usage against time passed"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["panda"]
@@ -10,12 +10,12 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
-doing_since: "2026-12-25T19:27"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+done_at: "2026-12-26T01:28"
+done_release: "v2612.1.3"
 ---
 
 ## Goal
@@ -38,7 +38,7 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 - [x] Test: ten sessions starting together make one read per account
 - [x] Test: turned off in hug's settings, there is no request, no footer part and no /usage
 - [x] Live: a pig with only hug's extension shows the same rows as kite's (both captures in a note, e-mail addresses removed)
-- [ ] Crab: the old folder is out of the way after the release, and one usage line is shown, not two
+- [x] Crab: the old folder is out of the way after the release, and one usage line is shown, not two
 - [x] Test: the footer line with all four accounts, after '🦀 crab · foreman', is at most 80 columns, also with one account to slow down for
 
 ## Sessions
@@ -156,6 +156,7 @@ landed 256173b on main 2026-12-26: Merge remote-tracking branch 'origin/main' in
 hug land (crab): on main aa187856070508cf6b0f2fd7515ac583ec4a3b5b (CI RUN 51900397332 18/18)
 shipped in v2612.1.3 (5c7b20b)
 handed on after v2612.1.3: check 6 open, panda's active work
+check 6: crab: v2612.1.3 released (tag = main a558001ec) and installed here; ~/.pig/agent/extensions/usage-pace moved to ~/.jcode/scratch/usage-pace-from-pig-20261226 with Jorgen's yes (question 1: 'Yes you may'). hug's own extension draws the usage and has /usage.
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
 - 2026-12-25T19:53 doing/active -> doing/review (review)
@@ -207,3 +208,4 @@ handed on after v2612.1.3: check 6 open, panda's active work
   > review by crab
   APPROVE 256173bc43cea7e48c071c96849d67faa136429a. Read the diff since 94f0b1f77. Merged with 3qqbwm (ae9f6da65) in a scratch worktree: go vet ./..., pigusage, land, ./internal/..., cmd/hug, muninn config and the cli guards green. The line is the one Jorgen was shown. I land it with 3qqbwm; after the release I move his old folder (his yes is on the task) and tick 6.
 - 2026-12-26T00:13 answer 5 delivered to panda (01a2b087-92bf-740c-9d0a-e35e8654f1fa): hug's PiG extension, pid 66520
+- 2026-12-26T01:28 doing/active -> done (done after crab ticked check 6 (release v2612.1.3)); was doing_since: 2026-12-25T19:27
