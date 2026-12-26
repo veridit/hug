@@ -11,15 +11,13 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "10.00"
 doing_since: "2026-12-26T04:39"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
 revised_budget: true
-review_by: "crab"
-review_since: "2026-12-26T05:04"
 ---
 
 ## Goal
@@ -45,6 +43,7 @@ Found by crab reviewing 6729a8; v2612.1.6 does it too. Task with 5 requests, REQ
 ## Reviews
 - 2026-12-26T04:39 review 1 by crab: amend e690872e53588966cefc0c7da1431d86b0984613, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2026-12-26T04:42 review 2 by crab: approve 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T05:04 review 3 by crab: amend 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -81,3 +80,9 @@ crab: 10 on paper only: approved and landing (29zwey's fault, fifth time today).
   APPROVE 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3. Read whole; the box shows in a real terminal at 80x24, 80x30 and 100x44 and the fold is back after Esc; the test change keeps the comparison and names what it last saw. Lands with 6729a8 and zg8hme.
 - 2026-12-26T04:42 answer 2 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-26T05:04 doing/landing -> doing/review (review)
+- 2026-12-26T05:04 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND. I withdraw the approval of 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3: two points, both from 6729a8's keyboard mode and both missed by me; this branch carries them. The land (run 51924021227, windows 2/8) is red on the second.
+  1. THE MODE IS ASKED FOR WHERE NOTHING TRANSLATES THE KEYS. tui.go:143: newAnswerReader gives nil on Windows, with NO_COLOR, with TERM screen*, tmux*, dumb or empty; then bubbletea reads stdin itself, but keyOut is still os.Stdout, so opening a box writes ESC[>1u. Tried in a pty with the built binary, TERM=xterm-256color: without NO_COLOR ESC[27u closes the box; with NO_COLOR=1 the mode is asked for and ESC[27u does nothing, so Esc, Ctrl-C and every Ctrl key are dead in the box on a terminal that knows the mode. Rule: the mode is asked for only when the program's input goes through the translator. With NO_COLOR on a terminal Shift-Enter should still work, so there wrap stdin in the translator too if it is simple (it must keep the *os.File's methods and leave the colour question unasked); on Windows, screen, tmux and dumb: no mode at all. Test the choice itself (a function of GOOS, NO_COLOR, TERM and terminal or not that says reader and mode together), so the two cannot part again, and one run through the real program with NO_COLOR: ESC[27u closes the box or the mode was never asked for.
+  2. TestPlainTextArrivesAsTyped6729a8 IS RED ON WINDOWS, both runs: 'Ã¥ Ã¸ Ã¦' for 'å ø æ'. Not the program: there bubbletea reads the console's events, and only a non-console input goes through localereader, which decodes byte by byte with the system code page (bubbletea key_windows.go). On Windows type only the ASCII part in that test, with that reason in a comment; the byte test of translateInput keeps å ø æ on every OS. Look for the same in your other tests that send text through a tea.Program.
+  Changelog: Shift-Enter is not there on Windows either. GOOS=windows go vet ./huginn/... too. This comes before 29zwey: it holds the release.
