@@ -1,0 +1,133 @@
+package piginbox
+
+import (
+	"testing"
+	"time"
+)
+
+var t0 = time.Date(2026, 12, 26, 10, 0, 0, 0, time.UTC)
+
+func coordRead(rows ...Row) PanelRead {
+	return PanelRead{CoordOK: true, IsCoord: true, RowsOK: true, Rows: rows}
+}
+
+// 1 of crab's review: live only while the overlay runs. One mount at a time;
+// when Custom returns, the next draw mounts again, and the widgets are hidden
+// only from the first Render until the overlay ends.
+func TestPanelCtlMountsOnceAndAgainAfterTheOverlayEnded(t *testing.T) {
+	var c PanelCtl
+	if d := c.Apply(t0, coordRead(Row{Name: "panda"})); !d.Mount {
+		t.Fatal("the first draw of a coordinator must mount the panel")
+	}
+	if c.HidesWidgets() {
+		t.Fatal("the widgets must stay until the panel has drawn (Render)")
+	}
+	if d := c.Apply(t0.Add(time.Second), coordRead(Row{Name: "panda"})); d.Mount {
+		t.Fatal("a second mount while the first runs")
+	}
+	c.Rendered()
+	if !c.HidesWidgets() {
+		t.Fatal("once the panel has drawn it replaces the widgets")
+	}
+	c.Ended(t0.Add(2 * time.Second)) // Custom returned: no UI yet, an error, the overlay ended
+	if c.HidesWidgets() {
+		t.Fatal("the widgets must come back when the panel ended")
+	}
+	if !c.Due(t0.Add(2*time.Second + 5*time.Second)) {
+		t.Fatal("after an ended overlay a draw is due in 5 s, to mount it again")
+	}
+	if d := c.Apply(t0.Add(8*time.Second), coordRead(Row{Name: "panda"})); !d.Mount {
+		t.Fatal("the next draw after the overlay ended must mount again")
+	}
+}
+
+// 2: a read that fails is not an empty team: keep what was shown, read again
+// in 5 s (at most 12 times in a row).
+func TestPanelCtlFailedReadsKeepWhatWasShown(t *testing.T) {
+	var c PanelCtl
+	c.Apply(t0, coordRead(Row{Name: "panda"}))
+	c.Rendered()
+	// coordinator read failed
+	if d := c.Apply(t0.Add(time.Minute), PanelRead{}); d.Mount || d.Unmount {
+		t.Fatalf("a failed coordinator read changed the overlay: %+v", d)
+	}
+	if !c.Coordinator() || !c.HidesWidgets() || len(c.Rows()) != 1 {
+		t.Fatalf("a failed coordinator read dropped the panel: coord %v hides %v rows %v", c.Coordinator(), c.HidesWidgets(), c.Rows())
+	}
+	if c.Due(t0.Add(time.Minute+4*time.Second)) || !c.Due(t0.Add(time.Minute+5*time.Second)) {
+		t.Fatal("the retry is due at 5 s, not before")
+	}
+	// rows read failed (coordinator answered yes)
+	c.Apply(t0.Add(2*time.Minute), PanelRead{CoordOK: true, IsCoord: true})
+	if len(c.Rows()) != 1 || !c.HidesWidgets() {
+		t.Fatalf("a failed rows read emptied the panel: %v", c.Rows())
+	}
+	if !c.Due(t0.Add(2*time.Minute + 5*time.Second)) {
+		t.Fatal("a failed rows read is read again in 5 s")
+	}
+	// success clears the retry and replaces the rows
+	c.Apply(t0.Add(3*time.Minute), coordRead(Row{Name: "wren"}, Row{Name: "sheep"}))
+	if len(c.Rows()) != 2 || c.Due(t0.Add(3*time.Minute+5*time.Second)) {
+		t.Fatalf("a good read must replace the rows and end the retry: %v", c.Rows())
+	}
+	// bounded: 12 failures in a row and it waits for the next event
+	now := t0.Add(4 * time.Minute)
+	for i := 0; i < 13; i++ {
+		c.Apply(now, PanelRead{})
+		now = now.Add(5 * time.Second)
+	}
+	if c.Due(now.Add(time.Hour).Add(-59 * time.Minute)) {
+		t.Fatal("still retrying after 12 failures")
+	}
+}
+
+// 3: no longer the coordinator: the panel ends, the widgets come back.
+func TestPanelCtlNoLongerCoordinatorEndsThePanel(t *testing.T) {
+	var c PanelCtl
+	c.Apply(t0, coordRead(Row{Name: "panda"}))
+	c.Rendered()
+	d := c.Apply(t0.Add(time.Minute), PanelRead{CoordOK: true, IsCoord: false})
+	if !d.Unmount {
+		t.Fatal("a session that is no longer the coordinator must end its panel")
+	}
+	if c.Coordinator() || c.Rows() != nil {
+		t.Fatalf("still coordinator %v rows %v", c.Coordinator(), c.Rows())
+	}
+	c.Ended(t0.Add(time.Minute)) // Hide returned
+	if c.HidesWidgets() {
+		t.Fatal("the widgets must be back")
+	}
+	if d := c.Apply(t0.Add(2*time.Minute), PanelRead{CoordOK: true}); d.Mount {
+		t.Fatal("a non-coordinator mounted a panel")
+	}
+}
+
+// 4: the rows are read again when F2 opens the panel and every 60 s while it
+// is up, never while a read is younger.
+func TestPanelCtlReadsAgainOnOpenAndEvery60Seconds(t *testing.T) {
+	var c PanelCtl
+	c.Apply(t0, coordRead(Row{Name: "panda"}))
+	if c.Due(t0.Add(59 * time.Second)) {
+		t.Fatal("a read 59 s old is read again")
+	}
+	if !c.Due(t0.Add(60 * time.Second)) {
+		t.Fatal("a read 60 s old is not read again")
+	}
+	c.Apply(t0.Add(60*time.Second), coordRead(Row{Name: "panda"}))
+	if c.Due(t0.Add(61 * time.Second)) {
+		t.Fatal("due again right after a read")
+	}
+	c.Opened() // F2
+	if !c.Due(t0.Add(61 * time.Second)) {
+		t.Fatal("opening the panel must read again at once")
+	}
+	c.Apply(t0.Add(61*time.Second), coordRead(Row{Name: "panda"}))
+	if c.Due(t0.Add(62 * time.Second)) {
+		t.Fatal("the open's read did not clear the request")
+	}
+	var other PanelCtl // not a coordinator: nothing is due
+	other.Apply(t0, PanelRead{CoordOK: true})
+	if other.Due(t0.Add(time.Hour)) {
+		t.Fatal("a session that is not the coordinator reads every minute")
+	}
+}
