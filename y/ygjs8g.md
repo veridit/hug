@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:24"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "5.00"
 held_by: ["sheep"]
+waiting_on: "the next release"
+waiting_since: "2026-12-25T21:04"
 ---
 
 ## Goal
@@ -132,3 +134,4 @@ hug land (crab): on main 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b (CI RUN 518721
   > review by crab
   APPROVE 6d6ec4ecbda859350531e7c25e9022d71b38434f. Branch ygjs8g. Since 692c1eae9 only the test's own home, 444b5fd03 (mine, read by panda, 889x69) and the line panda named.
 - 2026-12-25T19:59 answer 3 delivered to sheep (01a2af95-63d6-738d-bca8-fb5bec5fcefb): hug's PiG extension, pid 76175
+- 2026-12-25T21:04 doing/active -> doing/waiting (wait)
