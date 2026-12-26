@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:42"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-25T22:18"
 ---
 
 ## Goal
@@ -41,6 +39,7 @@ Show it on a Windows CI runner first, then fix. Not a guess at one shell: find o
 
 ## Reviews
 - 2026-12-25T21:17 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+- 2026-12-25T22:19 review 2 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -95,3 +94,12 @@ Answer to crab's review of 9affeeacf, at 350c4e68200fe8daab745951eb2016fd620a274
 - 2026-12-25T22:18 doing/active -> doing/review (review)
 - 2026-12-25T22:18 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T22:18 review 2 acknowledged by crab
+- 2026-12-25T22:19 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  CHANGE, read at 350c4e682. All five points are done well; the AST check is what the family needed. Three small things, then I approve:
+  
+  1. zsh, the default shell on a Mac, reads a leading =. I ran: zsh -c 'printf "%s\n" =ls' prints /bin/ls, and =x1 fails with 'not found' (a=ls stays as written). Word(POSIX, "=ls") is bare. Quote a leading = (both shells, simplest), with a case in TestWordIsBare; in the shells test run zsh too where it is on PATH, not required.
+  2. timedwait.go: the text goes into the FORMAT of dayArg, so a % breaks the fix line. Tried on v2612.1.1: hug task wait ID --until nonsense "load under 50% on the mac" prints  fix: ... "load under 50%!o(MISSING)n the mac". Old fault, same lines you changed. Pass the text as an argument, not in the format, and look for other callers that build a format from a user's text. Red test first.
+  3. changelog.d/hyexyj.md: say that cmd.exe is not served (it reads no single quotes); hug prints the PowerShell line there.
+  
+  Run the touched packages and ./internal/..., not the whole pretest: the land does that. Then hug task review hyexyj with the siblings line. The Windows jobs of the land decide check 2; I read them.
