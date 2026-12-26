@@ -2,6 +2,7 @@ package tui
 
 import (
 	"io"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -35,6 +36,40 @@ type keyMode struct {
 
 func newKeyMode(out io.Writer) *keyMode { return &keyMode{out: out} }
 
+// inputPlan is the one choice of how the program reads the terminal and
+// whether the keyboard mode is asked for: the mode only where the input goes
+// through the translator, so the two cannot part (gjkmzc, crab's review).
+type inputPlan struct {
+	colour bool // the answer reader: hug may ask the terminal for its colour
+	keys   bool // the translator, and with it the keyboard mode
+}
+
+// planInput: nothing on Windows (bubbletea reads the console's events),
+// where stdin or stdout is no terminal, and for TERM screen*, tmux*, dumb* or
+// empty (they do not know the mode and OSC cannot pass them). Otherwise the
+// translator and the mode; the colour question too unless NO_COLOR is set.
+func planInput(goos string, noColor bool, term string, tty bool) inputPlan {
+	if goos == "windows" || !tty || term == "" || strings.HasPrefix(term, "screen") || strings.HasPrefix(term, "tmux") || strings.HasPrefix(term, "dumb") {
+		return inputPlan{}
+	}
+	return inputPlan{colour: !noColor, keys: true}
+}
+
+// csiuPlain is the translator over the terminal itself (no colour question):
+// it keeps the *os.File's methods so bubbletea still sees a terminal.
+type csiuPlain struct {
+	*os.File
+	keys *keyMode
+}
+
+func (c csiuPlain) Read(p []byte) (int, error) {
+	n, err := c.File.Read(p)
+	if n > 0 && c.keys.active() {
+		n = translateInput(p[:n])
+	}
+	return n, err
+}
+
 // set pushes or pops, once per change.
 func (k *keyMode) set(want bool) {
 	if k == nil {
@@ -42,7 +77,7 @@ func (k *keyMode) set(want bool) {
 	}
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if k.on == want {
+	if k.on == want || k.out == nil {
 		return
 	}
 	k.on = want
