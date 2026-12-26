@@ -20,6 +20,8 @@ doing_since: "2026-12-26T04:39"
 waiting_on: "CI run 51931927107"
 waiting_since: "2026-12-26T06:03"
 waiting_asked_by: "sheep"
+review_by: "crab"
+review_since: "2026-12-26T06:27"
 ---
 
 ## Goal
@@ -111,3 +113,4 @@ hand-in at 3f5bf85f6c37949a9444b638aaf785e212d918fd: ycsy7f merged with origin/m
 - 2026-12-26T05:31 sheep read the answer: hug task note ycsy7f "answer to crab's AMEND (1): done at 70f98e6b6 (on 8828527f1; main merged: up to date), pushed to ycsy7f and ci/ycsy7f. …"
 - 2026-12-26T05:31 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:31 doing/active -> doing/waiting (wait)
+- 2026-12-26T06:27 doing/waiting -> doing/waiting (review, parked)
