@@ -40,8 +40,7 @@ func TestRunDoesNotCallASleepHungBeforeItIsOver(t *testing.T) {
 		if !r.now.Before(end) {
 			t.Fatalf("the clock %v is at or past the sleep's end %v: the test's sleep is over too early", r.now, end)
 		}
-		r.look(LivePoll) // minute 30: the sleep has ended
-		r.tree = r.tree[:1]
+		r.tree = r.tree[:1] // the sleep ends and its shell goes on
 		for i := 1; i <= 20; i++ {
 			r.look(LivePoll)
 			if n, _ := r.hung(); n > 0 && told < 0 {
@@ -59,15 +58,43 @@ func TestRunDoesNotCallASleepHungBeforeItIsOver(t *testing.T) {
 }
 
 // A sleep that is still there past its own end is not a wait: told as today,
-// 15 minutes after its end.
+// 15 minutes after its end (sleep 1750 ends at look 29, the first look past
+// the end is 30, so the 15th silent look is 44).
 func TestRunTellsOfASleepThatOutlivesItsEnd(t *testing.T) {
 	r := newTreeRig(t)
 	told := -1
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
 		r.openCall()
-		r.tree = sleepTree(r.now, "600")
+		r.tree = sleepTree(r.now, "1750")
 		r.look(0)
-		for i := 1; i <= 40; i++ {
+		for i := 1; i <= 60; i++ {
+			r.look(LivePoll)
+			if n, _ := r.hung(); n > 0 && told < 0 {
+				told = i
+			}
+		}
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if n, msg := r.hung(); n != 1 || told != 44 {
+		t.Fatalf("told %d times, first at look %d (%q); want once at 44", n, told, msg)
+	}
+}
+
+// A poll loop's sleep (40 s, with a known start) is shorter than the grace
+// and covers nothing: told at 15 minutes as before.
+func TestRunTellsOfAPollLoopWhoseSleepHasAKnownStart(t *testing.T) {
+	r := newTreeRig(t)
+	told := -1
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		r.openCall()
+		r.tree = sleepTree(r.now, "40")
+		r.look(0)
+		for i := 1; i <= 20; i++ {
+			at := r.now.Add(LivePoll - 10*time.Second) // a new sleep at each look, 10 s old at it
+			r.tree[0].Start, r.tree[1].Start = at, at
 			r.look(LivePoll)
 			if n, _ := r.hung(); n > 0 && told < 0 {
 				told = i
@@ -79,12 +106,13 @@ func TestRunTellsOfASleepThatOutlivesItsEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 	if n, msg := r.hung(); n != 1 || told != 15 {
-		t.Fatalf("told %d times, first at look %d (%q); want once at 15: a sleep 600 is shorter than the grace and covers nothing", n, told, msg)
+		t.Fatalf("told %d times, first at look %d (%q); want once at 15", n, told, msg)
 	}
 }
 
 // Check 2: a call idle in another process for 16 minutes is told as today,
-// also when its command line holds a sleep the process is not.
+// also when its command line holds a sleep the process is not, and when it
+// takes a number like sleep does.
 func TestRunTellsOfAnIdleProcessThatIsNotASleep(t *testing.T) {
 	r := newTreeRig(t)
 	told := -1
@@ -92,7 +120,7 @@ func TestRunTellsOfAnIdleProcessThatIsNotASleep(t *testing.T) {
 		r.openCall()
 		r.tree = []harness.TreeProc{
 			{Pid: 5000, Ppid: 4242, Start: r.now, Args: []string{"/bin/bash", "-c", "sleep 1750; gh run watch 9"}},
-			{Pid: 5001, Ppid: 5000, Start: r.now, Args: []string{"gh", "run", "watch", "9"}},
+			{Pid: 5001, Ppid: 5000, Start: r.now, Args: []string{"waiter", "1750"}},
 		}
 		r.look(0)
 		for i := 1; i <= 20; i++ {

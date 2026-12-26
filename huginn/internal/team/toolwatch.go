@@ -2,7 +2,9 @@ package team
 
 import (
 	"fmt"
+	"math"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -67,8 +69,8 @@ func (w *watcher) silence(call string, callAt, logAt, now time.Time) (quiet time
 		d := min(max(now.Sub(tw.lookAt), 0), LivePoll)
 		if cpu-tw.cpu > d/workShare {
 			tw.quiet = 0
-		} else {
-			tw.quiet += d
+		} else if !sleeping(tree, named, now) {
+			tw.quiet += d // g7acmg: a timed sleep still running is a wait, not silence
 		}
 	}
 	tw.call, tw.logAt, tw.lookAt, tw.seen, tw.cpu = call, logAt, now, true, cpu
@@ -119,6 +121,70 @@ func waitingIn(tree []harness.TreeProc, named bool, quiet time.Duration) string 
 	if !named {
 		return out
 	}
+	leaf, byPid := leafOf(tree)
+	if leaf == nil || len(leaf.Args) == 0 {
+		return out
+	}
+	out += " in: " + cut(command(leaf.Args))
+	if par, ok := byPid[leaf.Ppid]; ok && len(par.Args) > 0 {
+		out += " (under: " + cut(command(par.Args)) + ")"
+	}
+	return out
+}
+
+// sleepCover is the shortest sleep that counts as a wait: one the grace could
+// not outlast. A poll loop's sleep 40 is shorter and covers nothing.
+const sleepCover = HangGrace
+
+// sleeping is whether the tool call waits in a timed sleep that is not over:
+// the leaf is "sleep N" (GNU and BSD sleep, N with s, m, h or d), N is at least
+// sleepCover, and the process started less than N ago. An unknown start (zero)
+// never counts, and a sleep past its own end is silence as any other.
+// Windows has no process tree here, so it never gets this far.
+func sleeping(tree []harness.TreeProc, named bool, now time.Time) bool {
+	if !named {
+		return false
+	}
+	leaf, _ := leafOf(tree)
+	if leaf == nil || leaf.Start.IsZero() || len(leaf.Args) < 2 || filepath.Base(leaf.Args[0]) != "sleep" {
+		return false
+	}
+	var total time.Duration
+	for _, a := range leaf.Args[1:] {
+		d, ok := sleepArg(a)
+		if !ok {
+			return false
+		}
+		total += d
+	}
+	return total >= sleepCover && now.Before(leaf.Start.Add(total))
+}
+
+// sleepArg is one argument of sleep: a number with an optional s, m, h or d.
+func sleepArg(a string) (time.Duration, bool) {
+	unit := time.Second
+	if n := len(a); n > 0 {
+		switch a[n-1] {
+		case 's':
+			a = a[:n-1]
+		case 'm':
+			unit, a = time.Minute, a[:n-1]
+		case 'h':
+			unit, a = time.Hour, a[:n-1]
+		case 'd':
+			unit, a = 24*time.Hour, a[:n-1]
+		}
+	}
+	f, err := strconv.ParseFloat(a, 64)
+	if err != nil || f < 0 || math.IsInf(f, 0) || math.IsNaN(f) || f > 1e7 {
+		return 0, false
+	}
+	return time.Duration(f * float64(unit)), true
+}
+
+// leafOf is the deepest process of the tree (the newest of equals) and the
+// tree by pid.
+func leafOf(tree []harness.TreeProc) (*harness.TreeProc, map[int]harness.TreeProc) {
 	byPid := map[int]harness.TreeProc{}
 	for _, p := range tree {
 		byPid[p.Pid] = p
@@ -142,14 +208,7 @@ func waitingIn(tree []harness.TreeProc, named bool, quiet time.Duration) string 
 			leaf, best = &tree[i], d
 		}
 	}
-	if leaf == nil || len(leaf.Args) == 0 {
-		return out
-	}
-	out += " in: " + cut(command(leaf.Args))
-	if par, ok := byPid[leaf.Ppid]; ok && len(par.Args) > 0 {
-		out += " (under: " + cut(command(par.Args)) + ")"
-	}
-	return out
+	return leaf, byPid
 }
 
 func command(args []string) string {
