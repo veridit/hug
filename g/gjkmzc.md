@@ -111,3 +111,4 @@ hug land (crab): step: local green 14c16a882540513554aceb25265db38dc643c2b2 extr
   1. Take t.Parallel() out of those two.
   2. Make it impossible next time: stageBoard calls t.Setenv on a name of its own (say HUG_TEST_STAGEBOARD=1, with the reason in a comment), so a parallel test that uses it panics at once on every machine, not only under -race. Show that it does with t.Parallel() put back (not committed).
   Then the whole ./huginn/internal/tui once with -race (niced, -p 2) before the hand-in. Every other job of that run is green, so this is the last thing between it and the release.
+- 2026-12-26T05:27 answer 5 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
