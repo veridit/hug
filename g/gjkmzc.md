@@ -145,3 +145,4 @@ panda: one word answered at 625f1660af54a38f8326f21102bb8e42152e3ce5 (pushed): s
 - 2026-12-26T05:54 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 625f1660af54a38f8326f21102bb8e42152e3ce5. One word since 418c18bc9; ./internal/..., run, touch, piglog, cmd and tui/tmux ok on the merge of all six.
+- 2026-12-26T05:54 answer 8 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
