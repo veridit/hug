@@ -824,7 +824,7 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 		// begin.
 		if unmet := Unmet(d.Task, ts, status == "done"); len(unmet) > 0 {
 			if policy != "warn" {
-				return Result{}, &Error{Kind: "blocked", ID: d.Task.ID, Field: "waits", Value: WaitSummary(unmet), Waits: unmet, Fix: "hug task show " + d.Task.ID}
+				return Result{}, &Error{Kind: "blocked", ID: d.Task.ID, Field: "waits", Value: WaitSummary(unmet), Waits: unmet, Fix: unmetFixes(d.Task.ID, unmet)[0], Fixes: unmetFixes(d.Task.ID, unmet)}
 			}
 			warnings = append(warnings, "unmet conditions")
 		}
@@ -1263,4 +1263,12 @@ func holdBy(d *Document, names ...string) error {
 		return nil
 	}
 	return d.SetField("held_by", held)
+}
+
+// unmetFixes are the ways out of waits that hold a task back (tyc8f8): the
+// command that ends the first one, which the person decides is over (a wait
+// on a CI run hug team run checks, not a read, stays a wait until it is
+// removed), then the read.
+func unmetFixes(id string, unmet []WaitDetail) []string {
+	return []string{"hug task dep " + id + " --remove " + shq("when "+unmet[0].Text), "hug task show " + id}
 }
