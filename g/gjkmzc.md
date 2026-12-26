@@ -11,13 +11,15 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "10.00"
 doing_since: "2026-12-26T04:39"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
 revised_budget: true
+review_by: "crab"
+review_since: "2026-12-26T05:49"
 ---
 
 ## Goal
@@ -130,3 +132,4 @@ fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey 3qpxtb, push it
   > review by crab
   APPROVE 418c18bc9618ce009bda98d55b7e3fc0b9eb2852. Tests only since 6b498fecc; stageBoard now panics at once in a parallel test, on every machine.
 - 2026-12-26T05:34 answer 6 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
+- 2026-12-26T05:49 doing/landing -> doing/review (review)
