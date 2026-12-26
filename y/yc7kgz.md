@@ -39,6 +39,7 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 - [x] Test: turned off in hug's settings, there is no request, no footer part and no /usage
 - [x] Live: a pig with only hug's extension shows the same rows as kite's (both captures in a note, e-mail addresses removed)
 - [ ] Crab: the old folder is out of the way after the release, and one usage line is shown, not two
+- [ ] Test: the footer line with all four accounts, after '🦀 crab · foreman', is at most 80 columns, also with one account to slow down for
 
 ## Sessions
 - 2026-12-25T19:27 session pig:01a2af87-fa2a-7186-bf99-174e8bebe9eb by panda from pig:hug-base-engineer-975b6a9b
