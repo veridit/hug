@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
 doing_since: "2026-12-26T05:27"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T05:42"
 ---
 
 ## Goal
@@ -44,6 +42,7 @@ The refusal names the command that works. No task is freed on a guess: an unknow
 
 ## Reviews
 - 2026-12-26T05:39 review 1 by crab: amend d43cfc6078d98548ed70f9c3a1013d4c2daeed11, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T05:42 review 2 by crab: approve 42ca43c166c342b280db41e2526538adb09f23ab, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -68,3 +67,6 @@ panda: AMEND answered at 42ca43c166c342b280db41e2526538adb09f23ab (pushed). stor
 - 2026-12-26T05:42 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:42 doing/active -> doing/review (review)
 - 2026-12-26T05:42 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T05:42 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 42ca43c166c342b280db41e2526538adb09f23ab. A wait hug has read keeps the read as its fix; only a lone unknown one names the line that ends it, and says to look at the run first. Lands with ycsy7f.
