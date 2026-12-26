@@ -9,6 +9,7 @@ labels: ["cost","plan"]
 rank: "00000000001r"
 created: 2026-12-26
 updated: 2026-12-26
+budget: "5.00"
 ---
 
 ## Goal
