@@ -57,6 +57,7 @@ hug land (crab): step: local green 22aabf214da86e4dd9e2c26753f134b216736d13 extr
 landed d649cfb on main 2026-12-26: 8nxz9j: red tests: check and adopt take the backup that sorts last by name
 landed 5bda12e on main 2026-12-26: 8nxz9j: check and adopt use the backup the marker names, else the one written…
 landed 22aabf2 on main 2026-12-26: Land 8nxz9j on main (8nxz9j)
+hug land (crab): on main 22aabf214da86e4dd9e2c26753f134b216736d13 (CI RUN 51910559927, 17 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-26T02:30 todo -> doing/active (take)
 - 2026-12-26T02:37 doing/active -> doing/review (review)
