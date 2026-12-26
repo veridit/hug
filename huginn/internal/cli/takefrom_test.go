@@ -50,7 +50,7 @@ func TestTakeFromNeedsReasonAndTheHolder(t *testing.T) {
 		t.Errorf("no reason: exit %d, want 2 ending %q:\n%s", code, want, out)
 	}
 	code, out = runText(a, "take", id, "--from", "otter", "--reason", "x", "--as", "calf", "--model", "claude-opus-5-5")
-	if want := "fix: hug task take " + id + " --from wyvern --reason \"x\" --as calf --model claude-opus-5-5\n"; code != 1 || !strings.Contains(out, "held by wyvern, not otter") || !strings.HasSuffix(out, want) {
+	if want := "fix: hug task take " + id + " --from wyvern --reason 'x' --as calf --model claude-opus-5-5\n"; code != 1 || !strings.Contains(out, "held by wyvern, not otter") || !strings.HasSuffix(out, want) {
 		t.Errorf("wrong holder: exit %d, want 1 ending %q:\n%s", code, want, out)
 	}
 	if f := taskFile(t, a, id); !strings.Contains(f, `assignee: ["wyvern"]`) || strings.Contains(f, "handed over") {
@@ -166,7 +166,7 @@ func TestTodoTakeFromNamesTheHolderWhenWrong(t *testing.T) {
 	t.Parallel()
 	a, id := todoHeldFixture(t)
 	code, out := runText(a, "take", id, "--from", "otter", "--reason", "x", "--as", "calf", "--model", "claude-opus-5-5")
-	want := "fix: hug task take " + id + " --from hugr --reason \"x\" --as calf --model claude-opus-5-5\n"
+	want := "fix: hug task take " + id + " --from hugr --reason 'x' --as calf --model claude-opus-5-5\n"
 	if code != 1 || !strings.Contains(out, "held by hugr, not otter") || !strings.HasSuffix(out, want) {
 		t.Fatalf("exit %d, want 1 ending %q:\n%s", code, want, out)
 	}

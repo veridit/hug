@@ -97,7 +97,7 @@ func TestAnswerNAnswersQuestionN(t *testing.T) {
 	}
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "1", "Diamond or star?", "--as", "nautilus")
 	execute(t, a, "ask", id, "--to", "jhf", "--check", "2", "Folding too?", "--as", "nautilus")
-	if code, out := runText(a, "answer", id, "plain", "--as", "jhf"); code != 2 || !strings.Contains(out, "2 questions are open") || !strings.Contains(out, "fix: hug task answer "+id+" 3 \"plain\"") {
+	if code, out := runText(a, "answer", id, "plain", "--as", "jhf"); code != 2 || !strings.Contains(out, "2 questions are open") || !strings.Contains(out, "fix: hug task answer "+id+" 3 'plain'") {
 		t.Fatalf("bare answer with 2 open: exit %d\n%s", code, out)
 	}
 	// The tick on check 2 answers question 4 (about check 2), not 3.

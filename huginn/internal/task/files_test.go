@@ -276,7 +276,7 @@ func TestMissingTaskLinkFixIsNonInteractive(t *testing.T) {
 		t.Fatalf("a task: link to no task: %+v", fs)
 	}
 	fix := fs[0].FixLine()
-	if want := `hug task note ` + id + ` "task:zz9zz9/run.log (lost)"`; fix != want {
+	if want := `hug task note ` + id + ` 'task:zz9zz9/run.log (lost)'`; fix != want {
 		t.Fatalf("fix %q, want the non-interactive %q", fix, want)
 	}
 	// The fix, as hug task note runs it.

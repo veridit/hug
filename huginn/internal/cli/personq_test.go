@@ -104,7 +104,7 @@ func TestAskToResolvesOrRefusesName(t *testing.T) {
 	execute(t, a, "resume", id)
 	// Nobody: refused, naming who is here; nothing written.
 	code, out := runText(a, "ask", id, "--to", "bob", "the colours?", "--as", "rabbit")
-	if code != 2 || !strings.Contains(out, "bob") || !strings.Contains(out, "jhf (Jørgen H. Fjeld)") || !strings.Contains(out, "fix: hug task ask "+id+` --to jhf "the colours?"`) {
+	if code != 2 || !strings.Contains(out, "bob") || !strings.Contains(out, "jhf (Jørgen H. Fjeld)") || !strings.Contains(out, "fix: hug task ask "+id+` --to jhf 'the colours?'`) {
 		t.Fatalf("ask --to bob: exit %d\n%s", code, out)
 	}
 	if f := taskFile(t, a, id); strings.Contains(f, "\nasked_for:") || !strings.Contains(f, `stage: "active"`) {

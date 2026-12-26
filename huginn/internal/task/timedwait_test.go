@@ -221,9 +221,9 @@ func TestTimedWaitRefusesBadDates(t *testing.T) {
 	s := &Store{Root: t.TempDir()}
 	a := doingTask(t, s, "aaaaaa", "crab")
 	_, e := s.WaitUntil(a, "why", "24 Nov", "crab")
-	wantRefused(t, e, `hug task wait aaaaaa --until 2026-11-19 "why"`)
+	wantRefused(t, e, `hug task wait aaaaaa --until 2026-11-19 'why'`)
 	_, e = s.WaitUntil(a, "why", "2026-11-18", "crab")
-	wantRefused(t, e, `hug task wait aaaaaa --until 2026-11-19 "why"`)
+	wantRefused(t, e, `hug task wait aaaaaa --until 2026-11-19 'why'`)
 	_, e = s.AskAfter(a, Question{What: "ok?", For: "jhf", Check: 1}, "2026-11-17", "crab")
 	wantRefused(t, e, `hug task ask aaaaaa --to jhf --after 2026-11-19 --check 1 "ok?"`)
 	if tk, _ := load(t, s, a); node(tk) != "doing/active" {

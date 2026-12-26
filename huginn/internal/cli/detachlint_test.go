@@ -38,7 +38,7 @@ func TestQuotedOtherBoardPathAndTaskLinkFix(t *testing.T) {
 	}
 	execute(t, a, "note", id, "log in task:zz9zz9/run.log")
 	_, out := runText(a, "lint", id)
-	want := `hug task note ` + id + ` "task:zz9zz9/run.log (lost)"`
+	want := `hug task note ` + id + ` 'task:zz9zz9/run.log (lost)'`
 	if !strings.Contains(out, "[missing-task-ref] task:zz9zz9/run.log: no task zz9zz9") || !strings.Contains(out, want) || strings.Contains(out, "hug task edit") {
 		t.Fatalf("a task: link to no task, want missing-task-ref with fix %q:\n%s", want, out)
 	}
