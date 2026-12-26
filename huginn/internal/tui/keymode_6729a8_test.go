@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"io"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -229,6 +230,13 @@ func TestPlainTextArrivesAsTyped6729a8(t *testing.T) {
 	// å ø æ, right-Option characters, an unknown sequence (dropped, never
 	// typed) and a bracketed paste of several lines.
 	typed := "å ø æ [ { ] } | \\ @"
+	if runtime.GOOS == "windows" {
+		// There bubbletea reads the console's events, and only a non-console
+		// input goes through localereader, which decodes byte by byte with the
+		// system code page (bubbletea key_windows.go): å ø æ arrive as Ã¥ Ã¸ Ã¦.
+		// translateInput's byte test keeps them on every OS.
+		typed = "[ { ] } | \\ @"
+	}
 	final, _ := boxRun(t,
 		[]string{"r", typed, "\x1b[57441;2u", "\x1b[200~p1\np2\np3\x1b[201~", "\r", "\x03"})
 	want := typed + "p1\np2\np3"
@@ -545,5 +553,64 @@ func TestKeptFilePathIsShownWholeUnderTheBox6729a8(t *testing.T) {
 				t.Errorf("at %d the screen lacks %q:\n%s", w, want, screen)
 			}
 		}
+	}
+}
+
+// gjkmzc: one function says reader and mode together (crab's review).
+func TestInputPlanAsksForTheModeOnlyWhereKeysAreTranslated(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		goos    string
+		noColor bool
+		term    string
+		tty     bool
+		want    inputPlan
+	}{
+		{"linux", false, "xterm-256color", true, inputPlan{colour: true, keys: true}},
+		{"darwin", true, "xterm-256color", true, inputPlan{colour: false, keys: true}},
+		{"windows", false, "xterm-256color", true, inputPlan{}},
+		{"windows", true, "", true, inputPlan{}},
+		{"linux", false, "screen-256color", true, inputPlan{}},
+		{"linux", true, "tmux-256color", true, inputPlan{}},
+		{"linux", false, "dumb", true, inputPlan{}},
+		{"linux", false, "", true, inputPlan{}},
+		{"linux", false, "xterm-256color", false, inputPlan{}},
+	} {
+		if got := planInput(c.goos, c.noColor, c.term, c.tty); got != c.want {
+			t.Errorf("planInput(%s, NO_COLOR=%v, TERM=%q, tty=%v) = %+v, want %+v", c.goos, c.noColor, c.term, c.tty, got, c.want)
+		}
+	}
+	// Never the colour question without the translator.
+	for _, goos := range []string{"linux", "windows"} {
+		for _, nc := range []bool{false, true} {
+			for _, term := range []string{"xterm", "screen", ""} {
+				if p := planInput(goos, nc, term, true); p.colour && !p.keys {
+					t.Errorf("colour without keys: %+v", p)
+				}
+			}
+		}
+	}
+}
+
+// Esc as CSI u closes the box through the plain translator too (NO_COLOR).
+func TestCsiuPlainTranslatesAndKeepsTheFile6729a8(t *testing.T) {
+	t.Parallel()
+	pr, pw, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pr.Close()
+	k := newKeyMode(io.Discard)
+	k.set(true)
+	var in io.Reader = csiuPlain{pr, k}
+	if _, ok := in.(interface{ Fd() uintptr }); !ok {
+		t.Error("the translator lost the *os.File's methods")
+	}
+	pw.WriteString("\x1b[27u")
+	buf := make([]byte, 16)
+	n, _ := in.Read(buf)
+	pw.Close()
+	if string(buf[:n]) != "\x1b" {
+		t.Errorf("read %q, want ESC", buf[:n])
 	}
 }
