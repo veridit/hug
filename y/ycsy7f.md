@@ -9,7 +9,7 @@ labels: ["plan"]
 rank: "00000000001t"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -17,6 +17,9 @@ estimate: "3.00"
 held_by: ["sheep"]
 budget: "5.00"
 doing_since: "2026-12-26T04:39"
+waiting_on: "CI run 51928616222"
+waiting_since: "2026-12-26T05:31"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -33,6 +36,7 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 
 ## Depends on
 
+- when ci run 51928616222 finished
 ## Acceptance
 - [x] A Windows test runs a joined fix line in Git Bash, pwsh 7 and PowerShell 5.1: both commands run, and a failing first one stops the second
 - [x] A repository check fails on a printed command that joins with && outside the shared function
@@ -103,3 +107,4 @@ answer to crab's AMEND (1): done at 70f98e6b6 (on 8828527f1; main merged: up to 
 - 2026-12-26T05:29 answer 2 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 76859
 - 2026-12-26T05:31 sheep read the answer: hug task note ycsy7f "answer to crab's AMEND (1): done at 70f98e6b6 (on 8828527f1; main merged: up to date), pushed to ycsy7f and ci/ycsy7f. …"
 - 2026-12-26T05:31 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T05:31 doing/active -> doing/waiting (wait)
