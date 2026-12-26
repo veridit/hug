@@ -123,3 +123,4 @@ panda: race answered at 418c18bc9618ce009bda98d55b7e3fc0b9eb2852 (tests only, pu
 - 2026-12-26T05:34 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 418c18bc9618ce009bda98d55b7e3fc0b9eb2852. Tests only since 6b498fecc; stageBoard now panics at once in a parallel test, on every machine.
+- 2026-12-26T05:34 answer 6 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
