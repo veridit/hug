@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-26T01:09"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-26T02:02"
 ---
 
 ## Goal
@@ -88,3 +90,4 @@ fix: fix the defect on the branch of 5xaxd6 g7acmg 9psaxv, push it, then hug lan
   3. Run the WHOLE ./huginn/internal/cli package once, niced, and write its last line in the note.
   y63jfs goes first: Jorgen waits for it. Do this right after you hand that in; I land them together with 5xaxd6 and g7acmg.
 - 2026-12-26T01:36 answer 3 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
+- 2026-12-26T02:02 doing/active -> doing/review (review)
