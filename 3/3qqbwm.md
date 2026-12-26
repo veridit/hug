@@ -74,6 +74,7 @@ hug land (crab): step: local green c3cfea41e5f012da7c8c7bcba62046225ecd927f extr
 hug land (crab): not landed: batch 3qqbwm, yc7kgz: CI run 51895310253 is red: test (macos 3/3)=failure (it ran on GitHub); main unchanged
 fix: fix the defect on the branch of 3qqbwm yc7kgz, push it, then hug land 3qqbwm yc7kgz   (a red job is never rerun)
 crab: land of 3qqbwm + yc7kgz stopped red (CI 51895310253, macos 3/3): a msg test that depends on a random name, not from these branches. Fix is 8xb201 (panda); then all three land together.
+hug land (crab): step: replayed ae9f6da65c2bbcfd74a2168908a152c4d99b127e as 251c44722dcbc5ef44db4baa2f93f2af3ff444c5 onto origin/main d7fe8f4010c1516d41458eec11ade442536e7e9e
 ## History
 - 2026-12-25T23:17 todo -> doing/active (take)
 - 2026-12-25T23:57 doing/active -> doing/review (review: sheep ticked the last own check)
