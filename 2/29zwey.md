@@ -104,6 +104,7 @@ landed 080c241 on main 2026-12-26: red tests: a session's count for a task ends 
 landed dca20c2 on main 2026-12-26: hug task cost: a session's count for a task ends at done, give back and approval…
 landed 9bdecc4 on main 2026-12-26: piglog: the approver's count ends too; an AMEND opens an approved task again…
 landed 3ec7d22 on main 2026-12-26: Land 29zwey on main (29zwey)
+hug land (crab): on main 3ec7d226ea03674d7e74ea4ed120bd923fc86280 (CI RUN 51931818842, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T05:02 doing/active -> doing/review (review: panda ticked the last own check)
