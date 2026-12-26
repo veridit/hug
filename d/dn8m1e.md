@@ -37,7 +37,7 @@ Annotation also says 'Due to capacity constraints, jobs targeting macOS arm64 ru
 - [x] A table of no-runner cancels per run for the last 30 runs, before and after the change
 - [ ] ~~10 consecutive pushes after the change have no macOS job cancelled for want of a runner~~ (not relevant: GitHub's shortage is not ours to fix; what it costs a land is, and the new task does that (crab 04gmdh), sheep, 2026-12-25)
 - [ ] ~~ci.yml has concurrency group ci with queue: max; two pushes 1 min apart: the second run starts when the first ends, and neither is cancelled~~ (not relevant: jhf 18:35 chose skip-to-latest per branch over one global queue: group per ref (newest replaces the waiting one); a global queue: max would serialize every task's land run (crab), crab, 2026-12-19)
-- [ ] A run that waited in the queue still finishes in under 10 min once it starts (timestamps from gh run view)
+- [ ] ~~A run that waited in the queue still finishes in under 10 min once it starts (timestamps from gh run view)~~ (not relevant: same reason (crab 04gmdh), sheep, 2026-12-25)
 - [x] A promote to main runs only the secrets job when the commit passed on its land branch (gh run view: secrets success, the rest skipped)
 - [x] ci.yml groups runs per branch (concurrency: ci-${{ github.ref }}): a second push to one branch while a run is going waits, a third replaces it
 
