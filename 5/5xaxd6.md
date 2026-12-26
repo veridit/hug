@@ -10,14 +10,12 @@ rank: "zzzzzzzzzt2"
 created: 2026-11-19
 updated: 2026-11-19
 doing_since: "2026-12-26T00:54"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-26T01:04"
 ---
 
 ## Goal
@@ -43,6 +41,9 @@ Stack: huginn/internal/tui/tui.go:2011 updateInput -> bubbles textinput.go:286 i
 ## Sessions
 - 2026-12-26T00:54 session pig:01a2b07f-7e38-7393-98ff-3fe01700a540 by sheep from pig:hug-base-engineer-87371345
 
+## Reviews
+- 2026-12-26T01:04 review 1 by crab: approve c13adb9dca2a76887f67c8d1b6d62b6fbfc5692e, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -52,3 +53,6 @@ check 2: crab read c13adb9dc; sheep: red at 28e97375d under -race ('DATA RACE ru
 - 2026-12-26T00:54 todo -> doing/active (take)
 - 2026-12-26T01:04 siblings of textinput.New at c13adb9: 2 hits in 2 files, 1 of the files changed here; not changed: huginn/internal/tui/tui.go:721, muninn/internal/tui/tui.go:120
 - 2026-12-26T01:04 doing/active -> doing/review (review)
+- 2026-12-26T01:04 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE c13adb9dca2a76887f67c8d1b6d62b6fbfc5692e. Cause confirmed in bubbletea v1.3.10 key.go:554 and key_sequences.go:34, and in bubbles' runeutil. The other text input, muninn/internal/tui/tui.go:120, runs one program per process and no test starts two, so it stays. It goes with the next land (one is running).
