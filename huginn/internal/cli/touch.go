@@ -36,7 +36,14 @@ func (a *App) recordTouch(args []string, reply Reply) {
 	if len(args) > 1 {
 		f, _ = parse(args[1:], allowedFlags[args[0]], "code")
 	}
-	t := touch.Touch{At: time.Now(), Member: a.actor(f), Task: id, Cmd: args[0], Folder: a.Cwd}
+	cmd := args[0]
+	switch {
+	case cmd == "set" && f.get("state") == "todo":
+		cmd = "giveback" // piglog ends a session's count here (29zwey)
+	case cmd == "answer" && tj["stage"] == "landing":
+		cmd = "approve" // and for the sessions that hold the task (29zwey)
+	}
+	t := touch.Touch{At: time.Now(), Member: a.actor(f), Task: id, Cmd: cmd, Folder: a.Cwd}
 	if t.Session = strings.TrimSpace(a.getenv("PI_SESSION_ID")); t.Session != "" {
 		t.SessionFile = strings.TrimSpace(a.getenv("PI_SESSION_FILE"))
 	} else {

@@ -90,8 +90,8 @@ func TestFinch5PastHolderOnTheTask(t *testing.T) {
 	b := f3(t, a, "set", one, "--budget", "500")
 	n := f3(t, a, "next")
 	tk := f3(t, a, "take", two, "--model", "m")
-	if o2 == 0 || c == 0 || b == 0 || n != 0 || tk != 0 {
-		t.Errorf("other on two %d (want refused); tester: check one %d, budget %d (want refused), next %d take two %d (want 0); set todo on other's task %d", o2, c, b, n, tk, s)
+	if o2 != 0 || c == 0 || b == 0 || n != 0 || tk != 0 {
+		t.Errorf("other on two %d (want 0: the record of work passes, 29zwey); tester: check one %d, budget %d (want refused), next %d take two %d (want 0); set todo on other's task %d", o2, c, b, n, tk, s)
 	}
 }
 

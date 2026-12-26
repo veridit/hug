@@ -35,7 +35,7 @@ func parseAmounts(f flags) error {
 
 // Keep the original estimate independent of the budget. Only ticked,
 // applicable checks measure progress. No extrapolation before the first tick.
-func budgetReport(t task.Task, rows []piglog.Spend) Reply {
+func budgetReport(t task.Task, rows []piglog.Spend, people []task.Person) Reply {
 	if t.Estimate == "" && t.Budget == "" {
 		return nil
 	}
@@ -49,7 +49,7 @@ func budgetReport(t task.Task, rows []piglog.Spend) Reply {
 		}
 		return money(n)
 	}
-	done, count := t.Progress()
+	done, count := t.AgentProgress(people) // checks for a person are not the agent's cost (29zwey)
 	projected := 0.0
 	projection := "pending"
 	if done > 0 && len(rows) > 0 {
@@ -126,7 +126,8 @@ func personExempt(s *session, t task.Task, actor string, agent bool) bool {
 // stoppedTasks are the open tasks actor holds or held (holds) that are over
 // budget or projected over 1.5x the estimate, whatever their state and
 // stage, and whether each is parked: given back (todo) or in wait, asked or
-// review, or held now by someone else (actor is only in held_by: its other
+// review, or approved and landing (29zwey: its work is done and its money
+// spent), or held now by someone else (actor is only in held_by: its other
 // work is free, finch's re-review of 8b476285, M1). A person's own take is
 // never stopped, also once given back (call 2 of that review); agent: the
 // session is one hug verifies as an agent, never a person.
@@ -134,6 +135,7 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string, agent bool)
 	parked = map[string]bool{}
 	var spend []piglog.Spend
 	loaded := false
+	people, _ := task.People(s.r.Dir)
 	for _, t := range ts {
 		person := personExempt(s, t, actor, agent) || t.Model == "human" && t.State == "todo" && !agent
 		if (t.State != "doing" && t.State != "todo") || person || (t.Budget == "" && t.Estimate == "") || !holds(t, actor) {
@@ -143,9 +145,9 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string, agent bool)
 			spend = a.spends(s)
 			loaded = true
 		}
-		if report := budgetReport(t, piglog.Of(spend, t.ID)); report["stop"] == true {
+		if report := budgetReport(t, piglog.Of(spend, t.ID), people); report["stop"] == true {
 			stopped = append(stopped, t)
-			if st := task.Stage(t, ts); t.State != "doing" || !slices.Contains(t.Assignee, actor) || st == "waiting" || st == "asked" || st == "review" {
+			if st := task.Stage(t, ts); t.State != "doing" || !slices.Contains(t.Assignee, actor) || st == "waiting" || st == "asked" || st == "review" || st == "landing" {
 				parked[t.ID] = true
 			}
 		}
@@ -156,7 +158,7 @@ func (a *App) stoppedTasks(s *session, ts []task.Task, actor string, agent bool)
 // stoppedMay says what a stopped holder may still do (finch's call 2,
 // Jørgen 2026-12-17; 1a8gpv, crab): read anything but next, ask, wait, answer
 // and file a new task on any task, and on the stopped task the record of work
-// done: note, tick, strike, review, done, and give it back (set --state todo,
+// done: note, tick, strike, review, done (on any task, 29zwey), and give it back (set --state todo,
 // no other field). A stop refuses new work only: take, next, edit and other
 // writes wait for the answer. onStopped: the command names a stopped
 // task. people add is not here: an agent's word does not make it a person;
@@ -171,7 +173,9 @@ func stoppedMay(cmd string, f flags, onStopped bool) bool {
 	case "people":
 		return len(f.args) == 0
 	case "note", "check", "strike", "review", "done":
-		return onStopped
+		// Writing down finished work is not new spending: on the stopped task
+		// and on any other (29zwey). Take, next, edit and set stay refused.
+		return true
 	case "set":
 		if !onStopped || f.get("state") != "todo" {
 			return false
@@ -217,7 +221,8 @@ func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd st
 	// 604bb5fd, S1, and of 2d10f10f, M1). A bare people is a read and
 	// passes (stoppedMay; finch's verdict 6, S1).
 	if cmd == "people" && len(f.args) > 0 {
-		report := budgetReport(stopped[0], piglog.Of(a.spends(s), stopped[0].ID))
+		people, _ := task.People(s.r.Dir)
+		report := budgetReport(stopped[0], piglog.Of(a.spends(s), stopped[0].ID), people)
 		return &OperationError{Problem: fmt.Sprintf("%s: %s", stopped[0].ID, report["summary"]), Fix: askFix(s, stopped[0].ID, actor)}
 	}
 	var target *task.Task
@@ -247,7 +252,8 @@ func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd st
 		// re-review of 604bb5fd, S3).
 		return nil
 	}
-	report := budgetReport(*target, piglog.Of(a.spends(s), target.ID))
+	people, _ := task.People(s.r.Dir)
+	report := budgetReport(*target, piglog.Of(a.spends(s), target.ID), people)
 	return &OperationError{Problem: fmt.Sprintf("%s: %s", target.ID, report["summary"]), Fix: stopFix(s, *target, report, actor)}
 }
 
