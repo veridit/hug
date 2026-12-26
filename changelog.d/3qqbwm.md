@@ -1,0 +1,1 @@
+- On a Mac, hug land runs only the macOS shards GitHub has not started a step on (one at a time, asked again before each) and takes the others' results from GitHub's artifacts; a land where GitHub gives every macOS job a machine runs nothing here.
