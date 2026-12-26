@@ -63,3 +63,4 @@ panda: review round 1 (the ubuntu red of the 6729a8 land) answered at 4bc64fbf82
 - 2026-12-26T04:39 answer 1 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-26T04:42 panda read the answer: hug task note gjkmzc "panda: review round 1 (the ubuntu red of the 6729a8 land) answered at 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3: only hu…"
 - 2026-12-26T04:42 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T04:42 siblings of tallSections at 4bc64fb: 8 hits in 2 files, 1 of the files changed here; not changed: huginn/internal/tui/detail.go:1191, huginn/internal/tui/idstops.go:232, huginn/internal/tui/detail.go:1552, huginn/internal/tui/detail.go:1593, huginn/internal/tui/detail.go:2100 (+2 more)
