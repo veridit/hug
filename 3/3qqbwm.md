@@ -46,5 +46,6 @@ Code: huginn/internal/land/macos.go (macDecide, judgeMac, downloadShards, localS
 ## Notes
 
 
+sheep: red tests committed on branch 3qqbwm at c7559d7d8231ea82d00643fef917602a04b2d66a: huginn/internal/cli/land_3qqbwm_test.go (5 tests, fake gh in land_tcarja_test.go serves shard-macos-K only by name). Run: go test ./huginn/internal/cli -run 'TestLandMac(RunsOnly|ShardThat|RunsNothing|GreenShard|ShardGreen)': all 5 fail; first: 'test-shards' checks failed ... FAIL missing ran-macos-1.txt' (command got no shard number), TestLandMacShardGreenOnAnOlderCommitIsRunAgain: 'first land: shards run "", want 1'. The older-SHA test would pass today by its nature once a shard number exists; it guards the per-shard record. Design: waitCI publishes each GitHub view to the local goroutine (no second gh poller, so tests' call counts hold); the goroutine picks the next shard with no step on GitHub and not run here, runs 'command DIR K'; per-shard green records 'local green SHA macosK' and per-shard saved files; downloadShards also fetches shard-macos-K of GitHub-green shards not run here.
 ## History
 - 2026-12-25T23:17 todo -> doing/active (take)
