@@ -21,7 +21,7 @@ func stageBoard(t *testing.T) model {
 	// tests read: a test that calls it must not be parallel. t.Setenv panics
 	// in a parallel test, on every machine and not only under -race
 	// (6729a8: two parallel callers raced on ubuntu).
-	t.Setenv("HUG_TEST_STAGEBOARD", "1")
+	t.Setenv("STAGEBOARD_IS_SERIAL", "1")
 	// Both clocks: a wait stamped by the store reads "since HH:MM" on any
 	// day the test runs (it failed after midnight).
 	old, oldTask := now, task.Now
