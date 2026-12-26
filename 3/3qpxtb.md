@@ -1,15 +1,22 @@
 ---
 id: 3qpxtb
 title: "An approval cannot be withdrawn: answer on a landing task names no way"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["team"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
+doing_since: "2026-12-26T05:17"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -30,4 +37,11 @@ Seen: hug task answer gjkmzc 'AMEND ...' on doing/landing: 'asks nobody: no open
 - [ ] Test: answer 'AMEND ...' on a landing task by its reviewer is written and the task is active again, or the refusal's fix line is a command that leads there
 - [ ] Test: hug land does not push to main when the approval was withdrawn while CI ran
 
+## Sessions
+- 2026-12-26T05:17 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
+
 ## Notes
+
+
+## History
+- 2026-12-26T05:17 todo -> doing/active (take)
