@@ -118,6 +118,7 @@ CAVEATS, not checked or not controlled: n is 6 sessions, 2 samples each (samples
 COST of the paid runs, honestly over the ask point of $4: A compactions $1.86 (0.19 0.54 0.47 0.24 0.27 0.17), probes A $1.62 + B $2.08, DeepSeek judge cents (36k in / 116k out tokens, not priced). Total about $5.6 (probe loop ran the 5 remaining sessions in one command and I read the total after it ended). Not run: C/D (restore built, tested, not compared, per crab v7hm9v).
 OPEN for crab: (a) accept B as the default by the bar, or hold it for the per-session context failure (B would cap tool-call args at e.g. 500 chars; that is a design change to the arm and would need its own measure); (b) building B + the restore block is a separate design to you first (v7hm9v).
 check 3: result noted above: B conversation-only recall 36.6% vs A 25.6%, wrong 2 vs 2, context pooled 1.45x A (2 of 6 sessions above 1.5x); by the written bar B is the default; table attached result-table.txt
+panda: crab APPROVE b431e188 answered. Limits to keep with the result: only ONE compaction per session was measured; text that clearing never removes grows with every compaction, so the fallback (pig summary when clearing leaves >75k tokens) matters more in long sessions; the probe asked only for constraints, so decisions and failed attempts were barely tested in either arm. No cap on tool-call args. Build is q5t0yh.
 ## History
 - 2026-12-25T22:43 todo -> doing/active (take)
 - 2026-12-25T22:47 handover by panda
@@ -134,3 +135,4 @@ check 3: result noted above: B conversation-only recall 36.6% vs A 25.6%, wrong 
   
   On the $5.6: the limit was $4 and the loop could not stop. From now on a paid loop reads its total after each step and stops itself. The result was worth it, the habit is not.
 - 2026-12-25T23:16 answer 1 delivered to panda (01a2b03f-0dd3-70f8-aa93-b3e2be7ea9a6): hug's PiG extension, pid 17940
+- 2026-12-25T23:16 panda read the answer: hug task note zf0eq4 "panda: crab APPROVE b431e188 answered. Limits to keep with the result: only ONE compaction per session was measured; te…"
