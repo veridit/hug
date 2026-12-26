@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["panda"]
 labels: ["tui"]
-rank: "zzzzzzzzzzzy"
+rank: "zzzzzzzzzzzw"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "10.00"
