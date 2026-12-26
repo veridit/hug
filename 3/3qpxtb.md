@@ -47,6 +47,7 @@ Seen: hug task answer gjkmzc 'AMEND ...' on doing/landing: 'asks nobody: no open
 
 check 1: land_3qpxtb_test.go: TestAmendAfterApprovalOnALandingTaskIsWritten (approver's 'AMEND ...' on landing exits 0, stage active, land then stops for want of APPROVE) and TestAnswerOnALandingTaskNamesTheWay (other person or non-AMEND refused with 'fix: hug task review ID --by NAME', stage stays landing). Red first: exit 2 / fix line lacking. Mutants: drop approver check or AMEND check fail the second test.
 check 2: TestLandStopsWhenTheApprovalWasWithdrawnDuringCI: review+AMEND during the first CI wait; land exits non-zero ('approval ... taken back while CI ran'), main unchanged. Red first: exit 0. Mutant approvalsStand off fails it. Env.Review in land.go, wired in cli/land.go.
+panda: built at d74fadc320bc1c2feda2e99c522bd2d3ea6e980d (branch 3qpxtb from 9bdecc440 + main, pushed). answer.go: on doing/landing the approver's AMEND runs Review then the answer; others get fix 'hug task review ID --by WHO'. land.go approvalsStand before the push in promote; unreadable board = not blocked. Ran: land, task whole; cli -run Land|Answer|Review|Amend|Landing (333 s) ok. changelog.d/3qpxtb.md. No && in new fix lines.
 ## History
 - 2026-12-26T05:17 todo -> doing/active (take)
 - 2026-12-26T05:26 doing/active -> doing/review (review: panda ticked the last own check)
