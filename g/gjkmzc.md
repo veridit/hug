@@ -11,12 +11,14 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "2.00"
 doing_since: "2026-12-26T04:39"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-26T04:39"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ Found by crab reviewing 6729a8; v2612.1.6 does it too. Task with 5 requests, REQ
 ## Depends on
 
 ## Acceptance
-- [ ] A test on the drawn View at 80x24, 80x30 and 100x30 with a folded REQUESTS and a folded QUESTIONS shows the box and what is typed after r and after a
+- [x] A test on the drawn View at 80x24, 80x30 and 100x30 with a folded REQUESTS and a folded QUESTIONS shows the box and what is typed after r and after a
 
 ## Sessions
 - 2026-12-26T04:39 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
@@ -42,5 +44,7 @@ Found by crab reviewing 6729a8; v2612.1.6 does it too. Task with 5 requests, REQ
 ## Notes
 
 
+check 1: openbox_gjkmzc_test.go: TestRequestBoxIsOnTheScreenWhateverTheSize (80x24, 80x30, 100x30, 80x36; 9 requests) red first: 'r at 80x24: the screen lacks "request: typed here"'; fix detail.go tallSections: REQUESTS is not folded while the request box is open (folds again after Esc, tested). TestAnswerBoxIsOnTheScreenWhateverTheSize (a under a long answered QUESTIONS) passed before the fix, kept as guard. Whole ./internal/tui ok 250s; mutant (filter off) fails. Branch gjkmzc e690872e53588966cefc0c7da1431d86b0984613.
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
+- 2026-12-26T04:39 doing/active -> doing/review (review: panda ticked the last own check)
