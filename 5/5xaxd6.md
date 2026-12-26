@@ -63,6 +63,9 @@ hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 extr
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 macos2
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 macos3
 hug land (crab): on main a7c509a7e4bfbcc1164e62aebda9a675a9165918 (CI RUN 51906612921, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 19 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+landed 28e9737 on main 2026-12-26: Test first: two programs typing a space share bubbletea's runes slice (5xaxd6)
+landed c13adb9 on main 2026-12-26: tui: a key's runes are copied before the models see them (5xaxd6)
+landed a7c509a on main 2026-12-26: Land 5xaxd6 on main (5xaxd6)
 ## History
 - 2026-12-26T00:54 todo -> doing/active (take)
 - 2026-12-26T01:04 siblings of textinput.New at c13adb9: 2 hits in 2 files, 1 of the files changed here; not changed: huginn/internal/tui/tui.go:721, muninn/internal/tui/tui.go:120

@@ -62,6 +62,9 @@ hug land (crab): step: CI run 51906612921 on f19beda8dc2939f90b47563c8b3e585403b
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 extras
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 macos2
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 macos3
+landed 9955736 on main 2026-12-26: g7acmg: tests: a timed sleep is not a hung tool call (red)
+landed 4873a48 on main 2026-12-26: g7acmg: a timed sleep that is not over is a wait, not a hung tool call
+landed 4a44f6f on main 2026-12-26: Land g7acmg on main (g7acmg)
 ## History
 - 2026-12-26T01:04 todo -> doing/active (take)
 - 2026-12-26T01:04 handover by sheep

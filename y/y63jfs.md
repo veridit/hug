@@ -113,6 +113,10 @@ hug land (crab): step: CI run 51906612921 on f19beda8dc2939f90b47563c8b3e585403b
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 extras
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 macos2
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 macos3
+landed 82ff234 on main 2026-12-26: y63jfs: tests: the name once on the upper line, no model, bottom line only usage…
+landed 059882b on main 2026-12-26: y63jfs: the name once on the upper line, no model, role or ctx in a member's…
+landed 9b9564f on main 2026-12-26: y63jfs: an unnamed session says 'hug · no name yet'; the extension's header says…
+landed f19beda on main 2026-12-26: Land y63jfs on main (y63jfs)
 ## History
 - 2026-12-26T01:28 todo -> doing/active (take)
 - 2026-12-26T01:39 doing/active -> doing/review (review)
