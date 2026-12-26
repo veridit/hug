@@ -74,6 +74,7 @@ landed f8730af on main 2026-12-25: A hand-started pig's name is the agents recor
 landed 2829e19 on main 2026-12-25: Test: the newest record of a session names it (0stvf7)
 landed 39da51b on main 2026-12-25: An unnamed session in a board draws the line without a name (0stvf7)
 landed 82b57be on main 2026-12-25: Land 0stvf7 on main (0stvf7)
+hug land (crab): on main 82b57bed352aa09630d3423d4930dcdc4235159b (CI RUN 51872126598, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T19:11 todo -> doing/active (take)
 - 2026-12-25T19:22 doing/active -> doing/review (review: sheep ticked the last own check)
