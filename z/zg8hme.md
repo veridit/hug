@@ -11,11 +11,13 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
 doing_since: "2026-12-26T03:26"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-26T04:37"
 ---
 
 ## Goal
@@ -54,3 +56,4 @@ pretest on 8ad6a81ea: scripts/pretest > /tmp/sheep-pretest.out; exit=0 (cli and 
 ## History
 - 2026-12-26T03:26 todo -> doing/active (take)
 - 2026-12-26T03:48 handover by sheep
+- 2026-12-26T04:37 doing/active -> doing/review (review)
