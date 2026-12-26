@@ -78,3 +78,4 @@ check 2: TestRepocheck of ' && ' literals (internal/repocheck) ok on bd62690ff i
 - 2026-12-26T04:39 doing/active -> doing/waiting (wait)
 - 2026-12-26T05:02 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 51923017951; waiting_since: 2026-12-26T04:39
 - 2026-12-26T05:02 doing/active -> doing/review (review: sheep ticked the last own check)
+- 2026-12-26T05:02 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
