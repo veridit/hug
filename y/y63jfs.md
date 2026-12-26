@@ -61,5 +61,40 @@ Wanted, a member at 85 columns:
 Claude ▲38/74% · GPT 0/0% · Kimi ▲0/26% · DeepSeek $94
 The role is not in the member's line at all: the tab title has it.
 
+Built at 059882bfc9c1830a723a7be45849523f665005c2 (red tests = first commit: piginbox did not build against the new signatures, repocheck TestNoHugStatusCarriesTheName failed at extension.go:126). Done per crab's note: no ctx, no role, no model in a member's line; RefreshContext and ctxOnly removed (nothing else read them); bottom line = usage only (SetStatus('hug') and hugPartShown gone, StatusText gone); foreman's panel row starts '🦀 name · role │ ...', role dropped before the name when narrow, foreman alone when nobody else is live; open panel's first row is the foreman and counts in the third-of-screen limit. cmd/hug/_pigext regenerated.
+Ran: go test ./huginn/piginbox ./huginn/pigusage ./internal/repocheck ok; -count=3 on the new tests ok. Mutants: panel head removed -> TestFoldedPanelStartsWithTheForeman and TestPanelFoldedFits... fail; ' · ctx' appended to the member line -> TestSelfLinesAreOneLineOfNameTaskDotsAndCheck fails; SetStatus('hug') restored -> TestNoHugStatusCarriesTheName fails.
+Live (real extension of this worktree loaded by pig -ne, fake hug from h89d0c with a 'task ls --mine --as sheep' answer added; tmux -L sheep-y63jfs, ended; scratch /tmp/sheep-y63jfs/run.sh):
+
+boss-100 (foreman 'boss' = HUG_USER boss, role foreman, coordinator boss; member = sheep/engineer, coordinator crab):
+    • boss · foreman │ 🐼 panda q5t0yh 0/2 waits on boss · 🐤 wren k1k1k1 0/1 waits on a CI run · +1
+    ────────────────────────────────────────────────────────────────────────────────────────────────────
+    ────────────────────────────────────────────────────────────────────────────────────────────────────
+    0.0%/1.0M (auto)                                                    (deepseek) deepseek-flash • high
+    Claude ▲38/74% · GPT 0/0% · Kimi ▲0/27% · DeepSeek $94
+
+boss-80 (foreman 'boss' = HUG_USER boss, role foreman, coordinator boss; member = sheep/engineer, coordinator crab):
+    • boss · foreman │ 🐼 panda q5t0yh 0/2 waits on boss · 🐤 wren · 🐑 sheep
+    ────────────────────────────────────────────────────────────────────────────────
+    ────────────────────────────────────────────────────────────────────────────────
+    0.0%/1.0M (auto)                                (deepseek) deepseek-flash • high
+    Claude ▲38/74% · GPT 0/0% · Kimi ▲0/27% · DeepSeek $94
+
+crab-100 (foreman 'boss' = HUG_USER boss, role foreman, coordinator boss; member = sheep/engineer, coordinator crab):
+    🐑 sheep · y63jfs ○○ Test: no hug line on the bottom holds the name or role, in a member's, the fo…
+    ────────────────────────────────────────────────────────────────────────────────────────────────────
+    ────────────────────────────────────────────────────────────────────────────────────────────────────
+    0.0%/1.0M (auto)                                                    (deepseek) deepseek-flash • high
+    Claude ▲38/74% · GPT 0/0% · Kimi ▲0/27% · DeepSeek $94
+
+crab-80 (foreman 'boss' = HUG_USER boss, role foreman, coordinator boss; member = sheep/engineer, coordinator crab):
+    🐑 sheep · y63jfs ○○ Test: no hug line on the bottom holds the name or role, i…
+    ────────────────────────────────────────────────────────────────────────────────
+    ────────────────────────────────────────────────────────────────────────────────
+    0.0%/1.0M (auto)                                (deepseek) deepseek-flash • high
+    Claude ▲38/74% · GPT 0/0% · Kimi ▲0/27% · DeepSeek $94
+
+Item 2 ('• sheep' on pig's folder line, from --name): NOT changed. The extension could clear it with ctx.SetSessionName("") (sdk context.go:775), but that name is what /resume lists by, and hug team stop reads the --name flag from the process (team/stop.go:155,183), which a cleared name would not touch but /resume would lose its label. I did not run it. Left as is, as you said to do when it costs one of them. The icon of a name without an emoji (boss in the fake) shows as '•'.
+Not covered: the foreman with nobody else live and the open (F2) panel were not captured live (unit tests only: TestFoldedPanelStartsWithTheForeman, TestOpenPanelStartsWithTheForemanOnItsFirstRow). Not run: whole-repo tests, pretest.
+
 ## History
 - 2026-12-26T01:28 todo -> doing/active (take)
