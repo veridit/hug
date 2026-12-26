@@ -104,6 +104,7 @@ landed b9dfc1e on main 2026-12-25: Land d4tcja on main (d4tcja)
 hug land (crab): on main b9dfc1e6c741ac7706af4be765786b0ad4ce71f9 (CI RUN 51872126598, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.1.1 (8e54cb1)
 handed on after v2612.1.1: check 3 open, crab's active work
+check 3, review 1 of 2: hyexyj (26 December, at 9affeeacf). hug's review line said 'siblings: not searched'; crab searched %q and strconv.Quote in printed commands and found the same fault in land.go, moves.go, cli.go and muninn/internal/store/layout.go. Sent back to sheep. One more review with the line is needed.
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take)
 - 2026-12-25T18:46 doing/active -> doing/asked (ask)
