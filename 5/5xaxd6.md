@@ -10,12 +10,14 @@ rank: "zzzzzzzzzt2"
 created: 2026-11-19
 updated: 2026-11-19
 doing_since: "2026-12-26T00:54"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-26T01:04"
 ---
 
 ## Goal
@@ -49,3 +51,4 @@ check 2: crab read c13adb9dc; sheep: red at 28e97375d under -race ('DATA RACE ru
 ## History
 - 2026-12-26T00:54 todo -> doing/active (take)
 - 2026-12-26T01:04 siblings of textinput.New at c13adb9: 2 hits in 2 files, 1 of the files changed here; not changed: huginn/internal/tui/tui.go:721, muninn/internal/tui/tui.go:120
+- 2026-12-26T01:04 doing/active -> doing/review (review)
