@@ -53,3 +53,4 @@ panda: built at d43cfc6078d98548ed70f9c3a1013d4c2daeed11 (branch tyc8f8 from 3qp
 - 2026-12-26T05:38 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-26T05:38 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:38 siblings of held_by at d43cfc6: 74 hits in 16 files, 4 of the files changed here; not changed: huginn/internal/cli/budget.go:106, huginn/internal/task/document.go:257, huginn/internal/task/frontmatter.go:82, huginn/internal/task/reviewwait.go:128, huginn/internal/task/store.go:1217 (+65 more)
+- 2026-12-26T05:38 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
