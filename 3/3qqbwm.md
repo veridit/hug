@@ -36,7 +36,7 @@ Code: huginn/internal/land/macos.go (macDecide, judgeMac, downloadShards, localS
 - [x] Test: fake run with 2 green jobs and 1 queued: the local command gets shard 1 only
 - [x] Test: a GitHub job that started and was cancelled with no step gets its shard run here
 - [x] Test: land started again after a red run does not count a shard from an older SHA
-- [ ] Test: a GitHub-green shard whose artifact is missing stops the land (mutant killed)
+- [x] Test: a GitHub-green shard whose artifact is missing stops the land (mutant killed)
 - [ ] Test: when no shard is left, the local run waits and asks again until every macOS job ended green or is covered
 - [ ] @crab: review; ./internal/... and the touched packages green
 
@@ -50,5 +50,6 @@ sheep: red tests committed on branch 3qqbwm at c7559d7d8231ea82d00643fef917602a0
 check 1: TestLandMacRunsOnlyTheShardGitHubHasNotStarted: shards run "1", artifacts of 2,3 fetched; 92f68fb8a5a084a05fa182eddbdc7bf66bd1d8c8
 check 2: TestLandMacShardThatGotNoMachineIsRunHere (runs shard 2 only); TestPlanMac 'no machine' case
 check 3: TestLandMacShardGreenOnAnOlderCommitIsRunAgain (shards run '1,1'). Mutants: dropping greensOf's SHA test, or savedDir's SHA key, or resume's base check alone leaves it green (independent guards; a fresh land also starts with no records); dropping the record check AND the SHA key in savedDir fails it: 'shards run "1", want 1,1'
+check 4: TestLandMacGreenShardWithoutItsArtifactDoesNotLand; mutant: no -p shard-macos-K patterns fails TestLandMacRunsOnlyTheShardGitHubHasNotStarted
 ## History
 - 2026-12-25T23:17 todo -> doing/active (take)
