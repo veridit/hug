@@ -97,6 +97,7 @@ type liveState struct {
 
 type liveRow struct {
 	ID      string `json:"id"`
+	Title   string `json:"title"`
 	Stage   string `json:"stage"`
 	Waiting struct {
 		Until string `json:"until"`
