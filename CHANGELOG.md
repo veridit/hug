@@ -4,6 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.1.1 - 2026-12-26
+
+- A pig started by hand in a hug project now shows hug's title, status line and widget under the name hug gave it (one line, name and project, when it has no task).
+- A bug's review asks once for its siblings: hug task review ID --by NAME --siblings WORD searches the branch for the word and tells the reviewer which hits the branch did not change; --siblings none --why TEXT says there are none.
+- `hug team run` with no role, in a terminal, opens a picker: who runs on this board (name, role, task, what it waits on; the coordinator too when it runs in jcode), and the roles to start in. A running foreman cannot be chosen twice; `hug team ls` now counts the coordinator running in another harness.
+
 ## v2612.1.0 - 2026-12-25
 
 - `hug land` no longer stops with an empty `not landed: git commit ... :` on a loaded machine when git had succeeded and something still held its output open; a git that fails without a word is reported with its exit status or signal.
