@@ -2105,6 +2105,23 @@ func foldIndex(folds []fold, key string) int {
 // own rule (foldTall). Acceptance with a check that carries a question to a
 // person never folds. The value is the lines the body takes.
 func (m model) tallSections(t task.Task) map[string]int {
+	out := m.tallMeasured(t)
+	if _, folded := out["requests"]; folded && m.prompt == requestPrompt {
+		// The open box sits in REQUESTS: the section is open while it is,
+		// and folds again when the box closes (gjkmzc).
+		open := make(map[string]int, len(out))
+		for k, v := range out {
+			if k != "requests" {
+				open[k] = v
+			}
+		}
+		return open
+	}
+	return out
+}
+
+// tallMeasured is tallSections by size alone, memoised.
+func (m model) tallMeasured(t task.Task) map[string]int {
 	if m.noTall || m.viewport.Height <= 0 {
 		return nil
 	}

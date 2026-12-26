@@ -96,17 +96,16 @@ type answerReader struct {
 // tmux (OSC cannot pass those: termenv's rule), NO_COLOR is not set. Else nil,
 // and the program reads stdin itself as before.
 func newAnswerReader(in *os.File) *answerReader {
-	if runtime.GOOS == "windows" || in == nil || os.Getenv("NO_COLOR") != "" {
-		return nil
-	}
-	t := os.Getenv("TERM")
-	if strings.HasPrefix(t, "screen") || strings.HasPrefix(t, "tmux") || strings.HasPrefix(t, "dumb") || t == "" {
-		return nil
-	}
-	if !term.IsTerminal(in.Fd()) || !term.IsTerminal(os.Stdout.Fd()) {
+	if in == nil || !planFor(in).colour {
 		return nil
 	}
 	return newReaderOf(in)
+}
+
+// planFor is planInput for this process: stdin and stdout are terminals.
+func planFor(in *os.File) inputPlan {
+	tty := in != nil && term.IsTerminal(in.Fd()) && term.IsTerminal(os.Stdout.Fd())
+	return planInput(runtime.GOOS, os.Getenv("NO_COLOR") != "", os.Getenv("TERM"), tty)
 }
 
 func (r *answerReader) clock() time.Time {

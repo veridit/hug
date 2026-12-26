@@ -140,9 +140,16 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 	if opts.Input == nil {
 		// The program reads the terminal through the one reader that takes
 		// the colour answer out of the keys (rkp98x).
+		plan := planFor(os.Stdin)
 		if m.answers = newAnswerReader(os.Stdin); m.answers != nil {
 			popts = append(popts, tea.WithInput(csiuFile{m.answers, keys}))
 			gate = m.answers.quitGate()
+		} else if plan.keys {
+			// NO_COLOR: no colour question, but the keys still translate.
+			popts = append(popts, tea.WithInput(csiuPlain{os.Stdin, keys}))
+		}
+		if !plan.keys {
+			keyOut = nil // nothing translates the keys: the mode is never asked for
 		}
 	} else {
 		out := opts.Output
@@ -154,7 +161,9 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 	}
 	// The box's keyboard mode (6729a8), given back when the program is told
 	// to quit, while it is still on the alternate screen.
-	keys.out = keyOut
+	if keyOut != nil {
+		keys.out = keyOut
+	}
 	m.keys = keys
 	popts = append(popts, tea.WithFilter(m.keys.filter(gate)))
 	for {
