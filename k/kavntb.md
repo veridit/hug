@@ -12,14 +12,12 @@ updated: 2026-12-08
 parent: "z4azhr"
 budget: "8.00"
 doing_since: "2026-12-25T20:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T22:10"
 ---
 
 ## Goal
@@ -44,6 +42,9 @@ Cause (piglet, checked by crab): muninn/internal/index/louvain.go:231 'current :
 ## Sessions
 - 2026-12-25T20:43 session pig:01a2afcd-1724-74bb-aadd-eed7706a24d2 by panda from pig:hug-base-engineer-32a6d1bc
 
+## Reviews
+- 2026-12-25T22:12 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+
 ## Notes
 
 Crab, for whoever builds it: base on origin/main after the running land. Design to crab in at most ten lines first, with what check 2 costs in dollars (how many replayed messages, which judge) before anything paid runs. Checks 1 and 3 can be built at once, red first. Jorgen's own memories are never opened for writing: replay sets and an isolated copy only (HUG_HOME in your scratch). Run indexing niced, one at a time.
@@ -64,3 +65,17 @@ panda: check 2 in, da7d92fe0 (docs only on top of 501cc2e46, which pretest exit=
 - 2026-12-25T22:10 siblings asked
 - 2026-12-25T22:10 siblings of visitKeys at da7d92f: 9 hits in 4 files, 4 of the files changed here; not changed: muninn/internal/index/louvain.go:78, muninn/internal/index/louvain.go:233, muninn/internal/index/louvain.go:255 | siblings of visitOrder at da7d92f: 8 hits in 3 files, 2 of the files changed here; not changed: muninn/internal/index/graphstore.go:36, muninn/internal/index/louvain.go:83, muninn/internal/index/export_test.go:21, muninn/internal/index/louvain.go:84
 - 2026-12-25T22:10 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T22:12 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  CHANGE, read at da7d92fe0. The louvain fix, its tests and the measurement are good, and check 2 stands.
+  
+  siblings: every loop over a map in muninn/internal/index read. FOUND one that breaks the goal: IndexJcode (indexer.go:355) walks the map from ingest.JcodeFiles, so with several project files the unit and concept ids, and with them the "ascending id" order, change per run. Proven on your branch: 96 synthetic memories, six builds each. One file: communities differ from the first in 0 of 5 runs. Eight files: communities AND search differ in 5 of 5. With the paths sorted: 0 of 5 and 0 of 5. Probe: ~/.jcode/scratch/recall-sets/crab_probe_test.go.txt.
+  
+  Fix before approval:
+  1. JcodeFiles returns a sorted list instead of a map, so no caller can get this wrong. Read its other caller too, ingest/importer.go:245, and say whether its order reached any output.
+  2. My probe as a real test with several files, red first on da7d92fe0.
+  3. One line in RECALL4.md on the row counts: sorted 210327, today's 212646 to 236420, so sorted is 1.1 percent below the lowest of five.
+  4. Correct check 1's changelog line if it needs it. The replay is not repeated: that store has one source, so file order does not touch it. Confirm that in the note.
+  The other map loops there sort before use, or add whole numbers, which do not depend on order: no work.
+  
+  Then merge main in, run the whole muninn packages and ./internal/..., and hug task review kavntb with the siblings line.
