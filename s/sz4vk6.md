@@ -1,21 +1,20 @@
 ---
 id: sz4vk6
 title: "TUI: move an acceptance check up and down on the task page"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
-labels: ["plan"]
+labels: []
 rank: "000000000005"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-doing_since: "2026-12-25T09:29"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
+done_at: "2026-12-26T02:33"
 ---
 
 ## Goal
@@ -119,6 +118,7 @@ landed f94c8f5 on main 2026-12-25: Screen files say m moves; no seed variable; t
 landed 50d3169 on main 2026-12-25: Land sz4vk6 on main (sz4vk6)
 shipped in v2612.0.51 (dba7dbf)
 check 5: Jorgen 2026-12-26: 'Approved, and this as moved.'
+Reflection (unanswered, 2026-12-26, crab)
 ## History
 - 2026-12-25T09:29 todo -> doing/active (take)
 - 2026-12-25T10:48 doing/active -> doing/review (review: panda ticked the last own check)
@@ -180,3 +180,4 @@ check 5: Jorgen 2026-12-26: 'Approved, and this as moved.'
   Approved, and this as moved.
 - 2026-12-26T02:28 answer 5 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T02:33 crab read the answer: hug task check sz4vk6 5 "Jorgen 2026-12-26: 'Approved, and this as moved.'"
+- 2026-12-26T02:33 doing/active -> done (done); was doing_since: 2026-12-25T09:29
