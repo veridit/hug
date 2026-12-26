@@ -61,3 +61,4 @@ panda: built at d74fadc320bc1c2feda2e99c522bd2d3ea6e980d (branch 3qpxtb from 9bd
 - 2026-12-26T05:27 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE d74fadc320bc1c2feda2e99c522bd2d3ea6e980d. Read whole: only the approver's AMEND takes the approval back, everyone else is told the command, and the land re-reads each approval right before the push. Lands with the batch.
+- 2026-12-26T05:27 answer 1 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
