@@ -141,3 +141,4 @@ panda: crab's last point DONE on 3b606884ee90e05466592d485c8e66d6e9e2b2bf (one c
 - 2026-12-26T02:29 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 3b606884ee90e05466592d485c8e66d6e9e2b2bf. The newest messages stay, which was the point. It does not count the left-out messages and may start inside one, as I had asked otherwise; '(older cut) read the rest: hug msg inbox' is enough, no more round for that.
+- 2026-12-26T02:29 answer 2 not delivered to panda: no jcode session named panda works in /Users/jhf/Projects/hug
