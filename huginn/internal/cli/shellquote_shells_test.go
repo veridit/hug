@@ -15,7 +15,8 @@ import (
 // Windows that is Git Bash, PowerShell 7 (pwsh) or Windows PowerShell 5.1
 // (powershell). This test runs the line shellQuote makes in each of them, with
 // this test binary as the program that receives the argument, and says what
-// arrived. echoArgsMarker is the first non-flag argument of that child run.
+// arrived. The flag is quoted: PowerShell splits an unquoted -test.run=X at the
+// dot (run 51865986276: "flag provided but not defined: -test"). echoArgsMarker is the first non-flag argument of that child run.
 const echoArgsMarker = "ECHOARGS"
 
 func posixSingle(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
@@ -54,9 +55,9 @@ func TestShellQuoteDeliversTheTextToEachShell(t *testing.T) {
 			continue
 		}
 		for _, text := range texts {
-			line := "& " + posixSingle(exe) + " -test.run=^TestShellQuoteDeliversTheTextToEachShell$ " + echoArgsMarker + " " + shellQuote(text)
+			line := "& " + posixSingle(exe) + " '-test.run=^TestShellQuoteDeliversTheTextToEachShell$' " + echoArgsMarker + " " + shellQuote(text)
 			if sh.name == "bash" {
-				line = posixSingle(exe) + " -test.run=^TestShellQuoteDeliversTheTextToEachShell$ " + echoArgsMarker + " " + shellQuote(text)
+				line = posixSingle(exe) + " '-test.run=^TestShellQuoteDeliversTheTextToEachShell$' " + echoArgsMarker + " " + shellQuote(text)
 			}
 			out, err := exec.Command(path, sh.argv(line)...).CombinedOutput()
 			ran++
