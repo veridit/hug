@@ -1,14 +1,21 @@
 ---
 id: g7acmg
 title: "A member's timed sleep is reported as a hung tool call"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["team"]
 rank: "zzzzzzzzzzzw"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-26T01:04"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "2.50"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -29,4 +36,11 @@ huginn/internal/team/liveness.go:160-171 (HangGrace) and silence(). The idle pro
 - [ ] Test: a call idle in sleep 1750 for 16 minutes is not reported; the same call is reported when the sleep is over and the call still stands
 - [ ] Test: a call idle in another process for 16 minutes is reported as today
 
+## Sessions
+- 2026-12-26T01:04 session pig:01a2b07f-7e38-7393-98ff-3fe01700a540 by sheep from pig:hug-base-engineer-87371345
+
 ## Notes
+
+
+## History
+- 2026-12-26T01:04 todo -> doing/active (take)
