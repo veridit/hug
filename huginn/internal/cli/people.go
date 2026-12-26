@@ -83,10 +83,11 @@ func addCommand(p task.Person) string {
 	if p.Name != "" {
 		cmd += ` --name "` + strings.ReplaceAll(p.Name, `"`, `\"`) + `"`
 	}
+	cmds := []string{cmd}
 	for _, e := range p.Email[1:] {
-		cmd += " && hug task people add " + p.Short + " " + e
+		cmds = append(cmds, "hug task people add "+p.Short+" "+e)
 	}
-	return cmd
+	return joinFix(cmds...)
 }
 
 // nonPersonEmails are commit author addresses of a model or a service, never

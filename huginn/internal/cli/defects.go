@@ -53,7 +53,7 @@ func (a *App) runDefects(ctx context.Context, s *session, f flags) (Reply, error
 	}
 	out, e := gitIn(ctx, cwd, "rev-parse", "--show-toplevel")
 	if e != nil {
-		return nil, &OperationError{Problem: "hug task defects reads the project's list files from a Git checkout", Fix: "cd /path/to/your/git/repo && hug task defects"}
+		return nil, &OperationError{Problem: "hug task defects reads the project's list files from a Git checkout", Fix: joinFix("cd /path/to/your/git/repo", "hug task defects")}
 	}
 	top := filepath.Clean(strings.TrimSpace(out))
 	files, noFile, e := defectFiles(ctx, top, globs)

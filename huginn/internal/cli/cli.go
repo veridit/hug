@@ -244,7 +244,7 @@ func boardNewer(board, known int) *OperationError {
 const upgradeHug = "brew upgrade veridit/tap/hug"
 
 func boardNewerText(board, known int) string {
-	return fmt.Sprintf("this board is newer than this hug: the board has layout %d (hug.toml on branch %s), this hug knows layout %d (a build from source: git pull && go install ./cmd/hug)", board, TaskBranch, known)
+	return fmt.Sprintf("this board is newer than this hug: the board has layout %d (hug.toml on branch %s), this hug knows layout %d (a build from source: %s)", board, TaskBranch, known, joinFix("git pull", "go install ./cmd/hug"))
 }
 
 // newerBoard reports the board's layout when it is newer than this hug's.
@@ -403,7 +403,7 @@ func (a *App) openBoard(ctx context.Context, lazy bool) (*session, error) {
 		if errors.As(e, &ge) && strings.Contains(ge.Detail, "Git >= 2.42") {
 			return nil, e
 		}
-		return nil, &OperationError{Problem: "hug task needs a Git checkout as its working directory", Fix: "cd /path/to/your/git/repo && hug task init"}
+		return nil, &OperationError{Problem: "hug task needs a Git checkout as its working directory", Fix: joinFix("cd /path/to/your/git/repo", "hug task init")}
 	}
 	if oldLayout(ctx, loc.Main, loc.Common) {
 		return nil, &OperationError{Problem: "tasks are still on the old layout (branch huginn at .huginn/); hug now keeps them on branch hug/tasks at .hug/tasks/",
@@ -515,7 +515,7 @@ func (a *App) doneFromTodoFix(s *session, f flags, e error) error {
 		// The close follows only when it would be accepted: with a check still
 		// open done refuses at once, so the take alone is the fix.
 		if task.AllSettled(d.Task) {
-			te.Fix += " && hug task done " + d.Task.ID
+			te.Fix = joinFix(te.Fix, "hug task done "+d.Task.ID)
 		}
 	}
 	return e
@@ -2790,7 +2790,7 @@ func ErrorDetails(err error) (int, string, string) {
 			fixes = append(fixes, v.Fix)
 		}
 		if len(fixes) > 0 && len(t.Cycle) == 0 {
-			fix = strings.Join(fixes, " && ")
+			fix = joinFix(fixes...)
 		}
 	}
 	var g *gitbranch.Error
