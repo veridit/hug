@@ -255,10 +255,27 @@ func (s *Store) AnswerQuestion(ref string, n int, text, by string) (Result, erro
 	}
 	text, by = strings.Trim(strings.ReplaceAll(text, "\r\n", "\n"), " \t\n"), strings.TrimSpace(by)
 	stage, _, _ := question(d.Task)
+	if stage == "" && d.Task.State == "doing" && d.Task.Stage == "landing" && strings.EqualFold(by, d.Task.ApprovedBy) && opensWithAmend(text) {
+		// 3qpxtb: the reviewer who approved takes the approval back in one
+		// command: the review is asked of them again, then answered.
+		if _, e := s.Review(ref, by, ""); e != nil {
+			return Result{}, e
+		}
+		return s.AnswerQuestion(ref, n, text, by)
+	}
 	if stage == "" {
 		fix := "hug task show " + d.Task.ID
 		if d.Task.State == "doing" && ownHolds(d.Task, "waiting") {
 			fix = "hug task resume " + d.Task.ID
+		}
+		if d.Task.State == "doing" && d.Task.Stage == "landing" {
+			// An approval is taken back by the one who gave it, with an AMEND
+			// (3qpxtb); the way for anyone else is a new review.
+			who := by
+			if who == "" {
+				who = "NAME"
+			}
+			fix = "hug task review " + d.Task.ID + " --by " + who
 		}
 		return Result{}, usageErr(d.Task.ID, d.Task.ID+" asks nobody: no open question on "+d.Task.ID+", its stage is not design, asked or review", fix)
 	}
@@ -375,4 +392,11 @@ func markRead(d *Document, actor, action string) bool {
 	}
 	d.History(line)
 	return action != ""
+}
+
+// opensWithAmend: an answer text whose first word is AMEND, as a review's
+// verdict opens (the same reading a land has of APPROVE).
+func opensWithAmend(text string) bool {
+	f := strings.Fields(text)
+	return len(f) > 0 && strings.EqualFold(strings.TrimRight(f[0], ":,.;!"), "AMEND")
 }
