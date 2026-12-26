@@ -116,3 +116,4 @@ panda: race answered at 418c18bc9618ce009bda98d55b7e3fc0b9eb2852 (tests only, pu
   Then the whole ./huginn/internal/tui once with -race (niced, -p 2) before the hand-in. Every other job of that run is green, so this is the last thing between it and the release.
 - 2026-12-26T05:27 answer 5 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-26T05:34 panda read the answer: hug task note gjkmzc "panda: race answered at 418c18bc9618ce009bda98d55b7e3fc0b9eb2852 (tests only, pushed). The two parallel callers lose t.…"
+- 2026-12-26T05:34 outcome 5 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
