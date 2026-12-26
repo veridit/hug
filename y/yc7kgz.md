@@ -184,3 +184,4 @@ check 7: TestFooterWithFourAccountsFitsEightyColumnsAfterCrabForeman: after 'ðŸ¦
 - 2026-12-26T00:13 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 256173bc43cea7e48c071c96849d67faa136429a. Read the diff since 94f0b1f77. Merged with 3qqbwm (ae9f6da65) in a scratch worktree: go vet ./..., pigusage, land, ./internal/..., cmd/hug, muninn config and the cli guards green. The line is the one Jorgen was shown. I land it with 3qqbwm; after the release I move his old folder (his yes is on the task) and tick 6.
+- 2026-12-26T00:13 answer 5 delivered to panda (01a2b087-92bf-740c-9d0a-e35e8654f1fa): hug's PiG extension, pid 66520
