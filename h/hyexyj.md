@@ -82,6 +82,7 @@ landed 58cde9c on main 2026-12-25: Shells test: a leading / is turned into a Win
 landed 48ff738 on main 2026-12-25: Land hyexyj on main (hyexyj)
 hug land (crab): on main 48ff738243e1c2c5423a487bcec3b672c5c20cea (CI RUN 51886950219 18/18)
 shipped in v2612.1.2 (d899aa5)
+check 2, crab: land run 51886950219 is 18/18 on 48ff73824; windows 7/8 prints 'ok github.com/veridit/hug/internal/shellquote 34.505s'. A passing job keeps no line per text, but the test there requires bash, pwsh and powershell and fails on any text that does not arrive, except the two pinned limits (a double quote in PowerShell 5.1, a leading / in Git Bash).
 ## History
 - 2026-12-25T19:42 todo -> doing/active (take)
 - 2026-12-25T19:44 doing/active -> doing/waiting (wait)
