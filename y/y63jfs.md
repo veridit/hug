@@ -117,6 +117,7 @@ landed 82ff234 on main 2026-12-26: y63jfs: tests: the name once on the upper lin
 landed 059882b on main 2026-12-26: y63jfs: the name once on the upper line, no model, role or ctx in a member's…
 landed 9b9564f on main 2026-12-26: y63jfs: an unnamed session says 'hug · no name yet'; the extension's header says…
 landed f19beda on main 2026-12-26: Land y63jfs on main (y63jfs)
+hug land (crab): on main f19beda8dc2939f90b47563c8b3e585403b294a2 (CI RUN 51906612921, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 19 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2026-12-26T01:28 todo -> doing/active (take)
 - 2026-12-26T01:39 doing/active -> doing/review (review)
