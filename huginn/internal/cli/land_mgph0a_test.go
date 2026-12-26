@@ -44,11 +44,16 @@ func TestLandMacCancelsTheRunWhoseMacJobsNeverStartedAfterMainMoved(t *testing.T
 func TestLandMacLeavesTheRunAloneWhenAMacJobStartedOrGitHubRanEverything(t *testing.T) {
 	f := newLandFix(t, "")
 	f.macFix(macGreen, shardsCheck)
+	f.onWait = func(int) {} // 3qqbwm: the macOS job runs on GitHub, nothing runs here to wait for
+	f.ghMacArtifact(1)
 	id, _ := f.task("Feature", "feature.txt", "feature\n")
-	f.setView(strings.Replace(viewMacQueued, macQueued, macStarted, 1))
+	// The macOS job has started a step on GitHub: it is left to GitHub (the
+	// first look), and ends green at the next.
 	if !strings.Contains(viewMacQueued, macQueued) {
 		t.Fatal("the fixture's macOS job is not the one this test replaces")
 	}
+	f.write("view-call-1.json", strings.Replace(viewMacQueued, macQueued, macStarted, 1))
+	f.setView(strings.Replace(viewMacQueued, macQueued, macJob(1, "green"), 1))
 	before := f.mainSHA()
 	code, out := f.land(id)
 	if code != 0 || f.mainSHA() == before {

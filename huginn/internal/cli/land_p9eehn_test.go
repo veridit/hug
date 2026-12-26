@@ -195,6 +195,11 @@ func (f *landFix) macFix(mac, shards string) {
 		if ended {
 			return
 		}
+		// 3qqbwm: the macOS command starts when the land has read a run with
+		// jobs; a round that read none (f.pending) has nothing to wait for.
+		if b, _ := os.ReadFile(filepath.Join(f.fake, "viewcalls")); len(b) == 0 {
+			return
+		}
 		ended = true
 		var one [1]byte
 		if _, err := hold.Read(one[:]); err != nil {
