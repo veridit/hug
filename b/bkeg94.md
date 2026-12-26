@@ -9,7 +9,7 @@ labels: ["memory","plan"]
 rank: "000000000018"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "ready"
+stage: "design"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -17,6 +17,10 @@ estimate: "3.00"
 held_by: ["panda","crab"]
 revised_budget: true
 budget: "10.00"
+design_for: "crab"
+design_since: "2026-12-26T02:37"
+design_asked_by: "panda"
+design_question: "Spending alert: spent 6.95 USD of budget 10.00, projection 13.89 USD, the 300 ms target needs a new split of the remaining ~230 ms and a design note first. May I continue with budget 14 (hug task set bkeg94 --budget 14)? 8nxz9j is in review with you; I am near my context limit, so bkeg94 goes to a fresh session after your answer."
 ---
 
 ## Goal
@@ -45,6 +49,8 @@ Numbers and fixture in the notes of 5dvty2. Not known yet: how much is reading t
   The prompt hook now takes 56% of its old time (536 ms instead of 955, on a busy Mac with 30,000 memories), and gives the same answers. The goal was 50%. Is this good enough to close the task? I think so: the largest known steps are done, and the next idea would save under 30 ms. Tick the check to accept 56%, or answer that you want me to go on.
   answered 2026-12-26T02:27 by jhf:
     I think 300ms is a target for human interaction.
+- 2026-12-26T02:37 question 2 by panda to crab:
+  Spending alert: spent 6.95 USD of budget 10.00, projection 13.89 USD, the 300 ms target needs a new split of the remaining ~230 ms and a design note first. May I continue with budget 14 (hug task set bkeg94 --budget 14)? 8nxz9j is in review with you; I am near my context limit, so bkeg94 goes to a fresh session after your answer.
 
 ## Notes
 
@@ -199,3 +205,4 @@ handover: panda: 8nxz9j is in review by crab (tip pushed, nothing open for me th
 - 2026-12-26T02:29 crab read the answer: hug task strike bkeg94 2
 - 2026-12-26T02:33 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-25T06:14
 - 2026-12-26T02:37 handover by panda
+- 2026-12-26T02:37 todo/ready -> todo/design (ask)
