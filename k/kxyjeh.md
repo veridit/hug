@@ -11,11 +11,13 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "2.00"
 doing_since: "2026-12-26T07:05"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-26T07:06"
 ---
 
 ## Goal
@@ -34,7 +36,7 @@ Only the limits change. No retry, no test skipped, no test made shorter here.
 
 ## Acceptance
 - [x] go test in both lines of the shard step has an explicit -timeout, and the job's limit leaves room for it to print which test hung
-- [ ] Note: what else counts on 30 minutes (hug land's own waits, scripts/pretest, repocheck), read and right with the new numbers
+- [x] Note: what else counts on 30 minutes (hug land's own waits, scripts/pretest, repocheck), read and right with the new numbers
 
 ## Sessions
 - 2026-12-26T07:05 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
@@ -44,5 +46,7 @@ Only the limits change. No retry, no test skipped, no test made shorter here.
 
 at 3336e6997 (branch kxyjeh, from origin/main, pushed). ci.yml: both shard go test lines now 'go test -v -timeout 30m ...', job timeout-minutes 45, comment updated. Who counts on 30, read: (a) internal/repocheck/citimeout_3qqbwm_test.go capped the job at 30 -> now 45 (its reason, a hung macOS job holding a land for GitHub's 360 min, still holds); new TestCIShardGoTestHasATimeout wants -timeout 30m on both lines (red before the edit: 'has no -timeout 30m' x2; mutant: one line without it fails). (b) hug land: netBudget 30 min (land.go:157) is the network-error retry budget, not CI; its CI wait has no 30 (land.go:890 prints 'still ... after Nm' every 10 min), so a 45 min job only waits longer. (c) scripts/pretest:20,192 use go test -timeout 30m locally: same number as CI now, fine. (d) ci.yml:232 Bench job already -timeout 30m. No other 30/45 in code or docs. Ran: go test ./internal/repocheck ok. Not run: CI itself. Honest limit: two go test invocations per shard may each use up to 30 min, so job 45 can cut before go prints a hang in the second; one package hanging prints at 30 min with 15 left.
 check 1: ci.yml at 3336e6997: -timeout 30m on both lines, timeout-minutes 45; TestCIShardGoTestHasATimeout
+check 2: note above
 ## History
 - 2026-12-26T07:05 todo -> doing/active (take)
+- 2026-12-26T07:06 doing/active -> doing/review (review: sheep ticked the last own check)
