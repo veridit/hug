@@ -1,15 +1,22 @@
 ---
 id: vj1wrm
 title: "hug tui says which editor failed and why, not 'exit status 1'"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["plan"]
 rank: "00000000001u"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
+doing_since: "2026-12-26T05:43"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -31,4 +38,11 @@ Seen on a scratch board with v2612.1.3: e, Enter on a task with EDITOR='subl --w
 - [ ] Test: the same for several marked tasks, for a file, and for hug task edit with a fix: line
 - [ ] Test in tmux: vi still gets the terminal and its keys
 
+## Sessions
+- 2026-12-26T05:43 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
+
 ## Notes
+
+
+## History
+- 2026-12-26T05:43 todo -> doing/active (take)
