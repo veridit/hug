@@ -50,6 +50,7 @@ type CompactSettings struct {
 	Default *int           `json:"default,omitempty"`
 	Models  map[string]int `json:"models,omitempty"`  // "provider/model" or the bare model id
 	Roles   map[string]int `json:"roles,omitempty"`   // architect, engineer, mechanic
+	Clear   *bool          `json:"clear,omitempty"`   // false: no clearing, pig summarizes as before (q5t0yh); default on
 	Members map[string]int `json:"members,omitempty"` // a member's name (HUG_USER), or PROJECT/NAME (HUG_TEAM_PROJECT) to tell two projects' members apart
 }
 
@@ -278,7 +279,7 @@ func DoingIDs(out []byte) string {
 // context before and after.
 type CompactEvent struct {
 	Time      time.Time `json:"time"`
-	Status    string    `json:"status"` // started, done, failed, after
+	Status    string    `json:"status"` // started, done, failed, after, handler
 	Member    string    `json:"member"`
 	Role      string    `json:"role,omitempty"`
 	Project   string    `json:"project,omitempty"`
@@ -290,6 +291,8 @@ type CompactEvent struct {
 	Before    *int      `json:"tokens_before,omitempty"`
 	After     *int      `json:"tokens_after,omitempty"`
 	Error     string    `json:"error,omitempty"`
+	Handler   string    `json:"handler,omitempty"` // status "handler": cleared (no model call) or fallback (pig summarizes)
+	Why       string    `json:"why,omitempty"`     // a fallback's reason: over the limit, off, not a team member, own instructions, error: ...
 }
 
 // CompactLogPath is the log's file under the PiG agent folder.

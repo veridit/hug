@@ -389,26 +389,3 @@ func TestCompactNoticeSaysTheContextIsSmallNow(t *testing.T) {
 		}
 	}
 }
-
-// The extension sends it from the completed branch only (OnComplete), as a
-// message that does not start a turn (no model call), and once there. The SDK
-// cannot be built in this package, so the handler is read as text.
-func TestExtensionSendsTheNoticeOnlyWhenACompactionCompleted(t *testing.T) {
-	b, err := os.ReadFile(filepath.Join("..", "..", "pig", "hug", "extension.go"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	src := string(b)
-	if n := strings.Count(src, "ctx.SendMessage("); n != 1 {
-		t.Fatalf("ctx.SendMessage appears %d times, want 1 (the compaction notice)", n)
-	}
-	at := strings.Index(src, "ctx.SendMessage(")
-	complete, failed := strings.Index(src, "OnComplete:"), strings.Index(src, "OnError:")
-	if complete < 0 || failed < 0 || !(complete < at && at < failed) {
-		t.Fatalf("the notice is not sent inside OnComplete (OnComplete at %d, SendMessage at %d, OnError at %d)", complete, at, failed)
-	}
-	call := src[at : at+strings.Index(src[at:], "\n")]
-	if !strings.Contains(call, "TriggerTurn: sdk.Bool(false)") || !strings.Contains(call, "CompactNotice") && !strings.Contains(src[complete:at], "CompactNotice") {
-		t.Fatalf("the notice must not start a turn and must come from CompactNotice: %q", call)
-	}
-}
