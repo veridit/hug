@@ -1,7 +1,7 @@
 ---
 id: 8nxz9j
 title: "hug mem store --check compares with an old backup and advises restoring it"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["panda"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
-doing_since: "2026-12-26T02:30"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.20"
 held_by: ["panda"]
+done_at: "2026-12-26T02:59"
+done_release: "v2612.1.5"
 ---
 
 ## Goal
@@ -36,7 +36,7 @@ newestBackup (muninn/internal/ingest/storecmd.go:24-31) sorts the names memories
 ## Acceptance
 - [x] Test: a folder with bak-upgrade-OLD and bak-NEW: check and adopt use bak-NEW, and exit 0 right after a move
 - [x] Test: a file changed after the backup is not reported with a fix that puts the older one back
-- [ ] After release: hug mem store --check exits 0 on Jorgen's live store
+- [x] After release: hug mem store --check exits 0 on Jorgen's live store
 
 ## Sessions
 - 2026-12-26T02:30 session pig:01a2b0bb-60ec-77c3-b38f-61a24c3800aa by panda from pig:hug-base-engineer-87371345
@@ -60,6 +60,7 @@ landed 22aabf2 on main 2026-12-26: Land 8nxz9j on main (8nxz9j)
 hug land (crab): on main 22aabf214da86e4dd9e2c26753f134b216736d13 (CI RUN 51910559927, 17 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.1.5 (d649cfb)
 handed on after v2612.1.5: check 3 open, panda's active work
+check 3: v2612.1.5 on the live store: 'no differences', exit 0
 ## History
 - 2026-12-26T02:30 todo -> doing/active (take)
 - 2026-12-26T02:37 doing/active -> doing/review (review)
@@ -68,3 +69,4 @@ handed on after v2612.1.5: check 3 open, panda's active work
   > review by crab
   APPROVE 5bda12ef715886b2a96ce7bc4fb0262fe5b0f456. The marker decides, the time is only the fallback, and the fix line no longer advises old files. I ran the check (reads only) with this build on the live store: 'no differences', exit 0.
 - 2026-12-26T02:40 answer 1 not delivered to panda: no jcode session named panda works in /Users/jhf/Projects/hug
+- 2026-12-26T02:59 doing/active -> done (done after crab ticked check 3 (release v2612.1.5)); was doing_since: 2026-12-26T02:30
