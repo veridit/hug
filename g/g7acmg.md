@@ -52,3 +52,4 @@ check 2: TestRunTellsOfAnIdleProcessThatIsNotASleep: idle gh/waiter process (com
 - 2026-12-26T01:04 todo -> doing/active (take)
 - 2026-12-26T01:04 handover by sheep
 - 2026-12-26T01:08 doing/active -> doing/review (review: sheep ticked the last own check)
+- 2026-12-26T01:08 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
