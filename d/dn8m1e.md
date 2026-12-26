@@ -39,7 +39,7 @@ Annotation also says 'Due to capacity constraints, jobs targeting macOS arm64 ru
 - [ ] ~~ci.yml has concurrency group ci with queue: max; two pushes 1 min apart: the second run starts when the first ends, and neither is cancelled~~ (not relevant: jhf 18:35 chose skip-to-latest per branch over one global queue: group per ref (newest replaces the waiting one); a global queue: max would serialize every task's land run (crab), crab, 2026-12-19)
 - [ ] A run that waited in the queue still finishes in under 10 min once it starts (timestamps from gh run view)
 - [x] A promote to main runs only the secrets job when the commit passed on its land branch (gh run view: secrets success, the rest skipped)
-- [ ] ci.yml groups runs per branch (concurrency: ci-${{ github.ref }}): a second push to one branch while a run is going waits, a third replaces it
+- [x] ci.yml groups runs per branch (concurrency: ci-${{ github.ref }}): a second push to one branch while a run is going waits, a third replaces it
 
 ## Questions
 - 2026-12-18T07:35 question 1 by crab to jhf:
@@ -71,6 +71,7 @@ Check 6: 42 runs after 19 Dec 19:20Z were cancelled while a newer run on the sam
 Check 4 NOT met as worded: of 372 successful runs, 146 took 10 min or more from first job start to last job end (median 9.1 min); only 8 were queued >= 2 min first.
 Cost of a missing machine to a land since fb8a31abc (22 Dec 13:56 -0400, macOS run local): the GitHub run itself still ends red after 15 min (33 land runs, median 17.5 min, max 23.3), but macDecide (huginn/internal/land/macos.go:171-176) counts a macOS job with no step as covered by the local run, so the land does not wait for it. What I did not measure: the land's own wall minutes in those cases and the Mac CPU the local run takes; GitHub run duration is not the land duration.
 check 1: table in the note above, per day, before/after 715fc5d, from gh api over 655 runs
+check 6: 42 runs replaced by a newer run on their branch, e.g. main 51170439244 by 51170535181 (note above)
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:35 doing/active -> doing/asked (ask)
