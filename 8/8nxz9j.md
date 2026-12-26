@@ -11,12 +11,14 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
 doing_since: "2026-12-26T02:30"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.20"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-26T02:37"
 ---
 
 ## Goal
@@ -49,3 +51,4 @@ check 1: TestCheckAndAdoptUseTheBackupOfTheMoveNotAnOlderUpgradeBackup green on 
 check 2: TestAFileChangedAfterTheBackupIsNotAskedToBePutBack green on 5bda12ef715886b2a96ce7bc4fb0262fe5b0f456
 ## History
 - 2026-12-26T02:30 todo -> doing/active (take)
+- 2026-12-26T02:37 doing/active -> doing/review (review)
