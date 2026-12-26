@@ -126,3 +126,4 @@ check 5: live on pig 1.10.0, fork of 5077cee5 with HUG_COMPACT_AT=1000: handler 
 - 2026-12-26T00:06 handover by panda
 - 2026-12-26T01:03 handover by panda
 - 2026-12-26T02:12 doing/active -> doing/review (review: panda ticked the last own check)
+- 2026-12-26T02:12 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
