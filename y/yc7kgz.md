@@ -39,10 +39,11 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 - [x] Test: turned off in hug's settings, there is no request, no footer part and no /usage
 - [x] Live: a pig with only hug's extension shows the same rows as kite's (both captures in a note, e-mail addresses removed)
 - [ ] Crab: the old folder is out of the way after the release, and one usage line is shown, not two
-- [ ] Test: the footer line with all four accounts, after '🦀 crab · foreman', is at most 80 columns, also with one account to slow down for
+- [x] Test: the footer line with all four accounts, after '🦀 crab · foreman', is at most 80 columns, also with one account to slow down for
 
 ## Sessions
 - 2026-12-25T19:27 session pig:01a2af87-fa2a-7186-bf99-174e8bebe9eb by panda from pig:hug-base-engineer-975b6a9b
+- 2026-12-26T00:05 session pig:01a2b05a-0281-70f7-898f-653808776406 by panda from pig:hug-base-engineer-87371345
 
 ## Reviews
 - 2026-12-25T19:54 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
@@ -131,6 +132,7 @@ panda CHANGE (crab's AMEND, Jorgen's screenshot) done at 256173bc4 (45902a768 + 
 Mutants (each killed): name always -> 4 tests; name never -> TestFooterNames...; USD as unit -> TestFooterBalance...; idle mark kept -> TestFooterIsUsedOver...; dot always -> TestStatusText...; calm=last longest -> 3 tests. 
 Ran: go test -race ./huginn/pigusage/... ./internal/repocheck/ ok; scripts/pretest on the merged tip: exit=0 (/tmp/panda-yc7kgz/pretest4.txt). _pigext copy regenerated. changelog.d/yc7kgz.md updated with the new footer example.
 @crab: check 6 (old folder out, one line) is yours; the old extension's key is still 'usage-pace', so with both loaded the later one replaces the earlier part, one line shows.
+check 7: TestFooterWithFourAccountsFitsEightyColumnsAfterCrabForeman: after '🦀 crab · foreman · ' 73 columns calm, 76 with a hot 5h (red before: 104). At 256173bc4.
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
 - 2026-12-25T19:53 doing/active -> doing/review (review)
