@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/veridit/hug/internal/gitbin"
@@ -142,18 +143,38 @@ func IDs(cs []Candidate) string {
 	return strings.Join(ids, ", ")
 }
 
+// commonDirs remembers the git common dir of each folder that has one
+// (109bj2): asking git costs a process, and a delivery asks for every session
+// folder this machine knows. Only an answer is kept, and only while the
+// directory it names is still there; a folder that is not a repository yet
+// is asked again.
+var commonDirs sync.Map // folder -> common dir
+
 // GitCommonDir is the git common dir of the repository folder is in (a
 // linked worktree gives its main repository's), canonical; "" outside any
-// repository or when folder is gone.
+// repository or when folder is gone (git is not asked about a folder that
+// is gone).
 func GitCommonDir(folder string) string {
 	if folder == "" {
 		return ""
+	}
+	if _, err := os.Stat(folder); err != nil {
+		commonDirs.Delete(folder)
+		return ""
+	}
+	if d, ok := commonDirs.Load(folder); ok {
+		if _, err := os.Stat(d.(string)); err == nil {
+			return d.(string)
+		}
+		commonDirs.Delete(folder)
 	}
 	out, err := exec.Command(gitbin.Path(), "-C", folder, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
 	if err != nil {
 		return ""
 	}
-	return Canonical(strings.TrimSpace(string(out)))
+	d := Canonical(strings.TrimSpace(string(out)))
+	commonDirs.Store(folder, d)
+	return d
 }
 
 // Canonical is p cleaned with its symlinks resolved (macOS: /var is

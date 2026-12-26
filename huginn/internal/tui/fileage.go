@@ -168,11 +168,18 @@ func readFileAgesSince(root, rng string, old map[string]fileAge) map[string]file
 	// The older history is old: a name that was renamed in rng hands its
 	// times to the new name, and a name rng did not touch keeps them.
 	merged := make(map[string]fileAge, len(old)+len(out))
+	moved := map[string]fileAge{}
 	for name, a := range old {
 		if to, renamed := alias[name]; renamed {
-			name = to
+			moved[to] = a
+			continue
 		}
-		merged[name] = mergeAge(a, merged[name])
+		merged[name] = a
+	}
+	// A file renamed onto a name that was there is the renamed file's age,
+	// whatever order the map is read in.
+	for to, a := range moved {
+		merged[to] = a
 	}
 	for name, n := range out {
 		// rng's times are newer, so they win, but what rng did not set

@@ -211,3 +211,38 @@ func TestAgesOfNewCommitsAreReadOnlyFromThem(t *testing.T) {
 	commit(10, "f on the rewritten history")
 	check("rewritten history", 1, false)
 }
+
+// A file renamed onto a name that was there (and deleted) has the renamed file's age,
+// every time (the merge reads a map).
+func TestRenameOntoAnExistingNameKeepsTheRenamedFilesAge(t *testing.T) {
+	for i := 0; i < 20; i++ {
+		root := t.TempDir()
+		at := func(h int) time.Time { return time.Date(2026, 12, 1, h, 0, 0, 0, time.UTC) }
+		put := func(name, text string) {
+			if err := os.MkdirAll(filepath.Dir(filepath.Join(root, name)), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(root, name), []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		gitAt(t, root, at(0), "init", "-q", "-b", "hug/tasks")
+		put("p/t1/old.txt", "the file that is there, with a text of its own, long enough")
+		put("p/t1/new.txt", "the file that is renamed onto it, with another text altogether")
+		for i, n := range []string{"p/t1/old.txt", "p/t1/new.txt"} {
+			gitAt(t, root, at(3+4*i), "add", n)
+			gitAt(t, root, at(3+4*i), "commit", "-q", "-m", n)
+		}
+		log := &ageLog{}
+		log.times(root)
+		gitAt(t, root, at(19), "rm", "-q", "p/t1/old.txt")
+		gitAt(t, root, at(19), "commit", "-q", "-m", "the name is free")
+		gitAt(t, root, at(20), "mv", "p/t1/new.txt", "p/t1/old.txt")
+		gitAt(t, root, at(20), "commit", "-q", "-m", "rename onto the name")
+		log.times(root)
+		want := readFileAges(root)
+		if got := log.latest(); !maps.Equal(got, want) {
+			t.Fatalf("run %d: ages\n got %v\nwant %v (a full read)", i, got, want)
+		}
+	}
+}
