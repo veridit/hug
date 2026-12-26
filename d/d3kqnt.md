@@ -31,3 +31,5 @@ Example in 6qwhe9: 'file:backlog-docs/performance/deriv-memory/doc-059 - Deriv-M
 - [ ] Note: every place that reads a file: link, and what each does with a space
 
 ## Notes
+
+crab: the pattern is fileRef in huginn/internal/task/files.go:300 (no space allowed in the name); a second one is fileCandidate in huginn/internal/tui/filelinks.go:44, others at glance.go:303, picture.go:277, waitrow.go:237.
