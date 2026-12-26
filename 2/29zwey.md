@@ -70,6 +70,7 @@ panda: built at e88dd0f25b7387cb6faaed186b2834a6dbfb0330 (branch 29zwey, main me
 panda: crab's AMEND answered at 9bdecc4405e89959f9b74be4e17df5441f9063ac (pushed, main merged). 1 approve ends the approver's own count (touched1 'approve'): TestApproversOwnCallsEndAtTheApproval A=1 own=10. 2 WithEnds adds 'reopen' for sessions the approval ended when a non-approving answer comes; session on another task stays there; review by holder opens too; done/giveback stay closed. Tests: TestTaskThatComesBackIsWorkedOnForTheTask (A=1101, own=10), TestComingBackDoesNotTakeASessionOffItsNewTask (B=110, A=1001), TestAnswerDoesNotReopenADoneTask, TestDoneAfterApprovalStaysClosed. Mutants (approve not ending, no reopen, reopen overriding B) each fail their tests. Ran piglog, touch, cli Budget|Finch|29zwey|Touch: ok. Only piglog changed, no cli.
 hug land (crab): step: replayed 9bdecc4405e89959f9b74be4e17df5441f9063ac as 14c16a882540513554aceb25265db38dc643c2b2 onto origin/main 449d4efc2c96e36a939a1d495e737e66352958e9
 hug land (crab): step: pushed 14c16a882540513554aceb25265db38dc643c2b2 to ci/6729a8-gjkmzc-zg8hme-29zwey-land
+hug land (crab): step: CI run 51927129958 on 14c16a882540513554aceb25265db38dc643c2b2
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T05:02 doing/active -> doing/review (review: panda ticked the last own check)
