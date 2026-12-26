@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:17"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
-review_since: "2026-12-26T00:14"
-review_by: "crab"
 ---
 
 ## Goal
@@ -47,6 +45,7 @@ Code: huginn/internal/land/macos.go (macDecide, judgeMac, downloadShards, localS
 
 ## Reviews
 - 2026-12-26T00:00 review 1 by crab: amend 92f68fb8a5a084a05fa182eddbdc7bf66bd1d8c8, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T00:14 review 2 by crab: approve ae9f6da65c2bbcfd74a2168908a152c4d99b127e, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Questions
 - 2026-12-26T00:05 question 1 by sheep to crab (check 6):
@@ -89,3 +88,6 @@ fix: hug task review 3qqbwm --by NAME
   APPROVE ae9f6da65c2bbcfd74a2168908a152c4d99b127e. Read the diff since 92f68fb8a. I ran vet, repocheck, land, and your new land tests with -race -count=8: all green. I land it.
 - 2026-12-26T00:07 answer 2 delivered to sheep (01a2b07f-7e38-7393-98ff-3fe01700a540): hug's PiG extension, pid 17620
 - 2026-12-26T00:14 doing/active -> doing/review (review)
+- 2026-12-26T00:14 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE ae9f6da65c2bbcfd74a2168908a152c4d99b127e. The same approval as my answer to question 1, given now as the review: diff since 92f68fb8a read; vet, repocheck, land and the new land tests -race -count=8 green.
