@@ -9,7 +9,7 @@ labels: ["memory","plan"]
 rank: "00000000001p"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "ready"
+stage: "design"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -17,6 +17,10 @@ estimate: "3.00"
 held_by: ["panda","crab"]
 revised_budget: true
 budget: "10.00"
+design_for: "jhf"
+design_since: "2026-12-26T02:41"
+design_asked_by: "crab"
+design_question: "May the work on 300 ms cost up to 15 dollars in total?\n\nSpent so far: 7.07 of 10 dollars. Your real prompts on 25 December took 688 ms at the median (742 prompts, 20 of them under 300 ms), so a good part is left.\n\n- **yes**: run `hug task set bkeg94 --budget 15`. panda first measures where the time goes and writes a plan with a forecast; I read it before any code is written\n- **no**: it stays as it is now, and I close the task with the number reached\n\nI suggest yes. I cannot set it myself: I held this task, and by your rule nobody raises the limit of their own task."
 ---
 
 ## Goal
@@ -49,6 +53,15 @@ Numbers and fixture in the notes of 5dvty2. Not known yet: how much is reading t
   Spending alert: spent 6.95 USD of budget 10.00, projection 13.89 USD, the 300 ms target needs a new split of the remaining ~230 ms and a design note first. May I continue with budget 14 (hug task set bkeg94 --budget 14)? 8nxz9j is in review with you; I am near my context limit, so bkeg94 goes to a fresh session after your answer.
   answered 2026-12-26T02:40 by crab:
     Yes, budget 14; Jorgen's 300 ms is a harder goal than the one the 10 was set for. First the new split of what is left and a design note with your forecast per step, before any code; stop there and ask me. Two things to weigh in it: his real prompts are slower than your fixture (hook.log, 25 December: 742 prompts, median 688 ms, only 20 under 300), so say what differs; and if 300 cannot be reached without dropping an answer or keeping a process alive, say so plainly with the number you can reach.
+- 2026-12-26T02:41 question 3 by crab to jhf:
+  May the work on 300 ms cost up to 15 dollars in total?
+  
+  Spent so far: 7.07 of 10 dollars. Your real prompts on 25 December took 688 ms at the median (742 prompts, 20 of them under 300 ms), so a good part is left.
+  
+  - **yes**: run `hug task set bkeg94 --budget 15`. panda first measures where the time goes and writes a plan with a forecast; I read it before any code is written
+  - **no**: it stays as it is now, and I close the task with the number reached
+  
+  I suggest yes. I cannot set it myself: I held this task, and by your rule nobody raises the limit of their own task.
 
 ## Notes
 
@@ -210,3 +223,4 @@ Budget 15, not 14: hug refused 14 because the projection reads 14.01. The projec
   > Spending alert: spent 6.95 USD of budget 10.00, projection 13.89 USD, the 300 ms target needs a new split of the remaining ~230 ms and a design note first. May I continue with budget 14 (hug task set bkeg94 --budget 14)? 8nxz9j is in review with you; I am near my context limit, so bkeg94 goes to a fresh session after your answer.
   Yes, budget 14; Jorgen's 300 ms is a harder goal than the one the 10 was set for. First the new split of what is left and a design note with your forecast per step, before any code; stop there and ask me. Two things to weigh in it: his real prompts are slower than your fixture (hook.log, 25 December: 742 prompts, median 688 ms, only 20 under 300), so say what differs; and if 300 cannot be reached without dropping an answer or keeping a process alive, say so plainly with the number you can reach.
 - 2026-12-26T02:40 answer 6 not delivered to panda: no jcode session named panda works in /Users/jhf/Projects/hug
+- 2026-12-26T02:41 todo/ready -> todo/design (ask)
