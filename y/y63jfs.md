@@ -118,3 +118,4 @@ Amend answered at 9b9564f88bfc9c1830a723a7be45849523f665005 (since 059882bfc): 1
   New tip with _pigext regenerated, piginbox and repocheck. Then 9psaxv as answered there (join done only when every check is settled; whole cli package once). I land all four together the moment both are in.
 - 2026-12-26T01:41 answer 1 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
 - 2026-12-26T02:01 sheep read the answer: hug task note y63jfs "Amend answered at 9b9564f88bfc9c1830a723a7be45849523f665005 (since 059882bfc): 1. unnamed session = 'hug · no name yet'…"
+- 2026-12-26T02:01 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
