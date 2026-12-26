@@ -11,13 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:27"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T00:05"
 ---
 
 ## Goal
@@ -51,6 +49,7 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 - 2026-12-25T19:54 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 - 2026-12-25T20:29 review 2 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 - 2026-12-25T20:42 review 3 by crab: approve 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+- 2026-12-26T00:13 review 4 by crab: approve 256173bc43cea7e48c071c96849d67faa136429a, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Questions
 - 2026-12-25T23:52 question 1 by crab to jhf (check 6, place 2026-12-23T05:09:59Z yc7kgz#1):
@@ -182,3 +181,6 @@ check 7: TestFooterWithFourAccountsFitsEightyColumnsAfterCrabForeman: after 'ðŸ¦
 - 2026-12-25T23:53 answer 4 delivered to panda (01a2b05a-0281-70f7-898f-653808776406): hug's PiG extension, pid 24021
 - 2026-12-26T00:05 doing/landing -> doing/review (review)
 - 2026-12-26T00:05 review 4 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T00:13 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 256173bc43cea7e48c071c96849d67faa136429a. Read the diff since 94f0b1f77. Merged with 3qqbwm (ae9f6da65) in a scratch worktree: go vet ./..., pigusage, land, ./internal/..., cmd/hug, muninn config and the cli guards green. The line is the one Jorgen was shown. I land it with 3qqbwm; after the release I move his old folder (his yes is on the task) and tick 6.
