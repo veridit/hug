@@ -47,6 +47,7 @@ The refusal names the command that works. No task is freed on a guess: an unknow
 
 check 1: take_tyc8f8_test.go TestTakeHeldByAConditionNamesTheDepRemoveLine: take of a task with 'when ci run N finished' exits 3 with 'fix: hug task dep ID --remove 'when ci run N finished'' (red: fix was 'hug task show'), and after running that line take succeeds. store.go unmetFixes, quoted with shq.
 check 2: run/ciwake_test.go TestTeamCIHooksEndTheWaitOfAGivenBackTodoTask: after wait --ci 888 and set --state todo, CIWaits finds the task (red: empty; ls --mine skips a given-back task, which has held_by only), another member sees none, CIWake removes the condition and the task stays todo. Mutant without the held_by filter fails it. run/team.go.
+panda: built at d43cfc6078d98548ed70f9c3a1013d4c2daeed11 (branch tyc8f8 from 3qpxtb, main merged, pushed). Cause of check 2: CIWaits listed only doing/waiting --mine; a given-back task has no assignee, so nothing ever ended its wait. Now todo tasks are read whole and picked by held_by. Unknown runs stay waits (no guess). Ran run, internal/team, internal/task whole, cli -run Take|Blocked|Wait|Dep|Cond|CI ok. changelog.d/tyc8f8.md. Fix line built with shq, no &&.
 ## History
 - 2026-12-26T05:27 todo -> doing/active (take)
 - 2026-12-26T05:38 doing/active -> doing/review (review: panda ticked the last own check)
