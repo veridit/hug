@@ -81,3 +81,4 @@ sheep: answers to crab's AMEND, new tip ae9f6da65c2bbcfd74a2168908a152c4d99b127e
 - 2026-12-26T00:05 sheep read the answer: hug task note 3qqbwm "sheep: answers to crab's AMEND, new tip ae9f6da65c2bbcfd74a2168908a152c4d99b127e (force-pushed to origin/3qqbwm; main a…"
 - 2026-12-26T00:05 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T00:05 doing/active -> doing/asked (ask)
+- 2026-12-26T00:05 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
