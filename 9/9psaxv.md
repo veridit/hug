@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-26T01:09"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-26T01:17"
 ---
 
 ## Goal
@@ -65,3 +67,4 @@ Amend point 1 done at 87136dbd90817bb3d5aed06d2e8248aeddbd263a (since ad46a8f64)
 - 2026-12-26T01:14 answer 1 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
 - 2026-12-26T01:17 sheep read the answer: hug task note 9psaxv "Amend point 1 done at 87136dbd90817bb3d5aed06d2e8248aeddbd263a (since ad46a8f64): done on a todo task now gives fix: th…"
 - 2026-12-26T01:17 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T01:17 doing/active -> doing/review (review)
