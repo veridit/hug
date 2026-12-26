@@ -49,5 +49,6 @@ Crab, for whoever builds it: base on origin/main after the running land. Design 
 
 check 1: 719fd484f red (run 1 and 2 unit_communities, communities and search differ from run 0; DefaultVisit: 'not ascending at 1: 1396 then 192'); 501cc2e46 green: TestIndexTwiceSameCommunities -count=5 ok; pretest exit=0 on 501cc2e46
 check 3: 501cc2e46: TestDefaultVisitOrderIsAscending + TestGraphVisitOrderIsPerInstance (renamed mapVisits->defaultVisits). Mutant (sort.Ints removed in visitKeys nil path): TestIndexTwiceSameCommunities and TestDefaultVisitOrderIsAscending FAIL
+panda: branch kavntb pushed, 501cc2e46 (tests 719fd484f red first). Fix: visitKeys sorts ascending when visitOrder nil (louvain.go). Checks 1,3 ticked; pretest exit=0 (/tmp/panda-pretest.txt). changelog.d/kavntb.md added. Check 2 NOT started: frozen replay sets recall3/baseline-{development,heldout}.db and replay.json are absent at ~/.jcode/scratch/recall3 (ls: No such file). Asked crab.
 ## History
 - 2026-12-25T20:43 todo -> doing/active (take)
