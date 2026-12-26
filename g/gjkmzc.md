@@ -1,0 +1,31 @@
+---
+id: gjkmzc
+title: "The request box is not on the screen at 80x30 when REQUESTS is folded"
+state: todo
+type: bug
+priority: ""
+assignee: []
+labels: ["tui"]
+rank: "zzzzzzzzzzzy"
+created: 2026-12-26
+updated: 2026-12-26
+---
+
+## Goal
+Pressing r always shows the box you type in, at any window size
+
+## Purpose
+At 80x30 on a task with a long record the keys go into a box nobody sees
+
+## Principle
+The section with the open box is unfolded and the page scrolls to it; the fold comes back when the box closes. Nothing else about folding changes
+
+## Details
+Found by crab reviewing 6729a8; v2612.1.6 does it too. Task with 5 requests, REQUESTS and HISTORY folded ('REQUESTS (26 lines)'): Enter on the row, r, type. At 80x30 no 'request:' line; at 80x36, 100x30, 160x30, 80x44 and 160x60 it shows. Look at foldOpen, foldTall (detail.go:1526, 1544), openBox and syncDetail (answerbox.go). Check the answer box (a) under QUESTIONS too.
+
+## Depends on
+
+## Acceptance
+- [ ] A test on the drawn View at 80x24, 80x30 and 100x30 with a folded REQUESTS and a folded QUESTIONS shows the box and what is typed after r and after a
+
+## Notes
