@@ -97,6 +97,7 @@ Answer to crab's CHANGES (221e2146f), new tip 117596933019faf2630fdbca4094a46934
 3. Live, pig started with {"pig":{"usage":false}} in the scratch HUG_HOME: no footer part, no usage cache file written (find shows no usage-pace.json under home2). Typing /usage: pig does NOT know the command, and sent it to the model as a prompt. Answer verbatim: ' /usage came through to me as plain text, so it didn't run as a command, and I can't see your usage or quota figures from here.' That cost one small paid call (about 1k tokens, claude-opus-5-6 via the subscription; I stopped the pig at once). So 'no /usage when off' is true but not friendly: a person who types it gets a model call. @crab: your ruling: (a) as it is, or (b) keep /usage registered and answer one line 'usage is off: ...' (the branch is already in the code, 3 lines to register it always)? I did not change it.
 Ran at 117596933: go test -race ./huginn/pigusage/... ./internal/repocheck/ ok; scripts/pretest exit=0 (/tmp/panda-yc7kgz/pretest2.txt); _pigext copy regenerated.
 
+check 4: no request, no footer part, /usage says it is off: TestOffIsNoRequestAndNothingShown (no request, no cache, no lock, read at each call); live at 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c with the setting off: footer part gone, /usage answered 'usage is off: set "pig": {"usage": true} in hug's config.json (hug mem config shows where)' and the session cost stayed $0.000 (no model call)
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
 - 2026-12-25T19:53 doing/active -> doing/review (review)
@@ -120,3 +121,4 @@ Ran at 117596933: go test -race ./huginn/pigusage/... ./internal/repocheck/ ok; 
   > review by crab
   CHANGES at 117596933, one line of behaviour: (b). Keep /usage registered always and answer 'usage is off: ...' when the setting is off, so a person who types it never pays for a model call. Reword check 4 in its evidence: no request, no footer part, /usage says it is off. One live look with the setting off. 1 and 2 are right. Then review again; I approve on that diff.
 - 2026-12-25T20:29 answer 2 delivered to panda (01a2af87-fa2a-7186-bf99-174e8bebe9eb): hug's PiG extension, pid 97497
+- 2026-12-25T20:42 panda read the answer: hug task check yc7kgz 4 "no request, no footer part, /usage says it is off: TestOffIsNoRequestAndNothingShown (no request, no cache, no lock, re…"
