@@ -4,7 +4,7 @@ package hug
 // account pig is signed in to. This file is only the pig side: what is read,
 // judged and drawn is huginn/pigusage, tested there with fake servers. Off by
 // the setting pig.usage = false in hug's config.json: then nothing is asked,
-// nothing is drawn, and /usage is not added at the next start.
+// nothing is drawn, and /usage says it is off.
 
 import (
 	"os"
@@ -114,8 +114,9 @@ func addUsage(e *sdk.Extension) {
 		halt()
 		return nil, nil
 	})
-	// /usage follows the setting at the next start.
-	if (&pigusage.Reader{SettingsFile: piginbox.SettingsPath(os.Getenv, os.UserConfigDir, os.UserHomeDir)}).Enabled() {
+	// Always registered: with the setting off pig would send "/usage" to the
+	// model as a prompt, and a person who types it would pay for a call.
+	{
 		e.Command("usage", "Limits used against time passed, for every account", func(ctx sdk.Context, _ string) error {
 			r := usageReader(ctx)
 			if !r.Enabled() {
