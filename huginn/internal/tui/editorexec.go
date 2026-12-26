@@ -121,6 +121,9 @@ func (e *editorError) Unwrap() error { return e.err }
 func (e *editorError) how() string {
 	var x *exec.ExitError
 	if errors.As(e.err, &x) {
+		if x.ExitCode() < 0 {
+			return x.String() // "signal: killed": there is no exit code
+		}
 		return fmt.Sprintf("exit %d", x.ExitCode())
 	}
 	return e.err.Error()

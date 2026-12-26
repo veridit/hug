@@ -17,7 +17,11 @@ func (a *App) editorFailed(id string, words []string, path string, original []by
 	problem := cmd + " could not be run: " + err.Error()
 	var x *exec.ExitError
 	if errors.As(err, &x) {
-		problem = cmd + " failed (exit " + strconv.Itoa(x.ExitCode()) + "); its own message is above"
+		how := "exit " + strconv.Itoa(x.ExitCode())
+		if x.ExitCode() < 0 {
+			how = x.String() // "signal: killed": there is no exit code
+		}
+		problem = cmd + " failed (" + how + "); its own message is above"
 	}
 	state := "the task file was not changed"
 	if now, e := os.ReadFile(path); e != nil || !bytes.Equal(now, original) {
