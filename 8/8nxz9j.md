@@ -3,9 +3,9 @@ id: 8nxz9j
 title: "hug mem store --check compares with an old backup and advises restoring it"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
-labels: []
+labels: ["memory"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-26
 updated: 2026-12-26
