@@ -33,7 +33,7 @@ Candidate: the 24 hour rule and the one-task-in-doing rule let take through when
 ## Depends on
 
 ## Acceptance
-- [ ] Test: with a stale doing task, a todo task whose checks are all ticked can be closed with the commands its fix lines name
+- [x] Test: with a stale doing task, a todo task whose checks are all ticked can be closed with the commands its fix lines name
 - [ ] Test: with a stale doing task, taking a todo task with an open check is refused as today, exit 3
 
 ## Sessions
@@ -46,5 +46,6 @@ orangutan's case (p627y4, 26 December): four tasks in todo, their work landed un
 orangutan (crekpm): confirmed, the ticks were written and the advice line was read as a refusal; the four tasks are closed since 01:32Z after a note on w84gzz.
 
 
+check 1: TestStaleGateLetsATodoTaskWithEveryCheckTickedBeClosed: stale doing tasks held, take --with of a finished todo task exits 0, done closes it, the stale four stay doing. Red before the fix: 'exit 3, want 0'.
 ## History
 - 2026-12-26T01:09 todo -> doing/active (take)
