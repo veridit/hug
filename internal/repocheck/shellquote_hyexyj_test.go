@@ -1,10 +1,15 @@
 package repocheck
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"sort"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -72,6 +77,123 @@ func TestShellQuotingsFindsTheEscapesOnly(t *testing.T) {
 	} {
 		if got := len(shellQuotings(src)); got != want {
 			t.Errorf("%q: %d findings, want %d", src, got, want)
+		}
+	}
+}
+
+// Go's own quoting (strconv.Quote, %q) makes double quotes, which a shell
+// expands, so it must not build a command a person pastes. A command is a
+// string expression (a + chain or a fmt call) whose literals name one of
+// hug's commands, git -C, rm, cp or printf; Go's quoting inside it is a
+// finding. (crab's siblings search for hyexyj: land.go, moves.go, layout.go.)
+var commandWord = regexp.MustCompile(`(^|[^A-Za-z])(hug (task|mem|msg|team|upgrade|setup|land|mcp|sync|apps)\b|git (-C|add|commit|show|rev-parse|worktree|branch|checkout|fetch|push|log)\b|rm |cp |printf )`)
+
+// goQuotedCommands lists the lines of src where a command is built with
+// Go's quoting.
+func goQuotedCommands(t *testing.T, name, src string) []int {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, name, src, 0)
+	if err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+	lines := map[int]bool{}
+	// check reads n in source order: Go's quoting after the words of a
+	// command is a finding (prose before the command, "bad %q: run hug task
+	// lint", is not).
+	check := func(n ast.Node) {
+		seenCmd, found := false, false
+		ast.Inspect(n, func(m ast.Node) bool {
+			switch x := m.(type) {
+			case *ast.BasicLit:
+				if x.Kind != token.STRING {
+					return true
+				}
+				v, e := strconv.Unquote(x.Value)
+				if e != nil {
+					return true
+				}
+				cmd := commandWord.FindStringIndex(v)
+				q := strings.Index(v, "%q")
+				if q >= 0 && (seenCmd || (cmd != nil && q > cmd[0])) {
+					found = true
+				}
+				if cmd != nil {
+					seenCmd = true
+				}
+			case *ast.CallExpr:
+				if sel, ok := x.Fun.(*ast.SelectorExpr); ok {
+					if id, ok := sel.X.(*ast.Ident); ok && id.Name == "strconv" && sel.Sel.Name == "Quote" && seenCmd {
+						found = true
+					}
+				}
+			}
+			return true
+		})
+		if found {
+			lines[fset.Position(n.Pos()).Line] = true
+		}
+	}
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch x := n.(type) {
+		case *ast.BinaryExpr:
+			if x.Op == token.ADD {
+				check(x)
+				return false // the whole chain was read
+			}
+		case *ast.CallExpr:
+			if sel, ok := x.Fun.(*ast.SelectorExpr); ok {
+				if id, ok := sel.X.(*ast.Ident); ok && id.Name == "fmt" && strings.HasSuffix(sel.Sel.Name, "f") {
+					check(x)
+				}
+			}
+		}
+		return true
+	})
+	var out []int
+	for l := range lines {
+		out = append(out, l)
+	}
+	sort.Ints(out)
+	return out
+}
+
+func TestNoCommandIsQuotedWithGoQuoting(t *testing.T) {
+	root := repoRoot(t)
+	ls := exec.Command("git", "ls-files", "-z", "--", "*.go")
+	ls.Dir = root
+	out, err := ls.Output()
+	if err != nil {
+		t.Fatalf("git ls-files: %v", err)
+	}
+	for _, rel := range strings.Split(strings.TrimRight(string(out), "\x00"), "\x00") {
+		if rel == "" || strings.HasSuffix(rel, "_test.go") || strings.HasPrefix(rel, "internal/shellquote/") || strings.HasPrefix(rel, "internal/fsnotify/") {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+		if err != nil {
+			continue
+		}
+		for _, n := range goQuotedCommands(t, rel, string(b)) {
+			t.Errorf("%s:%d builds a command with strconv.Quote or %%q: a shell expands what is inside double quotes\nfix: shellquote.Quote(shellquote.Current(), text) (internal/shellquote), as the sibling lines do", rel, n)
+		}
+	}
+}
+
+func TestGoQuotedCommandsFindsTheCommandsOnly(t *testing.T) {
+	for src, want := range map[string]int{
+		`"hug task ask "+id+" --to "+who+" "+strconv.Quote(q)`:                    1,
+		`fmt.Sprintf("hug task set %s --accept %q", id, x)`:                       1,
+		`fmt.Sprintf("fix: rm %q (then)", p)`:                                     1,
+		`fmt.Sprintf("git -C %s commit -m %q", d, m)`:                             1,
+		`"--ci takes a CI run id, not "+strconv.Quote(run)`:                       0,
+		`"hug cannot read the translated path "+fmt.Sprintf("%q", to)`:            0,
+		`fmt.Sprintf("%s stopped at %s %q: fix: %s", op, c, s, f)`:                0,
+		`"hug task ask "+id+" "+shellquote.Quote(shellquote.Current(), q)`:        0,
+		`fmt.Sprintf("hug task set %s --accept %s", id, shellquote.Quote(sh, x))`: 0,
+	} {
+		file := "package p\nvar _ = " + src + "\n"
+		if got := len(goQuotedCommands(t, "x.go", file)); got != want {
+			t.Errorf("%s: %d findings, want %d", src, got, want)
 		}
 	}
 }
