@@ -156,3 +156,4 @@ CHANGES 2 answered at 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c (one commit since
   >
   > I recommend yes.
   Jørgen in the foreman's pig session, 26 December (written down by crab): "Yes you may - but - you need to optimise this slightly for space?" With a screenshot of the bottom line, cut off at "Kimi month code ▲ 0%/26...", DeepSeek not visible.
+- 2026-12-25T23:53 answer 4 delivered to panda (01a2b05a-0281-70f7-898f-653808776406): hug's PiG extension, pid 24021
