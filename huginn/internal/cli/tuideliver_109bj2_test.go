@@ -26,6 +26,10 @@ func deliveryBoard(t *testing.T, jc *fakeJcode) (a *App, s *session, id string) 
 	}
 	s.s.Snapshot = false
 	s.s.Invalidate()
+	// Registered after the board's TempDir, so it runs before its removal:
+	// an open cache keeps its file open on Windows. A test registers its own
+	// wait for a delivery's goroutine after this call, so that runs first.
+	t.Cleanup(func() { s.c.Close() })
 	return a, s, id
 }
 
@@ -87,17 +91,31 @@ func TestDeliveryWritesNoReceiptWhileAnotherHoldsTheTurn(t *testing.T) {
 	a, s, id := deliveryBoard(t, jc)
 	p := &turnProbe{asked: make(chan struct{}, 8)}
 	p.mu.Lock() // another writer has the turn
+	freed := false
 	done := make(chan error, 1)
 	go func() {
 		_, err := a.DeliverIn(s.s, s.r.Dir, s.r.Root, id, "request", "jhf", s.commit, p.take)
 		done <- err
 	}()
+	// Also when the test fails early: free the turn, wait for the goroutine.
+	var ended bool
+	t.Cleanup(func() {
+		if !freed {
+			p.mu.Unlock()
+		}
+		if !ended {
+			<-done
+		}
+	})
 	<-p.asked // the delivery has searched and now waits for the turn
 	if f := taskFile(t, a, id); strings.Contains(f, " request 1 delivered") {
 		t.Fatalf("a receipt was written while another holds the turn:\n%s", f)
 	}
+	freed = true
 	p.mu.Unlock()
-	if err := <-done; err != nil {
+	err := <-done
+	ended = true
+	if err != nil {
 		t.Fatal(err)
 	}
 	if f := taskFile(t, a, id); !strings.Contains(f, " request 1 delivered to crab") {
@@ -122,8 +140,17 @@ func TestDeliveryAndTheScreenWriteWithTheirOwnStores(t *testing.T) {
 	deliver := a.tuiDeliver(s)
 	done := make(chan error, 1)
 	go func() { _, err := deliver(id, "request", "jhf"); done <- err }()
+	var once sync.Once
+	open := func() { once.Do(func() { close(gate) }) }
+	var ended bool
+	t.Cleanup(func() { // also when the test fails early
+		open()
+		if !ended {
+			<-done
+		}
+	})
 	<-inLookup
-	close(gate)
+	open()
 	// The reader writes while the delivery writes its receipt.
 	for i := 0; ; i++ {
 		release := s.turn()
@@ -134,6 +161,7 @@ func TestDeliveryAndTheScreenWriteWithTheirOwnStores(t *testing.T) {
 		}
 		select {
 		case err := <-done:
+			ended = true
 			if err != nil {
 				t.Fatal(err)
 			}
