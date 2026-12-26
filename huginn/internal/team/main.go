@@ -17,6 +17,12 @@ this command forks a fresh one from the base, which takes the next task. It
 stops when pig ends without a finished task (you quit). Load the extension
 (pig -e or pig install, hug apps) for the restart to happen.
 
+hug team run with no ROLE, in a terminal, opens a picker: who runs on this board now (icon, name, role,
+task with title, what it waits on; the coordinator too when it runs in another harness), then the roles
+to start in, each with a brief and, for an engineer or mechanic, the task it would take. j/k or arrows
+and Enter start the role exactly as hug team run ROLE does, with the same flags; Esc starts nothing.
+While a foreman runs its line says who and cannot be chosen. Without a terminal it refuses as before.
+
 hug team run ROLE with no --name picks a free name itself (never HUG_USER, which is the
 starter's): a name from hug's list of creatures that no task on the board has as
 assignee or note author in the last 30 days and no running hug team run holds;
@@ -190,10 +196,6 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 			role = a
 		}
 	}
-	if role == "" {
-		fmt.Fprintf(errOut, "hug team: %s needs a ROLE or a member NAME\nfix: hug team %s %s --name NAME (or: hug team %s NAME, for a member in .hug/team/members.json)\n", args[0], args[0], strings.Join(Roles, "|"), args[0])
-		return 2
-	}
 	if args[0] == "run" {
 		// The board this run serves: a done on any other board leaves no
 		// restart marker (finch, snn616 re-review M1).
@@ -202,6 +204,23 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		}
 		c.TellAs = Tell
 		c.WhoNames = WhoNames
+	}
+	if role == "" && args[0] == "run" && c.Board != "" && isTerminal() {
+		// ygjs8g: no role on a terminal opens the picker; its choice is hug team run ROLE.
+		arg, ok, err := c.Pick(os.Stdin, out)
+		if err != nil {
+			fmt.Fprintf(errOut, "hug team run: the picker failed: %v\nfix: hug team run %s\n", err, strings.Join(Roles, "|"))
+			return 1
+		}
+		if !ok {
+			fmt.Fprintln(out, "hug team run: nothing started")
+			return 0
+		}
+		role = arg
+	}
+	if role == "" {
+		fmt.Fprintf(errOut, "hug team: %s needs a ROLE or a member NAME\nfix: hug team %s %s --name NAME (or: hug team %s NAME, for a member in .hug/team/members.json)\n", args[0], args[0], strings.Join(Roles, "|"), args[0])
+		return 2
 	}
 	c.AssignTask = AssignTask
 	c.Progress = TaskProgress

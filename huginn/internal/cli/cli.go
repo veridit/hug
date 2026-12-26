@@ -701,7 +701,7 @@ var allowedFlags = map[string]string{
 	"ask":         "as model to check show after top withdraw reason",
 	"note":        "as model handover read-handover",
 	"check":       "as model",
-	"review":      "as model by show",
+	"review":      "as model by show siblings why",
 	"answer":      "as model",
 	"request":     "as model task",
 	"resolve":     "as model",
@@ -1392,6 +1392,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	newWithTag := false // hug task new was given a tag or label (np32aj)
 	// reviewStarted: a check's tick handed the task to review (5yh7hr).
 	var reviewStarted bool
+	// siblingsGiven: hug task review was given its siblings word (d4tcja);
+	// the reviewer gets the line even when the task was already in review.
+	var siblingsGiven bool
 	switch cmd {
 	case "init":
 		if e = f.count(0); e != nil {
@@ -1992,6 +1995,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = s.readyToHand("review", f.args[0], f.get("by"), false); e != nil {
 			return nil, e
 		}
+		if siblingsGiven, e = a.reviewSiblings(ctx, s, f); e != nil {
+			return nil, e
+		}
 		r, e = s.s.Review(f.args[0], f.get("by"), f.get("show"))
 	case "answer":
 		if len(f.args) == 1 {
@@ -2161,6 +2167,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 				}
 				r.Next = task.NextAt(r.Task, s.r.Dir, s.s.Actor)
 				r.Said = ticked + "; every own check holds: " + r.Task.ID + " is in review by " + by + " (doing/review); " + by + " answers it"
+				if hint := siblingsHint(s, r.Task.ID, by); hint != "" {
+					r.Said += "; " + hint
+				}
 				reviewStarted = true
 			}
 		}
@@ -2535,7 +2544,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	}
 	// A review asked by command reaches its reviewer as a tick's does, by the
 	// same Deliver and receipt (33yvtg); Deliver sends nothing to the typer.
-	if e == nil && cmd == "review" && r.Changed {
+	if e == nil && cmd == "review" && (r.Changed || siblingsGiven) {
 		var rv string
 		if rv, e = a.Deliver(s.s, s.r.Dir, s.r.Root, r.Task.ID, "review", a.actor(f), s.commit); e == nil && rv != "" {
 			reply["review_receipt"] = rv
