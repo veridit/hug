@@ -1,0 +1,1 @@
+- hug tui: r always shows its box: REQUESTS opens while the request box is open (it was folded away at 80x24 and 80x30 on a task with a long record) and folds again when the box closes.
