@@ -100,6 +100,21 @@ func (c *csiuReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
+// csiuFile is the same over the terminal's reader: it keeps the *os.File's
+// methods (Fd, Close, ...), so bubbletea still sees a terminal.
+type csiuFile struct {
+	*answerReader
+	keys *keyMode
+}
+
+func (c csiuFile) Read(p []byte) (int, error) {
+	n, err := c.answerReader.Read(p)
+	if n > 0 && c.keys.active() {
+		n = translateInput(p[:n])
+	}
+	return n, err
+}
+
 // translateInput rewrites the CSI u sequences of b in place, an unknown one
 // dropped (never typed into the box), and returns the new length. Every
 // translation is shorter than its sequence.
@@ -197,6 +212,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			panic(r)
 		}
 	}()
+	if e, ok := msg.(boxEditedMsg); ok {
+		m = m.boxEdited(e)
+		m.keys.set(m.wantKeyMode())
+		return m, nil
+	}
 	next, cmd := m.updateAll(msg)
 	if nm, ok := next.(model); ok {
 		m.keys.set(nm.wantKeyMode())

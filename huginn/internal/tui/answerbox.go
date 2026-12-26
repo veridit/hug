@@ -2,6 +2,8 @@ package tui
 
 import (
 	"fmt"
+	"os"
+	"os/exec"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/cursor"
@@ -10,6 +12,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/veridit/hug/huginn/internal/editor"
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -128,6 +131,9 @@ func (m model) answerLines() []string {
 // updateAnswer handles a key in the box: Enter sends what it holds, as
 // the answer or the request, every other key edits it.
 func (m model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	if msg.String() == boxEditorKey {
+		return m.editBoxText()
+	}
 	if msg.String() == "enter" && !msg.Paste {
 		text := strings.TrimSpace(m.answerBox.Value())
 		prompt := m.prompt
@@ -173,6 +179,65 @@ func (m model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.revealAnswerBox() // a growing box stays in view
 	}
 	return m, cmd
+}
+
+// boxEditorKey takes the text so far into the editor (6729a8): the way to go
+// on with a long answer. Ctrl-X as in readline's Ctrl-X Ctrl-E; the textarea
+// binds neither.
+const boxEditorKey = "ctrl+x"
+
+// boxEditedMsg is the editor closed on the box's text, in the file at path.
+type boxEditedMsg struct {
+	path string
+	err  error
+}
+
+// editBoxText writes the box's text to a file of its own and runs the
+// editor on it. The box stays open and its text unsent; the keyboard mode is
+// given back before the editor starts (keyHeld, read after this Update) and
+// asked for again when the text is back.
+func (m model) editBoxText() (tea.Model, tea.Cmd) {
+	f, err := os.CreateTemp("", "hug-box-*.md")
+	if err != nil {
+		m.message = "no editor: " + err.Error() + " (the text stays in the box)"
+		return m, nil
+	}
+	text := strings.TrimRight(m.answerBox.Value(), "\n") + "\n"
+	_, werr := f.WriteString(text)
+	if cerr := f.Close(); werr == nil {
+		werr = cerr
+	}
+	if werr != nil {
+		_ = os.Remove(f.Name())
+		m.message = "no editor: " + werr.Error() + " (the text stays in the box)"
+		return m, nil
+	}
+	args := editor.Command()
+	cmd := exec.Command(args[0], append(args[1:], f.Name())...)
+	cmd.Stdin = os.Stdin // the terminal itself, as an editor needs; bubbletea would copy its reader into a pipe
+	path := f.Name()
+	m.keyHeld = true
+	return m, tea.ExecProcess(cmd, func(e error) tea.Msg { return boxEditedMsg{path: path, err: e} })
+}
+
+// boxEdited brings the edited text back into the box, unsent.
+func (m model) boxEdited(e boxEditedMsg) model {
+	m.keyHeld = false
+	b, err := os.ReadFile(e.path)
+	_ = os.Remove(e.path)
+	switch {
+	case e.err != nil:
+		m.message = "the editor failed: " + e.err.Error() + " (the text stays in the box)"
+	case err != nil:
+		m.message = "the edited text is not readable: " + err.Error() + " (the text stays in the box)"
+	case m.boxPrompt():
+		text := strings.TrimRight(strings.ReplaceAll(string(b), "\r\n", "\n"), "\n")
+		m.answerBox.SetValue(text)
+		m.fitAnswerBox()
+		m.syncDetail()
+		m.message = "text back from the editor: Enter sends it"
+	}
+	return m
 }
 
 // requestKey opens the request box for the selected task, in its detail

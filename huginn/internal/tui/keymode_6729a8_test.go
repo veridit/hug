@@ -1,13 +1,18 @@
 package tui
 
 import (
+	"bufio"
 	"context"
-	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/ansi"
 )
 
 // 6729a8 checks 2 and 3: Shift-Enter (ESC[13;2u, asked of the terminal with
@@ -98,6 +103,61 @@ func boxRun(t *testing.T, steps []string) (model, string) {
 // boxRunWith is boxRun with the program options opt (the renderer or not).
 func boxRunWith(t *testing.T, steps []string, opt tea.ProgramOption) (model, string) {
 	t.Helper()
+	return boxRunHook(t, steps, opt, nil)
+}
+
+// chunkInput is the program's input as a test writes it: every write is one
+// read, and a write never blocks (a program that has ended, or is slow to
+// start reading after an editor, cannot hold the test).
+type chunkInput struct{ ch chan []byte }
+
+func newChunkInput() (*chunkInput, *chunkInput) {
+	c := &chunkInput{ch: make(chan []byte, 256)}
+	return c, c
+}
+
+func (c *chunkInput) write(s string) { c.ch <- []byte(s) }
+
+func (c *chunkInput) Read(p []byte) (int, error) {
+	b := <-c.ch
+	return copy(p, b), nil
+}
+
+// boxProg is the running program a hook may drive. Every wait on it ends
+// with the program's end, never on a clock.
+type boxProg struct {
+	p      *tea.Program
+	cancel func()
+	rec    *keyRecorder
+	edited chan struct{} // closed when the editor's result reached the program
+	mark   chan struct{} // closed when a settleMsg reached the program
+	ended  chan struct{} // closed when Run returned
+	once   sync.Once
+}
+
+type settleMsg struct{}
+
+// waitEdited blocks until the editor's message is in the program.
+func (b *boxProg) waitEdited() {
+	select {
+	case <-b.edited:
+	case <-b.ended:
+	}
+}
+
+// settle blocks until the program has handled every message it had: a
+// message sent now is filtered only after the Update of those before it.
+func (b *boxProg) settle() {
+	b.p.Send(settleMsg{})
+	select {
+	case <-b.mark:
+	case <-b.ended:
+	}
+}
+
+// boxRunHook is boxRunWith calling after(i, prog) once step i is written.
+func boxRunHook(t *testing.T, steps []string, opt tea.ProgramOption, after func(i int, b *boxProg)) (model, string) {
+	t.Helper()
 	m := stageBoard(t)
 	m.opts.User = "jhf"
 	m.width, m.height = 80, 30
@@ -107,19 +167,35 @@ func boxRunWith(t *testing.T, steps []string, opt tea.ProgramOption) (model, str
 	m = selectRow(t, m, "ffffff")
 	rec := &keyRecorder{wrote: make(chan struct{}, 1)}
 	m.keys = newKeyMode(rec)
-	pr, pw := io.Pipe()
+	pr, pw := newChunkInput()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	b := &boxProg{cancel: cancel, rec: rec, edited: make(chan struct{}), mark: make(chan struct{}), ended: make(chan struct{})}
+	filter := func(mm tea.Model, msg tea.Msg) tea.Msg {
+		switch msg.(type) {
+		case boxEditedMsg:
+			b.once.Do(func() { close(b.edited) })
+		case settleMsg:
+			close(b.mark)
+		}
+		return m.keys.filter(nil)(mm, msg)
+	}
+	b.p = tea.NewProgram(m, tea.WithContext(ctx), tea.WithInput(&csiuReader{r: pr, keys: m.keys}), tea.WithOutput(rec), opt, tea.WithFilter(filter))
 	done := make(chan model, 1)
 	go func() {
-		final, _ := runOnce(context.Background(), m, tea.WithInput(&csiuReader{r: pr, keys: m.keys}), tea.WithOutput(rec), opt, tea.WithFilter(m.keys.filter(nil)))
-		done <- final
+		final, _ := b.p.Run()
+		m.keys.set(false) // as runOnce does, for a killed program
+		close(b.ended)
+		fm, _ := final.(model)
+		done <- fm
 	}()
-	for _, s := range steps {
-		if _, err := io.WriteString(pw, s); err != nil {
-			t.Fatal(err)
+	for i, s := range steps {
+		pw.write(s)
+		if after != nil {
+			after(i, b)
 		}
 	}
 	final := <-done
-	_ = pw.Close()
 	return final, rec.text()
 }
 
@@ -167,7 +243,7 @@ func TestKeyModeIsGivenBack6729a8(t *testing.T) {
 	}{
 		{"Esc", []string{"r", "half", "\x1b", "\x03"}},
 		{"Esc as CSI u with Num Lock", []string{"r", "half", "\x1b[27;129u", "\x03"}},
-		{"quit with the box open", []string{"r", "half", "\x1b[99;5u"}},
+		{"quit with the box open", []string{"r", "half", "\x1b[99;5u", "\x03"}},
 	} {
 		final, out := boxRun(t, c.steps)
 		if out != kittyPush+kittyPop {
@@ -227,5 +303,121 @@ func TestKeyModeStaysInsideTheAlternateScreen6729a8(t *testing.T) {
 	}
 	if strings.Count(out, kittyPush) != 1 || strings.Count(out, kittyPop) != 1 {
 		t.Errorf("want one push and one pop in %q", out)
+	}
+}
+
+// 6729a8 check 5 and check 3 (the editor): Ctrl-X opens the text so far in
+// the editor; the keyboard mode is given back before the editor starts (the
+// editor is held open here until the test has looked), asked for again when
+// the box is back, and the edited text is in the box, unsent.
+func TestEditorTakesTheBoxTextAndBringsItBackUnsent6729a8(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the editor here is a sh script held open by fifos")
+	}
+	t.Setenv("NO_COLOR", "1")
+	dir := t.TempDir()
+	started, release, seen := filepath.Join(dir, "started"), filepath.Join(dir, "release"), filepath.Join(dir, "seen")
+	// Both fifos are opened read-write here, which never blocks, and stay
+	// open until the test ends: a line written is kept for the script's
+	// read, whenever it comes, and a script left over is freed by cleanup.
+	var fifos []*os.File
+	for _, f := range []string{started, release} {
+		if err := exec.Command("mkfifo", f).Run(); err != nil {
+			t.Skip("no mkfifo: " + err.Error())
+		}
+		h, err := os.OpenFile(f, os.O_RDWR, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fifos = append(fifos, h)
+	}
+	startedF, releaseF := fifos[0], fifos[1]
+	t.Cleanup(func() {
+		_, _ = releaseF.WriteString("end\n") // frees a script still waiting
+		for _, h := range fifos {
+			_ = h.Close()
+		}
+	})
+	script := filepath.Join(dir, "editor.sh")
+	body := "#!/bin/sh\ncat \"$1\" > '" + seen + "'\necho started > '" + started + "'\nread line < '" + release + "'\nprintf 'one\\n- two\\n- **three**\\n' > \"$1\"\n"
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("VISUAL", script)
+	t.Setenv("EDITOR", "")
+	final, out := boxRunHook(t, []string{"r", "typed so far", "\x18"}, tea.WithoutRenderer(), func(i int, b *boxProg) {
+		if i != 2 {
+			return
+		}
+		line, err := bufio.NewReader(startedF).ReadString('\n') // the editor is running
+		if err != nil || strings.TrimSpace(line) != "started" {
+			t.Errorf("the editor did not start: %q %v", line, err)
+		}
+		if got := b.rec.text(); got != kittyPush+kittyPop {
+			t.Errorf("while the editor runs the terminal was told %q, want the mode given back (push, pop)", got)
+		}
+		if _, err := releaseF.WriteString("go\n"); err != nil {
+			t.Error(err)
+		}
+		b.waitEdited()
+		b.settle()
+		b.cancel() // the pipe cannot be read again after the editor, so the program is ended, not typed at
+	})
+	if b, _ := os.ReadFile(seen); strings.TrimSpace(string(b)) != "typed so far" {
+		t.Errorf("the editor was given %q, want the text so far", b)
+	}
+	// Back in the box the mode was asked for again (and given back once the
+	// program ended); the text was not sent by the editor closing.
+	if out != kittyPush+kittyPop+kittyPush+kittyPop {
+		t.Errorf("the terminal was told %q, want push, pop, push, pop", out)
+	}
+	if final.prompt != requestPrompt || final.answerBox.Value() != "one\n- two\n- **three**" {
+		t.Errorf("box %q holds %q, want the edited text, still open", final.prompt, final.answerBox.Value())
+	}
+	if got := requestTexts(t, final); len(got) != 0 {
+		t.Errorf("the editor closing sent %q", got)
+	}
+}
+
+// A hug that starts (or reloads into itself) with a box open asks for the
+// mode on its first message; none is asked while another program has the
+// terminal.
+func TestKeyModeIsAskedForAgainWhenTheBoxIsThere6729a8(t *testing.T) {
+	t.Parallel()
+	rec := &keyRecorder{wrote: make(chan struct{}, 1)}
+	m := stageBoard(t)
+	m.keys = newKeyMode(rec)
+	m.prompt = requestPrompt
+	m.keyHeld = true
+	next, _ := m.Update(tea.WindowSizeMsg{Width: 80, Height: 30})
+	if got := rec.text(); got != "" {
+		t.Errorf("another program has the terminal, yet the terminal was told %q", got)
+	}
+	m = next.(model)
+	m.keyHeld = false
+	next, _ = m.Update(tea.WindowSizeMsg{Width: 80, Height: 30})
+	if got := rec.text(); got != kittyPush {
+		t.Errorf("the terminal was told %q, want the push", got)
+	}
+	_ = next
+}
+
+// 6729a8 check 5: F1 in the open box names the editor key and the new line.
+func TestHelpInTheBoxNamesTheEditorKey6729a8(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	m := stageBoard(t)
+	m.opts.User = "jhf"
+	m.width, m.height = 100, 40
+	m.resize()
+	m.setView("list")
+	m.clamp()
+	m = selectRow(t, m, "ffffff")
+	m = press(m, "r")
+	m = press(m, "f1")
+	screen := ansi.Strip(m.View())
+	for _, want := range []string{"ctrl-x", "go on in the editor", "Shift-Enter too"} {
+		if !strings.Contains(screen, want) {
+			t.Errorf("F1 in the box lacks %q:\n%s", want, screen)
+		}
 	}
 }

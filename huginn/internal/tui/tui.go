@@ -139,7 +139,7 @@ func Run(ctx context.Context, store *task.Store, opts Options) error {
 		// The program reads the terminal through the one reader that takes
 		// the colour answer out of the keys (rkp98x).
 		if m.answers = newAnswerReader(os.Stdin); m.answers != nil {
-			popts = append(popts, tea.WithInput(&csiuReader{r: m.answers, keys: keys}))
+			popts = append(popts, tea.WithInput(csiuFile{m.answers, keys}))
 			gate = m.answers.quitGate()
 		}
 	} else {
