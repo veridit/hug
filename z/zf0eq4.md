@@ -11,12 +11,14 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
 doing_since: "2026-12-25T22:43"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T23:14"
 ---
 
 ## Goal
@@ -36,10 +38,11 @@ Steps: (1) clear old tool results, keep a pointer; (2) after any compaction hug 
 ## Acceptance
 - [x] Design note by finch: methods, sessions, blind judging, the bar
 - [x] Images: how pig carries them in context and in compaction, measured on a session with screenshots, noted
-- [ ] Blind comparison result noted; the default chosen by it
+- [x] Blind comparison result noted; the default chosen by it
 
 ## Sessions
 - 2026-12-25T22:43 session pig:01a2b03a-c635-72d8-b1e2-2e18b2f0fd20 by panda from pig:hug-base-engineer-3f0dc3f6
+- 2026-12-25T23:14 session pig:01a2b03f-0dd3-70f8-aa93-b3e2be7ea9a6 by panda from pig:hug-base-engineer-3f0dc3f6
 
 ## Notes
 
@@ -113,6 +116,8 @@ BAR (written before): (i) B conv recall at most 5 below A: yes, 11 points ABOVE.
 CAVEATS, not checked or not controlled: n is 6 sessions, 2 samples each (samples are not independent); one judge, one run, no second judge; truth items written by me from the messages, before any run; the probe asks only 'constraints Jorgen gave', so both arms score low on decisions and tried-and-failed (A 26%, B 37%), the gap is the thing to read, not the level; sessions 2e5b7c2c and 5077cee5 ran on claude-fable-5-2, the other four on sonnet-5-5, each arm on the session's own model.
 COST of the paid runs, honestly over the ask point of $4: A compactions $1.86 (0.19 0.54 0.47 0.24 0.27 0.17), probes A $1.62 + B $2.08, DeepSeek judge cents (36k in / 116k out tokens, not priced). Total about $5.6 (probe loop ran the 5 remaining sessions in one command and I read the total after it ended). Not run: C/D (restore built, tested, not compared, per crab v7hm9v).
 OPEN for crab: (a) accept B as the default by the bar, or hold it for the per-session context failure (B would cap tool-call args at e.g. 500 chars; that is a design change to the arm and would need its own measure); (b) building B + the restore block is a separate design to you first (v7hm9v).
+check 3: result noted above: B conversation-only recall 36.6% vs A 25.6%, wrong 2 vs 2, context pooled 1.45x A (2 of 6 sessions above 1.5x); by the written bar B is the default; table attached result-table.txt
 ## History
 - 2026-12-25T22:43 todo -> doing/active (take)
 - 2026-12-25T22:47 handover by panda
+- 2026-12-25T23:14 doing/active -> doing/review (review: panda ticked the last own check)
