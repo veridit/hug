@@ -32,6 +32,7 @@ pig 1.7.0 exposes SetStatus, SetWidget, SetFooter, SetHeader and SetTitle to ext
 
 ## Depends on
 
+- h89d0c
 ## Acceptance
 - [ ] A PiG session shows the widget with name, role, model and current task, shown by a frame Jørgen approves
 - [x] A usage graph in the footer from data PiG exposes, shown by a frame Jørgen approves
