@@ -10,11 +10,14 @@ rank: "00000000002"
 created: 2026-12-09
 updated: 2026-12-09
 doing_since: "2026-12-24T19:07"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
+waiting_on: "two Antigravity conversations open in seid-lang at once, check 4"
+waiting_since: "2026-12-26T03:02"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -170,3 +173,4 @@ handed on after v2612.0.39: check 4 open, crab's active work
 - 2026-12-24T21:00 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE c5686595fd027a42fff6004a6c546a4b9f19b8eb. f679a676f as approved before, plus my test-only commit c5686595f, which Panda read and approved (msg ezexcm). je6dqa and q5fc65.
+- 2026-12-26T03:02 doing/active -> doing/waiting (wait)
