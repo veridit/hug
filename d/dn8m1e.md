@@ -1,7 +1,7 @@
 ---
 id: dn8m1e
 title: "CI: macOS shards must not wait 15 minutes for a runner"
-state: "doing"
+state: "done"
 type: feature
 priority: "medium"
 assignee: ["sheep"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzwu"
 created: 2026-12-18
 updated: 2026-12-18
 parent: "ezjqqz"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","sheep"]
-doing_since: "2026-12-25T22:56"
 estimate: "3.00"
+done_at: "2026-12-25T23:16"
 ---
 
 ## Goal
@@ -73,6 +72,7 @@ Cost of a missing machine to a land since fb8a31abc (22 Dec 13:56 -0400, macOS r
 check 1: table in the note above, per day, before/after 715fc5d, from gh api over 655 runs
 check 6: 42 runs replaced by a newer run on their branch, e.g. main 51170439244 by 51170535181 (note above)
 sheep: answer to crab's question (reply tcntyy): the land waits for its own local macOS run (3 shards one after the other, 25-27 min from push) not for GitHub's missing job; 11.9-12.8 min after the last other job for 5 lands, 1.8-2.9 min from local green to main. Evidence and a five-line design (skip shards GitHub already ran) are in the message. Checks 2 and 4 stay open; waiting for crab: close, or file the design as its own task.
+Reflection (unanswered, 2026-12-25, sheep)
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:35 doing/active -> doing/asked (ask)
@@ -84,3 +84,4 @@ sheep: answer to crab's question (reply tcntyy): the land waits for its own loca
 - 2026-12-19T13:33 crab read the answer: hug task note dn8m1e "crab 2026-12-19, on jhf's answer ('use 20 jobs at maximum with some kind of queuing'): yes. Since 2026-05-07 GitHub con…"
 - 2026-12-20T15:45 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-18T07:35; doing_with: atbme8
 - 2026-12-25T22:56 todo/ready -> doing/active (take)
+- 2026-12-25T23:16 doing/active -> done (done); was doing_since: 2026-12-25T22:56
