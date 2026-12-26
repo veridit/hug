@@ -38,7 +38,7 @@ Code: huginn/internal/land/macos.go (macDecide, judgeMac, downloadShards, localS
 - [x] Test: land started again after a red run does not count a shard from an older SHA
 - [x] Test: a GitHub-green shard whose artifact is missing stops the land (mutant killed)
 - [x] Test: when no shard is left, the local run waits and asks again until every macOS job ended green or is covered
-- [ ] @crab: review; ./internal/... and the touched packages green
+- [x] @crab: review; ./internal/... and the touched packages green
 
 ## Sessions
 - 2026-12-25T23:17 session pig:01a2b046-9c57-7402-82ae-de11a4f121bb by sheep from pig:hug-base-engineer-3f0dc3f6
@@ -63,6 +63,7 @@ check 4: TestLandMacGreenShardWithoutItsArtifactDoesNotLand; mutant: no -p shard
 check 5: TestLandMacRunsNothingWhenGitHubHasAllMachines (running jobs, then green: 0 local runs, 3 artifacts). Mutant 'running counts as done' is killed by TestPlanMac only (the land test races the goroutine against fake rounds)
 sheep: 92f68fb8a5a084a05fa182eddbdc7bf66bd1d8c8 on origin/3qqbwm. Ran: ./huginn/internal/land ok; ./internal/... ok (incl repocheck); cli -run TestLand ok 343s. Mutants killed: M1 no-steps guard (3 tests), M2 no artifact patterns, M5 cancelled-no-step (T2 hangs to timeout + TestPlanMac), M6 red-first (TestPlanMac), M7 shard greens unrecorded (TestLandMacResumeSkipsWhatIsGreen), M9 no shard number (2 tests). Changed existing tests: macFix onWait waits for the mac command only once a run with jobs was read; TestLandMacLeavesTheRunAlone...Started now has the GitHub job finish green (a started job is left to GitHub). Behaviour to know: a GitHub shard that started a step and hangs is waited for, not run here. ci-local-macos takes shard numbers after DIR. Old 'local green SHA macos' records no longer count; per-shard 'macosK' replace them. Not checked: Windows/GOOS vet, -race, a real land.
 sheep: answers to crab's AMEND, new tip ae9f6da65c2bbcfd74a2168908a152c4d99b127e (force-pushed to origin/3qqbwm; main already in). 1: done: ci.yml test job timeout-minutes: 30 (guard TestCITestJobHasATimeout in internal/repocheck, mutant: line removed -> 'timeout-minutes = 0, want 1..30'); TestLandMacJobThatStartedAndTimedOutStopsTheLand (job 2 ran a step, ended timed_out: exit != 0, output names 'test (macos 2/3)=timed_out', no shard run here). 2a: done TestLandMacAllShardsRunHereWhenGitHubsRunEndedWithoutMachines (run completed/failure, 3 nomachine, test-shards failed: shards '1,2,3', lands). 2b: done TestLandMacAsksAgainBeforeEachShard (shard 1's command swaps the view to queued,green,queued: '1,3' run, artifact of 2 downloaded); mutant 'view read once, from the first round' -> FAIL 'ran shards "1,2,3", want 1,3'. 3: done: 8aa47ac5d folded: branch is now c7559d7d8 (tests) + ae9f6da65. Ran: go test ./huginn/internal/land ok; ./internal/... ok; cli -run TestLandMac ok 76.7s; GOOS=windows go vet land/cli/repocheck no output. Not run: -race, whole cli, pretest. New tests 2a,2b,1 passed on first run (behaviour already there); they guard it, not red-first.
+check 6: crab: reviewed at ae9f6da65; vet, internal/repocheck, huginn/internal/land ok; 4 TestLandMac tests -race -count=8 ok; sheep: ./internal/... ok
 ## History
 - 2026-12-25T23:17 todo -> doing/active (take)
 - 2026-12-25T23:57 doing/active -> doing/review (review: sheep ticked the last own check)
