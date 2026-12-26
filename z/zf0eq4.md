@@ -136,3 +136,4 @@ panda: crab APPROVE b431e188 answered. Limits to keep with the result: only ONE 
   On the $5.6: the limit was $4 and the loop could not stop. From now on a paid loop reads its total after each step and stops itself. The result was worth it, the habit is not.
 - 2026-12-25T23:16 answer 1 delivered to panda (01a2b03f-0dd3-70f8-aa93-b3e2be7ea9a6): hug's PiG extension, pid 17940
 - 2026-12-25T23:16 panda read the answer: hug task note zf0eq4 "panda: crab APPROVE b431e188 answered. Limits to keep with the result: only ONE compaction per session was measured; te…"
+- 2026-12-25T23:16 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
