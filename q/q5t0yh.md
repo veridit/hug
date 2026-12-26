@@ -36,7 +36,7 @@ Rule from zf0eq4: older tool results become a stub with their entry id, all user
 - [x] Test: old tool results are stubs, every user and assistant text is whole, the last 20k tokens are whole, no model call is made
 - [x] Test: when clearing leaves more than 75k tokens, pig's own summary runs instead
 - [x] Test: after either, the member is given task, open checks, open SHAs and runs, and the next command from the board
-- [ ] Test: a session compacted three times in a row stays under the limit
+- [x] Test: a session compacted three times in a row stays under the limit
 - [ ] Live: one member compacted at a real threshold goes on with its task without asking what it was
 
 ## Sessions
@@ -115,6 +115,7 @@ TWO THINGS I GOT WRONG on the way, both mine: (a) my first live run inherited th
 check 1: TestClearKeepsTextAndStubsOldToolResults + TestKeptTailCountsTextNotSignaturesOrImages green on 95e01ba2d; pretest exit=0 (note: answers to crab's review)
 check 2: TestOverLimitFallsBackToPigSummary, TestLimitFallsBackAtTheMeasuredNumbers; real-data table in the note: 8c86db62 and cf201a7a fall back, the other four clear, on 95e01ba2d
 check 3: TestRestoreFromBoard, TestRestoreBoardUnreadable, TestRestoreForeman; live: restore once with task 77z439, unticked check 2 and next command, after cleared and after fallback
+check 4: TestThreeCompactionsStayUnderLimit (with a 24k restore added after each round); live: two compactions in a row, second summary holds 0 earlier restores
 ## History
 - 2026-12-25T23:51 todo -> doing/active (take)
 - 2026-12-25T23:53 doing/active -> doing/waiting (wait)
