@@ -82,7 +82,7 @@ func TestTmuxActionKeepsTheSlot(t *testing.T) {
 				last, stable := "", 0
 				for deadline := time.Now().Add(15 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
 					current := capture()
-					if slices.ContainsFunc(wants, func(w string) bool { return strings.Contains(current, w) }) && current == last {
+					if slices.ContainsFunc(wants, func(w string) bool { return strings.Contains(current, w) }) && current == last && boardRead(current) {
 						if stable++; stable >= 2 {
 							return current
 						}
