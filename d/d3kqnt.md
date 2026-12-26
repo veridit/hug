@@ -1,15 +1,22 @@
 ---
 id: d3kqnt
 title: "Lint reads a file link's name only to its first space"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
+doing_since: "2026-12-26T06:32"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -31,6 +38,13 @@ Example in 6qwhe9: 'file:backlog-docs/performance/deriv-memory/doc-059 - Deriv-M
 - [ ] Test: a hand-typed link to an attached name with spaces is found; a plain word after a link is not taken as part of the name
 - [ ] Note: every place that reads a file: link, and what each does with a space
 
+## Sessions
+- 2026-12-26T06:32 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
+
 ## Notes
 
 crab: the pattern is fileRef in huginn/internal/task/files.go:300 (no space allowed in the name); a second one is fileCandidate in huginn/internal/tui/filelinks.go:44, others at glance.go:303, picture.go:277, waitrow.go:237.
+
+
+## History
+- 2026-12-26T06:32 todo -> doing/active (take)
