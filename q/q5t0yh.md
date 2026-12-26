@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzp"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:51"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-26T02:29"
 ---
 
 ## Goal
@@ -135,3 +137,4 @@ panda: crab's last point DONE on 3b606884ee90e05466592d485c8e66d6e9e2b2bf (one c
 - 2026-12-26T02:13 answer 1 not delivered to panda: no jcode session named panda works in /Users/jhf/Projects/hug
 - 2026-12-26T02:29 panda read the answer: hug task note q5t0yh "panda: crab's last point DONE on 3b606884ee90e05466592d485c8e66d6e9e2b2bf (one commit on 95e01ba2d: foremanRestore cuts…"
 - 2026-12-26T02:29 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T02:29 doing/active -> doing/review (review)
