@@ -1266,21 +1266,26 @@ func holdBy(d *Document, names ...string) error {
 	return d.SetField("held_by", held)
 }
 
-// onlyUnknown: the one unmet wait hug cannot read here (a CI run is checked
-// by hug team run, not by a read), and no other holds the task.
+// onlyUnknown: the one unmet wait is a CI run, which hug cannot read here
+// (hug team run checks it, not a read), and no other holds the task. Any
+// other condition is a person's wait, known or not: a load on a system with
+// no load average, a branch this clone lacks, a date. Its fix stays the read.
 func onlyUnknown(unmet []WaitDetail) (WaitDetail, bool) {
-	if len(unmet) == 1 && unmet[0].Unknown {
-		return unmet[0], true
+	if len(unmet) != 1 || !unmet[0].Unknown {
+		return WaitDetail{}, false
 	}
-	return WaitDetail{}, false
+	if c, err := cond.Parse(unmet[0].Text); err != nil || c.Kind != cond.CI {
+		return WaitDetail{}, false
+	}
+	return unmet[0], true
 }
 
 // unmetFixes are the ways out of waits that hold a task back (tyc8f8). A
 // condition hug has read and found not met (a date, a load, a branch) keeps
 // the read as its fix: an agent runs the fix line as it stands, and the wait
-// is a person's and simply not over. Only a lone condition hug cannot read
-// gets the line that ends it first, and unmetProblem says what to look at
-// before.
+// is a person's and simply not over. Only a lone CI run, which hug cannot
+// read here, gets the line that ends it first, and unmetProblem says what to
+// look at before.
 func unmetFixes(id string, unmet []WaitDetail) []string {
 	show := "hug task show " + id
 	if w, ok := onlyUnknown(unmet); ok {
