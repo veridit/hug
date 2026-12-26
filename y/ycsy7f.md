@@ -1,21 +1,22 @@
 ---
 id: ycsy7f
 title: "Fix lines join commands with \u0026\u0026, which Windows PowerShell 5.1 lacks"
-state: "todo"
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["plan"]
 rank: "00000000001t"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "ready"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
 budget: "5.00"
+doing_since: "2026-12-26T04:39"
 ---
 
 ## Goal
@@ -38,6 +39,7 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 
 ## Sessions
 - 2026-12-26T01:18 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
+- 2026-12-26T04:39 session pig:01a2b152-ee96-7524-b830-a8b67b9e1ace by sheep from pig:hug-base-engineer-e29ecffd
 
 ## Notes
 
@@ -67,3 +69,4 @@ Parked for crab's ctfw7z (footer task). Where I am: stage 1 at d8c01d34f is push
 - 2026-12-26T01:18 todo -> doing/active (take)
 - 2026-12-26T01:26 doing/active -> doing/waiting (wait)
 - 2026-12-26T01:27 doing/waiting -> todo/ready (give back; was assignee: sheep); was doing_since: 2026-12-26T01:18; waiting_asked_by: sheep; waiting_on: CI run 51902736534; waiting_since: 2026-12-26T01:26
+- 2026-12-26T04:39 todo/ready -> doing/active (take)
