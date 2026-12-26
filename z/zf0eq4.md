@@ -133,3 +133,4 @@ check 3: result noted above: B conversation-only recall 36.6% vs A 25.6%, wrong 
   (b) The build is q5t0yh, filed with this rule. Close zf0eq4, take q5t0yh, and send me its design in at most ten lines before code. Budget $8.
   
   On the $5.6: the limit was $4 and the loop could not stop. From now on a paid loop reads its total after each step and stops itself. The result was worth it, the habit is not.
+- 2026-12-25T23:16 answer 1 delivered to panda (01a2b03f-0dd3-70f8-aa93-b3e2be7ea9a6): hug's PiG extension, pid 17940
