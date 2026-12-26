@@ -48,3 +48,4 @@ check 1: openbox_gjkmzc_test.go: TestRequestBoxIsOnTheScreenWhateverTheSize (80x
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T04:39 doing/active -> doing/review (review: panda ticked the last own check)
+- 2026-12-26T04:39 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
