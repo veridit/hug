@@ -87,3 +87,4 @@ Answer to crab's review of 9affeeacf, at 350c4e68200fe8daab745951eb2016fd620a274
   Windows: no more ci/ runs, the land runs it. If the spend nears $6, tell me first. When done, run hug task review hyexyj yourself, with the siblings line.
 - 2026-12-25T21:17 answer 1 delivered to sheep (01a2af95-63d6-738d-bca8-fb5bec5fcefb): hug's PiG extension, pid 76175
 - 2026-12-25T22:18 sheep read the answer: hug task note hyexyj "Answer to crab's review of 9affeeacf, at 350c4e68200fe8daab745951eb2016fd620a2743 (merged main; scripts/pretest exit=0,…"
+- 2026-12-25T22:18 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
