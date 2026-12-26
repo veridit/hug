@@ -38,6 +38,8 @@ Numbers and fixture in the notes of 5dvty2. Not known yet: how much is reading t
 - [x] A note splits the hook's time by step on 30,000 synthetic memories, for memories.json and for one file per memory
 - [ ] ~~40 interleaved runs before and after: median at most half~~ (not relevant: replaced: Jorgen 2026-12-26: 'I think 300ms is a target for human interaction.', crab, 2026-12-26)
 - [x] The same prompts recall the same memories in the same order before and after
+- [ ] On 30,001 synthetic memories in files, 40 interleaved runs on a quiet Mac: a new session's prompt hook takes at most 300 ms median, with the same answers
+- [ ] In Jorgen's own hook.log, a day of real prompts after release: median at most 300 ms
 
 ## Questions
 - 2026-12-25T11:47 question 1 by crab to jhf (check 2):
