@@ -457,13 +457,17 @@ func afterwards() string {
 // forbidCiteLine appends forbid_cite to the board's hug.toml, commits it and
 // lints (ycsy7f): printf is POSIX, so PowerShell appends with Add-Content.
 func forbidCiteLine(sh shellquote.Shell, prefix string) string {
-	conf := TaskDir + "/" + task.ConfigName
-	add := "printf '\\nforbid_cite = [\"" + prefix + "\"]\\n' >> " + conf
-	if sh == shellquote.PowerShell {
-		add = "Add-Content -LiteralPath " + conf + " -Value (\"`nforbid_cite = [`\"" + prefix + "`\"]\")"
-	}
-	return shellquote.Join(sh, add,
+	return shellquote.Join(sh, forbidCiteAppend(sh, prefix),
 		"git -C "+TaskDir+" add "+task.ConfigName,
 		"git -C "+TaskDir+" commit -m 'hug.toml: forbid_cite "+prefix+"' "+task.ConfigName,
 		"hug task lint --code forbidden-citation")
+}
+
+// forbidCiteAppend is the first command of that line: it adds the line.
+func forbidCiteAppend(sh shellquote.Shell, prefix string) string {
+	conf := TaskDir + "/" + task.ConfigName
+	if sh == shellquote.PowerShell {
+		return "Add-Content -LiteralPath " + conf + " -Value (\"`nforbid_cite = [`\"" + prefix + "`\"]\")"
+	}
+	return "printf '\\nforbid_cite = [\"" + prefix + "\"]\\n' >> " + conf
 }
