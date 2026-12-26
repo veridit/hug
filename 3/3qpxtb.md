@@ -11,12 +11,14 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
 doing_since: "2026-12-26T05:17"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-26T05:26"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ Seen: hug task answer gjkmzc 'AMEND ...' on doing/landing: 'asks nobody: no open
 
 ## Acceptance
 - [x] Test: answer 'AMEND ...' on a landing task by its reviewer is written and the task is active again, or the refusal's fix line is a command that leads there
-- [ ] Test: hug land does not push to main when the approval was withdrawn while CI ran
+- [x] Test: hug land does not push to main when the approval was withdrawn while CI ran
 
 ## Sessions
 - 2026-12-26T05:17 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
@@ -44,5 +46,7 @@ Seen: hug task answer gjkmzc 'AMEND ...' on doing/landing: 'asks nobody: no open
 
 
 check 1: land_3qpxtb_test.go: TestAmendAfterApprovalOnALandingTaskIsWritten (approver's 'AMEND ...' on landing exits 0, stage active, land then stops for want of APPROVE) and TestAnswerOnALandingTaskNamesTheWay (other person or non-AMEND refused with 'fix: hug task review ID --by NAME', stage stays landing). Red first: exit 2 / fix line lacking. Mutants: drop approver check or AMEND check fail the second test.
+check 2: TestLandStopsWhenTheApprovalWasWithdrawnDuringCI: review+AMEND during the first CI wait; land exits non-zero ('approval ... taken back while CI ran'), main unchanged. Red first: exit 0. Mutant approvalsStand off fails it. Env.Review in land.go, wired in cli/land.go.
 ## History
 - 2026-12-26T05:17 todo -> doing/active (take)
+- 2026-12-26T05:26 doing/active -> doing/review (review: panda ticked the last own check)
