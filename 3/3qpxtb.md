@@ -67,6 +67,9 @@ hug land (crab): step: CI run 51931818842 on e053774a1f2faa737705b10e6ed9d47ad92
 hug land (crab): step: local green e053774a1f2faa737705b10e6ed9d47ad925e8e8 extras
 hug land (crab): step: local green e053774a1f2faa737705b10e6ed9d47ad925e8e8 macos1
 hug land (crab): step: local green e053774a1f2faa737705b10e6ed9d47ad925e8e8 macos2
+landed 19dc784 on main 2026-12-26: red tests: AMEND on a landing task, the refusal's way, a withdrawn approval…
+landed d74fadc on main 2026-12-26: hug task answer: the approver takes an approval back with AMEND; hug land…
+landed e053774 on main 2026-12-26: Land 3qpxtb on main (3qpxtb)
 ## History
 - 2026-12-26T05:17 todo -> doing/active (take)
 - 2026-12-26T05:26 doing/active -> doing/review (review: panda ticked the last own check)

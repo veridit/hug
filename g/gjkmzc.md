@@ -91,6 +91,13 @@ hug land (crab): step: CI run 51931818842 on e053774a1f2faa737705b10e6ed9d47ad92
 hug land (crab): step: local green e053774a1f2faa737705b10e6ed9d47ad925e8e8 extras
 hug land (crab): step: local green e053774a1f2faa737705b10e6ed9d47ad925e8e8 macos1
 hug land (crab): step: local green e053774a1f2faa737705b10e6ed9d47ad925e8e8 macos2
+landed 9c1a323 on main 2026-12-26: tui: red test, the request box is not on the screen at 80x24 and 80x30 (gjkmzc)
+landed e690872 on main 2026-12-26: hug tui: REQUESTS is open while the request box is (gjkmzc)
+landed 4bc64fb on main 2026-12-26: tmux test: wait for the delivery's commit before reading the log (gjkmzc review)
+landed 6b498fe on main 2026-12-26: tui: the keyboard mode is asked for only where the translator reads the keys…
+landed 418c18b on main 2026-12-26: tui tests: stageBoard is never parallel; it sets HUG_TEST_STAGEBOARD so a…
+landed 625f166 on main 2026-12-26: tui tests: the stageBoard marker is STAGEBOARD_IS_SERIAL, no HUG_ name (gjkmzc…
+landed e862f9f on main 2026-12-26: Land gjkmzc on main (gjkmzc)
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T04:39 doing/active -> doing/review (review: panda ticked the last own check)
