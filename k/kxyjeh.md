@@ -1,15 +1,21 @@
 ---
 id: kxyjeh
 title: "CI: a slow Windows runner is not a red test"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "2.00"
+doing_since: "2026-12-26T07:05"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -30,4 +36,11 @@ Only the limits change. No retry, no test skipped, no test made shorter here.
 - [ ] go test in both lines of the shard step has an explicit -timeout, and the job's limit leaves room for it to print which test hung
 - [ ] Note: what else counts on 30 minutes (hug land's own waits, scripts/pretest, repocheck), read and right with the new numbers
 
+## Sessions
+- 2026-12-26T07:05 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
+
 ## Notes
+
+
+## History
+- 2026-12-26T07:05 todo -> doing/active (take)
