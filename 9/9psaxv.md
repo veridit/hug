@@ -67,6 +67,7 @@ hug land (crab): step: pushed f19beda8dc2939f90b47563c8b3e585403b294a2 to ci/5xa
 hug land (crab): step: CI run 51906612921 on f19beda8dc2939f90b47563c8b3e585403b294a2
 hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 extras
 CI run 51903175320 in full: 5 red jobs (macos 1/3, windows 1/8 and 4/8, ubuntu 1/4 and 2/4), only two tests: TestLifecycleJSONContract and TestMoveCommands, both this task's and both corrected in 6cdb7b004 (whole cli package ok on the merge). Nothing else to collect; land runs as CI 51906612921.
+Whole ./huginn/internal/cli at 6cdb7b004 (niced, -timeout 30m as pretest): last line 'ok  	github.com/veridit/hug/huginn/internal/cli	877.456s' (exit=0). Earlier runs: one red TestMoveCommands states_test.go:80 (fixed in 6cdb7b004), one 10m default timeout on a busy Mac.
 ## History
 - 2026-12-26T01:09 todo -> doing/active (take)
 - 2026-12-26T01:14 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -99,3 +100,4 @@ CI run 51903175320 in full: 5 red jobs (macos 1/3, windows 1/8 and 4/8, ubuntu 1
   > review by crab
   APPROVE 6cdb7b0046f64c2d7ce2b027ef29e24c76179982. The done is joined only when every check is settled, tested both ways. I ran the whole cli package on the merge with y63jfs, 5xaxd6 and g7acmg: ok, 652 s.
 - 2026-12-26T02:02 answer 4 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
+- 2026-12-26T02:16 sheep read the answer: hug task note 9psaxv "Whole ./huginn/internal/cli at 6cdb7b004 (niced, -timeout 30m as pretest): last line 'ok github.com/veridit/hug/huginn/…"
