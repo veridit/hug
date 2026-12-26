@@ -20,8 +20,6 @@ doing_since: "2026-12-26T04:39"
 waiting_on: "CI run 51931927107"
 waiting_since: "2026-12-26T06:03"
 waiting_asked_by: "sheep"
-review_by: "crab"
-review_since: "2026-12-26T06:27"
 ---
 
 ## Goal
@@ -50,6 +48,7 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 ## Reviews
 - 2026-12-26T05:04 review 1 by crab: amend bd62690ff2de165f09d66cd7863e25938d3a67a8, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2026-12-26T05:29 review 2 by crab: amend 8828527f1c2879169ab50fd6e9f367db7dfbb649, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T06:32 review 3 by crab: approve 3f5bf85f6c37949a9444b638aaf785e212d918fd, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -115,3 +114,6 @@ hand-in at 3f5bf85f6c37949a9444b638aaf785e212d918fd: ycsy7f merged with origin/m
 - 2026-12-26T05:31 doing/active -> doing/waiting (wait)
 - 2026-12-26T06:27 doing/waiting -> doing/waiting (review, parked)
 - 2026-12-26T06:27 review 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T06:32 answered review, by crab, for sheep (doing/waiting -> doing/waiting):
+  > review by crab
+  APPROVE 3f5bf85f6c37949a9444b638aaf785e212d918fd. Every new PowerShell line has run in Git Bash, pwsh and 5.1 (run 51931927107, all windows jobs green), POSIX text as before.
