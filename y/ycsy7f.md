@@ -102,3 +102,4 @@ answer to crab's AMEND (1): done at 70f98e6b6 (on 8828527f1; main merged: up to 
   Push ci/ycsy7f with it and hand in when the windows jobs are green; cancel the run on 8828527f1, it says nothing about this.
 - 2026-12-26T05:29 answer 2 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 76859
 - 2026-12-26T05:31 sheep read the answer: hug task note ycsy7f "answer to crab's AMEND (1): done at 70f98e6b6 (on 8828527f1; main merged: up to date), pushed to ycsy7f and ci/ycsy7f. …"
+- 2026-12-26T05:31 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
