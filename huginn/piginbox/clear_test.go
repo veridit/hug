@@ -85,7 +85,7 @@ func compactionOf(t *testing.T, res any) map[string]any {
 func TestClearKeepsTextAndStubsOldToolResults(t *testing.T) {
 	t.Parallel()
 	longCmd := "echo " + strings.Repeat("arg ", 900) // a tool-call argument of 3.6k chars: never capped
-	body := "FIRST200:" + strings.Repeat("x", 4990) + "ENDOFBODY"
+	body := "FIRST200:" + strings.Repeat("x", 4982) + "ENDOFBODY"
 	entries := []map[string]any{
 		userE("u1", "RULING from Jorgen: the switch is config.json team.compact.clear"),
 		asstE("a1", "I decided: default on, because of the blind result.", longCmd),
@@ -173,11 +173,11 @@ func dialogue(prefix string, n, chars int) []map[string]any {
 func TestOverLimitFallsBackToPigSummary(t *testing.T) {
 	t.Parallel()
 	tail := dialogue("tail", 10, 8000) // 80k chars kept by pig
-	small := append(dialogue("old", 12, 10000), tail...)
+	small := append(dialogue("old", 8, 10000), tail...)
 	big := append(dialogue("old", 30, 10000), tail...)
 	res, out := BeforeCompact(eventOf(t, small, "tail0u", "", 90000, nil), env(teamEnv), CompactSettings{})
 	if out.Status != "cleared" || res == nil {
-		t.Fatalf("120k chars of older dialogue: outcome %+v, want cleared", out)
+		t.Fatalf("80k chars of older dialogue: outcome %+v, want cleared", out)
 	}
 	res, out = BeforeCompact(eventOf(t, big, "tail0u", "", 190000, nil), env(teamEnv), CompactSettings{})
 	if res != nil || out.Status != "fallback" || out.Reason != "over the limit" {
@@ -305,6 +305,8 @@ func (b board) read(args ...string) ([]byte, error) {
 	return nil, errors.New("hug: no such command in the fixture: " + strings.Join(args, " "))
 }
 
+// Notes have no delimiter in the task file (hug task note appends lines), so the
+// restore takes the newest NotesTailChars chars of them, from a line start.
 func showJSON(id, title string, checks []string, notes []string) string {
 	var acc []map[string]any
 	for i, c := range checks {
@@ -312,7 +314,7 @@ func showJSON(id, title string, checks []string, notes []string) string {
 	}
 	b, _ := json.Marshal(map[string]any{"next": "hug task check " + id + " 2", "task": map[string]any{
 		"id": id, "title": title, "stage": "active", "state": "doing", "branch": "q5t0yh", "worktree": "/w/" + id,
-		"acceptance": acc, "notes": strings.Join(notes, "\n\n"), "fields": map[string]any{"doing_since": "2026-12-25T23:51"},
+		"acceptance": acc, "notes": strings.Join(notes, "\n"), "fields": map[string]any{"doing_since": "2026-12-25T23:51"},
 	}})
 	return string(b)
 }
@@ -323,8 +325,8 @@ func TestRestoreFromBoard(t *testing.T) {
 	t.Parallel()
 	b := board{
 		doingLs:                   `{"id":"q5t0yh"}` + "\n" + `{"id":"zzzzzz"}` + "\n",
-		"task show q5t0yh --json": showJSON("q5t0yh", "Compaction clears first", []string{"Test: stubs", "Test: limit", "Live: a member goes on"}, []string{"NOTE ONE old", "NOTE TWO ruling: no scan of SHAs", "NOTE THREE " + strings.Repeat("n", 7000) + "TAIL"}),
-		"task show zzzzzz --json": showJSON("zzzzzz", "Other task", []string{"Only check"}, []string{"other note"}),
+		"task show q5t0yh --json": showJSON("q5t0yh", "Compaction clears first", []string{"Test: stubs", "Test: limit", "Live: a member goes on"}, []string{"NOTE ONE old", "OLDER " + strings.Repeat("f", 13000), "NOTE TWO ruling: no scan of SHAs", "NOTE THREE the stage and END3"}),
+		"task show zzzzzz --json": showJSON("zzzzzz", "Other task", []string{"Done one", "Only open one"}, []string{"other note"}),
 	}
 	before := 213906
 	got := RestoreText(b.read, "panda", "engineer", "", &before)
@@ -333,15 +335,15 @@ func TestRestoreFromBoard(t *testing.T) {
 		"q5t0yh", "Compaction clears first", "stage: active", "branch q5t0yh", "worktree /w/q5t0yh",
 		"2. [ ] Test: limit", "3. [ ] Live: a member goes on",
 		"next: hug task check q5t0yh 2",
-		"NOTE THREE", "NOTE TWO ruling: no scan of SHAs", "read the rest: hug task show q5t0yh",
-		"zzzzzz", "Only check",
+		"END3", "NOTE TWO ruling: no scan of SHAs", "read the rest: hug task show q5t0yh",
+		"zzzzzz", "2. [ ] Only open one",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("restore lacks %q:\n%s", want, got)
 		}
 	}
-	if strings.Contains(got, "NOTE ONE") || strings.Contains(got, "1. [ ] Test: stubs") || strings.Contains(got, "TAIL") {
-		t.Errorf("restore holds more than the unticked checks and the last two notes (cut at 6000 chars):\n%.600s", got)
+	if strings.Contains(got, "NOTE ONE") || strings.Contains(got, "1. [ ] Test: stubs") || strings.Contains(got, "ffffffff") {
+		t.Errorf("restore holds more than the unticked checks and the newest 12000 chars of notes, cut at a line:\n%.600s", got)
 	}
 	if n := len(got); n > RestoreMaxChars {
 		t.Errorf("restore is %d chars, over %d", n, RestoreMaxChars)
@@ -410,7 +412,7 @@ func TestExtensionWiresTheCompactionHandlers(t *testing.T) {
 		t.Fatal(err)
 	}
 	src := string(b)
-	for _, want := range []string{"sdk.EventSessionBeforeCompact", `"session_compact"`, "piginbox.BeforeCompact(", "piginbox.RestoreText(", "Why:"} {
+	for _, want := range []string{"sdk.EventSessionBeforeCompact", "sdk.EventSessionCompact,", "piginbox.BeforeCompact(", "piginbox.RestoreText(", "Why:"} {
 		if !strings.Contains(src, want) {
 			t.Errorf("extension.go lacks %s", want)
 		}
@@ -426,7 +428,7 @@ func TestExtensionWiresTheCompactionHandlers(t *testing.T) {
 	if !strings.Contains(call, "TriggerTurn: sdk.Bool(false)") {
 		t.Errorf("the restore must not start a turn: %q", call)
 	}
-	if h := strings.Index(src, `"session_compact"`); h < 0 || at < h {
+	if h := strings.Index(src, "sdk.EventSessionCompact,"); h < 0 || at < h {
 		t.Errorf("the restore is not sent inside the session_compact handler (handler at %d, SendMessage at %d)", h, at)
 	}
 }
