@@ -28,7 +28,7 @@ func TestStopOnLandingTaskFreesTheHoldersOtherTasks29zwey(t *testing.T) {
 	if _, out := runText(a, "show", one); !strings.Contains(out, "over budget: stop and ask") || !strings.Contains(out, "landing") {
 		t.Fatalf("task one is not over budget in landing:\n%s", out)
 	}
-	allowed(t, a, "take", two, "--model", "m")
+	allowed(t, a, "take", two, "--with", one, "--model", "m")
 	allowed(t, a, "note", two, "work on the other task")
 	stopped(t, a, "set", one, "--priority", "high") // new work on itself: still refused
 	allowed(t, a, "note", one, "the record of what was done")
