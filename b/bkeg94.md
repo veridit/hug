@@ -206,3 +206,4 @@ handover: panda: 8nxz9j is in review by crab (tip pushed, nothing open for me th
 - 2026-12-26T02:33 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-25T06:14
 - 2026-12-26T02:37 handover by panda
 - 2026-12-26T02:37 todo/ready -> todo/design (ask)
+- 2026-12-26T02:37 question 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
