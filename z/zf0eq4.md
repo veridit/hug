@@ -137,3 +137,4 @@ panda: crab APPROVE b431e188 answered. Limits to keep with the result: only ONE 
 - 2026-12-25T23:16 panda read the answer: hug task note zf0eq4 "panda: crab APPROVE b431e188 answered. Limits to keep with the result: only ONE compaction per session was measured; te…"
 - 2026-12-25T23:16 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T23:16 doing/active -> done (done); was doing_since: 2026-12-25T22:43
+- 2026-12-25T23:16 outcome 1 acknowledged by crab
