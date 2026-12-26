@@ -23,6 +23,7 @@ import (
 	"github.com/veridit/hug/huginn/piginbox"
 	envpkg "github.com/veridit/hug/internal/env"
 	"github.com/veridit/hug/internal/flock"
+	"github.com/veridit/hug/internal/shellquote"
 	"io"
 	"math/rand"
 	"os"
@@ -532,7 +533,7 @@ func (c Config) build(role, session, fp string) error {
 			tail = tail[len(tail)-300:]
 		}
 		return refuse("building the "+role+" base failed ("+err.Error()+"): "+tail,
-			"run it yourself to see why: cd "+c.BuildDir()+" && "+c.Pig+" -p --no-extensions --no-mcp --session-id "+session+" \"ready?\"")
+			"run it yourself to see why: "+shellquote.Join(shellquote.Current(), "cd "+c.BuildDir(), c.Pig+" -p --no-extensions --no-mcp --session-id "+session+" \"ready?\""))
 	}
 	now := time.Now
 	if c.Now != nil {

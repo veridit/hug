@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/veridit/hug/internal/shellquote"
 	"github.com/veridit/hug/muninn/internal/config"
 	"github.com/veridit/hug/muninn/internal/harness"
 	"github.com/veridit/hug/muninn/internal/holds"
@@ -364,7 +365,7 @@ func (b Binding) seesNew(scope string) bool {
 type HiddenScopeError struct{ Scope, Cwd string }
 
 func (e *HiddenScopeError) Error() string {
-	return fmt.Sprintf(NotStored+" scope %q is not visible from %s: a memory stored there would be hidden from this session\nfix: leave out scope and give the folder it belongs to as cwd (MCP cwd, CLI: cd DIR && hug mem remember TEXT); hug mem project in that folder shows its scope", e.Scope, e.Cwd)
+	return fmt.Sprintf(NotStored+" scope %q is not visible from %s: a memory stored there would be hidden from this session\nfix: leave out scope and give the folder it belongs to as cwd (MCP cwd, CLI: %s); hug mem project in that folder shows its scope", e.Scope, e.Cwd, shellquote.Join(shellquote.Current(), "cd DIR", "hug mem remember TEXT"))
 }
 
 // At is the binding for a caller working in dir (5kn3n7): the same jcode
@@ -395,7 +396,7 @@ func (b Binding) At(a *App, dir string) (Binding, error) {
 	if homeClient != "" {
 		dirClient, _, err := project.ClientRoot(dir)
 		if err != nil {
-			return Binding{}, fmt.Errorf("cwd %s: %v\nfix: cd %s && hug mem status", dir, err, dir)
+			return Binding{}, fmt.Errorf("cwd %s: %v\nfix: %s", dir, err, shellquote.Join(shellquote.Current(), "cd "+dir, "hug mem status"))
 		}
 		if dirClient != homeClient {
 			return Binding{}, fmt.Errorf("cwd %s is %s, but this jcode instance (%s) serves only client %s\nfix: give the folder you work in as cwd, inside client %s; or use the jcode instance for %s", dir, clientWords(dirClient), c.home, homeClient, homeClient, dir)

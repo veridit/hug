@@ -78,7 +78,7 @@ func (a *App) importSource(ctx context.Context, dir string) (rel, top string, er
 	}
 	out, e := gitIn(ctx, cwd, "rev-parse", "--show-toplevel")
 	if e != nil {
-		return "", "", &OperationError{Problem: "hug task import needs a Git checkout as its working directory", Fix: "cd /path/to/your/git/repo && hug task import backlog DIR"}
+		return "", "", &OperationError{Problem: "hug task import needs a Git checkout as its working directory", Fix: joinFix("cd /path/to/your/git/repo", "hug task import backlog DIR")}
 	}
 	top = filepath.Clean(strings.TrimSpace(out))
 	abs := dir
@@ -184,7 +184,7 @@ func (a *App) runImportCleanup(ctx context.Context, s *session, f flags, dir str
 	}
 	if len(missing) > 0 {
 		fixes = append(fixes, again+" --dry-run")
-		return nil, &OperationError{Problem: "not retiring " + rel + ": the import is not complete: " + strings.Join(missing, "; "), Fix: strings.Join(fixes, " && ")}
+		return nil, &OperationError{Problem: "not retiring " + rel + ": the import is not complete: " + strings.Join(missing, "; "), Fix: joinFix(fixes...)}
 	}
 	if retired {
 		return a.removeLeftover(ctx, f, top, rel, recorded)
@@ -199,7 +199,7 @@ func (a *App) runImportCleanup(ctx context.Context, s *session, f flags, dir str
 		files = len(strings.Split(t, "\n"))
 	}
 	if files == 0 {
-		return nil, &OperationError{Problem: "not retiring " + rel + ": git does not track it, so git rm cannot keep it in history", Fix: "git -C " + top + " add " + rel + " && git -C " + top + " commit -m 'backlog before the move to hug', then " + again + " --dry-run"}
+		return nil, &OperationError{Problem: "not retiring " + rel + ": git does not track it, so git rm cannot keep it in history", Fix: joinFix("git -C "+top+" add "+rel, "git -C "+top+" commit -m 'backlog before the move to hug'") + ", then " + again + " --dry-run"}
 	}
 	plan, e := planCleanup(ctx, top, rel)
 	if e != nil {

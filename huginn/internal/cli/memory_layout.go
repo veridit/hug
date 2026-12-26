@@ -66,7 +66,7 @@ func upgradeMemoryLayout(cwd string, dry bool) ([]string, error) {
 		if e != nil || strings.Contains(strings.ReplaceAll(string(trees), "\r\n", "\n"), "branch refs/heads/"+layout.OldMemoryBranch+"\n") {
 			return nil, &OperationError{Problem: "project memories remain at " + ref + "; the old branch's checkout registration needs inspection; nothing changed", Fix: "git -C " + shellQuote(root) + " worktree list"}
 		}
-		return nil, &OperationError{Problem: "project memories remain at " + ref + "; no empty hug/memory branch created", Fix: "git -C " + shellQuote(root) + " worktree add -b " + layout.OldMemoryBranch + " " + shellQuote(oldPath) + " " + shellQuote(ref) + " && hug upgrade"}
+		return nil, &OperationError{Problem: "project memories remain at " + ref + "; no empty hug/memory branch created", Fix: joinFix("git -C "+shellQuote(root)+" worktree add -b "+layout.OldMemoryBranch+" "+shellQuote(oldPath)+" "+shellQuote(ref), "hug upgrade")}
 	}
 	if _, e := os.Lstat(oldPath); e == nil {
 		if _, e := os.Lstat(filepath.Join(oldPath, ".git")); e != nil {

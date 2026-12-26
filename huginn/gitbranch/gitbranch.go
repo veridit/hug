@@ -180,7 +180,11 @@ type ErrRaced struct{ RemoteHead, Dir, Fix string }
 func (e *ErrRaced) Error() string {
 	return "update lost push race; remote state restored at " + e.RemoteHead + "\nfix: " + e.Fix
 }
-func quote(s string) string                  { return shellquote.Quote(shellquote.Current(), s) }
+func quote(s string) string { return shellquote.Quote(shellquote.Current(), s) }
+
+// join is the fix line that runs each command only when the one before it
+// succeeded, in the shell it is pasted into (ycsy7f).
+func join(cmds ...string) string             { return shellquote.Join(shellquote.Current(), cmds...) }
 func (r *Repository) fix(args string) string { return "git -C " + quote(r.Dir) + " " + args }
 func (r *Repository) runAt(dir string, args ...string) (string, error) {
 	// The data branch is not code: the host project's hooks (core.hooksPath is
@@ -244,7 +248,7 @@ func (r *Repository) runAt(dir string, args ...string) (string, error) {
 				lock := filepath.Join(gd, "index.lock")
 				if _, x = os.Stat(lock); x == nil {
 					detail += "; it left " + lock + ", which blocks every later write: remove it once no other git is running in " + dir
-					fix = "rm " + quote(lock) + " && " + fix
+					fix = join(shellquote.Remove(shellquote.Current(), quote(lock), false), fix)
 				}
 			}
 			return string(b), &Error{Op: strings.Join(args, " "), Detail: detail, Fix: fix, Cause: err}
@@ -271,7 +275,7 @@ func (r *Repository) runAt(dir string, args ...string) (string, error) {
 		// found running the linux release in a clean container).
 		if strings.Contains(detail, "Author identity unknown") || strings.Contains(detail, "unable to auto-detect email address") {
 			detail = "git has no author identity here, so task changes cannot be committed"
-			fix = `git config --global user.name "Your Name" && git config --global user.email "you@example.com"`
+			fix = join(`git config --global user.name "Your Name"`, `git config --global user.email "you@example.com"`)
 		}
 		return string(b), &Error{Op: strings.Join(args, " "), Detail: detail, Fix: fix, Cause: err}
 	}
@@ -537,7 +541,7 @@ func (l *Location) Open(branch, dir string, options ...Option) (*Repository, err
 			// with any edits, and check the branch out afresh.
 			stale := r.Dir + ".stale"
 			return nil, &Error{Op: "open", Detail: r.Dir + " is not a working checkout of " + branch + " (git no longer knows it as a worktree)",
-				Fix: "mv " + quote(r.Dir) + " " + quote(stale) + " && git -C " + quote(host) + " worktree prune && git -C " + quote(host) + " worktree add " + quote(r.Dir) + " " + quote(branch), Cause: e}
+				Fix: join(shellquote.Move(shellquote.Current(), quote(r.Dir), quote(stale)), "git -C "+quote(host)+" worktree prune", "git -C "+quote(host)+" worktree add "+quote(r.Dir)+" "+quote(branch)), Cause: e}
 		}
 		if actual != branch {
 			return nil, &Error{Op: "open", Detail: "existing worktree uses branch " + actual, Fix: r.fix("switch " + quote(branch))}
@@ -953,7 +957,7 @@ func (r *Repository) UpdateMessage(message string, fn func(*Repository) error) e
 		return e
 	}
 	if status != "" {
-		return &Error{Op: "update", Detail: "worktree has uncommitted changes", Fix: r.fix("add --all") + " && " + r.fix("commit -m "+quote("Save local changes"))}
+		return &Error{Op: "update", Detail: "worktree has uncommitted changes", Fix: join(r.fix("add --all"), r.fix("commit -m "+quote("Save local changes")))}
 	}
 	if r.Remote != "" {
 		if e = r.pull(); e != nil {
@@ -1107,7 +1111,7 @@ func Upgrade(repoRoot, fromBranch, fromDir, toBranch, toDir string, options ...O
 		if st, e := r.runAt(oldPath, "status", "--porcelain"); e != nil {
 			return m, e
 		} else if st != "" {
-			return m, &Error{Op: "upgrade", Detail: fromDir + " has uncommitted changes", Fix: "git -C " + quote(oldPath) + " add --all && git -C " + quote(oldPath) + " commit -m " + quote("Save before upgrade")}
+			return m, &Error{Op: "upgrade", Detail: fromDir + " has uncommitted changes", Fix: join("git -C "+quote(oldPath)+" add --all", "git -C "+quote(oldPath)+" commit -m "+quote("Save before upgrade"))}
 		}
 	}
 	// Checked out at toDir already, with nothing at fromDir: an older hug
@@ -1145,7 +1149,7 @@ func Upgrade(repoRoot, fromBranch, fromDir, toBranch, toDir string, options ...O
 			}
 		}
 		if unbornAt != "" && (remoteOld != "" || remoteNew != "") {
-			return m, &Error{Op: "upgrade", Detail: "the remote " + rem + " has commits on " + fromBranch + " or " + toBranch + ", which the empty checkout " + unbornAt + " would show as deleted; nothing changed", Fix: "git -C " + quote(root) + " fetch " + quote(rem) + " && hug upgrade"}
+			return m, &Error{Op: "upgrade", Detail: "the remote " + rem + " has commits on " + fromBranch + " or " + toBranch + ", which the empty checkout " + unbornAt + " would show as deleted; nothing changed", Fix: join("git -C "+quote(root)+" fetch "+quote(rem), "hug upgrade")}
 		}
 		if remoteOld != "" && remoteNew != "" {
 			return m, &Error{Op: "upgrade", Detail: "both remote branches " + fromBranch + " and " + toBranch + " exist; neither was changed", Fix: "git -C " + quote(root) + " ls-remote --heads " + quote(remote) + " " + quote(fromBranch) + " " + quote(toBranch)}
@@ -1156,7 +1160,7 @@ func Upgrade(repoRoot, fromBranch, fromDir, toBranch, toDir string, options ...O
 				local = fromBranch
 			}
 			if _, e := r.runAt(root, "merge-base", "--is-ancestor", remoteOld, "refs/heads/"+local); e != nil {
-				return m, &Error{Op: "upgrade", Detail: "the remote " + fromBranch + " has commits not proved present locally; nothing changed", Fix: "git -C " + quote(root) + " fetch " + quote(remote) + " && hug upgrade", Cause: e}
+				return m, &Error{Op: "upgrade", Detail: "the remote " + fromBranch + " has commits not proved present locally; nothing changed", Fix: join("git -C "+quote(root)+" fetch "+quote(remote), "hug upgrade"), Cause: e}
 			}
 		}
 		if remoteOld == "" && remoteNew != "" && oldBranch {
@@ -1165,7 +1169,7 @@ func Upgrade(repoRoot, fromBranch, fromDir, toBranch, toDir string, options ...O
 				return m, e
 			}
 			if _, e := r.runAt(root, "merge-base", "--is-ancestor", remoteNew, local); e != nil {
-				return m, &Error{Op: "upgrade", Detail: "remote refs/heads/" + toBranch + " is " + remoteNew + ", not the expected local " + local + " or an ancestor; refs/heads/" + fromBranch + " is absent; nothing changed or rewound", Fix: "git -C " + quote(root) + " ls-remote --heads " + quote(remote) + " " + quote(fromBranch) + " " + quote(toBranch) + " && hug upgrade", Cause: e}
+				return m, &Error{Op: "upgrade", Detail: "remote refs/heads/" + toBranch + " is " + remoteNew + ", not the expected local " + local + " or an ancestor; refs/heads/" + fromBranch + " is absent; nothing changed or rewound", Fix: join("git -C "+quote(root)+" ls-remote --heads "+quote(remote)+" "+quote(fromBranch)+" "+quote(toBranch), "hug upgrade"), Cause: e}
 			}
 		}
 		break
@@ -1217,7 +1221,7 @@ func Upgrade(repoRoot, fromBranch, fromDir, toBranch, toDir string, options ...O
 			restored, e := os.ReadFile(config)
 			localOK = localOK && e == nil && bytes.Equal(restored, configBefore)
 			if localOK {
-				err = &Error{Op: "upgrade", Detail: "local original layout restoration VERIFIED; all original commits kept; remote outcome UNKNOWN for refs/heads/" + fromBranch + " (expected " + remoteOld + ") and refs/heads/" + toBranch + " (expected " + unknownExpected + "); neither remote success nor unchanged refs is proved", Fix: "git -C " + quote(root) + " ls-remote --heads " + quote(remote) + " " + quote(fromBranch) + " " + quote(toBranch) + " && hug upgrade", Cause: err}
+				err = &Error{Op: "upgrade", Detail: "local original layout restoration VERIFIED; all original commits kept; remote outcome UNKNOWN for refs/heads/" + fromBranch + " (expected " + remoteOld + ") and refs/heads/" + toBranch + " (expected " + unknownExpected + "); neither remote success nor unchanged refs is proved", Fix: join("git -C "+quote(root)+" ls-remote --heads "+quote(remote)+" "+quote(fromBranch)+" "+quote(toBranch), "hug upgrade"), Cause: err}
 			} else {
 				failed = append(failed, "local restoration could not be verified; remote outcome UNKNOWN")
 			}

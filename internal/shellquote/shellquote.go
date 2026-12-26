@@ -95,6 +95,57 @@ func Word(sh Shell, s string) string {
 	return Quote(sh, s)
 }
 
+// Join is cmds as one line that runs each only when the one before it
+// succeeded (ycsy7f). POSIX shells (sh, bash, zsh, Git Bash) read &&, and the
+// line is what it always was. PowerShell has && only from 7: Windows
+// PowerShell 5.1 does not, so there each next command waits in an if on $?,
+// which is false after a native command that exits non-zero or a cmdlet that
+// fails, and works in 5.1 and 7 alike.
+func Join(sh Shell, cmds ...string) string {
+	if sh != PowerShell {
+		return strings.Join(cmds, " && ")
+	}
+	switch len(cmds) {
+	case 0:
+		return ""
+	case 1:
+		return cmds[0]
+	}
+	return cmds[0] + "; if ($?) { " + Join(sh, cmds[1:]...) + " }"
+}
+
+// Remove is the command that deletes path, already quoted by the caller
+// (ycsy7f). POSIX is rm (rm -rf for a folder); in PowerShell rm is an alias of
+// Remove-Item, which has no -rf. Removing what is already gone may go on in
+// every shell: the goal is met, as with rm -rf (PowerShell 5.1 says nothing
+// about a literal path that is not there, run 51929825201). Only a failure
+// that leaves the file (held open, no right) stops the line.
+func Remove(sh Shell, quotedPath string, recursive bool) string {
+	if sh == PowerShell {
+		if recursive {
+			return "Remove-Item -ErrorAction Stop -Recurse -Force -LiteralPath " + quotedPath
+		}
+		return "Remove-Item -ErrorAction Stop -LiteralPath " + quotedPath
+	}
+	if recursive {
+		return "rm -rf " + quotedPath
+	}
+	return "rm " + quotedPath
+}
+
+// Move is the command that renames from to to, both already quoted: mv in
+// POSIX, Move-Item in PowerShell (mv is an alias there, but -LiteralPath is
+// the one that reads [ and ] as themselves). -ErrorAction Stop makes a
+// cmdlet that fails end the whole pasted line; with it, a Move-Item of what is
+// not there and a Remove-Item of a file held open stop the line in Windows
+// PowerShell 5.1 and 7 (CI run 51929825201).
+func Move(sh Shell, quotedFrom, quotedTo string) string {
+	if sh == PowerShell {
+		return "Move-Item -ErrorAction Stop -LiteralPath " + quotedFrom + " " + quotedTo
+	}
+	return "mv " + quotedFrom + " " + quotedTo
+}
+
 // Current is the shell a fix: line printed now is pasted into.
 func Current() Shell { return detect(runtime.GOOS, os.Getenv) }
 

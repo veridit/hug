@@ -2,6 +2,7 @@ package team
 
 import (
 	"fmt"
+	"github.com/veridit/hug/internal/shellquote"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -42,7 +43,7 @@ func (c Config) Stop(name string) error {
 		if filepath.Base(repo) == ".git" {
 			repo = filepath.Dir(repo)
 		}
-		return refuse(name+" runs in another repository ("+repo+"), not in this one; hug team stop ends this repository's member", "cd "+repo+" && hug team stop "+name)
+		return refuse(name+" runs in another repository ("+repo+"), not in this one; hug team stop ends this repository's member", shellquote.Join(shellquote.Current(), "cd "+repo, "hug team stop "+name))
 	}
 	if mine == nil {
 		return refuse("no member "+name+" is running under hug team run"+none, "hug team ls")

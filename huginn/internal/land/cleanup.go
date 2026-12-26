@@ -3,6 +3,7 @@ package land
 import (
 	"context"
 	"fmt"
+	"github.com/veridit/hug/internal/shellquote"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -201,18 +202,18 @@ func (e Env) Cleanup(ctx context.Context, c Clean) []string {
 		ci := strings.HasPrefix(n, "ci/")
 		if !onMain(sha) && !(ci && isAncestor(e, ctx, sha, gate)) {
 			if !ci {
-				lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its tip %s is not on %s/main: it has newer commits", short(sha), Remote), fmt.Sprintf("git fetch %s %s && git log --oneline %s/main..FETCH_HEAD", Remote, n, Remote)))
+				lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its tip %s is not on %s/main: it has newer commits", short(sha), Remote), fetchLog(n)))
 				continue
 			}
 			// A ci/ branch holds commits as they were before a rebase: judged
 			// by content, never by name (5mvq44).
 			if what := e.notOnMain(ctx, sha, main); what != "" {
-				lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its commit %s is not on %s/main", what, Remote), fmt.Sprintf("git fetch %s %s && git log --oneline %s/main..FETCH_HEAD", Remote, n, Remote)))
+				lines = append(lines, kept(Remote+"/"+n, fmt.Sprintf("its commit %s is not on %s/main", what, Remote), fetchLog(n)))
 				continue
 			}
 		}
 		if _, err := e.git(ctx, e.Dir, "push", "--quiet", Remote, "--force-with-lease=refs/heads/"+n+":"+sha, "--delete", n); err != nil {
-			lines = append(lines, kept(Remote+"/"+n, "could not delete it: "+oneLine(err.Error()), fmt.Sprintf("git fetch %s %s && git log --oneline %s/main..FETCH_HEAD", Remote, n, Remote)))
+			lines = append(lines, kept(Remote+"/"+n, "could not delete it: "+oneLine(err.Error()), fetchLog(n)))
 			continue
 		}
 		lines = append(lines, "removed "+Remote+"/"+n)
@@ -462,7 +463,7 @@ func (e Env) Leftovers(ctx context.Context, c Clean) (lines []string, remove str
 	if len(rm) > 0 {
 		cmds = append(cmds, "git push "+Remote+" --delete "+strings.Join(rm, " "))
 	}
-	return lines, strings.Join(cmds, " && ")
+	return lines, shellquote.Join(shellquote.Current(), cmds...)
 }
 
 // remoteTips asks origin, in one call, for the tips of the exact branches
@@ -483,4 +484,10 @@ func (e Env) remoteTips(ctx context.Context, names []string) (map[string]string,
 		}
 	}
 	return tips, nil
+}
+
+// fetchLog is the line that shows what a kept remote branch has beyond main
+// (ycsy7f: joined for the shell it is pasted into).
+func fetchLog(branch string) string {
+	return shellquote.Join(shellquote.Current(), "git fetch "+Remote+" "+branch, "git log --oneline "+Remote+"/main..FETCH_HEAD")
 }

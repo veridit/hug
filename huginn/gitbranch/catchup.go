@@ -360,7 +360,7 @@ func (r *Repository) CatchUp(t Translator) (replayed []Replayed, err error) {
 	if status, e := r.git("status", "--porcelain"); e != nil {
 		return nil, e
 	} else if status != "" {
-		return nil, &Error{Op: "catch-up", Detail: "worktree has uncommitted changes", Fix: r.fix("add --all") + " && " + r.fix("commit -m "+quote("Save local changes"))}
+		return nil, &Error{Op: "catch-up", Detail: "worktree has uncommitted changes", Fix: join(r.fix("add --all"), r.fix("commit -m "+quote("Save local changes")))}
 	}
 	list, e = r.Pending(t)
 	if e != nil || len(list) == 0 {
