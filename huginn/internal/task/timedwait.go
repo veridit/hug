@@ -3,7 +3,6 @@ package task
 import (
 	"fmt"
 	"regexp"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -38,14 +37,18 @@ func parseDay(s string) (time.Time, error) {
 
 // dayArg checks a --until or --after date: YYYY-MM-DD and after today (a
 // date that has come is no wait). fix gets the date to suggest (%s).
-func dayArg(id, flag, v, fix string) (string, error) {
+// dayArg checks a date flag. The fix line is before + the next day + after:
+// the text a person typed sits in after, never in a format (a % in it came
+// out as !o(MISSING)).
+func dayArg(id, flag, v, before, after string) (string, error) {
 	tomorrow := today().AddDate(0, 0, 1).Format(dayLayout)
+	fix := before + tomorrow + after
 	d, err := parseDay(v)
 	if err != nil {
-		return "", &Error{Kind: "usage", ID: id, Value: fmt.Sprintf("%s takes a date YYYY-MM-DD, not %q", flag, v), Fix: fmt.Sprintf(fix, tomorrow)}
+		return "", &Error{Kind: "usage", ID: id, Value: fmt.Sprintf("%s takes a date YYYY-MM-DD, not %q", flag, v), Fix: fix}
 	}
 	if !d.After(today()) {
-		return "", &Error{Kind: "usage", ID: id, Value: fmt.Sprintf("%s %s has come already (today is %s): a wait for a date ends the day it comes", flag, d.Format(dayLayout), today().Format(dayLayout)), Fix: fmt.Sprintf(fix, tomorrow)}
+		return "", &Error{Kind: "usage", ID: id, Value: fmt.Sprintf("%s %s has come already (today is %s): a wait for a date ends the day it comes", flag, d.Format(dayLayout), today().Format(dayLayout)), Fix: fix}
 	}
 	return d.Format(dayLayout), nil
 }
@@ -131,7 +134,7 @@ func (s *Store) WaitUntil(ref, on, until, by string) (Result, error) {
 		return Result{}, refuse(d.Task, "doing/waiting", "hug task take "+id+" --model MODEL")
 	}
 	if until != "" {
-		if until, e = dayArg(id, "--until", until, "hug task wait "+id+" --until %s "+shq(oneLineFix(on))); e != nil {
+		if until, e = dayArg(id, "--until", until, "hug task wait "+id+" --until ", " "+shq(oneLineFix(on))); e != nil {
 			return Result{}, e
 		}
 	}
@@ -181,11 +184,12 @@ func (s *Store) AskAfter(ref string, q Question, after, by string) (Result, erro
 	if d.Task.State != "doing" {
 		return Result{}, refuse(d.Task, "doing/waiting", "hug task ask "+id+" --to "+who+" "+shq(oneLineFix(what)))
 	}
-	fix := "hug task ask " + id + " --to " + who + " --after %s"
+	fix := "hug task ask " + id + " --to " + who + " --after "
+	tail := ""
 	if check != "" {
-		fix += " --check " + check
+		tail = " --check " + check
 	}
-	if after, e = dayArg(id, "--after", after, fix+" "+strconv.Quote(oneLineFix(what))); e != nil {
+	if after, e = dayArg(id, "--after", after, fix, tail+" "+shq(oneLineFix(what))); e != nil {
 		return Result{}, e
 	}
 	f := d.Task.Fields

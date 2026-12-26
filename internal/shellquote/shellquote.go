@@ -48,13 +48,16 @@ func isPSQuote(r rune) bool {
 }
 
 // plain reports whether no shell reads s: letters of any script, digits and
-// a few marks. A ~ is read at the start of a word and after = or :, so it
+// a few marks. A leading = is read by zsh. A ~ is read at the start of a word and after = or :, so it
 // stays bare only after a letter or digit (RUNNER~1). PowerShell also reads a
 // comma (an array: a,b reaches a program as two arguments), a leading @ (a
 // splat), and splits a word that starts with - at a dot, a colon or an equals
 // sign (-test.run=X, run 51865986276).
 func plain(sh Shell, s string) bool {
 	if s == "" {
+		return false
+	}
+	if s[0] == '=' { // zsh reads a leading = (=ls is /bin/ls)
 		return false
 	}
 	var prev rune
