@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -103,4 +104,36 @@ func TestAnUnwritableTouchFolderDoesNotFailTheCommand(t *testing.T) {
 	execute(t, a, "init")
 	id := newTicket(t, a, "Quiet")
 	execute(t, a, "take", id, "--as", "tester", "--model", "m")
+}
+
+// 29zwey: the touch of a give back and of an approving answer say so, as
+// piglog ends a session's count at them; any other set or answer keeps its
+// command's name.
+func TestGiveBackAndApprovalWriteTheirOwnTouch29zwey(t *testing.T) {
+	t.Parallel()
+	a := boardApp(t)
+	home := filepath.Join(t.TempDir(), "hug")
+	a.Env["HUG_HOME"] = home
+	a.Env["PI_SESSION_ID"] = "sess-1"
+	id := planTask(t, a, "Touched twice")
+	execute(t, a, "take", id, "--model", "m", "--as", "robin")
+	execute(t, a, "set", id, "--priority", "high")
+	execute(t, a, "check", id, "1", "--as", "robin")
+	execute(t, a, "review", id, "--by", "crab", "--as", "robin")
+	execute(t, a, "answer", id, "AMEND one thing", "--as", "crab")
+	execute(t, a, "review", id, "--by", "crab", "--as", "robin")
+	execute(t, a, "answer", id, "APPROVE a4f1e4f41234567 green", "--as", "crab")
+	execute(t, a, "set", id, "--state", "todo")
+	var cmds []string
+	for _, x := range touchesOf(t, home) {
+		if x.Task == id {
+			cmds = append(cmds, x.Cmd)
+		}
+	}
+	got := strings.Join(cmds, " ")
+	for _, want := range []string{"set check review answer review approve giveback"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("touches %q lack %q", got, want)
+		}
+	}
 }
