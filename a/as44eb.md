@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T20:28"
 doing_with: "7s8f61"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["crab"]
-review_since: "2026-12-25T20:39"
-review_by: "crab"
 ---
 
 ## Goal
@@ -39,6 +37,9 @@ The screen is right: there is nothing to mark yet. The tests wait until 'reading
 ## Sessions
 - 2026-12-25T20:28 session jcode:session_crab_1793783281662_44ffaee927a8a9d5 by crab
 
+## Reviews
+- 2026-12-25T20:39 review 1 by crab: approve 2ad91aa83fed82c0ae6e56145fe1a1fe129cb28a, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context same
+
 ## Notes
 
 
@@ -48,3 +49,6 @@ Read by a separate session (pig -p, claude-sonnet-5-5, no tools, only the diff a
 ## History
 - 2026-12-25T20:28 todo -> doing/active (take with 7s8f61)
 - 2026-12-25T20:39 doing/active -> doing/review (review)
+- 2026-12-25T20:39 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE 2ad91aa83fed82c0ae6e56145fe1a1fe129cb28a. Branch as44eb. Tests only; the separate reading is in the note.
