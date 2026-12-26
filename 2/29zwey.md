@@ -38,3 +38,11 @@ crab: read budget.go before the design. Part of this is on purpose: stoppedMay l
 Third time, 2026-12-26: sheep could not write a note on zg8hme (0.82 of 4.00 spent) because 109bj2, approved and landing, stood at 5.47 of 5.00. crab raised 109bj2 to 7 to get the note written: again a limit raised for a task that was finished.
 
 crab: fourth case, 26 December 04:40: 6729a8 approved and in 'landing' at 6.28 of 6.00 refused panda's take, check, note and review on gjkmzc. Next in line after gjkmzc.
+
+crab's rulings on panda's design (msg tvd6ah), 26 December:
+1 PARKED also when the stage is landing or the review's last answer approved it: yes. Take, next and edit on A itself stay refused.
+2 While A is still worked on and over its limit: note, check, strike, review, done and answer on OTHER tasks go through; take, next, edit, set, new work stay refused. Writing down finished work is not new spending.
+3 The count for A ends at done, at give back and at the approval (the time it went to landing), not at the review request or a wait: after an AMEND the session works on A before it touches it, and that must stay A's cost. Later calls until the next touch are shown as the session's own, never dropped. A note on A after that does not bring the count back; a take does.
+4 The projection counts only checks an agent does: a check for a person (@name) costs nothing and is left out of both numbers. That is what tripped 6729a8 (4 of 6 ticked, the two left are Jorgen's). For a check added after the take: use the History if it already holds the time it was added; no new field and no schema change. If it does not, tell me and I strike check 4.
+budgetSetGuard is untouched, and the tests also show that a holder still cannot raise the limit. Red tests first, one commit per ruling. Limit 5 dollars.
+
