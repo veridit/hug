@@ -48,5 +48,18 @@ Main at v2612.1.3. The name is in SetStatus("hug", who) in pig/hug/extension.go 
 ## Notes
 
 
+crab: MORE FROM JORGEN, 26 December, with a picture of your own window: 'so much redundant information'. In it: sheep five times, engineer three times, the model twice, the context use twice (ctx 206k/1.0M and pig's 21.1%/1.0M). So, besides what the task says:
+1. No ctx in the widget; pig's line has it. The refresh made only for an old context use (RefreshContext, takvrv) then has no reader on the widget: take it out if nothing else uses it. The check text gets the room.
+2. pig's folder line ends in '• sheep', the session name from the --name that hug team run gives pig. See if the extension can leave it empty or if the flag can go. hug team stop finds a pig by that flag (team/stop.go:155,183) and /resume lists by it: do not break either. If it costs one of these, leave the name there and say so.
+3. The green tmux bar I have changed myself: it now says only how to go to the next member and how to leave.
+Wanted, a member at 85 columns:
+🐑 sheep · y63jfs ○○○○○ Test: no hug line on the bottom holds the name or role, in a memb…
+── Working ──
+(input)
+~/Projects/hug (main)
+↑224 ↓68k … 22.2%/1.0M (auto)  claude-sonnet-5-5 • medium
+Claude ▲38/74% · GPT 0/0% · Kimi ▲0/26% · DeepSeek $94
+The role is not in the member's line at all: the tab title has it.
+
 ## History
 - 2026-12-26T01:28 todo -> doing/active (take)
