@@ -70,6 +70,8 @@ import (
 // Extension is the factory pig calls.
 func Extension() *sdk.Extension {
 	e := sdk.New("hug")
+	tp := &teamPanel{} // the coordinator's panel (h89d0c): panel.go
+	tp.install(e)
 	// shown is the name this session's title, status and widget carry
 	// (0stvf7): HUG_USER for a team member; for a pig started by hand the name
 	// hug gave its session (the agents record of its id), inside a folder with
@@ -170,7 +172,9 @@ func Extension() *sdk.Extension {
 			viewMu.Lock()
 			viewIn.Tokens, viewIn.Window, viewIn.Model = q.in.Tokens, q.in.Window, q.in.Model
 			viewMu.Unlock()
-			q.ctx.SetWidgetRenderer("hug", selfWidget) // sets the renderer again: pig draws it
+			if !tp.active() { // the coordinator has the panel, no widget
+				q.ctx.SetWidgetRenderer("hug", selfWidget) // sets the renderer again: pig draws it
+			}
 			return
 		}
 		mine := q.mine
@@ -202,6 +206,12 @@ func Extension() *sdk.Extension {
 		viewMu.Lock()
 		viewIn, viewRow, viewMine = in, rows, mine
 		viewMu.Unlock()
+		if coordinator { // h89d0c: one panel at the top, and neither widget above the input
+			q.ctx.SetWidgetRenderer("hug", nil)
+			q.ctx.SetWidgetRenderer("hug-team", nil)
+			tp.set(q.ctx, name, rows)
+			return
+		}
 		q.ctx.SetWidgetRenderer("hug", selfWidget)
 		if rows == nil {
 			q.ctx.SetWidgetRenderer("hug-team", nil)
