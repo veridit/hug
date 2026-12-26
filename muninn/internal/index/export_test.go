@@ -195,3 +195,13 @@ func SetBeforeFinish(f func()) { beforeFinish = f }
 // SetPlannedLists sets the hook that sees how many neighbour lists each
 // neighbour step plans (the work the carried lists save).
 func SetPlannedLists(f func(n int)) { plannedLists = f }
+
+// DefaultVisitKeys is visitKeys on a graph with no injected schedule: the
+// order production walks the frontier and the candidate communities in.
+func DefaultVisitKeys(ids []int) []int {
+	m := make(map[int]bool, len(ids))
+	for _, id := range ids {
+		m[id] = true
+	}
+	return visitKeys(&Graph{}, m)
+}
