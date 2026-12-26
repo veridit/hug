@@ -1,7 +1,7 @@
 ---
 id: 5y7hpe
 title: "Move Jørgen's memories to one file per memory"
-state: "doing"
+state: "done"
 type: chore
 priority: ""
 assignee: ["crab"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzw"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
-stage: "active"
-doing_since: "2026-12-26T03:03"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2026-12-26T03:03"
 ---
 
 ## Goal
@@ -57,6 +56,7 @@ crab 2026-12-25 10:20Z: question to Jørgen withdrawn by crab, not answered. Pan
 check 1: Jorgen 2026-12-26 02:18: 'Yes'
 Moved 2026-12-26 02:18:58 to 02:22:19 (3 min 21 s, machine busy with a land): 'moved 33675 memories to files; memories.json is kept as memories.json.bak-20261226'. crab compared every field and text of all 33,675 with a copy taken just before: 0 differ, 0 missing, 0 extra. Search answers in 0.6 to 1.0 s, recall in the hook 0.7 to 1.2 s on a busy Mac. Check 2 stays open: hug mem store --check says 3265 differences because it compares with the November upgrade backup (bug 8nxz9j). DO NOT follow its fix line. Second copy: ~/.jcode/scratch/memories-before-5y7hpe-20261226.json
 check 2: v2612.1.5: hug mem store --check: 'no differences', exit 0. 33,675 before, 33,675 moved; every field and text compared by crab, 0 differ
+Reflection (unanswered, 2026-12-26, crab)
 ## History
 - 2026-12-25T01:16 todo -> todo/design (ask)
 - 2026-12-25T06:20 todo/design -> todo/ready (resume); was design_asked_by: crab; design_for: jhf; design_question: May I move your memories to one file each now? A copy took 136 s, and every one of the 50,441 indexed pieces was the same afterwards. Agents keep working and use the old file until the switch. memories.json stays as a dated backup and can be written back. Answer yes, or a time.; design_since: 2026-12-25T01:16
@@ -69,3 +69,4 @@ check 2: v2612.1.5: hug mem store --check: 'no differences', exit 0. 33,675 befo
 - 2026-12-26T02:18 answer 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T02:26 crab read the answer: hug task check 5y7hpe 1 "Jorgen 2026-12-26 02:18: 'Yes'"
 - 2026-12-26T03:03 todo/ready -> doing/active (take)
+- 2026-12-26T03:03 doing/active -> done (done); was doing_since: 2026-12-26T03:03
