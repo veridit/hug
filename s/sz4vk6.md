@@ -37,7 +37,7 @@ What names a check by number: asked_check and the questions, asked_show, 'check 
 - [x] Test: m grabs a check, j/k move it, Enter saves once, Esc puts it back
 - [x] Test: an open question about a moved check still points at that check, and ticking it answers the question
 - [x] Test: a command does the same, and refuses with a fix line when the check has changed
-- [ ] Jørgen moves a check without looking up how, after release
+- [x] Jørgen moves a check without looking up how, after release
 - [x] Golden: the ACCEPTANCE heading names the move key beside + and -, also at 80 columns
 
 ## Questions
@@ -45,6 +45,9 @@ What names a check by number: asked_check and the questions, asked_show, 'check 
   Jørgen moves a check without looking up how, after release
   answered 2026-12-26T02:28 by jhf:
     Approved, and this as moved.
+
+## Sessions
+- 2026-12-26T02:33 session pig:01a2b078-cd64-76d3-81e0-d96516a06d88 by crab from pig:hug-base-foreman-b7d5f012
 
 ## Notes
 
@@ -115,6 +118,7 @@ landed 849fe54 on main 2026-12-25: Merge: checks are paired with base's by text 
 landed f94c8f5 on main 2026-12-25: Screen files say m moves; no seed variable; the quoted fix line is tested with…
 landed 50d3169 on main 2026-12-25: Land sz4vk6 on main (sz4vk6)
 shipped in v2612.0.51 (dba7dbf)
+check 5: Jorgen 2026-12-26: 'Approved, and this as moved.'
 ## History
 - 2026-12-25T09:29 todo -> doing/active (take)
 - 2026-12-25T10:48 doing/active -> doing/review (review: panda ticked the last own check)
@@ -175,3 +179,4 @@ shipped in v2612.0.51 (dba7dbf)
   > Jørgen moves a check without looking up how, after release
   Approved, and this as moved.
 - 2026-12-26T02:28 answer 5 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T02:33 crab read the answer: hug task check sz4vk6 5 "Jorgen 2026-12-26: 'Approved, and this as moved.'"
