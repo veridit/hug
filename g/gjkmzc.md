@@ -120,3 +120,4 @@ panda: race answered at 418c18bc9618ce009bda98d55b7e3fc0b9eb2852 (tests only, pu
 - 2026-12-26T05:34 panda read the answer: hug task note gjkmzc "panda: race answered at 418c18bc9618ce009bda98d55b7e3fc0b9eb2852 (tests only, pushed). The two parallel callers lose t.…"
 - 2026-12-26T05:34 outcome 5 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:34 doing/active -> doing/review (review)
+- 2026-12-26T05:34 review 6 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
