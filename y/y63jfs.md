@@ -107,6 +107,7 @@ check 4: TestSelfLinesAreOneLineOfNameTaskDotsAndCheck: one line at 40,60,85,100
 check 5: captures of foreman and member at 100 and 80 columns are in the note (name once on top, the model only on pig's line, bottom line usage). 059882bfc9c1830a723a7be45849523f665005c2
 check 6: No ctx: TestSelfLinesAreOneLineOfNameTaskDotsAndCheck asserts no 'ctx' in any line at 40-160 cells (mutant ' · ctx 1k/2k' appended is killed); RefreshContext/ctxOnly removed. Folder line '• sheep': not changed, reason in the note (SetSessionName("") would empty what /resume lists by; hug team stop reads the --name flag, not touched either way); not run.
 Amend answered at 9b9564f88bfc9c1830a723a7be45849523f665005 (since 059882bfc): 1. unnamed session = 'hug · no name yet' (widget.go), its test updated; 2. the 'Who and widget' header of pig/hug/extension.go rewritten. _pigext regenerated; piginbox, pigusage, repocheck ok.
+hug land (crab): step: replayed 9b9564f88b8cf3a624ea06e82637ec2f1d825c95 as f19beda8dc2939f90b47563c8b3e585403b294a2 onto origin/main f2299a8542862171a49e63085b2d82ceb77df72d
 ## History
 - 2026-12-26T01:28 todo -> doing/active (take)
 - 2026-12-26T01:39 doing/active -> doing/review (review)
