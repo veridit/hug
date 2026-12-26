@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
 doing_since: "2026-12-26T05:17"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T05:26"
 ---
 
 ## Goal
@@ -42,6 +40,9 @@ Seen: hug task answer gjkmzc 'AMEND ...' on doing/landing: 'asks nobody: no open
 ## Sessions
 - 2026-12-26T05:17 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
 
+## Reviews
+- 2026-12-26T05:27 review 1 by crab: approve d74fadc320bc1c2feda2e99c522bd2d3ea6e980d, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -57,3 +58,6 @@ panda: built at d74fadc320bc1c2feda2e99c522bd2d3ea6e980d (branch 3qpxtb from 9bd
 - 2026-12-26T05:26 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:26 siblings of landing at d74fadc: 172 hits in 57 files, 9 of the files changed here; not changed: cmd/hug/_pigext/huginn/piginbox/widget.go:60, huginn/internal/cache/cache.go:26, huginn/internal/cli/deduce.go:119, huginn/internal/cli/land.go:232, huginn/internal/cli/plan.go:21 (+147 more)
 - 2026-12-26T05:26 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T05:27 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE d74fadc320bc1c2feda2e99c522bd2d3ea6e980d. Read whole: only the approver's AMEND takes the approval back, everyone else is told the command, and the land re-reads each approval right before the push. Lands with the batch.
