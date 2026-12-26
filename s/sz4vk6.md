@@ -20,7 +20,7 @@ asked_what: "Jørgen moves a check without looking up how, after release"
 asked_for: "jhf"
 asked_since: "2026-12-25T12:45"
 asked_by: "crab"
-asked_check: "6"
+asked_check: "5"
 ---
 
 ## Goal
@@ -42,11 +42,11 @@ What names a check by number: asked_check and the questions, asked_show, 'check 
 - [x] Test: m grabs a check, j/k move it, Enter saves once, Esc puts it back
 - [x] Test: an open question about a moved check still points at that check, and ticking it answers the question
 - [x] Test: a command does the same, and refuses with a fix line when the check has changed
-- [x] Golden: the ACCEPTANCE heading names the move key beside + and -, also at 80 columns
 - [ ] Jørgen moves a check without looking up how, after release
+- [x] Golden: the ACCEPTANCE heading names the move key beside + and -, also at 80 columns
 
 ## Questions
-- 2026-12-25T12:45 question 1 by crab to jhf (check 6):
+- 2026-12-25T12:45 question 1 by crab to jhf (check 5):
   Jørgen moves a check without looking up how, after release
 
 ## Notes
@@ -173,3 +173,4 @@ shipped in v2612.0.51 (dba7dbf)
 - 2026-12-25T12:16 doing/active -> doing/waiting (wait)
 - 2026-12-25T12:45 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T12:16
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
+- 2026-12-26T02:27 moved check 6 to 5 by jhf: "Jørgen moves a check without looking up how, after release" (check 5 is now 6; notes before this line name the old numbers)
