@@ -109,3 +109,55 @@ func TestRenameFollowsANameWithSpaces(t *testing.T) {
 		t.Fatalf("the citation still names the old file:\n%s", b)
 	}
 }
+
+// Detach and the (lost) mark know the whole name too: the detach note ends
+// it at " (sha256:H)", and a (lost) link has no file to compare with.
+func TestDetachAndLostKnowANameWithSpaces(t *testing.T) {
+	t.Parallel()
+	s, id := newStore(t)
+	if _, _, err := s.Attach(id, "a b notes.md", []byte("x\n"), "", false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Detach(id, "a b notes.md"); err != nil {
+		t.Fatal(err)
+	}
+	if got := spaceMissing(t, s); len(got) != 0 {
+		t.Fatalf("attach, detach: want no missing-file, got %q", got)
+	}
+
+	s, id = newStore(t)
+	if _, _, err := s.Attach(id, "a b notes.md", []byte("x\n"), "", false); err != nil {
+		t.Fatal(err)
+	}
+	tk, _ := s.Get(id)
+	if err := os.Remove(filepath.Join(s.Root, filepath.FromSlash(FolderOf(tk.Task)), "a b notes.md")); err != nil {
+		t.Fatal(err)
+	}
+	if got := spaceMissing(t, s); len(got) != 1 {
+		t.Fatalf("file removed by hand: want one finding, got %q", got)
+	}
+	s.Note(id, "file:a b notes.md"+Lost)
+	if got := spaceMissing(t, s); len(got) != 0 {
+		t.Fatalf("after the (lost) mark: want no finding, got %q", got)
+	}
+}
+
+// TestTwoLinksOnOneLineAreTwoNames: an attach note's name holds no other
+// file:, and what follows the cut name must be a space.
+func TestTwoLinksOnOneLineAreTwoNames(t *testing.T) {
+	t.Parallel()
+	refs := FileRefs([]byte("file:x.md, compare file:y.md (2 bytes, sha256:003aeef5)\n"), "self01")
+	if len(refs) != 2 || refs[0].Name != "x.md" || refs[1].Name != "y.md" {
+		t.Fatalf("want x.md and y.md, got %+v", refs)
+	}
+	refs = FileRefs([]byte("file:x.md compare file:y.md (2 bytes, sha256:003aeef5)\n"), "self01")
+	if len(refs) != 2 || refs[0].Name != "x.md" {
+		t.Fatalf("a second file: ends the first name: got %+v", refs)
+	}
+	// What follows the cut name must be a space: x.md, then prose ending in
+	// something that looks like an attach note is still the link x.md.
+	refs = FileRefs([]byte("file:x.md, then prose (2 bytes, sha256:003aeef5)\n"), "self01")
+	if len(refs) != 1 || refs[0].Name != "x.md" {
+		t.Fatalf("want x.md, got %+v", refs)
+	}
+}

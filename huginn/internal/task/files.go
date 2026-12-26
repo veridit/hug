@@ -393,10 +393,37 @@ func attachNoteName(doc []byte, at int, cut, tail string) (string, bool) {
 		return "", false
 	}
 	loc := attachEnd.FindStringIndex(tail)
-	if loc == nil || loc[0] == 0 || strings.HasPrefix(cut, "/") {
+	if loc == nil || loc[0] == 0 || tail[0] != ' ' || strings.HasPrefix(cut, "/") || strings.Contains(tail[:loc[0]], "file:") {
 		return "", false
 	}
 	return cut + tail[:loc[0]], true
+}
+
+// detachEnd is where a detach note ends its file's name.
+var detachEnd = regexp.MustCompile(` \(sha256:[0-9a-f]+\)`)
+
+// noteNames are the file names the notes in doc give whole: an attach note's
+// line ("file:NAME (N bytes, sha256:H)") and a detach note's ("detached
+// file:NAME (sha256:H)"). A link that names none of them in full is read
+// against these (d3kqnt): a (lost) mark and a detach have no file to compare.
+func noteNames(doc []byte) []string {
+	var out []string
+	for _, line := range bytes.Split(doc, []byte("\n")) {
+		l := string(line)
+		end := attachEnd
+		if i := strings.Index(l, "detached file:"); i >= 0 {
+			l, end = l[i+len("detached "):], detachEnd
+		}
+		if !strings.HasPrefix(l, "file:") {
+			continue
+		}
+		if loc := end.FindStringIndex(l); loc != nil && loc[0] > len("file:") {
+			if n := l[len("file:"):loc[0]]; !strings.Contains(n, "file:") && strings.Contains(n, " ") {
+				out = append(out, n)
+			}
+		}
+	}
+	return out
 }
 
 // FullName is the name a link means when files are the task's: the longest
@@ -473,6 +500,7 @@ func FileRefs(doc []byte, self string) []Ref {
 	// The literals first (3mavpt): most task files cite nothing, and the
 	// regexps cost 17 s over Seid's 2,677 imported files when run on each.
 	if bytes.Contains(doc, []byte("file:")) {
+		known := noteNames(doc)
 		for _, m := range fileRef().FindAllSubmatchIndex(doc, -1) {
 			name, ok := citedName(string(doc[m[2]:m[3]]))
 			tail := lineTail(doc, m[2]+len(name))
@@ -480,6 +508,8 @@ func FileRefs(doc []byte, self string) []Ref {
 			// " (N bytes, sha256:" (d3kqnt): that line's name may hold spaces.
 			if full, yes := attachNoteName(doc, m[2], name, tail); yes {
 				name, ok, tail = full, true, ""
+			} else if full := FullName(name, tail, known); ok && full != name {
+				name, tail = full, ""
 			} else if !ok || strings.HasPrefix(name, "/") || (!strings.Contains(name, ".") && !strings.Contains(name, "/")) {
 				// Prose such as "file:line" and URLs (file:///...) are not
 				// references: a reference names a file (has an extension) or a path.
