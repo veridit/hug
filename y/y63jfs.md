@@ -40,6 +40,7 @@ Main at v2612.1.3. The name is in SetStatus("hug", who) in pig/hug/extension.go 
 - [ ] Test: the foreman's name starts the panel's row, folded and open, at 80 columns with three members and with nobody else live; at rest it is one row
 - [ ] Test: a member's own widget is one line and never wider than the terminal
 - [ ] Live captures at 80 and 100 columns of a foreman and a member: the name once, the model once
+- [ ] Test: a member's widget has no ctx count (pig's own line shows it) and pig's folder line does not repeat the name, or the note says why pig cannot leave it out
 
 ## Sessions
 - 2026-12-26T01:28 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
