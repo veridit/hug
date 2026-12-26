@@ -95,6 +95,12 @@ hug land (crab): step: pushed 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b to ci/as4
 hug land (crab): step: CI run 51872126598 on 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b
 hug land (crab): step: local green 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b extras
 hug land (crab): step: local green 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b macos
+landed 8e54cb1 on main 2026-12-25: Tests: siblings searched on a bug's review (red, d4tcja)
+landed ee2c436 on main 2026-12-25: hug task review on a bug: siblings searched by hug, once asked (d4tcja)
+landed 4e1e89a on main 2026-12-25: Test: a word is a fixed string, pinned on the whole line (d4tcja)
+landed 04b073a on main 2026-12-25: Tests: the four findings of the review of 4e1e89a7f (red, d4tcja)
+landed d96bc50 on main 2026-12-25: Siblings: a given line reaches every type, unknown changes are said, line breaks…
+landed b9dfc1e on main 2026-12-25: Land d4tcja on main (d4tcja)
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take)
 - 2026-12-25T18:46 doing/active -> doing/asked (ask)

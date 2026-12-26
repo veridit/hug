@@ -88,6 +88,16 @@ hug land (crab): step: pushed 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b to ci/as4
 hug land (crab): step: CI run 51872126598 on 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b
 hug land (crab): step: local green 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b extras
 hug land (crab): step: local green 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b macos
+landed d34ceea on main 2026-12-25: hug team ls counts the coordinator running in another harness (ygjs8g)
+landed 045b41d on main 2026-12-25: hug team run with no role opens a picker: who runs, the roles to start (ygjs8g)
+landed 951f90b on main 2026-12-25: Test: the cursor never rests on a role that cannot be chosen; another board's…
+landed 5c42298 on main 2026-12-25: Picker: keys that arrive together, icon width, help and changelog (ygjs8g)
+landed c390488 on main 2026-12-25: Picker: a cut line keeps its indent (ygjs8g)
+landed 60c9a57 on main 2026-12-25: Picker: rows from BoardRows, lookup failure says so, coordinator in jcode, model…
+landed 692c1ea on main 2026-12-25: gofmt widget.go and its embedded copy (ygjs8g)
+landed 444b5fd on main 2026-12-25: Test: the picker test uses an empty pig folder, not this machine's (ygjs8g)
+landed 6d6ec4e on main 2026-12-25: Test: also no XDG_CONFIG_HOME pig folder (ygjs8g, panda's review)
+landed 4078ce6 on main 2026-12-25: Land ygjs8g on main (ygjs8g)
 ## History
 - 2026-12-25T19:24 todo -> doing/active (take)
 - 2026-12-25T19:26 handover by sheep

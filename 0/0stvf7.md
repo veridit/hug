@@ -68,6 +68,12 @@ hug land (crab): step: pushed 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b to ci/as4
 hug land (crab): step: CI run 51872126598 on 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b
 hug land (crab): step: local green 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b extras
 hug land (crab): step: local green 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b macos
+landed 1029bd2 on main 2026-12-25: A plain pig shows hug's widget under the name hug gave it (0stvf7)
+landed 07ba4ad on main 2026-12-25: Changelog fragment (0stvf7)
+landed f8730af on main 2026-12-25: A hand-started pig's name is the agents record of its session, read again at…
+landed 2829e19 on main 2026-12-25: Test: the newest record of a session names it (0stvf7)
+landed 39da51b on main 2026-12-25: An unnamed session in a board draws the line without a name (0stvf7)
+landed 82b57be on main 2026-12-25: Land 0stvf7 on main (0stvf7)
 ## History
 - 2026-12-25T19:11 todo -> doing/active (take)
 - 2026-12-25T19:22 doing/active -> doing/review (review: sheep ticked the last own check)
