@@ -497,7 +497,8 @@ func (a *App) whoTakes(f flags) taker {
 
 // doneFromTodoFix: done on a todo task is refused (done comes only from
 // doing) and the fix is the take THIS taker can make now: with the task they
-// are on when there is one (the tick's own line, 9psaxv), then done.
+// are on when there is one (the tick's own line, 9psaxv), then done when
+// every check is settled.
 func (a *App) doneFromTodoFix(s *session, f flags, e error) error {
 	var te *task.Error
 	if !errors.As(e, &te) || te.Kind != "not-allowed" || te.ID == "" {
@@ -510,7 +511,12 @@ func (a *App) doneFromTodoFix(s *session, f flags, e error) error {
 	who := a.whoTakes(f)
 	ts, _ := s.s.Tasks()
 	if fix := s.s.TakeHint(d.Task, task.Taker{Name: who.assignee(), Model: who.Model}, ts); fix != "" {
-		te.Fix = fix + " && hug task done " + d.Task.ID
+		te.Fix = fix
+		// The close follows only when it would be accepted: with a check still
+		// open done refuses at once, so the take alone is the fix.
+		if task.AllSettled(d.Task) {
+			te.Fix += " && hug task done " + d.Task.ID
+		}
 	}
 	return e
 }
