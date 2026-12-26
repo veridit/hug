@@ -36,7 +36,6 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 
 ## Depends on
 
-- when ci run 51928616222 finished
 - when ci run 51929825201 finished
 ## Acceptance
 - [x] A Windows test runs a joined fix line in Git Bash, pwsh 7 and PowerShell 5.1: both commands run, and a failing first one stops the second
