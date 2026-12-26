@@ -50,6 +50,7 @@ type CompactSettings struct {
 	Default *int           `json:"default,omitempty"`
 	Models  map[string]int `json:"models,omitempty"`  // "provider/model" or the bare model id
 	Roles   map[string]int `json:"roles,omitempty"`   // architect, engineer, mechanic
+	Clear   *bool          `json:"clear,omitempty"`   // false: no clearing, pig summarizes as before (q5t0yh); default on
 	Members map[string]int `json:"members,omitempty"` // a member's name (HUG_USER), or PROJECT/NAME (HUG_TEAM_PROJECT) to tell two projects' members apart
 }
 

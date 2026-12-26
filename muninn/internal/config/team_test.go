@@ -48,3 +48,28 @@ func TestSaveKeepsTeamCompact(t *testing.T) {
 		t.Fatalf("wren's 0 (never) was lost: %d", n)
 	}
 }
+
+// q5t0yh: the switch team.compact.clear = false survives hug's own Save (the
+// same fault as pig.usage's key would have been) and reads back as off.
+func TestSaveKeepsCompactClearOff(t *testing.T) {
+	t.Setenv("HUG_HOME", t.TempDir())
+	if err := os.MkdirAll(ConfigDir(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	body := `{"embedder": "none", "team": {"compact": {"clear": false}}}`
+	if err := os.WriteFile(filepath.Join(ConfigDir(), "config.json"), []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Embedder = "auto"
+	if err := Save(c); err != nil {
+		t.Fatal(err)
+	}
+	s, err := piginbox.LoadCompactSettings(filepath.Join(ConfigDir(), "config.json"))
+	if err != nil || s.Clear == nil || s.ClearOn() {
+		t.Fatalf("after Save: %+v %v, want clear:false kept", s, err)
+	}
+}
