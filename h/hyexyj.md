@@ -123,3 +123,4 @@ fix: fix the defect on the branch of kavntb hyexyj, push it, then hug land kavnt
   APPROVE 915b9f9689aec95d06b783b10f191304f366b31b. Branch hyexyj. Read whole: Quote, Word and detect, every converted caller, the two repository checks, the date fix. siblings: found and fixed in this branch. Open until the land: check 2 holds only when the Windows jobs of the land pass TestQuoteArrivesIntactInEachShell on this tip; crab reads them.
 - 2026-12-25T22:25 answer 3 delivered to sheep (01a2af95-63d6-738d-bca8-fb5bec5fcefb): hug's PiG extension, pid 76175
 - 2026-12-25T22:25 review 3 acknowledged by crab
+- 2026-12-25T22:55 siblings of shellQuote at 58cde9c: 71 hits in 32 files, 8 of the files changed here; not changed: huginn/internal/cli/cli.go:2283, huginn/internal/cli/memory_layout.go:31, huginn/internal/task/dependency_ops.go:224, huginn/internal/task/movecheck.go:41, huginn/internal/task/waits.go:307 (+55 more)
