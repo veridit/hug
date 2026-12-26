@@ -40,10 +40,10 @@ func TestRemoveAndMoveText(t *testing.T) {
 	for _, c := range []struct{ got, want string }{
 		{Remove(POSIX, "'a b'", false), "rm 'a b'"},
 		{Remove(POSIX, "'a b'", true), "rm -rf 'a b'"},
-		{Remove(PowerShell, "'a b'", false), "Remove-Item -LiteralPath 'a b'"},
-		{Remove(PowerShell, "'a b'", true), "Remove-Item -Recurse -Force -LiteralPath 'a b'"},
+		{Remove(PowerShell, "'a b'", false), "Remove-Item -ErrorAction Stop -LiteralPath 'a b'"},
+		{Remove(PowerShell, "'a b'", true), "Remove-Item -ErrorAction Stop -Recurse -Force -LiteralPath 'a b'"},
 		{Move(POSIX, "'a'", "'b'"), "mv 'a' 'b'"},
-		{Move(PowerShell, "'a'", "'b'"), "Move-Item -LiteralPath 'a' 'b'"},
+		{Move(PowerShell, "'a'", "'b'"), "Move-Item -ErrorAction Stop -LiteralPath 'a' 'b'"},
 	} {
 		if c.got != c.want {
 			t.Errorf("got %q, want %q", c.got, c.want)
@@ -182,6 +182,23 @@ func TestRemoveAndMoveRunInEachShell(t *testing.T) {
 		mk()
 		if got := run(Join(s.sh, Move(s.sh, q(dir), q(moved)), say("three"))); got != "three" || exists(dir) || !exists(filepath.Join(moved, "inner.txt")) {
 			t.Errorf("%s: move: printed %q, old there %v, inner moved %v", s.name, got, exists(dir), exists(filepath.Join(moved, "inner.txt")))
+		}
+		if runtime.GOOS == "windows" {
+			// A file held open cannot be deleted there (Go opens without
+			// FILE_SHARE_DELETE): the next command must not run.
+			held := filepath.Join(root, "held.txt")
+			if err := os.WriteFile(held, []byte("x"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			f, err := os.Open(held)
+			if err != nil {
+				t.Fatal(err)
+			}
+			out := run(Join(s.sh, Remove(s.sh, q(held), false), say("AFTERMARK")))
+			f.Close()
+			if strings.Contains(out, "AFTERMARK") || !exists(held) {
+				t.Errorf("%s: a file held open: printed %q, file there %v", s.name, out, exists(held))
+			}
 		}
 		gone := filepath.Join(root, "not there")
 		// rm -rf of what is not there succeeds (that is today's POSIX text, kept

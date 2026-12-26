@@ -120,9 +120,9 @@ func Join(sh Shell, cmds ...string) string {
 func Remove(sh Shell, quotedPath string, recursive bool) string {
 	if sh == PowerShell {
 		if recursive {
-			return "Remove-Item -Recurse -Force -LiteralPath " + quotedPath
+			return "Remove-Item -ErrorAction Stop -Recurse -Force -LiteralPath " + quotedPath
 		}
-		return "Remove-Item -LiteralPath " + quotedPath
+		return "Remove-Item -ErrorAction Stop -LiteralPath " + quotedPath
 	}
 	if recursive {
 		return "rm -rf " + quotedPath
@@ -132,10 +132,12 @@ func Remove(sh Shell, quotedPath string, recursive bool) string {
 
 // Move is the command that renames from to to, both already quoted: mv in
 // POSIX, Move-Item in PowerShell (mv is an alias there, but -LiteralPath is
-// the one that reads [ and ] as themselves).
+// the one that reads [ and ] as themselves). -ErrorAction Stop in these cmdlets:
+// in Windows PowerShell 5.1 $? stays true after one that found nothing
+// (run 51928616222), and only a terminating error ends the pasted line.
 func Move(sh Shell, quotedFrom, quotedTo string) string {
 	if sh == PowerShell {
-		return "Move-Item -LiteralPath " + quotedFrom + " " + quotedTo
+		return "Move-Item -ErrorAction Stop -LiteralPath " + quotedFrom + " " + quotedTo
 	}
 	return "mv " + quotedFrom + " " + quotedTo
 }

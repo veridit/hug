@@ -467,7 +467,7 @@ func forbidCiteLine(sh shellquote.Shell, prefix string) string {
 func forbidCiteAppend(sh shellquote.Shell, prefix string) string {
 	conf := TaskDir + "/" + task.ConfigName
 	if sh == shellquote.PowerShell {
-		return "Add-Content -LiteralPath " + conf + " -Value (\"`nforbid_cite = [`\"" + prefix + "`\"]\")"
+		return "Add-Content -ErrorAction Stop -LiteralPath " + conf + " -Value (\"`nforbid_cite = [`\"" + prefix + "`\"]\")"
 	}
 	return "printf '\\nforbid_cite = [\"" + prefix + "\"]\\n' >> " + conf
 }

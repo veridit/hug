@@ -20,7 +20,7 @@ func TestForbidCiteLineInEachShell(t *testing.T) {
 	if strings.Contains(ps, "&&") || strings.Contains(ps, "printf") {
 		t.Errorf("PowerShell line has && or printf: %q", ps)
 	}
-	if !strings.HasPrefix(ps, "Add-Content -LiteralPath .hug/tasks/hug.toml -Value (\"`nforbid_cite = [`\".jcode/scratch/`\"]\"); if ($?) { git -C .hug/tasks add hug.toml; if ($?) {") {
+	if !strings.HasPrefix(ps, "Add-Content -ErrorAction Stop -LiteralPath .hug/tasks/hug.toml -Value (\"`nforbid_cite = [`\".jcode/scratch/`\"]\"); if ($?) { git -C .hug/tasks add hug.toml; if ($?) {") {
 		t.Errorf("PowerShell line: %q", ps)
 	}
 }
