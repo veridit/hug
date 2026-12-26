@@ -98,6 +98,7 @@ landed 6b498fe on main 2026-12-26: tui: the keyboard mode is asked for only wher
 landed 418c18b on main 2026-12-26: tui tests: stageBoard is never parallel; it sets HUG_TEST_STAGEBOARD so a…
 landed 625f166 on main 2026-12-26: tui tests: the stageBoard marker is STAGEBOARD_IS_SERIAL, no HUG_ name (gjkmzc…
 landed e862f9f on main 2026-12-26: Land gjkmzc on main (gjkmzc)
+hug land (crab): on main e862f9fb66edfc42d6b1f727f778cf6fb4c6f462 (CI RUN 51931818842, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T04:39 doing/active -> doing/review (review: panda ticked the last own check)
