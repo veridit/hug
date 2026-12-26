@@ -155,3 +155,4 @@ Jorgen 23:08Z: yes, and move the code into hug. Check 2 is built as yc7kgz; tick
 - 2026-12-26T01:28 answered asked (question 3, check 1), by jhf, for crab (doing/asked -> doing/active):
   > The widget at the bottom of a team member's PiG session now follows the work inside a long turn (v2612.0.39). See it live: tmux -L team attach -t eng-fr2205 (leave with Ctrl-B, then D). Three lines at the bottom: name, role and model, then the task with its progress and context, and the name once more at the very end. Is this what you want to see there?
   I can't find the session?
+- 2026-12-26T01:28 answer 4 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
