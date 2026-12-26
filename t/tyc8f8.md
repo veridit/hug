@@ -70,3 +70,4 @@ panda: AMEND answered at 42ca43c166c342b280db41e2526538adb09f23ab (pushed). stor
 - 2026-12-26T05:42 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 42ca43c166c342b280db41e2526538adb09f23ab. A wait hug has read keeps the read as its fix; only a lone unknown one names the line that ends it, and says to look at the run first. Lands with ycsy7f.
+- 2026-12-26T05:42 answer 2 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
