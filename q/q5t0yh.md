@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzp"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:51"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-26T02:12"
 ---
 
 ## Goal
@@ -37,7 +39,7 @@ Rule from zf0eq4: older tool results become a stub with their entry id, all user
 - [x] Test: when clearing leaves more than 75k tokens, pig's own summary runs instead
 - [x] Test: after either, the member is given task, open checks, open SHAs and runs, and the next command from the board
 - [x] Test: a session compacted three times in a row stays under the limit
-- [ ] Live: one member compacted at a real threshold goes on with its task without asking what it was
+- [x] Live: one member compacted at a real threshold goes on with its task without asking what it was
 
 ## Sessions
 - 2026-12-25T23:51 session pig:01a2b05a-0281-70f7-898f-653808776406 by panda from pig:hug-base-engineer-87371345
@@ -116,9 +118,11 @@ check 1: TestClearKeepsTextAndStubsOldToolResults + TestKeptTailCountsTextNotSig
 check 2: TestOverLimitFallsBackToPigSummary, TestLimitFallsBackAtTheMeasuredNumbers; real-data table in the note: 8c86db62 and cf201a7a fall back, the other four clear, on 95e01ba2d
 check 3: TestRestoreFromBoard, TestRestoreBoardUnreadable, TestRestoreForeman; live: restore once with task 77z439, unticked check 2 and next command, after cleared and after fallback
 check 4: TestThreeCompactionsStayUnderLimit (with a 24k restore added after each round); live: two compactions in a row, second summary holds 0 earlier restores
+check 5: live on pig 1.10.0, fork of 5077cee5 with HUG_COMPACT_AT=1000: handler cleared, restore once, answer 'Task 77z439 ...; next command: hug task check 77z439 2.' without asking; fallback run (clear=false): handler fallback/off, same answer. Fixture board, not a real member at 256k
 ## History
 - 2026-12-25T23:51 todo -> doing/active (take)
 - 2026-12-25T23:53 doing/active -> doing/waiting (wait)
 - 2026-12-26T00:06 doing/waiting -> doing/active (resume); was waiting_asked_by: panda; waiting_on: crab's answer on the design (msg reply); waiting_since: 2026-12-25T23:53
 - 2026-12-26T00:06 handover by panda
 - 2026-12-26T01:03 handover by panda
+- 2026-12-26T02:12 doing/active -> doing/review (review: panda ticked the last own check)
