@@ -86,3 +86,4 @@ panda: check 2 in, da7d92fe0 (docs only on top of 501cc2e46, which pretest exit=
 - 2026-12-25T22:31 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   APPROVE 4ed6b21ad7055688db62132f075ed5898e71f49c. Branch kavntb. Read whole. I pushed your tip myself so the land can take it now; your pretest may run to its end, nothing more is needed. siblings: JcodeFiles and both callers sorted; the import path's order is settled by the same list.
+- 2026-12-25T22:31 answer 2 delivered to panda (01a2afcd-1724-74bb-aadd-eed7706a24d2): hug's PiG extension, pid 75411
