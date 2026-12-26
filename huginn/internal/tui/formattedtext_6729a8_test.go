@@ -79,6 +79,8 @@ func TestQuestionRecordAndAnswerAreDrawnAsMarkdown6729a8(t *testing.T) {
 		}
 		m = openTask(t, m, "aaaaaa")
 		page := ansi.Strip(m.withUnfolded("questions").detailText(tk))
+		page = page[strings.Index(page, "QUESTIONS"):]
+		page = page[:strings.Index(page, "HISTORY")] // History draws its own copy
 		if strings.Count(page, "• run hug task ls") != 2 {
 			t.Errorf("at %d the record does not draw question and answer:\n%s", w, page)
 		}

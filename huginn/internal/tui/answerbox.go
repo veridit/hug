@@ -270,15 +270,13 @@ func (m model) requestLines(t task.Task, markAt func(string, int) string) []stri
 			line += m.styleMarked(" · "+mark(home), w, m.styles.dim) // where it lives (ec6z6j check 4)
 		}
 		out = append(out, line)
-		text := mark(safe(strings.TrimRight(r.Text, "\n")))
-		out = append(out, m.hangStyled("   ", text, 3, w, m.styles.normal)...)
+		out = append(out, m.hangMarkdown("   ", r.Text, 3, w, m.styles.normal)...)
 		if tg := requestTargets(r); tg != "" {
 			out = append(out, m.hangStyled("   ", mark(safe(tg)), 3, w, m.styles.dim)...) // each target, pending or resolved
 		}
 		if a := r.Resolved; a != nil {
 			w := markAt(stopResolved, i)
-			account := markPlain(safe(strings.TrimRight(a.Text, "\n")), w, true)
-			out = append(out, m.hangStyled("   └ "+oneLine(a.By)+": ", account, 5, w, m.styles.status["done"])...)
+			out = append(out, m.hangMarkdown("   └ "+oneLine(a.By)+": ", a.Text, 5, w, m.styles.status["done"])...)
 		}
 	}
 	if m.prompt == requestPrompt {
@@ -295,6 +293,29 @@ func (m model) hangStyled(prefix, body string, indent int, w string, style lipgl
 		lines[k] = m.styleMarked(l, w, style)
 	}
 	return lines
+}
+
+// hangMarkdown is text drawn as Markdown (6729a8: bold, code, lists, code
+// blocks as in the Goal and a question), hung under prefix at indent. The
+// ids in it are marked where they stand, as a question's are; the prefix is
+// drawn in style, the text in the colours Markdown gives it.
+func (m model) hangMarkdown(prefix, text string, indent int, w string, style lipgloss.Style) []string {
+	room := m
+	// glamour wraps two short of its width; one column is kept for the ▸
+	// that marks an id. The first line carries the whole prefix.
+	room.width = max(10, m.width-max(indent, ansi.StringWidth(prefix))+1)
+	rendered := strings.Trim(m.markStyled(room.questionMarkdown(strings.TrimRight(safe(text), "\n")), w, true), "\n")
+	under := strings.Repeat(" ", indent)
+	var out []string
+	for i, l := range strings.Split(rendered, "\n") {
+		l = strings.TrimRight(l, " ")
+		if i == 0 {
+			out = append(out, style.Render(prefix)+l)
+		} else {
+			out = append(out, under+l)
+		}
+	}
+	return out
 }
 
 // revealAnswerBox scrolls the page so the question the open answer box
