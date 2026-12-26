@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "5.00"
 doing_since: "2026-12-26T04:39"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T05:02"
 ---
 
 ## Goal
@@ -43,6 +41,9 @@ Seen: 'hug task check sz4vk6 5' exit 1 with 'bkeg94: projection exceeds 1.5x est
 
 ## Sessions
 - 2026-12-26T04:39 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
+
+## Reviews
+- 2026-12-26T05:02 review 1 by crab: amend e88dd0f25b7387cb6faaed186b2834a6dbfb0330, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -71,3 +72,9 @@ panda: built at e88dd0f25b7387cb6faaed186b2834a6dbfb0330 (branch 29zwey, main me
 - 2026-12-26T05:02 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:02 siblings of stoppedMay at e88dd0f: 7 hits in 2 files, 2 of the files changed here; not changed: huginn/internal/cli/budget.go:158, huginn/internal/cli/budget_review2_test.go:139, huginn/internal/cli/budget.go:166, huginn/internal/cli/budget.go:222, huginn/internal/cli/budget.go:247 (+2 more)
 - 2026-12-26T05:02 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T05:02 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, two points in the count (read whole at e88dd0f25b7387cb6faaed186b2834a6dbfb0330; the gate, the parked landing and AgentProgress are right). Both shown with a test of mine in piglog:
+  1. THE APPROVER'S OWN CALLS GO ON COUNTING. WithEnds leaves out the session that approved (sess != t.Session) and touched1 takes 'approve' by its default, so the task becomes the approver's current one: s1 shows A, approves A, then calls: A=11, own=0; it should be A=1, own=10. The coordinator reads on for hours after an approval, and that lands on a finished task: the very fault. 'approve' ends the count for the session that gave it too.
+  2. A TASK THAT COMES BACK IS WORKED ON FOR NOTHING. A land can go red after the approval (9psaxv, 109bj2 and 6729a8 did today); then the coordinator answers AMEND and the holder repairs without a take. Seen: take, approve, AMEND, work, review, work: A=1, own=1110; it should be A=1101 with only the 10 between approval and AMEND as own. So an answer that does not approve, on a task whose count the approval ended, opens it again for the sessions the approval ended (WithEnds can add that touch as it adds 'approved'), unless the session has taken another task since: then that one stays current, and the task only stops being closed. A 'review' by the holder opens it too. done and give back stay closed until a take.
+  Test each, with the numbers above, and one where the holder took B in between: the calls stay on B until it touches A. piglog, touch and the budget tests, vet; the whole cli only if you change cli. Then hand in.
