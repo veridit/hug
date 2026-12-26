@@ -38,11 +38,11 @@ func TestGraphVisitOrderIsPerInstance(t *testing.T) {
 		}
 		g.Update([]UnitDelta{{New: []int{1, 2, 3, 4}}})
 		if ix == plain {
-			if g.visitOrder != nil || g.mapVisits == 0 {
-				t.Fatalf("production nil path not exercised: nil=%v map visits=%d", g.visitOrder == nil, g.mapVisits)
+			if g.visitOrder != nil || g.defaultVisits == 0 {
+				t.Fatalf("production nil path not exercised: nil=%v default visits=%d", g.visitOrder == nil, g.defaultVisits)
 			}
-		} else if calls == 0 || g.mapVisits != 0 {
-			t.Fatalf("controlled schedule unused or leaked: calls=%d map visits=%d", calls, g.mapVisits)
+		} else if calls == 0 || g.defaultVisits != 0 {
+			t.Fatalf("controlled schedule unused or leaked: calls=%d default visits=%d", calls, g.defaultVisits)
 		}
 	}
 }
@@ -195,3 +195,13 @@ func SetBeforeFinish(f func()) { beforeFinish = f }
 // SetPlannedLists sets the hook that sees how many neighbour lists each
 // neighbour step plans (the work the carried lists save).
 func SetPlannedLists(f func(n int)) { plannedLists = f }
+
+// DefaultVisitKeys is visitKeys on a graph with no injected schedule: the
+// order production walks the frontier and the candidate communities in.
+func DefaultVisitKeys(ids []int) []int {
+	m := make(map[int]bool, len(ids))
+	for _, id := range ids {
+		m[id] = true
+	}
+	return visitKeys(&Graph{}, m)
+}

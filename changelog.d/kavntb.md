@@ -1,0 +1,1 @@
+- Fixed: building the concept index twice from the same memories gave different concept communities and sometimes different search results; the Louvain pass now visits concepts in ascending id, and jcode memory files are indexed in path order.

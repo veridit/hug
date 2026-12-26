@@ -352,7 +352,8 @@ func (ix *Indexer) IndexJcode(ctx context.Context, dir, prefix string, st *Stats
 		return nil, nil, err
 	}
 	var dirtyAll, removedAll []int64
-	for path, scope := range files {
+	for _, f := range files {
+		path, scope := f.Path, f.Scope
 		d, r, err := ix.indexFile(ctx, path, "jcode", st, func() ([]Candidate, error) {
 			mems, err := ingest.ReadJcodeFile(path)
 			if err != nil {

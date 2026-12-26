@@ -77,17 +77,22 @@ func ReadJcodeFile(path string) ([]Memory, error) {
 	return out, nil
 }
 
+// JcodeFile is one jcode memory store and the scope its memories get.
+type JcodeFile struct{ Path, Scope string }
+
 // JcodeFiles lists jcode memory stores under dir: global.json and
-// projects/*.json. Scope is "<prefix>" for global.json and
+// projects/*.json, in ascending path order, so no caller sees a different
+// file order per run (kavntb). Scope is "<prefix>" for global.json and
 // "<prefix>:<project-hash>" for project stores.
-func JcodeFiles(dir, prefix string) (map[string]string, error) {
-	files := map[string]string{}
+func JcodeFiles(dir, prefix string) ([]JcodeFile, error) {
+	var files []JcodeFile
 	if _, err := os.Stat(filepath.Join(dir, "global.json")); err == nil {
-		files[filepath.Join(dir, "global.json")] = prefix
+		files = append(files, JcodeFile{filepath.Join(dir, "global.json"), prefix})
 	}
 	matches, _ := filepath.Glob(filepath.Join(dir, "projects", "*.json"))
 	for _, m := range matches {
-		files[m] = prefix + ":" + strings.TrimSuffix(filepath.Base(m), ".json")
+		files = append(files, JcodeFile{m, prefix + ":" + strings.TrimSuffix(filepath.Base(m), ".json")})
 	}
+	sort.Slice(files, func(i, j int) bool { return files[i].Path < files[j].Path })
 	return files, nil
 }
