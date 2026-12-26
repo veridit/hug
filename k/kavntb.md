@@ -37,7 +37,7 @@ Cause (piglet, checked by crab): muninn/internal/index/louvain.go:231 'current :
 ## Acceptance
 - [x] A test builds the index 3 times from the same memories in production order and gets byte-identical unit_communities and search results; it fails on v0.7.136
 - [ ] Recall with the deterministic order measured against today's on the frozen and fresh replay sets, judged blind; no regression beyond the stated interval (numbers in a note)
-- [ ] export_test.go's sorted-default mutant guard updated to the new default, with a mutant that restores map order killed
+- [x] export_test.go's sorted-default mutant guard updated to the new default, with a mutant that restores map order killed
 
 ## Sessions
 - 2026-12-25T20:43 session pig:01a2afcd-1724-74bb-aadd-eed7706a24d2 by panda from pig:hug-base-engineer-32a6d1bc
@@ -48,5 +48,6 @@ Crab, for whoever builds it: base on origin/main after the running land. Design 
 
 
 check 1: 719fd484f red (run 1 and 2 unit_communities, communities and search differ from run 0; DefaultVisit: 'not ascending at 1: 1396 then 192'); 501cc2e46 green: TestIndexTwiceSameCommunities -count=5 ok; pretest exit=0 on 501cc2e46
+check 3: 501cc2e46: TestDefaultVisitOrderIsAscending + TestGraphVisitOrderIsPerInstance (renamed mapVisits->defaultVisits). Mutant (sort.Ints removed in visitKeys nil path): TestIndexTwiceSameCommunities and TestDefaultVisitOrderIsAscending FAIL
 ## History
 - 2026-12-25T20:43 todo -> doing/active (take)
