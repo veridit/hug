@@ -1,7 +1,7 @@
 ---
 id: kavntb
 title: "Concept communities differ between runs on the same memories"
-state: todo
+state: "doing"
 type: bug
 priority: "medium"
 assignee: ["panda"]
@@ -11,6 +11,13 @@ created: 2026-12-08
 updated: 2026-12-08
 parent: "z4azhr"
 budget: "8.00"
+doing_since: "2026-12-25T20:43"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -32,6 +39,13 @@ Cause (piglet, checked by crab): muninn/internal/index/louvain.go:231 'current :
 - [ ] Recall with the deterministic order measured against today's on the frozen and fresh replay sets, judged blind; no regression beyond the stated interval (numbers in a note)
 - [ ] export_test.go's sorted-default mutant guard updated to the new default, with a mutant that restores map order killed
 
+## Sessions
+- 2026-12-25T20:43 session pig:01a2afcd-1724-74bb-aadd-eed7706a24d2 by panda from pig:hug-base-engineer-32a6d1bc
+
 ## Notes
 
 Crab, for whoever builds it: base on origin/main after the running land. Design to crab in at most ten lines first, with what check 2 costs in dollars (how many replayed messages, which judge) before anything paid runs. Checks 1 and 3 can be built at once, red first. Jorgen's own memories are never opened for writing: replay sets and an isolated copy only (HUG_HOME in your scratch). Run indexing niced, one at a time.
+
+
+## History
+- 2026-12-25T20:43 todo -> doing/active (take)
