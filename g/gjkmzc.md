@@ -1,15 +1,22 @@
 ---
 id: gjkmzc
 title: "The request box is not on the screen at 80x30 when REQUESTS is folded"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["tui"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "2.00"
+doing_since: "2026-12-26T04:39"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "1.50"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -29,4 +36,11 @@ Found by crab reviewing 6729a8; v2612.1.6 does it too. Task with 5 requests, REQ
 ## Acceptance
 - [ ] A test on the drawn View at 80x24, 80x30 and 100x30 with a folded REQUESTS and a folded QUESTIONS shows the box and what is typed after r and after a
 
+## Sessions
+- 2026-12-26T04:39 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
+
 ## Notes
+
+
+## History
+- 2026-12-26T04:39 todo -> doing/active (take)
