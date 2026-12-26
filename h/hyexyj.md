@@ -60,3 +60,4 @@ check 2: Text arrives unchanged in Git Bash and pwsh 7 for all 12 texts incl $HO
 - 2026-12-25T20:37 doing/active -> doing/waiting (wait)
 - 2026-12-25T20:56 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 51871808612; waiting_since: 2026-12-25T20:37
 - 2026-12-25T21:16 doing/active -> doing/review (review: sheep ticked the last own check)
+- 2026-12-25T21:16 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
