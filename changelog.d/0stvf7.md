@@ -1,0 +1,1 @@
+- A pig started by hand in a hug project now shows hug's title, status line and widget under the name hug gave it (one line, name and project, when it has no task).
