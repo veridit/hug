@@ -4,7 +4,6 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"testing"
 
@@ -253,10 +252,7 @@ func TestCatchUpStopsOnUnreadableFileAndRestores(t *testing.T) {
 			t.Logf("B's upgrade --apply: exit %d\n%s", code, out)
 			wantStart := "catch-up stopped at " + bad + " \"edit by hand " + ids[2] + "\": " + task.PathFor(ids[2]) + ": hug cannot read this file (no front matter, or front matter that is not YAML); HEAD is back where it was, 2 local commits kept, nothing pushed\n"
 			wantEnd := "; HEAD is back where it was, 2 local commits kept, nothing pushed\nfix: git -C "
-			q := "'"
-			if runtime.GOOS == "windows" {
-				q = "\""
-			}
+			q := "'" // single quotes in every shell (hyexyj)
 			if code == 0 || !strings.Contains(out, wantStart) || !strings.Contains(out, wantEnd) || !strings.HasSuffix(out, " show "+q+head+":"+p+q+"\n") {
 				t.Fatalf("exit %d, want %q ... %q:\n%s", code, wantStart, wantEnd, out)
 			}

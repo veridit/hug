@@ -37,7 +37,7 @@ func TestQuoteTable(t *testing.T) {
 
 func TestWordIsBareOnlyWhenNothingIsSpecial(t *testing.T) {
 	t.Parallel()
-	for _, in := range []string{"plain", "a/b.c-d_e", "id=12", "a@b:c,d+e%f"} {
+	for _, in := range []string{"plain", "a/b.c-d_e", "id=12", "a@b:c,d+e%f", "C:/Users/RUNNER~1/x"} {
 		for _, sh := range []Shell{POSIX, PowerShell} {
 			if got := Word(sh, in); got != in {
 				t.Errorf("Word(%d, %q) = %s, want it bare", sh, in, got)

@@ -51,8 +51,9 @@ func plain(s string) bool {
 	if s == "" {
 		return false
 	}
-	for _, r := range s {
+	for i, r := range s {
 		switch {
+		case r == '~' && i > 0: // only a leading ~ is read (home); Windows temp paths hold RUNNER~1
 		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9':
 		case strings.ContainsRune("_./:@%+=,-", r):
 		default:
