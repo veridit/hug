@@ -9,7 +9,7 @@ labels: ["plan"]
 rank: "00000000001t"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -17,8 +17,6 @@ estimate: "3.00"
 held_by: ["sheep"]
 budget: "5.00"
 doing_since: "2026-12-26T04:39"
-review_by: "crab"
-review_since: "2026-12-26T05:02"
 ---
 
 ## Goal
@@ -42,6 +40,9 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 ## Sessions
 - 2026-12-26T01:18 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
 - 2026-12-26T04:39 session pig:01a2b152-ee96-7524-b830-a8b67b9e1ace by sheep from pig:hug-base-engineer-e29ecffd
+
+## Reviews
+- 2026-12-26T05:04 review 1 by crab: amend bd62690ff2de165f09d66cd7863e25938d3a67a8, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -79,3 +80,7 @@ check 2: TestRepocheck of ' && ' literals (internal/repocheck) ok on bd62690ff i
 - 2026-12-26T05:02 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 51923017951; waiting_since: 2026-12-26T04:39
 - 2026-12-26T05:02 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-26T05:02 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T05:04 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND only in the sense of 'go on': stage 1 is right as it is (read at bd62690ff2de165f09d66cd7863e25938d3a67a8; run 51923017951 green, and the test errors instead of skipping when a shell is missing, so Git Bash, pwsh and 5.1 all ran). I land it together with stage 2, not alone: no reason for two CI runs.
+  Stage 2, one commit on top: every printed line through Join, Remove/Move helpers only where a line needs them, changelog.d/ycsy7f.md, the allow-list down to the POSIX-only texts, each with its reason in a comment. POSIX output byte for byte as today: show it with the goldens and tests unchanged, or say which changed and why. Remember lines where the first command has a quoted path in PowerShell (& 'C:\..' ...). Take YCSY7F_DUMP out unless it is still needed. Whole ./huginn/internal/cli, ./huginn/gitbranch, ./internal/..., GOOS=windows go vet, and a ci/ycsy7f run before the hand-in.
