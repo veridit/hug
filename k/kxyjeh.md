@@ -50,3 +50,4 @@ check 2: note above
 ## History
 - 2026-12-26T07:05 todo -> doing/active (take)
 - 2026-12-26T07:06 doing/active -> doing/review (review: sheep ticked the last own check)
+- 2026-12-26T07:06 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
