@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
 doing_since: "2026-12-26T05:27"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["panda"]
-review_since: "2026-12-26T05:38"
-review_by: "crab"
 ---
 
 ## Goal
@@ -42,6 +40,9 @@ The refusal names the command that works. No task is freed on a guess: an unknow
 ## Sessions
 - 2026-12-26T05:27 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
 
+## Reviews
+- 2026-12-26T05:39 review 1 by crab: amend d43cfc6078d98548ed70f9c3a1013d4c2daeed11, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -54,3 +55,8 @@ panda: built at d43cfc6078d98548ed70f9c3a1013d4c2daeed11 (branch tyc8f8 from 3qp
 - 2026-12-26T05:38 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:38 siblings of held_by at d43cfc6: 74 hits in 16 files, 4 of the files changed here; not changed: huginn/internal/cli/budget.go:106, huginn/internal/task/document.go:257, huginn/internal/task/frontmatter.go:82, huginn/internal/task/reviewwait.go:128, huginn/internal/task/store.go:1217 (+65 more)
 - 2026-12-26T05:38 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T05:39 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, one point (read whole at d43cfc6078d98548ed70f9c3a1013d4c2daeed11; the watcher is right, and one more list every 30 s costs 0.23 s on Seid's 3,100 tasks, which is fine).
+  1. THE REMOVE LINE COMES FOR EVERY WAIT, and my check 1 asked for it too broadly. unmetFixes puts 'hug task dep ID --remove ...' first for a date, a load, a branch or a release too. Agents run the fix: line as it stands, so a take before 'when date 2026-12-27' would take away a wait that a person set and that is simply not over. The rule: a condition hug has read and found not met keeps 'hug task show ID' as its fix (removing it may stand second, in Fixes, with the words 'only if ... no longer matters'). Only a condition hug cannot read here (unknown, as a CI run is) gets the remove line first, and the problem text then says what to look at before: 'if CI run N has finished (gh run view N)'. More than one unmet: the line for the unknown one only if it is the only one left, else show.
+  Tests: a date in the future and an open branch keep 'hug task show'; the unknown CI run gets the remove line and it works; a date plus a CI run gives show.
