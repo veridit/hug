@@ -5,8 +5,8 @@ state: "todo"
 type: bug
 priority: ""
 assignee: []
-labels: ["memory"]
-rank: "000000000018"
+labels: ["memory","plan"]
+rank: "00000000001p"
 created: 2026-12-25
 updated: 2026-12-25
 stage: "ready"
