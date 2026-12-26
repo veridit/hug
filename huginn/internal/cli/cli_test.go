@@ -267,8 +267,10 @@ func TestLifecycleJSONContract(t *testing.T) {
 	dep := execute(t, a, "new", "Form", "--goal", "Form works", "--purpose", "P", "--principle", "Q", "--accept", "UI", "--dep", id)
 	form := dep["task"].(Reply)["id"].(string)
 	expectCode(t, a, 3, "take", form)
-	// done only from doing: an untaken task's fix is the take (6ephqk).
-	if code, out := runText(a, "done", id); code != 2 || !strings.Contains(out, "fix: hug task take "+id+" --model MODEL") {
+	// done only from doing: an untaken task's fix is the take (6ephqk), with the
+	// taker's own model and name (9psaxv), and no done after it: two checks
+	// are open, so done would be refused at once.
+	if code, out := runText(a, "done", id); code != 2 || !strings.Contains(out, "fix: hug task take "+id+" --model test-model --as tester\n") || strings.Contains(out, "&& hug task done") {
 		t.Fatalf("done on todo: %d %s", code, out)
 	}
 	execute(t, a, "take", id)

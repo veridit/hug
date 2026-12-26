@@ -250,7 +250,7 @@ func storeCmd() *cobra.Command {
 				}
 				fmt.Printf("wrote %d memories to %s; the memory files are kept in %s but are not the store now: this hug and an older one both use memories.json\nnext: hug mem store --migrate --yes moves to files again, when the person whose memories these are agrees\n", n, app.NativePath(), filepath.Join(filepath.Dir(app.NativePath()), "memories"))
 			default:
-				diffs, err := ingest.CheckFiles(app.NativePath())
+				diffs, from, err := ingest.CheckFilesFrom(app.NativePath())
 				if err != nil {
 					return err
 				}
@@ -261,18 +261,15 @@ func storeCmd() *cobra.Command {
 				for _, d := range diffs {
 					fmt.Println(d)
 				}
-				if ingest.FilesMode(app.NativePath()) {
-					return fmt.Errorf("hug: %d differences\nfix: put each file named back from the newest memories.json.bak-DATE next to the store, or hug mem forget ID if you removed that memory on purpose", len(diffs))
-				}
-				return fmt.Errorf("hug: %d differences\nfix: hug mem store --migrate (it copies again), or restore the files named", len(diffs))
+				return fmt.Errorf("hug: %d differences (compared with %s)\n%s", len(diffs), filepath.Base(from), ingest.CheckFixLine(ingest.FilesMode(app.NativePath()), from, len(diffs)))
 			}
 			return nil
 		})
 	}}
 	c.Flags().BoolVar(&migrate, "migrate", false, "copy the memories to one file each, verify, build the index, then switch; memories.json is kept as a dated backup")
 	c.Flags().BoolVar(&yes, "yes", false, "with --migrate: the person whose memories these are has said yes; without it nothing changes and the command says what it would do")
-	c.Flags().BoolVar(&check, "check", false, "list how the memory files differ from memories.json or the newest backup; exit 1 when they do")
-	c.Flags().BoolVar(&adopt, "adopt", false, "files that are the store but have no marker: check them against the newest backup and write the marker")
+	c.Flags().BoolVar(&check, "check", false, "list how the memory files differ from memories.json or from the backup of the move (the one memories/.migrated names); exit 1 when they do")
+	c.Flags().BoolVar(&adopt, "adopt", false, "files that are the store but have no marker: check them against the newest backup (by when it was written) and write the marker")
 	c.Flags().BoolVar(&export, "export-json", false, "write memories.json from the files (an older hug reads it); the files stay")
 	return c
 }

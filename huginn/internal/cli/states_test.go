@@ -56,7 +56,7 @@ func TestMoveCommands(t *testing.T) {
 		code int
 		fix  string
 	}{
-		{[]string{"done", id}, 2, "hug task take " + id + " --model MODEL"},
+		{[]string{"done", id}, 2, "hug task take " + id + " --model test-model --as tester"},
 		{[]string{"drop", id}, 2, "hug task drop " + id + ` "duplicate of OTHER"`},
 		{[]string{"wait", id}, 2, "hug task wait " + id + ` "CI run 123"`},
 		{[]string{"wait", id, "CI"}, 2, "hug task take " + id + " --model MODEL"},

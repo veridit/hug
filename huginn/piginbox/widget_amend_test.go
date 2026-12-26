@@ -42,7 +42,6 @@ func hostileRows() []Row {
 // The oracle is go-runewidth, not piginbox's own Cells: a line is never wider
 // than the width, whatever the text holds, from width 0 up.
 func TestNoLineOverflowsAtAnyWidth(t *testing.T) {
-	tok := 41000
 	check := func(w int, what, l string) {
 		t.Helper()
 		if got := runewidth.StringWidth(l); got > w {
@@ -57,7 +56,7 @@ func TestNoLineOverflowsAtAnyWidth(t *testing.T) {
 			check(w, "team", l)
 		}
 		for _, r := range hostileRows() {
-			in := SelfInfo{Name: r.Name, Role: "eng\nineer", Model: "p/m\x1bx", Row: r, Now: fixtureNow, Tokens: &tok, Window: 200000}
+			in := SelfInfo{Name: r.Name, Row: r, Now: fixtureNow}
 			for _, l := range SelfLines(in, w) {
 				check(w, "self", l)
 			}
@@ -65,13 +64,12 @@ func TestNoLineOverflowsAtAnyWidth(t *testing.T) {
 	}
 }
 
-// A long wait keeps its elapsed time and the context: the reason is cut to
-// what is left after the task, the dots and the context.
-func TestSelfLinesLongWaitKeepsElapsedAndContext(t *testing.T) {
-	tok := 41000
+// A long wait keeps its elapsed time: the reason is cut to what is left
+// after the name, the task and the dots.
+func TestSelfLinesLongWaitKeepsElapsed(t *testing.T) {
 	r := Row{Name: "crab", Task: "2qbtmw", Done: 2, Total: 3, Wait: "waiting on " + strings.Repeat("a long reason ", 10), Since: fixtureNow.Add(-13 * time.Minute)}
-	l := SelfLines(SelfInfo{Name: "crab", Row: r, Now: fixtureNow, Tokens: &tok, Window: 200000}, 70)[1]
-	if !strings.HasSuffix(l, "· 13m · ctx 41k/200k") || runewidth.StringWidth(l) > 70 {
+	l := SelfLines(SelfInfo{Name: "crab", Row: r, Now: fixtureNow}, 70)[0]
+	if !strings.HasSuffix(l, "· 13m") || runewidth.StringWidth(l) > 70 {
 		t.Errorf("long wait: %q (%d cells)", l, runewidth.StringWidth(l))
 	}
 }
@@ -192,7 +190,7 @@ func TestLandingSurvivesWithNoCountedChecks(t *testing.T) {
 		if l := TeamLines([]Row{row}, 80, fixtureNow)[1]; !strings.HasSuffix(l, "landing 012345678") {
 			t.Errorf("%s: TeamLines: %q", name, l)
 		}
-		if l := SelfLines(SelfInfo{Name: "wolf", Row: row}, 80)[1]; !strings.HasSuffix(l, "landing 012345678") {
+		if l := SelfLines(SelfInfo{Name: "wolf", Row: row}, 80)[0]; !strings.HasSuffix(l, "landing 012345678") {
 			t.Errorf("%s: SelfLines: %q", name, l)
 		}
 	}
