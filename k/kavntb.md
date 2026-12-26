@@ -17,6 +17,7 @@ worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
 done_at: "2026-12-25T23:10"
+done_release: "v2612.1.2"
 ---
 
 ## Goal
@@ -76,6 +77,7 @@ landed eb9a0b8 on main 2026-12-25: kavntb: test first: several jcode files index
 landed bfbcbd6 on main 2026-12-25: kavntb: JcodeFiles returns a path-sorted list, not a map; RECALL4 row counts
 landed 4ed6b21 on main 2026-12-25: kavntb: RECALL4 row counts, sources named
 landed f62268c on main 2026-12-25: Land kavntb on main (kavntb)
+shipped in v2612.1.2 (719fd48)
 ## History
 - 2026-12-25T20:43 todo -> doing/active (take)
 - 2026-12-25T22:10 doing/active -> doing/review (review: panda ticked the last own check)

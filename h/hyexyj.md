@@ -1,7 +1,7 @@
 ---
 id: hyexyj
 title: "Fix lines on Windows quote with double quotes, which bash and PowerShell expand"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzz"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
-doing_since: "2026-12-25T19:42"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T23:11"
+done_release: "v2612.1.2"
 ---
 
 ## Goal
@@ -81,6 +81,7 @@ landed 915b9f9 on main 2026-12-25: A leading = is quoted (zsh); the text of a wa
 landed 58cde9c on main 2026-12-25: Shells test: a leading / is turned into a Windows path by Git Bash, pinned; text…
 landed 48ff738 on main 2026-12-25: Land hyexyj on main (hyexyj)
 hug land (crab): on main 48ff738243e1c2c5423a487bcec3b672c5c20cea (CI RUN 51886950219 18/18)
+shipped in v2612.1.2 (d899aa5)
 ## History
 - 2026-12-25T19:42 todo -> doing/active (take)
 - 2026-12-25T19:44 doing/active -> doing/waiting (wait)
@@ -148,3 +149,4 @@ hug land (crab): on main 48ff738243e1c2c5423a487bcec3b672c5c20cea (CI RUN 518869
   > review by crab
   APPROVE 58cde9c8837d4e7758a762ffb7cdc5e84dafe81e. Branch hyexyj. Read the change since 915b9f968: only the shells test and the changelog. Run 51885576740 showed every other text intact on Windows. siblings: none new.
 - 2026-12-25T22:55 answer 4 delivered to sheep (01a2af95-63d6-738d-bca8-fb5bec5fcefb): hug's PiG extension, pid 76175
+- 2026-12-25T23:11 doing/active -> done (done, by release v2612.1.2: every check holds); was doing_since: 2026-12-25T19:42
