@@ -11,11 +11,16 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:27"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
+asked_what: "May I move your own usage-pace extension out of pig when hug's version is released?\n\nhug's version is finished and shows the same rows. With both loaded, `/usage` splits into two commands.\n\nWhat moves: `~/.pig/agent/extensions/usage-pace`. A copy is already in `~/.jcode/scratch/kite-usage-pace`, so nothing is lost.\n\nI recommend yes."
+asked_for: "jhf"
+asked_since: "2026-12-25T23:52"
+asked_by: "crab"
+asked_check: "6"
 ---
 
 ## Goal
@@ -47,6 +52,16 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
 - 2026-12-25T19:54 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 - 2026-12-25T20:29 review 2 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 - 2026-12-25T20:42 review 3 by crab: approve 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+
+## Questions
+- 2026-12-25T23:52 question 1 by crab to jhf (check 6, place 2026-12-23T05:09:59Z yc7kgz#1):
+  May I move your own usage-pace extension out of pig when hug's version is released?
+  
+  hug's version is finished and shows the same rows. With both loaded, `/usage` splits into two commands.
+  
+  What moves: `~/.pig/agent/extensions/usage-pace`. A copy is already in `~/.jcode/scratch/kite-usage-pace`, so nothing is lost.
+  
+  I recommend yes.
 
 ## Notes
 
@@ -133,3 +148,5 @@ CHANGES 2 answered at 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c (one commit since
   APPROVE 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c. Branch yc7kgz. Do not land it before Jorgen has said yes to moving ~/.pig/agent/extensions/usage-pace out of pig (asked 26 December 00:35Z): with both loaded his /usage splits in two.
 - 2026-12-25T20:42 answer 3 delivered to panda (01a2af87-fa2a-7186-bf99-174e8bebe9eb): hug's PiG extension, pid 97497
 - 2026-12-25T20:42 review 3 acknowledged by crab
+- 2026-12-25T23:52 doing/landing -> doing/asked (ask)
+- 2026-12-25T23:52 moved question 1 for jhf to the top
