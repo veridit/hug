@@ -100,6 +100,10 @@ type Env struct {
 	// OS is the operating system, for the macOS no-idle-sleep assertion;
 	// "": runtime.GOOS.
 	OS string
+	// Review reads the task's newest review answer again, ok false when the
+	// board cannot be read (3qpxtb): before main is pushed the land checks
+	// that each approval still stands. nil: not checked.
+	Review func(id string) (answer string, ok bool)
 	// Record writes one step of the land as a note on task id (6rb08b);
 	// the next land of the task resumes from them. nil: none.
 	Record func(id, line string)
@@ -1186,6 +1190,9 @@ func (e Env) promote(ctx context.Context, wt string, rs []Request, shas []string
 	if now, _ := e.git(ctx, wt, "rev-parse", Remote+"/main"); now != base {
 		return nil, true, nil
 	}
+	if err := e.approvalsStand(rs); err != nil {
+		return nil, false, err
+	}
 	e.recordPass(ctx, wt, sha, v)
 	var o outage
 	for {
@@ -1229,4 +1236,30 @@ func (e Env) ctl(wt string) string {
 		return e.common
 	}
 	return filepath.Dir(filepath.Dir(wt))
+}
+
+// approvalsStand re-reads each task's newest review answer (3qpxtb): an
+// approval taken back while CI ran (an AMEND, a new review) stops the land
+// before it pushes to main; the replay stays on ci/.
+func (e Env) approvalsStand(rs []Request) error {
+	if e.Review == nil {
+		return nil
+	}
+	for _, r := range rs {
+		now, ok := e.Review(r.ID)
+		if !ok {
+			continue
+		}
+		was, _ := ApprovedSHA(r.Review)
+		got, approves := ApprovedSHA(now)
+		if approves && got != "" && (strings.HasPrefix(got, was) || strings.HasPrefix(was, got)) {
+			continue
+		}
+		what := "no review answer"
+		if now != "" {
+			what = fmt.Sprintf("it is %q", oneLine(now))
+		}
+		return taskFail(r.ID, fail(fmt.Sprintf("hug task review %s --by NAME", r.ID), "the approval of %s was taken back while CI ran (%s): nothing was pushed to main", r.ID, what))
+	}
+	return nil
 }
