@@ -1,16 +1,15 @@
 ---
 id: bkeg94
 title: "The prompt hook takes half a second on a filled store"
-state: "doing"
+state: "todo"
 type: bug
 priority: ""
-assignee: ["crab"]
+assignee: []
 labels: ["memory","plan"]
 rank: "000000000018"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T06:14"
-stage: "active"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -197,3 +196,4 @@ TARGET now from Jorgen (2026-12-26, question 5): 'I think 300ms is a target for 
   I think 300ms is a target for human interaction.
 - 2026-12-26T02:27 answer 5 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T02:29 crab read the answer: hug task strike bkeg94 2
+- 2026-12-26T02:33 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-25T06:14
