@@ -42,7 +42,7 @@ Main at v2612.1.3. The name is in SetStatus("hug", who) in pig/hug/extension.go 
 - [x] Test: the foreman's name starts the panel's row, folded and open, at 80 columns with three members and with nobody else live; at rest it is one row
 - [x] Test: a member's own widget is one line and never wider than the terminal
 - [x] Live captures at 80 and 100 columns of a foreman and a member: the name once, the model once
-- [ ] Test: a member's widget has no ctx count (pig's own line shows it) and pig's folder line does not repeat the name, or the note says why pig cannot leave it out
+- [x] Test: a member's widget has no ctx count (pig's own line shows it) and pig's folder line does not repeat the name, or the note says why pig cannot leave it out
 
 ## Sessions
 - 2026-12-26T01:28 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
@@ -103,6 +103,7 @@ check 2: no model anywhere on hug's lines: SelfInfo has no Model/Role/Tokens any
 check 3: TestFoldedPanelStartsWithTheForeman (30..100 cells, three members, nobody else live) and TestOpenPanelStartsWithTheForemanOnItsFirstRow; mutants killed; live boss-100/boss-80 in the note. 059882bfc9c1830a723a7be45849523f665005c2
 check 4: TestSelfLinesAreOneLineOfNameTaskDotsAndCheck: one line at 40,60,85,100,160, the 85-column picture exactly; mutant (ctx appended) killed. 059882bfc9c1830a723a7be45849523f665005c2
 check 5: captures of foreman and member at 100 and 80 columns are in the note (name once on top, the model only on pig's line, bottom line usage). 059882bfc9c1830a723a7be45849523f665005c2
+check 6: No ctx: TestSelfLinesAreOneLineOfNameTaskDotsAndCheck asserts no 'ctx' in any line at 40-160 cells (mutant ' · ctx 1k/2k' appended is killed); RefreshContext/ctxOnly removed. Folder line '• sheep': not changed, reason in the note (SetSessionName("") would empty what /resume lists by; hug team stop reads the --name flag, not touched either way); not run.
 ## History
 - 2026-12-26T01:28 todo -> doing/active (take)
 - 2026-12-26T01:39 doing/active -> doing/review (review)
