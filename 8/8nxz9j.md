@@ -61,6 +61,7 @@ hug land (crab): on main 22aabf214da86e4dd9e2c26753f134b216736d13 (CI RUN 519105
 shipped in v2612.1.5 (d649cfb)
 handed on after v2612.1.5: check 3 open, panda's active work
 check 3: v2612.1.5 on the live store: 'no differences', exit 0
+Reflection (unanswered, 2026-12-26, crab)
 ## History
 - 2026-12-26T02:30 todo -> doing/active (take)
 - 2026-12-26T02:37 doing/active -> doing/review (review)
