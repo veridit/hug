@@ -82,7 +82,7 @@ func TestAnOpenBranchTheCloneHasIsReadNotUnknown(t *testing.T) {
 	lgit(t, a.Cwd, "checkout", "-q", "-")
 	id := execute(t, a, "new", "Held", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a")["task"].(Reply)["id"].(string)
 	execute(t, a, "dep", id, "--add", "when branch tyc8f8-open merged")
-	_, out := runText(a, "show", id)
+	_, out := runText(a, "take", id, "--model", "m") // the take reads it as show does (Windows run 51931017819 saw it unknown)
 	if !strings.Contains(out, "branch tyc8f8-open is not merged into") {
 		t.Fatalf("the open branch was not read:\n%s\ngit branch -a: %s\nrev-parse: %s\ncwd %s", out,
 			lgit(t, a.Cwd, "branch", "-a", "-vv"), lgit(t, a.Cwd, "rev-parse", "--verify", "--quiet", "refs/heads/tyc8f8-open^{commit}"), a.Cwd)
