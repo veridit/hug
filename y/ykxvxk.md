@@ -79,6 +79,7 @@ landed ed62d91 on main 2026-12-24: Changelog: say it in the user's words first (
 landed 2a457f9 on main 2026-12-24: Land ykxvxk on main (ykxvxk)
 shipped in v2612.0.40 (5fb5dbc)
 handed on after v2612.0.40: check 1 open, crab's active work
+crab 2026-12-26, tried check 1 with one tiny run of each: claude 2.1.323: 'Failed to authenticate: OAuth session expired and could not be refreshed'; codex 0.147.0: 'The gpt-6.1-sol model is not supported when using Codex with a ChatGPT account'. Nothing seen; his logins and settings not touched.
 ## History
 - 2026-12-24T20:30 todo -> doing/active (take)
 - 2026-12-24T21:38 doing/active -> doing/review (review)
