@@ -9,7 +9,7 @@ labels: ["plan"]
 rank: "00000000001t"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -17,9 +17,6 @@ estimate: "3.00"
 held_by: ["sheep"]
 budget: "5.00"
 doing_since: "2026-12-26T04:39"
-waiting_since: "2026-12-26T04:39"
-waiting_asked_by: "sheep"
-waiting_on: "CI run 51923017951"
 ---
 
 ## Goal
@@ -75,3 +72,4 @@ state at bd62690ff (stage 1 merged with main, pushed to ycsy7f and ci/ycsy7f). C
 - 2026-12-26T01:27 doing/waiting -> todo/ready (give back; was assignee: sheep); was doing_since: 2026-12-26T01:18; waiting_asked_by: sheep; waiting_on: CI run 51902736534; waiting_since: 2026-12-26T01:26
 - 2026-12-26T04:39 todo/ready -> doing/active (take)
 - 2026-12-26T04:39 doing/active -> doing/waiting (wait)
+- 2026-12-26T05:02 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 51923017951; waiting_since: 2026-12-26T04:39
