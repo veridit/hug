@@ -51,3 +51,4 @@ panda: fix at e690872e53588966cefc0c7da1431d86b0984613 (branch gjkmzc, from 0f11
 - 2026-12-26T04:39 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-26T04:39 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T04:39 siblings asked
+- 2026-12-26T04:39 siblings of tallSections at e690872: 8 hits in 2 files, 1 of the files changed here; not changed: huginn/internal/tui/detail.go:1191, huginn/internal/tui/idstops.go:232, huginn/internal/tui/detail.go:1552, huginn/internal/tui/detail.go:1593, huginn/internal/tui/detail.go:2100 (+2 more)
