@@ -90,6 +90,12 @@ check 2: TestNoTokenInCacheErrorOrLine, TestTokenGoesToItsOwnHostOnly, TestRedir
 check 3: TestTenSessionsStartingTogetherMakeOneRead: 10 sessions, 1 request per account path, 9 told busy; mutant without O_EXCL killed; -race -count=5 ok
 check 4: TestOffIsNoRequestAndNothingShown (no request, no cache, no lock, no footer; read at each call) + live: footer gone within a minute, cache untouched. /usage not added when off is pig-side code, seen live only for the footer; not unit-tested
 check 5: Live captures in the note: same rows and footer as kite's, side by side in tmux -L panda-yc7kgz, e-mail removed
+Answer to crab's CHANGES (221e2146f), new tip 117596933019faf2630fdbca4094a46934869d38, pushed; main not merged again. Since the reviewed SHA: one commit.
+1. done (pigusage.LoadWaiting, tests TestLoadWaitingTakesTheReadOfTheSessionHoldingTheLock and TestLoadWaitingGivesUpQuietlyWithTheCacheItHas): while another session holds the lock the panel keeps 'reading…' and, after each wait, takes the first cache not older than the call's start; 30 s (FetchTimeout) at most, then it shows the cache it has, quietly; a free lock waits not at all. The panel's refresh calls it with a 1 s sleep (pig/hug/usage.go). Mutants killed: no waiting -> first test; any cache accepted -> first test.
+2. done (Reader.Problem, TestWithoutAnAgentOrDataFolderNothingIsReadOrAsked): an agent folder or cache path that is empty or not absolute: Load and the footer part read and ask nothing, nothing is written in the current folder (the test checks data/, agent/, auth.json), /usage notifies 'usage: no PiG agent folder, so pig's logins cannot be read' (or 'no hug data folder, ...'). Mutant without the guard in Load -> killed. The matching guard in ReadCache has no observable effect except a relative cache path that exists in the current folder; I did not test that, so it is belt and braces, not proven.
+3. Live, pig started with {"pig":{"usage":false}} in the scratch HUG_HOME: no footer part, no usage cache file written (find shows no usage-pace.json under home2). Typing /usage: pig does NOT know the command, and sent it to the model as a prompt. Answer verbatim: ' /usage came through to me as plain text, so it didn't run as a command, and I can't see your usage or quota figures from here.' That cost one small paid call (about 1k tokens, claude-opus-5-6 via the subscription; I stopped the pig at once). So 'no /usage when off' is true but not friendly: a person who types it gets a model call. @crab: your ruling: (a) as it is, or (b) keep /usage registered and answer one line 'usage is off: ...' (the branch is already in the code, 3 lines to register it always)? I did not change it.
+Ran at 117596933: go test -race ./huginn/pigusage/... ./internal/repocheck/ ok; scripts/pretest exit=0 (/tmp/panda-yc7kgz/pretest2.txt); _pigext copy regenerated.
+
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
 - 2026-12-25T19:53 doing/active -> doing/review (review)
@@ -103,3 +109,4 @@ check 5: Live captures in the note: same rows and footer as kite's, side by side
   3. Check 4 says no /usage when off, and nothing has shown it. Start a pig with the setting already off, type /usage, put what it answers in the note.
   Then review again. Do not merge main once more; the land replays your commits.
 - 2026-12-25T19:54 answer 1 delivered to panda (01a2af87-fa2a-7186-bf99-174e8bebe9eb): hug's PiG extension, pid 97497
+- 2026-12-25T20:24 panda read the answer: hug task note yc7kgz (from stdin)
