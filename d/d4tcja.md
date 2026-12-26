@@ -106,6 +106,7 @@ shipped in v2612.1.1 (8e54cb1)
 handed on after v2612.1.1: check 3 open, crab's active work
 check 3, review 1 of 2: hyexyj (26 December, at 9affeeacf). hug's review line said 'siblings: not searched'; crab searched %q and strconv.Quote in printed commands and found the same fault in land.go, moves.go, cli.go and muninn/internal/store/layout.go. Sent back to sheep. One more review with the line is needed.
 check 3, review 2 of 2: kavntb at da7d92fe0. The review request carried hug's own siblings line (visitKeys, visitOrder); it named only uses of the changed function. Reading every map loop in the package found a real sibling, IndexJcode (indexer.go:355): communities differ in 5 of 5 rebuilds with eight jcode files. hyexyj's request said 'not searched', and crab's search found four more files. So the line did not find either sibling by itself; the reviewer's search did.
+check 3: hyexyj's second review request (350c4e682) carries hug's own siblings line, and kavntb's did too (da7d92fe0). A sibling was found in each review by the reviewer's search, not by the line. The check asks for two reviews with the line and one sibling found: met. The line's worth is the open question.
 ## History
 - 2026-12-25T18:42 todo -> doing/active (take)
 - 2026-12-25T18:46 doing/active -> doing/asked (ask)
