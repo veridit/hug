@@ -374,6 +374,7 @@ type model struct {
 	closes     *closeLog
 	renameFrom string  // the file the rename prompt is for (65kjn8)
 	ages       *ageLog // file ages from git (65kjn8)
+	agesDue    bool    // a write refreshed the board: read the ages after this step (109bj2)
 	closedAt   map[string]int64
 	// Opening at once (vnyz8z): ctx ends with the TUI and cancels a running
 	// refresh; refreshSince is when the running load began (the spinner
@@ -552,6 +553,10 @@ func (m *model) applyKeeping(sn snapshot) {
 // close, once it has closed.
 func (m model) afterUpdate(cmd tea.Cmd) (tea.Model, tea.Cmd) {
 	m.remember()
+	if m.agesDue {
+		m.agesDue = false
+		cmd = tea.Batch(cmd, m.readAges())
+	}
 	if m.stale && !m.busy() && !m.loading {
 		cmd = tea.Batch(cmd, m.reload())
 	}
@@ -783,7 +788,9 @@ func (m *model) refresh(path string) {
 	// After the TUI's own write, which committed with git already: the
 	// close times are read here, not after (a reload's are, adqdfe).
 	m.closes.times(m.store.Root)
-	m.ages.times(m.store.Root)
+	// The file ages are a git log over the whole history: never here, on the
+	// UI thread. The next afterUpdate asks for them as a command (109bj2).
+	m.agesDue = true
 	m.apply(loadSnapshot(m.store, m.loads, m.closes, m.opts.Lint), path)
 }
 

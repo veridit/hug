@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -43,7 +45,9 @@ func (a *ageLog) latest() map[string]fileAge {
 }
 
 // times reads the ages at the current head; the log is read again only
-// when the head moved.
+// when the head moved, and then only the commits since the old head when it
+// is still an ancestor (109bj2: the whole history took 5 to 10 s on a board
+// with 36,000 commits). A history rewritten reads in full.
 func (a *ageLog) times(root string) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -52,7 +56,18 @@ func (a *ageLog) times(root string) {
 	if err != nil || head == "" || head == a.head {
 		return
 	}
-	a.head, a.at = head, readFileAges(root)
+	next := map[string]fileAge(nil)
+	if a.head != "" && a.at != nil {
+		if _, err := git(root, "merge-base", "--is-ancestor", a.head, head); err == nil {
+			if since := readFileAgesSince(root, a.head+".."+head, a.at); since != nil {
+				next = since
+			}
+		}
+	}
+	if next == nil {
+		next = readFileAges(root)
+	}
+	a.head, a.at = head, next
 	a.known.Store(&a.at)
 }
 
@@ -61,7 +76,7 @@ type agesMsg struct{}
 
 // readAges reads the file ages at the current head, after a reload.
 func (m model) readAges() tea.Cmd {
-	if m.ages == nil || m.store == nil {
+	if m.ages == nil || m.store == nil || !inGitCheckout(m.store.Root) {
 		return nil
 	}
 	ages, root := m.ages, m.store.Root
@@ -71,12 +86,41 @@ func (m model) readAges() tea.Cmd {
 	}
 }
 
+// inGitCheckout says whether dir is in a Git checkout (a .git folder or file
+// in it or above it): a few stats, so it is safe on the UI thread. Without
+// one there is no history to ask and no command is made.
+func inGitCheckout(dir string) bool {
+	for d := filepath.Clean(dir); ; {
+		if _, err := os.Stat(filepath.Join(d, ".git")); err == nil {
+			return true
+		}
+		up := filepath.Dir(d)
+		if up == d {
+			return false
+		}
+		d = up
+	}
+}
+
 // readFileAges reads the age of every file below a task folder
 // (<group>/<id>/<name>, three parts or more) from git's history of root.
 // Commits come newest first; a rename carries what is found further back
 // over to the new name.
 func readFileAges(root string) map[string]fileAge {
-	log, err := git(root, "log", "--no-color", "--relative", "-M", "--name-status", "--diff-filter=AMR", "--format=\x01%ct", "--", ":(glob)*/*/**")
+	return readFileAgesSince(root, "", nil)
+}
+
+// readFileAgesSince is the ages after the commits of rng (a revision range
+// "old..new", or "" for the whole history) were read on top of old, the ages
+// at the start of rng: a name in rng takes its times from rng, what rng does
+// not say comes from old, and a rename in rng carries old's times to the new
+// name. nil when git cannot say.
+func readFileAgesSince(root, rng string, old map[string]fileAge) map[string]fileAge {
+	args := []string{"log", "--no-color", "--relative", "-M", "--name-status", "--diff-filter=AMR", "--format=\x01%ct"}
+	if rng != "" {
+		args = append(args, rng)
+	}
+	log, err := git(root, append(args, "--", ":(glob)*/*/**")...)
 	if err != nil {
 		return nil
 	}
@@ -118,7 +162,35 @@ func readFileAges(root string) map[string]fileAge {
 			alias[f[1]] = name
 		}
 	}
-	return out
+	if rng == "" {
+		return out
+	}
+	// The older history is old: a name that was renamed in rng hands its
+	// times to the new name, and a name rng did not touch keeps them.
+	merged := make(map[string]fileAge, len(old)+len(out))
+	for name, a := range old {
+		if to, renamed := alias[name]; renamed {
+			name = to
+		}
+		merged[name] = mergeAge(a, merged[name])
+	}
+	for name, n := range out {
+		// rng's times are newer, so they win, but what rng did not set
+		// (added, when it only changed the file) stays from before.
+		merged[name] = mergeAge(n, merged[name])
+	}
+	return merged
+}
+
+// mergeAge is a newer reading over an older one: its non-zero times win.
+func mergeAge(newer, older fileAge) fileAge {
+	if newer.added == 0 {
+		newer.added = older.added
+	}
+	if newer.changed == 0 {
+		newer.changed = older.changed
+	}
+	return newer
 }
 
 // fileAgeOf is the age of t's file name, when git has it.

@@ -108,9 +108,9 @@ func TestOwnWritesDoNotWaitOnTheAgeLog(t *testing.T) {
 		for i := 0; i < 8 && m.detailPane != focusAcceptance; i++ {
 			m = press(m, "l")
 		}
-		m = press(m, " ")
+		m = press(m, " ", "enter")
 	})
-	if text := ansi.Strip(m.detailText(mustSelected(t, m))); !strings.Contains(text, "[x] C") {
+	if text := ansi.Strip(m.detailText(mustSelected(t, m))); !strings.Contains(text, "☑ 1. C") {
 		t.Fatalf("tick: the check is not shown ticked:\n%s", text)
 	}
 	upThread(t, entered, "the next key after the tick", func() { m = press(m, "j") })
