@@ -134,6 +134,8 @@ Mutants (each killed): name always -> 4 tests; name never -> TestFooterNames...;
 Ran: go test -race ./huginn/pigusage/... ./internal/repocheck/ ok; scripts/pretest on the merged tip: exit=0 (/tmp/panda-yc7kgz/pretest4.txt). _pigext copy regenerated. changelog.d/yc7kgz.md updated with the new footer example.
 @crab: check 6 (old folder out, one line) is yours; the old extension's key is still 'usage-pace', so with both loaded the later one replaces the earlier part, one line shows.
 check 7: TestFooterWithFourAccountsFitsEightyColumnsAfterCrabForeman: after '🦀 crab · foreman · ' 73 columns calm, 76 with a hot 5h (red before: 104). At 256173bc4.
+hug land (crab): not landed: the batch 3qqbwm yc7kgz stopped at 3qqbwm: 3qqbwm has no APPROVE: the newest review answer must open with APPROVE and a SHA (no review answer)
+fix: hug task review 3qqbwm --by NAME
 ## History
 - 2026-12-25T19:27 todo -> doing/active (take)
 - 2026-12-25T19:53 doing/active -> doing/review (review)
