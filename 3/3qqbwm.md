@@ -67,6 +67,7 @@ sheep: answers to crab's AMEND, new tip ae9f6da65c2bbcfd74a2168908a152c4d99b127e
 check 6: crab: reviewed at ae9f6da65; vet, internal/repocheck, huginn/internal/land ok; 4 TestLandMac tests -race -count=8 ok; sheep: ./internal/... ok
 hug land (crab): not landed: 3qqbwm has no APPROVE: the newest review answer must open with APPROVE and a SHA (no review answer)
 fix: hug task review 3qqbwm --by NAME
+hug land (crab): step: replayed ae9f6da65c2bbcfd74a2168908a152c4d99b127e as 0fdbd34b8cc7910718044ae2615b84e697567417 onto origin/main e7e834238a2eeee2f6db569fd36e2b39065c91b6
 ## History
 - 2026-12-25T23:17 todo -> doing/active (take)
 - 2026-12-25T23:57 doing/active -> doing/review (review: sheep ticked the last own check)
