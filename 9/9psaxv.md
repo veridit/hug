@@ -50,6 +50,7 @@ orangutan (crekpm): confirmed, the ticks were written and the advice line was re
 
 check 1: TestStaleGateLetsATodoTaskWithEveryCheckTickedBeClosed: stale doing tasks held, take --with of a finished todo task exits 0, done closes it, the stale four stay doing. Red before the fix: 'exit 3, want 0'.
 check 2: TestStaleGateStillRefusesATodoTaskWithAnOpenCheck: 1 of 2 ticked and none ticked both exit 3 with the stale list. Mutant (gate exempts any todo task, AllSettled removed) fails it.
+Built at ad46a8f647bb3819b301147e4fe6faac21a64127 (red tests 1st commit). Choice: take lets a todo task with every check ticked through the stale gate (cli/stale.go staleGate), then done; I did not let done close a todo task itself: that is one command fewer but needs a new todo->done transition against states.go/Jørgen's 'done comes only from doing' (store.go transitionFull), and the fix lines already name take then done. Tick reply reworded: 'ID is not taken (the tick is written, nothing was refused): ...' (cli.go:2573; takewith_test.go still matches 'ID is not taken'). Ran: go test -run 'Stale|Take|Check|Busy|9psaxv' ./huginn/internal/cli + ./internal/repocheck ok; -count=5 on the 3 new tests ok. changelog.d/9psaxv.md. No whole-cli run, no pretest.
 ## History
 - 2026-12-26T01:09 todo -> doing/active (take)
 - 2026-12-26T01:14 doing/active -> doing/review (review: sheep ticked the last own check)
