@@ -90,3 +90,4 @@ panda: answers to review da7d92fe0 -> 4ed6b21ad: 1 done (JcodeFiles returns a pa
 - 2026-12-25T22:31 answer 2 delivered to panda (01a2afcd-1724-74bb-aadd-eed7706a24d2): hug's PiG extension, pid 75411
 - 2026-12-25T22:33 panda read the answer: hug task note kavntb "panda: answers to review da7d92fe0 -> 4ed6b21ad: 1 done (JcodeFiles returns a path-sorted []JcodeFile; JcodeImportItems…"
 - 2026-12-25T22:33 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T22:41 outcome 2 acknowledged by crab
