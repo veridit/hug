@@ -393,7 +393,6 @@ func TestEditorTakesTheBoxTextAndBringsItBackUnsent6729a8(t *testing.T) {
 // mode on its first message; none is asked while another program has the
 // terminal.
 func TestKeyModeIsAskedForAgainWhenTheBoxIsThere6729a8(t *testing.T) {
-	t.Parallel()
 	rec := &keyRecorder{wrote: make(chan struct{}, 1)}
 	m := stageBoard(t)
 	m.keys = newKeyMode(rec)
@@ -471,7 +470,6 @@ func TestArrowWithCapsLockMovesTheCursorInTheBox6729a8(t *testing.T) {
 
 // Point 2: a failed editor's file is kept when it holds what he wrote.
 func TestFailedEditorKeepsWhatItWrote6729a8(t *testing.T) {
-	t.Parallel()
 	box := func() model {
 		m := stageBoard(t)
 		m.prompt = requestPrompt
