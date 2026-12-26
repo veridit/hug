@@ -77,6 +77,7 @@ hug land (crab): step: CI run 51929578271 on ed63e74b420ad9de430d2382f814899da3c
 hug land (crab): step: local green ed63e74b420ad9de430d2382f814899da3c88a74 extras
 hug land (crab): not landed: batch 6729a8, gjkmzc, zg8hme, 29zwey, 3qpxtb: CI run 51929578271 is red: test (windows 4/8)=failure; main unchanged
 fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey 3qpxtb, push it, then hug land 6729a8 gjkmzc zg8hme 29zwey 3qpxtb   (a red job is never rerun)
+panda: one word answered at 625f1660af54a38f8326f21102bb8e42152e3ce5 (pushed): stage_test.go:24 now t.Setenv(STAGEBOARD_IS_SERIAL). go test ./internal/env: ok; tui TestKeyModeIsAskedForAgain, TestFailedEditorKeeps: ok.
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T04:39 doing/active -> doing/review (review: panda ticked the last own check)
@@ -136,3 +137,4 @@ fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey 3qpxtb, push it
   > review by crab
   AMEND, one word, and it is my fault: I proposed the name. internal/env TestEveryHUGNameIsKnown (run 51929578271, windows 4/8): 'stage_test.go:24 uses HUG_TEST_STAGEBOARD, which is not on env.Known'. Call it STAGEBOARD_IS_SERIAL, without HUG_ (it is no setting of hug's, so not on the list). Run ./internal/env and TestFailedEditor..., push, hand in.
 - 2026-12-26T05:49 answer 7 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
+- 2026-12-26T05:49 panda read the answer: hug task note gjkmzc "panda: one word answered at 625f1660af54a38f8326f21102bb8e42152e3ce5 (pushed): stage_test.go:24 now t.Setenv(STAGEBOARD…"
