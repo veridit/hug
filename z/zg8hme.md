@@ -1,15 +1,21 @@
 ---
 id: zg8hme
 title: "hug tui: the screen is back in 0.3 s after a write on a big board"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["tui","plan"]
 rank: "00000000001v"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
+doing_since: "2026-12-26T03:26"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -31,4 +37,11 @@ sheep measured after 109bj2 part 2, on a copy of the Seid board: request 0.60-0.
 - [ ] Measured on the copy, 10 answers and 10 ticks on a quiet Mac: median at most 0.3 s from Enter to the next key drawn
 - [ ] Test: after a write the board shows it in every view, also when another writer changed another task meanwhile
 
+## Sessions
+- 2026-12-26T03:26 session pig:01a2b10e-978b-7108-904e-a57e505076df by sheep from pig:hug-base-engineer-4fa515f5
+
 ## Notes
+
+
+## History
+- 2026-12-26T03:26 todo -> doing/active (take)
