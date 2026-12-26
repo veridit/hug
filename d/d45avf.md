@@ -49,6 +49,7 @@ Which key failed for Jørgen is asked in question 1.
 
 
 check 1: Jørgen 2026-11-25: 'It works. But notice that control left and control right don't do anything because they are tied to switching spaces' (macOS takes them before the terminal)
+crab, 26 December: what is left is checks 3 and 5. The box has changed since (6729a8, v2612.1.7): csiuReader translates kitty keys, Shift-Enter and Alt-Enter start a new line, Ctrl-X opens the editor; F1 and the bottom line name those already, so the editing keys join that list and no second one. Alt+left arrives as ESC b, ESC[1;3D or, with the kitty mode on, the same CSI with modifiers: test each form in the box and in real tmux.
 ## History
 - 2026-11-22T23:10 todo -> todo/design (ask)
 - 2026-11-25T11:16 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
