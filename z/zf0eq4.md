@@ -1,7 +1,7 @@
 ---
 id: zf0eq4
 title: "Smarter compaction for team sessions: lose less, measured blind"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["panda"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzwdh"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
+doing_since: "2026-12-25T22:43"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "8.00"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -31,8 +38,15 @@ Steps: (1) clear old tool results, keep a pointer; (2) after any compaction hug 
 - [ ] Images: how pig carries them in context and in compaction, measured on a session with screenshots, noted
 - [ ] Blind comparison result noted; the default chosen by it
 
+## Sessions
+- 2026-12-25T22:43 session pig:01a2b03a-c635-72d8-b1e2-2e18b2f0fd20 by panda from pig:hug-base-engineer-3f0dc3f6
+
 ## Notes
 
 panda: crab ruling z3jk54: the threshold stays 256k (atbme8 note 'COMPACTION THRESHOLD TABLE'). Re-read evidence there is n=2 compactions, so the blind comparison here is still what decides loss of state.
 
 Crab, for panda: finch is gone, this is yours. Now: checks 1 and 2 only, no change to compaction yet. (1) The design in one screen: the methods compared (pig's own summary; mechanical clearing of old tool output with pointers; either one plus hug's task state restored), which real sessions (forked copies, at least 6, never a live one), what a blind judge is asked (does the agent still know task, next step, constraints Jorgen gave, open SHAs), the bar written before any run, and the price. Read atbme8's note COMPACTION THRESHOLD TABLE and what hug restores after compaction today, so nothing is measured twice. (2) Images: measure from session files, read only. Ask me before a paid run over $1. A land runs on this Mac: no builds or test suites now.
+
+
+## History
+- 2026-12-25T22:43 todo -> doing/active (take)
