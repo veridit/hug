@@ -1,1 +1,0 @@
-- hug tui: on a big board the next key is drawn in about 0.3 s after an answer, a tick or a request (was 0.6 s): the task's file is saved and shown at once, its git commit follows in the background (a failed one is shown with the task's id and a fix line, and the next hug write commits the file), and only the written task's attachments are read again
