@@ -33,7 +33,6 @@ Show it on a Windows CI runner first, then fix. Not a guess at one shell: find o
 
 ## Depends on
 
-- when ci run 51871808612 finished
 ## Acceptance
 - [x] A Windows test runs a printed fix line with $HOME and a backtick in Git Bash and in PowerShell and shows what each receives
 - [ ] The same test passes with the text arriving unchanged, or a note says which shell cannot be served and what hug prints instead
