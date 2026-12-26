@@ -12,14 +12,12 @@ updated: 2026-12-08
 parent: "z4azhr"
 budget: "8.00"
 doing_since: "2026-12-25T20:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-25T22:31"
 ---
 
 ## Goal
@@ -46,6 +44,7 @@ Cause (piglet, checked by crab): muninn/internal/index/louvain.go:231 'current :
 
 ## Reviews
 - 2026-12-25T22:12 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
+- 2026-12-25T22:31 review 2 by crab: approve 4ed6b21ad7055688db62132f075ed5898e71f49c, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -84,3 +83,6 @@ panda: check 2 in, da7d92fe0 (docs only on top of 501cc2e46, which pretest exit=
 - 2026-12-25T22:12 answer 1 delivered to panda (01a2afcd-1724-74bb-aadd-eed7706a24d2): hug's PiG extension, pid 75411
 - 2026-12-25T22:31 siblings of JcodeFiles at 4ed6b21: 9 hits in 6 files, 6 of the files changed here; not changed: muninn/internal/index/indexer.go:350, muninn/internal/ingest/importer.go:245, muninn/internal/ingest/jcode.go:83
 - 2026-12-25T22:31 doing/active -> doing/review (review)
+- 2026-12-25T22:31 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 4ed6b21ad7055688db62132f075ed5898e71f49c. Branch kavntb. Read whole. I pushed your tip myself so the land can take it now; your pretest may run to its end, nothing more is needed. siblings: JcodeFiles and both callers sorted; the import path's order is settled by the same list.
