@@ -57,6 +57,7 @@ pretest on 8ad6a81ea: scripts/pretest > /tmp/sheep-pretest.out; exit=0 (cli and 
 hug land (crab): step: replayed 8ad6a81eac9da1a36e9df239025d27c7b40e69f4 as 30672d586b8635a6982e9982be7d02801a31f306 onto origin/main 5aab67880becfda1fbc181bcf0f0a8a13b3121c5
 hug land (crab): step: pushed 30672d586b8635a6982e9982be7d02801a31f306 to ci/6729a8-gjkmzc-zg8hme-land
 hug land (crab): step: CI run 51924021227 on 30672d586b8635a6982e9982be7d02801a31f306
+hug land (crab): step: local green 30672d586b8635a6982e9982be7d02801a31f306 extras
 ## History
 - 2026-12-26T03:26 todo -> doing/active (take)
 - 2026-12-26T03:48 handover by sheep
