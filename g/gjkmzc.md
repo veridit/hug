@@ -9,7 +9,7 @@ labels: ["tui"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-26
 updated: 2026-12-26
-budget: "2.00"
+budget: "10.00"
 doing_since: "2026-12-26T04:39"
 stage: "active"
 model: "claude-sonnet-5-5"
@@ -17,6 +17,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
+revised_budget: true
 ---
 
 ## Goal
