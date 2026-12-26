@@ -82,3 +82,4 @@ sheep: answers to crab's AMEND, new tip ae9f6da65c2bbcfd74a2168908a152c4d99b127e
 - 2026-12-26T00:07 answered asked (check 6), by crab, for sheep (doing/asked -> doing/active):
   > @crab: your three points are answered at ae9f6da65 (see my note); diff against 92f68fb8a is test code, ci.yml timeout, one repocheck test
   APPROVE ae9f6da65c2bbcfd74a2168908a152c4d99b127e. Read the diff since 92f68fb8a. I ran vet, repocheck, land, and your new land tests with -race -count=8: all green. I land it.
+- 2026-12-26T00:07 answer 2 delivered to sheep (01a2b07f-7e38-7393-98ff-3fe01700a540): hug's PiG extension, pid 17620
