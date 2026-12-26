@@ -34,20 +34,25 @@ type deliveredMsg struct {
 type deliveryQueue struct {
 	wg      sync.WaitGroup // Run waits on it before it returns (the reader quit)
 	pending []delivery
-	// started are the ones the last afterUpdate started (a test runs them).
-	started []delivery
+	// started are the commands of the ones the last afterUpdate started (a
+	// test takes their results).
+	started []tea.Cmd
 }
 
-// run starts d as a command. The wait group counts it from the start, so a
-// delivery begun before quit still records its receipt.
-func (m model) deliverCmd(d delivery) tea.Cmd {
+// startDelivery runs d in a goroutine of its own, counted from now: the
+// program may quit without ever running the command it returns (bubbletea
+// drops commands once it quits), and Run still waits for the delivery. The
+// command only waits for the result.
+func (m model) startDelivery(d delivery) tea.Cmd {
 	q, deliver, s, loads, closes, lint, gen := m.deliveries, m.opts.Deliver, m.store, m.loads, m.closes, m.opts.Lint, m.gen
+	result := make(chan deliveredMsg, 1)
 	q.wg.Add(1)
-	return func() tea.Msg {
+	go func() {
 		defer q.wg.Done()
 		receipt, err := deliver(d.id, d.kind, d.by)
-		return deliveredMsg{delivery: d, receipt: receipt, err: err, gen: gen, sn: loadSnapshot(s, loads, closes, lint)}
-	}
+		result <- deliveredMsg{delivery: d, receipt: receipt, err: err, gen: gen, sn: loadSnapshot(s, loads, closes, lint)}
+	}()
+	return func() tea.Msg { return <-result }
 }
 
 // waitDeliveries ends when every delivery started has ended.

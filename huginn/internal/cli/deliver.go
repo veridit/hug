@@ -279,6 +279,22 @@ func inboxFile(it harness.InboxItem) string {
 // review goes to its reviewer (review_by), an outcome to the coordinator;
 // either waits for that name's next session when it is not live.
 func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commit func(string) error) (string, error) {
+	return a.DeliverIn(store, root, board, id, kind, by, commit, nil)
+}
+
+// DeliverIn is Deliver for a caller that does not hold the board's turn (the
+// TUI's delivery runs after its write gave the turn back, 109bj2): turn takes
+// it and returns its release. The turn is held only around the writes (what
+// is kept for a next session, the receipt and its commit), never around the
+// search for the session, which waits on daemons: the screen's next write
+// would wait on it. A nil turn holds nothing (the caller has it).
+func (a *App) DeliverIn(store *task.Store, root, board, id, kind, by string, commit func(string) error, turn func() func()) (string, error) {
+	hold := func() func() {
+		if turn == nil {
+			return func() {}
+		}
+		return turn()
+	}
 	d, err := store.Get(id)
 	if err != nil {
 		return "", err
@@ -361,6 +377,7 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 	// only when no live session took the item (anrxa8): what one session
 	// has is owed to nobody else.
 	pend := func(at *attempt, missed string) {
+		defer hold()()
 		it := harness.InboxItem{Board: board, Task: d.Task.ID, Kind: item.Kind, N: item.N, To: at.to, Missed: missed}
 		// The harness-neutral folder too (sqrsna): to's next Antigravity
 		// conversation picks it up there.
@@ -432,23 +449,28 @@ func (a *App) Deliver(store *task.Store, root, board, id, kind, by string, commi
 			tries = append(tries, attempt{reason: "no coordinator set (hug task coordinator NAME)"})
 		}
 	}
-	actor, action := store.Actor, store.Action
-	store.Actor, store.Action = "", ""
-	for _, at := range tries {
-		if _, err = store.DeliveredVia(d.Task.ID, item, at.to, at.session.ID, at.via, at.reason); err != nil {
-			break
-		}
-	}
-	store.Actor, store.Action = actor, action
-	if err != nil {
-		return "", err
-	}
 	last := tries[len(tries)-1]
 	msg := "hug task " + item.Name() + " on " + d.Task.ID + " delivered to " + last.to
 	if last.reason != "" {
 		msg = "hug task " + item.Name() + " on " + d.Task.ID + " not delivered"
 	}
-	if err := commit(msg); err != nil {
+	err = func() error {
+		defer hold()()
+		actor, action := store.Actor, store.Action
+		store.Actor, store.Action = "", ""
+		var err error
+		for _, at := range tries {
+			if _, err = store.DeliveredVia(d.Task.ID, item, at.to, at.session.ID, at.via, at.reason); err != nil {
+				break
+			}
+		}
+		store.Actor, store.Action = actor, action
+		if err != nil {
+			return err
+		}
+		return commit(msg)
+	}()
+	if err != nil {
 		return "", err
 	}
 	label := "pending, delivered to " + last.to + " (" + last.session.ID + ")"

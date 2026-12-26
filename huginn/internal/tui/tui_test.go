@@ -353,8 +353,8 @@ func settleDeliveries(m model) model {
 	}
 	started := m.deliveries.started
 	m.deliveries.started = nil
-	for _, d := range started {
-		next, _ := m.Update(m.deliverCmd(d)())
+	for _, c := range started {
+		next, _ := m.Update(c())
 		m = next.(model)
 	}
 	return m

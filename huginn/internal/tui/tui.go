@@ -558,9 +558,11 @@ func (m *model) applyKeeping(sn snapshot) {
 func (m model) afterUpdate(cmd tea.Cmd) (tea.Model, tea.Cmd) {
 	m.remember()
 	if q := m.deliveries; q != nil {
-		q.started = q.pending
+		q.started = nil
 		for _, d := range q.pending {
-			cmd = tea.Batch(cmd, m.deliverCmd(d))
+			c := m.startDelivery(d)
+			q.started = append(q.started, c)
+			cmd = tea.Batch(cmd, c)
 		}
 		q.pending = nil
 	}

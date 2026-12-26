@@ -5,6 +5,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -261,11 +262,16 @@ func TestDeliveryDoesNotWaitOnTheUIThread(t *testing.T) {
 	m.resize()
 	m.setView("list")
 	m.clamp()
-	gate, entered := make(chan struct{}), make(chan struct{}, 4)
+	gate, entered, onUI := make(chan struct{}), make(chan struct{}, 4), make(chan struct{}, 4)
 	var once sync.Once
 	release := func() { once.Do(func() { close(gate) }) }
 	t.Cleanup(release)
 	m.opts.Deliver = func(id, kind, by string) (string, error) {
+		// Called from the step itself (deliver is on the stack) is the UI
+		// thread; from its own goroutine it is not.
+		if buf := make([]byte, 1<<16); strings.Contains(string(buf[:runtime.Stack(buf, false)]), "(*model).deliver(") {
+			onUI <- struct{}{}
+		}
 		entered <- struct{}{}
 		<-gate
 		if _, err := m.store.Delivered(id, task.Item{Kind: kind, N: 1}, "crab", "session_crab_1_ab", ""); err != nil {
@@ -275,7 +281,7 @@ func TestDeliveryDoesNotWaitOnTheUIThread(t *testing.T) {
 	}
 	m = selectRow(t, m, "ffffff")
 	var cmd tea.Cmd
-	upThread(t, entered, "request", func() {
+	upThread(t, onUI, "request", func() {
 		m = press0(m, "r")
 		for _, r := range "make it per board" {
 			m = press0(m, string(r))
@@ -286,15 +292,16 @@ func TestDeliveryDoesNotWaitOnTheUIThread(t *testing.T) {
 		t.Fatalf("message %q: want the write shown at once, with no receipt yet", m.message)
 	}
 	started := m.deliveries.started
+	_ = cmd
 	if len(started) != 1 {
 		t.Fatalf("%d deliveries started by the request, want 1", len(started))
 	}
 	// The delivery runs as a command; the reader moves to another task and
 	// the program is quitting meanwhile.
-	msgs := messagesOf(cmd)
+	msgs := messagesOf(started[0])
 	<-entered
 	moved := ""
-	upThread(t, entered, "the next key", func() {
+	upThread(t, onUI, "the next key", func() {
 		m = press0(m, "esc")
 		for _, i := range m.indices() {
 			if m.visible[i].ID != "ffffff" {
@@ -342,4 +349,37 @@ func press0(m model, ks ...string) model {
 		m, _ = key(m, k)
 	}
 	return m
+}
+
+// A quick quit: bubbletea drops the commands it has not run when the program
+// ends. The delivery is not one of them: Run's wait ends, and Deliver was
+// called once, though the command was never run.
+func TestQuitWaitsOnlyForDeliveriesNotForTheirCommands(t *testing.T) {
+	// Serial: stageBoard writes a package variable.
+	m := stageBoard(t)
+	m.opts.User = "jhf"
+	m.width, m.height = 120, 30
+	m.resize()
+	m.setView("list")
+	m.clamp()
+	var mu sync.Mutex
+	calls := 0
+	m.opts.Deliver = func(id, kind, by string) (string, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		calls++
+		return "pending, delivered to crab", nil
+	}
+	m = selectRow(t, m, "ffffff")
+	m = press0(m, "r")
+	for _, r := range "make it per board" {
+		m = press0(m, string(r))
+	}
+	m, _ = key(m, "enter") // the command it returns is never run
+	m.waitDeliveries()
+	mu.Lock()
+	defer mu.Unlock()
+	if calls != 1 {
+		t.Fatalf("Deliver was called %d times, want once, with the command never run", calls)
+	}
 }
