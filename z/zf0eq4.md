@@ -4,7 +4,7 @@ title: "Smarter compaction for team sessions: lose less, measured blind"
 state: todo
 type: feature
 priority: "high"
-assignee: ["finch"]
+assignee: ["panda"]
 labels: ["cost","team"]
 rank: "zzzzzzzzzwdh"
 created: 2026-12-10
