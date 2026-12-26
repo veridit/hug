@@ -46,6 +46,7 @@ The screen is right: there is nothing to mark yet. The tests wait until 'reading
 check 1: First read slowed by 3 s: old TestTmuxMarkedRequest fails 'marked-1: never showed 1 marked', as in CI run 51867928189; at 2ad91aa83fed82c0ae6e56145fe1a1fe129cb28a the whole tmux package is ok, slowed (338 s) and as it is (300 s)
 check 2: boardRead is asked by every wait in the package's 17 tmux test files at 2ad91aa83fed82c0ae6e56145fe1a1fe129cb28a; the slowed run found two more tests with the fault (TestTmuxPasteClipboard, TestTmuxReload), now ok
 Read by a separate session (pig -p, claude-sonnet-5-5, no tools, only the diff and the start code), not by its author: cause consistent, nothing weakened, two greps owed. Both done: 'reading the board' is only in boardRead itself, so no test waits for it; the one tmux file without boardRead is escape_tmux_test.go, a helper that waits for nothing on a start. panda is asked too (vtrr7s).
+hug land (crab): step: replayed 2ad91aa83fed82c0ae6e56145fe1a1fe129cb28a as 5538b44e858540b7d0068e94b8d721ea48a47e8d onto origin/main 8f440bedb80cfb16efbae57d6475731624fcab2c
 ## History
 - 2026-12-25T20:28 todo -> doing/active (take with 7s8f61)
 - 2026-12-25T20:39 doing/active -> doing/review (review)
