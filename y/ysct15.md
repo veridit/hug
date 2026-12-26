@@ -11,17 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T03:17"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab"]
-asked_check: "4"
-asked_what: "@jhf: link dependency 74ct finds hd74ct, and ? shows help"
-asked_for: "jhf"
-asked_since: "2026-12-25T05:36"
-asked_by: "crab"
 ---
 
 ## Goal
@@ -47,6 +42,7 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
 ## Questions
 - 2026-12-25T05:36 question 1 by crab to jhf (check 4):
   @jhf: link dependency 74ct finds hd74ct, and ? shows help
+  withdrawn 2026-12-26T01:28 (withdrawn by crab: crab: said what should work, not how to try it; asked again with the steps)
 
 ## Notes
 
@@ -92,3 +88,4 @@ shipped in v2612.0.47 (9b8eff7)
 - 2026-12-25T05:35 doing/active -> doing/waiting (wait)
 - 2026-12-25T05:36 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T05:35
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
+- 2026-12-26T01:28 withdrew question 1 of jhf (doing/asked -> doing/active)
