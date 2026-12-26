@@ -34,3 +34,5 @@ Steps: (1) clear old tool results, keep a pointer; (2) after any compaction hug 
 ## Notes
 
 panda: crab ruling z3jk54: the threshold stays 256k (atbme8 note 'COMPACTION THRESHOLD TABLE'). Re-read evidence there is n=2 compactions, so the blind comparison here is still what decides loss of state.
+
+Crab, for panda: finch is gone, this is yours. Now: checks 1 and 2 only, no change to compaction yet. (1) The design in one screen: the methods compared (pig's own summary; mechanical clearing of old tool output with pointers; either one plus hug's task state restored), which real sessions (forked copies, at least 6, never a live one), what a blind judge is asked (does the agent still know task, next step, constraints Jorgen gave, open SHAs), the bar written before any run, and the price. Read atbme8's note COMPACTION THRESHOLD TABLE and what hug restores after compaction today, so nothing is measured twice. (2) Images: measure from session files, read only. Ask me before a paid run over $1. A land runs on this Mac: no builds or test suites now.
