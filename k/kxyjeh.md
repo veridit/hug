@@ -42,5 +42,6 @@ Only the limits change. No retry, no test skipped, no test made shorter here.
 ## Notes
 
 
+at 3336e6997 (branch kxyjeh, from origin/main, pushed). ci.yml: both shard go test lines now 'go test -v -timeout 30m ...', job timeout-minutes 45, comment updated. Who counts on 30, read: (a) internal/repocheck/citimeout_3qqbwm_test.go capped the job at 30 -> now 45 (its reason, a hung macOS job holding a land for GitHub's 360 min, still holds); new TestCIShardGoTestHasATimeout wants -timeout 30m on both lines (red before the edit: 'has no -timeout 30m' x2; mutant: one line without it fails). (b) hug land: netBudget 30 min (land.go:157) is the network-error retry budget, not CI; its CI wait has no 30 (land.go:890 prints 'still ... after Nm' every 10 min), so a 45 min job only waits longer. (c) scripts/pretest:20,192 use go test -timeout 30m locally: same number as CI now, fine. (d) ci.yml:232 Bench job already -timeout 30m. No other 30/45 in code or docs. Ran: go test ./internal/repocheck ok. Not run: CI itself. Honest limit: two go test invocations per shard may each use up to 30 min, so job 45 can cut before go prints a hang in the second; one package hanging prints at 30 min with 15 left.
 ## History
 - 2026-12-26T07:05 todo -> doing/active (take)
