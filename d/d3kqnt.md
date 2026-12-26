@@ -9,7 +9,7 @@ labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-26
 updated: 2026-12-26
-budget: "4.00"
+budget: "6.00"
 doing_since: "2026-12-26T06:32"
 stage: "active"
 model: "claude-sonnet-5-5"
@@ -17,6 +17,7 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
+revised_budget: true
 ---
 
 ## Goal
