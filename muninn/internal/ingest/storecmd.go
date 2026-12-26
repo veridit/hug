@@ -101,11 +101,27 @@ func firstLine(err error) string {
 // CheckFiles lists the differences between the memory files and the source
 // they were copied from (see sourceRows); none means they agree.
 func CheckFiles(nativePath string) ([]string, error) {
-	rows, _, strict, err := sourceRows(nativePath)
+	diffs, _, err := CheckFilesFrom(nativePath)
+	return diffs, err
+}
+
+// CheckFilesFrom is CheckFiles that also names the source compared with.
+func CheckFilesFrom(nativePath string) ([]string, string, error) {
+	rows, from, strict, err := sourceRows(nativePath)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return FileStore{Root: filesOf(nativePath).Root}.compareFiles(rows, strict)
+	diffs, err := FileStore{Root: filesOf(nativePath).Root}.compareFiles(rows, strict)
+	return diffs, from, err
+}
+
+// CheckFixLine is the fix: line of a check that found n differences with the
+// source from (a path); filesMode is whether the files are the store.
+func CheckFixLine(filesMode bool, from string, n int) string {
+	if filesMode {
+		return "fix: put each file named back from the newest memories.json.bak-DATE next to the store, or hug mem forget ID if you removed that memory on purpose"
+	}
+	return "fix: hug mem store --migrate (it copies again), or restore the files named"
 }
 
 func refuseDiffs(what string, diffs []string) error {
