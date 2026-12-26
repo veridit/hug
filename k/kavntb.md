@@ -65,6 +65,7 @@ hug land (crab): step: CI run 51885576740 on 9f4bbdefbd66e17e0a0663e07785e286579
 hug land (crab): step: local green 9f4bbdefbd66e17e0a0663e07785e286579865b6 extras
 hug land (crab): not landed: batch kavntb, hyexyj: CI run 51885576740 is red: test (windows 7/8)=failure; main unchanged
 fix: fix the defect on the branch of kavntb hyexyj, push it, then hug land kavntb hyexyj   (a red job is never rerun)
+hug land (crab): step: replayed 4ed6b21ad7055688db62132f075ed5898e71f49c as f62268ce7e3a06e5cb309fd924979e33b052d6cb onto origin/main 3f96cbc22b9f88a675d6bd5a07e92b7fec0226a5
 ## History
 - 2026-12-25T20:43 todo -> doing/active (take)
 - 2026-12-25T22:10 doing/active -> doing/review (review: panda ticked the last own check)
