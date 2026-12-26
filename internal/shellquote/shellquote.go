@@ -95,6 +95,25 @@ func Word(sh Shell, s string) string {
 	return Quote(sh, s)
 }
 
+// Join is cmds as one line that runs each only when the one before it
+// succeeded (ycsy7f). POSIX shells (sh, bash, zsh, Git Bash) read &&, and the
+// line is what it always was. PowerShell has && only from 7: Windows
+// PowerShell 5.1 does not, so there each next command waits in an if on $?,
+// which is false after a native command that exits non-zero or a cmdlet that
+// fails, and works in 5.1 and 7 alike.
+func Join(sh Shell, cmds ...string) string {
+	if sh != PowerShell {
+		return strings.Join(cmds, " && ")
+	}
+	switch len(cmds) {
+	case 0:
+		return ""
+	case 1:
+		return cmds[0]
+	}
+	return cmds[0] + "; if ($?) { " + Join(sh, cmds[1:]...) + " }"
+}
+
 // Current is the shell a fix: line printed now is pasted into.
 func Current() Shell { return detect(runtime.GOOS, os.Getenv) }
 
