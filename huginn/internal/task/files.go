@@ -366,9 +366,128 @@ func lostAfter(doc []byte, end int) bool {
 	return false
 }
 
+// tailMax bounds Ref.Tail.
+const tailMax = 300
+
+// lineTail is doc from at to the end of its line, cut at tailMax.
+func lineTail(doc []byte, at int) string {
+	if at >= len(doc) {
+		return ""
+	}
+	end := bytes.IndexByte(doc[at:], '\n')
+	if end < 0 || end > tailMax {
+		end = min(len(doc)-at, tailMax)
+	}
+	return string(doc[at : at+end])
+}
+
+// attachEnd is where an attach note ends its file's name.
+var attachEnd = regexp.MustCompile(` \(\d+ bytes, sha256:[0-9a-f]+\)`)
+
+// attachNoteName is the whole name an attach note's line gives: the link
+// starts the line (at is the offset of its name) and the text up to
+// " (N bytes, sha256:H)" holds spaces. yes is false for any other link, and
+// for a name with no space.
+func attachNoteName(doc []byte, at int, cut, tail string) (string, bool) {
+	if at < 5 || string(doc[at-5:at]) != "file:" || (at > 5 && doc[at-6] != '\n') {
+		return "", false
+	}
+	loc := attachEnd.FindStringIndex(tail)
+	if loc == nil || loc[0] == 0 || tail[0] != ' ' || strings.HasPrefix(cut, "/") || strings.Contains(tail[:loc[0]], "file:") {
+		return "", false
+	}
+	return cut + tail[:loc[0]], true
+}
+
+// detachEnd is where a detach note ends its file's name.
+var detachEnd = regexp.MustCompile(` \(sha256:[0-9a-f]+\)`)
+
+// noteNames are the file names the notes in doc give whole: an attach note's
+// line ("file:NAME (N bytes, sha256:H)") and a detach note's ("detached
+// file:NAME (sha256:H)"). A link that names none of them in full is read
+// against these (d3kqnt): a (lost) mark and a detach have no file to compare.
+func noteNames(doc []byte) []string {
+	var out []string
+	for _, line := range bytes.Split(doc, []byte("\n")) {
+		l := string(line)
+		end := attachEnd
+		if i := strings.Index(l, "detached file:"); i >= 0 {
+			l, end = l[i+len("detached "):], detachEnd
+		}
+		if !strings.HasPrefix(l, "file:") {
+			continue
+		}
+		if loc := end.FindStringIndex(l); loc != nil && loc[0] > len("file:") {
+			if n := l[len("file:"):loc[0]]; !strings.Contains(n, "file:") && strings.Contains(n, " ") {
+				out = append(out, n)
+			}
+		}
+	}
+	return out
+}
+
+// FullName is the name a link means when files are the task's: the longest
+// attached name that name followed by tail begins with, ending at a word
+// boundary, else name (d3kqnt). A plain word after a link is no part of the
+// name unless a file is named so.
+func FullName(name, tail string, files []string) string {
+	if tail == "" || !strings.HasPrefix(tail, " ") {
+		return name
+	}
+	text, best := name+tail, name
+	for _, f := range files {
+		if len(f) <= len(best) || !strings.HasPrefix(text, f) {
+			continue
+		}
+		if !NameEndsAt(text, len(f)) {
+			continue
+		}
+		best = f
+	}
+	return best
+}
+
+// NameEndsAt says whether a file name may end at text[end:]: at the end, or
+// before a character that does not run on into a longer name or word
+// (d3kqnt).
+func NameEndsAt(text string, end int) bool {
+	if end >= len(text) {
+		return true
+	}
+	c := text[end]
+	if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.IndexByte("_+@=-/", c) >= 0 {
+		return false
+	}
+	if c == '.' && end+1 < len(text) && (text[end+1] >= 'a' && text[end+1] <= 'z' || text[end+1] >= 'A' && text[end+1] <= 'Z' || text[end+1] >= '0' && text[end+1] <= '9') {
+		return false
+	}
+	return true
+}
+
+// attachedNames are the names of a task's files, by folder walk, no reads.
+func (s *Store) attachedNames(t Task) []string {
+	dir, e := s.diskPath(FolderOf(t))
+	if e != nil {
+		return nil
+	}
+	var out []string
+	filepath.WalkDir(dir, func(p string, de os.DirEntry, err error) error {
+		if err == nil && !de.IsDir() && de.Type()&os.ModeSymlink == 0 {
+			rel, _ := filepath.Rel(dir, p)
+			out = append(out, filepath.ToSlash(rel))
+		}
+		return nil
+	})
+	return out
+}
+
 // Ref is one file reference found in a task's text.
 type Ref struct {
 	Task, Name, Raw string
+	// Tail is what follows Name on its line (at most tailMax bytes): a name
+	// with spaces is read from it, against the files the task holds, when
+	// the link was typed by hand (d3kqnt).
+	Tail string
 }
 
 // FileRefs returns the file references in a task document's text.
@@ -392,11 +511,19 @@ func FileRefs(doc []byte, self string) []Ref {
 	// The literals first (3mavpt): most task files cite nothing, and the
 	// regexps cost 17 s over Seid's 2,677 imported files when run on each.
 	if bytes.Contains(doc, []byte("file:")) {
+		known := noteNames(doc)
 		for _, m := range fileRef().FindAllSubmatchIndex(doc, -1) {
 			name, ok := citedName(string(doc[m[2]:m[3]]))
-			// Prose such as "file:line" and URLs (file:///...) are not
-			// references: a reference names a file (has an extension) or a path.
-			if !ok || strings.HasPrefix(name, "/") || (!strings.Contains(name, ".") && !strings.Contains(name, "/")) {
+			tail := lineTail(doc, m[2]+len(name))
+			// The note hug task attach wrote names its file up to its own
+			// " (N bytes, sha256:" (d3kqnt): that line's name may hold spaces.
+			if full, yes := attachNoteName(doc, m[2], name, tail); yes {
+				name, ok, tail = full, true, ""
+			} else if full := FullName(name, tail, known); ok && full != name {
+				name, tail = full, ""
+			} else if !ok || strings.HasPrefix(name, "/") || (!strings.Contains(name, ".") && !strings.Contains(name, "/")) {
+				// Prose such as "file:line" and URLs (file:///...) are not
+				// references: a reference names a file (has an extension) or a path.
 				continue
 			}
 			if lostAfter(doc, m[2]+len(name)) {
@@ -410,7 +537,7 @@ func FileRefs(doc []byte, self string) []Ref {
 				gone[name] = m[2]
 				continue
 			}
-			all = append(all, at{Ref{Task: self, Name: name, Raw: "file:" + name}, m[2]})
+			all = append(all, at{Ref{Task: self, Name: name, Raw: "file:" + name, Tail: tail}, m[2]})
 		}
 	}
 	if bytes.Contains(doc, []byte("task:")) {
@@ -593,9 +720,15 @@ func (s *Store) LintFiles(forbid []string) ([]Finding, error) {
 			if e != nil {
 				continue
 			}
+			if _, e := os.Stat(fp); e != nil && ref.Tail != "" {
+				// A link typed by hand to a name with spaces (d3kqnt).
+				if full := FullName(ref.Name, ref.Tail, s.attachedNames(owner)); full != ref.Name {
+					continue
+				}
+			}
 			if _, e := os.Stat(fp); e != nil && !reported[fp] {
 				reported[fp] = true
-				out = append(out, Finding{Path: t.Path, Line: 0, Problem: ref.Raw + ": file not found (attach it, or mark the citation" + Lost + ")", Fix: "hug task attach " + owner.ID + " FILE --name " + ref.Name})
+				out = append(out, Finding{Path: t.Path, Line: 0, Problem: ref.Raw + ": file not found (attach it, or mark the citation" + Lost + ")", Fix: "hug task attach " + owner.ID + " FILE --name " + shw(ref.Name)})
 			}
 		}
 		for _, f := range forbiddenCites(doc, forbid) {
@@ -758,7 +891,12 @@ func renameRefs(doc []byte, old, name string, ours func(ref string) bool, self b
 	add := func(at int) { hits = append(hits, span{at, at + len(old)}) }
 	if self && bytes.Contains(doc, []byte("file:")) {
 		for _, m := range fileRef().FindAllSubmatchIndex(doc, -1) {
-			if n, ok := citedName(string(doc[m[2]:m[3]])); ok && n == old && !lostAfter(doc, m[2]+len(n)) && !bytes.HasSuffix(doc[:m[2]], []byte("detached file:")) {
+			n, ok := citedName(string(doc[m[2]:m[3]]))
+			if ok && n != old {
+				// old may hold spaces (d3kqnt): the link names it whole.
+				n = FullName(n, lineTail(doc, m[2]+len(n)), []string{old})
+			}
+			if ok && n == old && !lostAfter(doc, m[2]+len(n)) && !bytes.HasSuffix(doc[:m[2]], []byte("detached file:")) {
 				add(m[2])
 			}
 		}

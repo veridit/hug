@@ -273,12 +273,24 @@ func (m model) questionPictureOf(t task.Task, show, question string) string {
 	if v := strings.TrimSpace(show); v != "" && has(v) {
 		return v
 	}
-	for _, w := range strings.Fields(question) {
+	return pictureNamed(question, files)
+}
+
+// pictureNamed is the file of files that question names, in words or as
+// file:NAME, a name with spaces read through task.FullName (d3kqnt).
+func pictureNamed(question string, files []string) string {
+	words := strings.Fields(question)
+	for i, w := range words {
 		w = strings.TrimPrefix(strings.TrimRight(w, ".,;:)"), "file:")
 		w = strings.TrimPrefix(w, "(")
 		for _, f := range files {
 			if w == f || strings.HasSuffix(w, "/"+f) {
 				return f
+			}
+		}
+		if i+1 < len(words) {
+			if full := task.FullName(w, " "+strings.Join(words[i+1:], " "), files); full != w {
+				return full
 			}
 		}
 	}

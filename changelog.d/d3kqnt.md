@@ -1,0 +1,1 @@
+- Fix: `hug task lint` no longer reports an attached file as missing when its name holds spaces, and renaming a file, the waiting-row mark and the question picture follow such a name (read from the attach note's "(N bytes, sha256:" or from the files the task holds).

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -100,6 +101,21 @@ func (m model) fileLinksIn(t task.Task, text string) []idStop {
 // checkout (repoFile) goes stale, zero when it asked none.
 func (m model) scanFileLinks(folder string, files []string, text string) (out []idStop, until time.Time) {
 	seen := map[string]bool{}
+	// A name with spaces is looked for first, as file:NAME, in the text; its
+	// place is then blank for the word scan, so Deriv.md in it is no second
+	// link (d3kqnt). A link a screen wrap breaks over two lines is not found.
+	text, spaced := takeSpacedLinks(text, files)
+	for _, st := range spaced {
+		if !seen[st.shown] {
+			seen[st.shown] = true
+			out = append(out, st)
+		}
+	}
+	defer func() {
+		if len(spaced) > 0 {
+			sort.SliceStable(out, func(i, j int) bool { return out[i].at < out[j].at })
+		}
+	}()
 	for _, w := range m.fileWordsOf(text) {
 		if seen[w.shown] {
 			continue
@@ -465,4 +481,61 @@ func (m model) withInline(t task.Task, page string) string {
 		return strings.Join(append(append(append([]string{}, lines[:at+1]...), box...), lines[at+1:]...), "\n")
 	}
 	return page
+}
+
+// sectionAfter reads the #Section that may follow a name, as fileWords does.
+var sectionAfter = regexp.MustCompile(`^#([^\s#()\[\]{}<>` + "`" + `"',;:|*][^\n#()\[\]{}<>` + "`" + `"',;:|*]*)`)
+
+// takeSpacedLinks finds file:NAME for each file of files whose name holds a
+// space, longest first, at a word start and a name end, and returns the
+// stops for them and text with their places blanked (same length, so the
+// offsets of the rest stay). With no such file it returns text itself.
+func takeSpacedLinks(text string, files []string) (string, []idStop) {
+	var spaced []string
+	for _, f := range files {
+		if strings.Contains(f, " ") {
+			spaced = append(spaced, f)
+		}
+	}
+	if len(spaced) == 0 || !strings.Contains(text, "file:") {
+		return text, nil
+	}
+	sort.Slice(spaced, func(i, j int) bool { return len(spaced[i]) > len(spaced[j]) })
+	b := []byte(text)
+	var stops []idStop
+	for _, f := range spaced {
+		needle := "file:" + f
+		for from := 0; from < len(b); {
+			i := strings.Index(string(b[from:]), needle)
+			if i < 0 {
+				break
+			}
+			at := from + i
+			from = at + len(needle)
+			if at > 0 {
+				r, _ := utf8.DecodeLastRune(b[:at])
+				if r == '/' || r == ':' || r == '.' || r == '~' || r == '\\' || r == '_' || r == '-' || r < utf8.RuneSelf && (r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9') {
+					continue
+				}
+			}
+			end := at + len(needle)
+			if !task.NameEndsAt(string(b), end) {
+				continue
+			}
+			link := fileLink{name: f}
+			shown := f
+			if m := sectionAfter.FindStringSubmatch(string(b[end:])); m != nil {
+				if sec := strings.TrimRight(m[1], " \t."); sec != "" {
+					link.section = sec
+					shown += "#" + sec
+					end += 1 + len(sec)
+				}
+			}
+			for k := at; k < end; k++ {
+				b[k] = ' '
+			}
+			stops = append(stops, idStop{shown: shown, at: at + len("file:"), file: &link})
+		}
+	}
+	return string(b), stops
 }
