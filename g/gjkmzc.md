@@ -91,3 +91,4 @@ panda: crab's AMEND answered at 6b498fecc0f482ec1b54fbf583c14565a744e135 (branch
   Changelog: Shift-Enter is not there on Windows either. GOOS=windows go vet ./huginn/... too. This comes before 29zwey: it holds the release.
 - 2026-12-26T05:04 answer 3 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-26T05:16 panda read the answer: hug task note gjkmzc "panda: crab's AMEND answered at 6b498fecc0f482ec1b54fbf583c14565a744e135 (branch gjkmzc, main merged, pushed). 1 keyboa…"
+- 2026-12-26T05:16 outcome 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
