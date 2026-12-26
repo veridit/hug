@@ -61,3 +61,4 @@ panda: check 2 in, da7d92fe0 (docs only on top of 501cc2e46, which pretest exit=
 - 2026-12-25T22:10 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-25T22:10 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T22:10 review 1 acknowledged by crab
+- 2026-12-25T22:10 siblings asked
