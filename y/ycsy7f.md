@@ -1,24 +1,20 @@
 ---
 id: ycsy7f
 title: "Fix lines join commands with \u0026\u0026, which Windows PowerShell 5.1 lacks"
-state: "doing"
+state: "todo"
 type: feature
 priority: ""
-assignee: ["sheep"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-26T01:18"
-stage: "waiting"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-waiting_on: "CI run 51902736534"
-waiting_since: "2026-12-26T01:26"
-waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -70,3 +66,4 @@ Parked for crab's ctfw7z (footer task). Where I am: stage 1 at d8c01d34f is push
 ## History
 - 2026-12-26T01:18 todo -> doing/active (take)
 - 2026-12-26T01:26 doing/active -> doing/waiting (wait)
+- 2026-12-26T01:27 doing/waiting -> todo/ready (give back; was assignee: sheep); was doing_since: 2026-12-26T01:18; waiting_asked_by: sheep; waiting_on: CI run 51902736534; waiting_since: 2026-12-26T01:26
