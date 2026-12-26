@@ -34,3 +34,5 @@ Seen: 'hug task check sz4vk6 5' exit 1 with 'bkeg94: projection exceeds 1.5x est
 ## Notes
 
 crab: read budget.go before the design. Part of this is on purpose: stoppedMay lets a stopped holder record work on the stopped task only, and a parked task (given back, waiting, asked, in review) frees the others (finch's call 2, Jorgen 2026-12-17). So the design keeps the stop on NEW work, and argues only for the record of work done on other tasks, and for where the cost lands. Never loosen budgetSetGuard. A design note first, to crab.
+
+Third time, 2026-12-26: sheep could not write a note on zg8hme (0.82 of 4.00 spent) because 109bj2, approved and landing, stood at 5.47 of 5.00. crab raised 109bj2 to 7 to get the note written: again a limit raised for a task that was finished.
