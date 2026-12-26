@@ -121,7 +121,7 @@ func TestTmuxFileViewFillsToTheKeys(t *testing.T) {
 				last, stable := "", 0
 				for deadline := time.Now().Add(12 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
 					current := capture()
-					if strings.Contains(current, want) && current == last {
+					if strings.Contains(current, want) && current == last && boardRead(current) {
 						if stable++; stable >= 2 {
 							return current
 						}

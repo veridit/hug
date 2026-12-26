@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -321,4 +322,114 @@ func AppendCompactEvent(agentDir string, e CompactEvent) error {
 	}
 	_, err = f.Write(append(b, '\n'))
 	return err
+}
+
+// BoardRoot is the folder at or above cwd that holds a hug board
+// (.hug/tasks), "" when there is none.
+func BoardRoot(cwd string) string {
+	for d := cwd; d != ""; {
+		if fi, err := os.Stat(filepath.Join(d, ".hug", "tasks")); err == nil && fi.IsDir() {
+			return d
+		}
+		up := filepath.Dir(d)
+		if up == d {
+			break
+		}
+		d = up
+	}
+	return ""
+}
+
+// Shown is the name a pig session's hug widget, title and status carry, and
+// whether it is a team member. A member (HUG_USER) shows its own name; a
+// session started by hand shows the name hug gave its session: the record in
+// dataDir/agents of harness pig whose id is the session (sid, else the one in
+// the run's file runs/PID.json), only inside a hug board (board is
+// BoardRoot's answer). Nothing is kept: a rename (hug msg name) shows at the
+// next look. Showing is drawing only: the rules that belong to members follow
+// TeamMember, not this.
+func Shown(getenv func(string) string, agentDir, dataDir string, pid int, sid, board string) (name string, member bool) {
+	if n, ok := TeamMember(getenv); ok {
+		return n, true
+	}
+	if board == "" {
+		return "", false
+	}
+	run := readRun(agentDir, pid)
+	if n := strings.TrimSpace(run.Name); n != "" {
+		return n, false
+	}
+	if sid == "" {
+		sid = run.Session
+	}
+	return AgentName(dataDir, sid), false
+}
+
+func readRun(agentDir string, pid int) Presence {
+	var p Presence
+	if b, err := os.ReadFile(filepath.Join(runsDir(agentDir), strconv.Itoa(pid)+".json")); err == nil {
+		json.Unmarshal(b, &p)
+	}
+	return p
+}
+
+// DataDir is hug's data folder: datadir.Dir's rule repeated (this package
+// may import nothing from hug); a test in huginn/agents holds the two equal.
+func DataDir(getenv func(string) string, userHomeDir func() (string, error)) string {
+	if h := getenv("HUG_HOME"); h != "" {
+		return filepath.Join(h, "data")
+	}
+	if x := getenv("XDG_DATA_HOME"); x != "" {
+		return filepath.Join(x, "muninn")
+	}
+	home := getenv("HOME")
+	if home == "" {
+		home, _ = userHomeDir()
+	}
+	switch runtime.GOOS {
+	case "darwin":
+		return filepath.Join(home, "Library", "Application Support", "muninn")
+	case "windows":
+		if a := getenv("LOCALAPPDATA"); a != "" {
+			return filepath.Join(a, "muninn")
+		}
+	}
+	return filepath.Join(home, ".local", "share", "muninn")
+}
+
+// AgentName is the name hug gave PiG session sid: the record of harness pig
+// with that id in dataDir/agents (huginn/agents' file shape, held equal by a
+// test there), "" when there is none. The newest record wins. One read of
+// the small files; the caller does it once per run, not per event.
+func AgentName(dataDir, sid string) string {
+	if sid == "" {
+		return ""
+	}
+	ents, err := os.ReadDir(filepath.Join(dataDir, "agents"))
+	if err != nil {
+		return ""
+	}
+	var best, at string
+	for _, e := range ents {
+		if !strings.HasSuffix(e.Name(), ".json") {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(dataDir, "agents", e.Name()))
+		if err != nil {
+			continue
+		}
+		var a struct {
+			Name    string `json:"name"`
+			Harness string `json:"harness"`
+			ID      string `json:"id"`
+			At      string `json:"at"`
+		}
+		if json.Unmarshal(b, &a) != nil || a.Harness != "pig" || a.ID != sid || a.Name == "" {
+			continue
+		}
+		if best == "" || a.At > at { // RFC 3339 UTC sorts as text
+			best, at = a.Name, a.At
+		}
+	}
+	return best
 }

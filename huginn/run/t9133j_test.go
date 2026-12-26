@@ -160,3 +160,46 @@ func TestTeamTaskProgressSeesATickAndACommit(t *testing.T) {
 		t.Fatal("a commit on the task's branch did not change the progress")
 	}
 }
+
+// crab's review of ygjs8g: the picker's task lookup is hug task next --mine:
+// a queued task, nothing queued (exit 4), and a failure that is not that.
+func TestTeamQueuedTellsNothingQueuedFromAFailure(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("HUG_HOME", home+"/hug")
+	for _, k := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
+		t.Setenv(k, "T")
+	}
+	for _, k := range []string{"GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"} {
+		t.Setenv(k, "t@example.invalid")
+	}
+	dir := t.TempDir()
+	for _, g := range [][]string{{"init", "-q"}, {"-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "init"}} {
+		if o, err := exec.Command("git", append([]string{"-C", dir}, g...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %s %v", g, o, err)
+		}
+	}
+	var out bytes.Buffer
+	do := func(args ...string) string {
+		out.Reset()
+		a := &cli.App{Cwd: dir, Out: &out, Err: &out, Env: map[string]string{"HUG_USER": "crab", "HUG_MODEL": "m"}}
+		a.Run(context.Background(), args)
+		return out.String()
+	}
+	do("init")
+	o := do("new", "Queued for raccoon", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a", "--json")
+	i := strings.Index(o, `"id":"`)
+	id := o[i+6 : i+12]
+	if _, err := team.AssignTask("raccoon", dir, id); err != nil {
+		t.Fatal(err)
+	}
+	if gotID, title, err := team.Queued("raccoon", dir); err != nil || gotID != id || title != "Queued for raccoon" {
+		t.Fatalf("queued = %q %q %v", gotID, title, err)
+	}
+	if gotID, _, err := team.Queued("newname", dir); err != nil || gotID != "" {
+		t.Fatalf("nothing queued must be no id and no error: %q %v", gotID, err)
+	}
+	if _, _, err := team.Queued("raccoon", t.TempDir()); err == nil {
+		t.Fatal("a folder with no board is an error, not nothing queued")
+	}
+}

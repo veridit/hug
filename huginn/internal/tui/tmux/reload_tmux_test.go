@@ -111,7 +111,7 @@ func TestTmuxReload(t *testing.T) {
 		deadline := time.Now().Add(within)
 		last := ""
 		for time.Now().Before(deadline) {
-			if last = screen(); ok(last) {
+			if last = screen(); ok(last) && boardRead(last) {
 				return last
 			}
 			time.Sleep(100 * time.Millisecond)

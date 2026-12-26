@@ -92,7 +92,7 @@ func TestTmuxNFromTheOverviewOpensTheNewTask(t *testing.T) {
 		last := ""
 		for deadline := time.Now().Add(12 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
 			last = screen()
-			ok := true
+			ok := boardRead(last)
 			for _, w := range want {
 				ok = ok && strings.Contains(last, w)
 			}
@@ -214,7 +214,7 @@ func TestTmuxNOnAnEpicChildMakesATaskItWaitsFor(t *testing.T) {
 		last := ""
 		for deadline := time.Now().Add(12 * time.Second); time.Now().Before(deadline); time.Sleep(50 * time.Millisecond) {
 			last = screen()
-			ok := true
+			ok := boardRead(last)
 			for _, w := range want {
 				ok = ok && strings.Contains(last, w)
 			}

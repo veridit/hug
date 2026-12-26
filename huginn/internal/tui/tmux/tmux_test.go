@@ -332,7 +332,7 @@ func TestTmuxGolden(t *testing.T) {
 					stable := 0
 					for time.Now().Before(deadline) {
 						current := tmux(t, "capture-pane", "-p", "-t", target)
-						if strings.Contains(current, contains) && current == last {
+						if strings.Contains(current, contains) && current == last && boardRead(current) {
 							stable++
 							if stable >= 2 {
 								return current

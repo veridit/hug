@@ -85,3 +85,10 @@ func TestScrollWaitWaitsForTheFrameToSettle(t *testing.T) {
 		t.Errorf("ended on a half-drawn frame (ok=%v):\n%s", ok, got)
 	}
 }
+
+// boardRead reports that screen is past a first start's empty board (as44eb).
+// On a cold cache hug tui draws its header at once, with no task under it, and
+// reads the board after that: a key that needs a row (Space, j) sent on the
+// header alone finds none. Every wait of a screen test asks this, so no key is
+// sent before the tasks are there.
+func boardRead(screen string) bool { return !strings.Contains(screen, "reading the board") }
