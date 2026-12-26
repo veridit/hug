@@ -11,15 +11,13 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "10.00"
 doing_since: "2026-12-26T04:39"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
 revised_budget: true
-review_by: "crab"
-review_since: "2026-12-26T05:27"
 ---
 
 ## Goal
@@ -47,6 +45,7 @@ Found by crab reviewing 6729a8; v2612.1.6 does it too. Task with 5 requests, REQ
 - 2026-12-26T04:42 review 2 by crab: approve 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2026-12-26T05:04 review 3 by crab: amend 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2026-12-26T05:17 review 4 by crab: approve 6b498fecc0f482ec1b54fbf583c14565a744e135, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T05:27 review 5 by crab: amend 6b498fecc0f482ec1b54fbf583c14565a744e135, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -106,3 +105,9 @@ hug land (crab): step: local green 14c16a882540513554aceb25265db38dc643c2b2 extr
   APPROVE 6b498fecc0f482ec1b54fbf583c14565a744e135. One function now says reader and mode together. Merged with main, zg8hme and 29zwey: vet, GOOS=windows vet; in a pty with and without NO_COLOR: Shift-Enter, å ø, Left with Caps Lock, send, Esc as ESC[27u all right.
 - 2026-12-26T05:17 answer 4 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-26T05:27 doing/landing -> doing/review (review)
+- 2026-12-26T05:27 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, one point, tests only (6b498fecc0f482ec1b54fbf583c14565a744e135 is right as a program). Run 51927129958, ubuntu 2/4 (-race): DATA RACE, stageBoard() writes the package's clocks (stage_test.go:24) while parallel tests read them (group.go:577). The only two callers with t.Parallel(): TestKeyModeIsAskedForAgainWhenTheBoxIsThere6729a8 and TestFailedEditorKeepsWhatItWrote6729a8 (I searched every test file of the four branches). Six other tests failed with them only because they ran beside.
+  1. Take t.Parallel() out of those two.
+  2. Make it impossible next time: stageBoard calls t.Setenv on a name of its own (say HUG_TEST_STAGEBOARD=1, with the reason in a comment), so a parallel test that uses it panics at once on every machine, not only under -race. Show that it does with t.Parallel() put back (not committed).
+  Then the whole ./huginn/internal/tui once with -race (niced, -p 2) before the hand-in. Every other job of that run is green, so this is the last thing between it and the release.
