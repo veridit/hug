@@ -5,6 +5,7 @@
 //     (local search, no model call) and hands what hug remembers for that
 //     message to the run, as Claude Code's UserPromptSubmit hook does.
 //     Always on; a hug that is not on PATH or finds nothing adds nothing.
+//
 //   - Delivery (1n8qd7, grw097): every pig run says it is there
 //     (huginn/piginbox runs/PID.json: the pig process, the session and
 //     its file), so hug msg can verify the run and the run can name
@@ -14,12 +15,14 @@
 //     session with sendUserMessage: at once when the agent is idle (a
 //     turn starts, as jcode's notify_session does), steered into the
 //     running turn when it is busy.
+//
 //   - Compaction (atbme8): a team member's session (HUG_USER set,
 //     piginbox.TeamMember) compacts at the end of a run when its context is
 //     over its threshold (hug settings team.compact, built in 256k tokens,
 //     HUG_COMPACT_AT), so every call re-reads 256k at most, not the 600-980k a long session reached. Other pig
 //     sessions are not touched, and pig's own compaction settings stay as
 //     they are.
+//
 //   - Restart (snn616): under `hug team run` (HUG_TEAM_RESTART names a marker
 //     file), hug itself leaves the marker when `hug task done` (the CLI or
 //     the task_done tool) has recorded a task as done; at the end of that
@@ -27,6 +30,7 @@
 //     session from the role's base. Nothing is read from a bash command or
 //     its exit status. pig lets an extension shut a session down but not
 //     switch it. A session without HUG_TEAM_RESTART is never shut down.
+//
 //   - Idle (h31csj): under `hug team run` (HUG_TEAM_IDLE names a marker file),
 //     the end of a run that nothing follows leaves the marker when the member
 //     has a doing task in stage active (no wait, question or review); the
@@ -34,15 +38,20 @@
 //     activity. It alone classifies each doing task (working, live wait,
 //     stalled), pokes a stalled member (xkc80k's text, two per unchanged
 //     state) and tells the coordinator (pg9hn8); this extension sends no poke.
-//   - Who and widget (r7pveh): a team member's terminal tab title, footer and
-//     a two-line widget say "ICON NAME · ROLE" and its task, check dots, first
-//     open check (or wait, with how long) and context used/window. The
-//     coordinator's session also shows the team heading: one row per live
-//     member. Drawn at load and at the start and end of each run, never on a
-//     timer; the hug calls run off the handler's path. A pig started by hand
-//     (no HUG_USER) shows the same under the name hug gave its run (0stvf7),
-//     inside a folder with a hug board: with no task one line, name and
-//     project. It is drawing only; it is not a team member.
+//
+//   - Who and widget (r7pveh, y63jfs): the name stands once, on hug's upper
+//     line, and pig's own lines keep the model and the context use. A team
+//     member's terminal tab title says "ICON NAME · ROLE"; its widget is one
+//     line: name, task, check dots and the first open check (or the wait, with
+//     how long). The coordinator's panel row (pig/hug/panel.go) starts with
+//     itself, "ICON NAME · ROLE", then the live members; with nobody else
+//     live it is that alone. hug's bottom line is only usage. Drawn at load and
+//     at the start and end of each run, never on a timer; the hug calls run
+//     off the handler's path. A pig started by hand (no HUG_USER) shows the
+//     same under the name hug gave its run (0stvf7), inside a folder with a hug
+//     board: with no task one line, name and project; without a name yet,
+//     "hug · no name yet". It is drawing only; it is not a team member.
+//
 //   - Guard (y70rra): at tool_call, a bash command that can end processes this
 //     session did not start (pkill, killall, kill -1, kill fed by pgrep) is
 //     blocked before it runs, with the reason and a fix: line, by the check
@@ -122,9 +131,7 @@ func Extension() *sdk.Extension {
 	showWho := func(ctx sdk.Context) {
 		if name := shownName(ctx, true); name != "" {
 			who := piginbox.WhoLine(name, piginbox.TeamRole(os.Getenv))
-			ctx.SetTitle(who)
-			ctx.SetStatus("hug", who)
-			hugPartShown.Store(true)
+			ctx.SetTitle(who) // the title only: the bottom line is usage (y63jfs)
 		}
 	}
 	// The widget and, for the coordinator, the team heading: redrawn at events
@@ -135,10 +142,7 @@ func Extension() *sdk.Extension {
 		viewMu  sync.Mutex
 		viewIn  piginbox.SelfInfo
 		viewRow []piginbox.Row
-		// viewMine is the doing rows the last full draw read, so a draw that
-		// only brings the context use up to date asks hug nothing (takvrv).
-		viewMine []byte
-		refresh  piginbox.RefreshPolicy
+		refresh piginbox.RefreshPolicy
 	)
 	// The host calls the renderers at its terminal width, and again after every
 	// width change, so a line is never laid out for another width; one cell is
@@ -155,9 +159,6 @@ func Extension() *sdk.Extension {
 		in   piginbox.SelfInfo
 		cwd  string
 		mine []byte // this member's doing rows when the caller has them already
-		// ctxOnly: only the context use is old; the rows and the team lines
-		// stay as the last full draw read them.
-		ctxOnly bool
 	}
 	selfWidget := func(w int) []string {
 		viewMu.Lock()
@@ -198,15 +199,6 @@ func Extension() *sdk.Extension {
 			q.ctx.SetWidgetRenderer("hug", selfWidget)
 			return
 		}
-		if q.ctxOnly {
-			viewMu.Lock()
-			viewIn.Tokens, viewIn.Window, viewIn.Model = q.in.Tokens, q.in.Window, q.in.Model
-			viewMu.Unlock()
-			if !tp.ctl.HidesWidgets() { // the panel stands in for it once drawn
-				q.ctx.SetWidgetRenderer("hug", selfWidget) // sets the renderer again: pig draws it
-			}
-			return
-		}
 		mine := q.mine
 		if mine == nil {
 			var ok bool
@@ -244,7 +236,7 @@ func Extension() *sdk.Extension {
 		hides := tp.apply(q.ctx, name, read)
 		rows := tp.ctl.Rows() // the coordinator's last good rows; none for anyone else
 		viewMu.Lock()
-		viewIn, viewRow, viewMine = in, rows, mine
+		viewIn, viewRow = in, rows
 		viewMu.Unlock()
 		if hides { // the panel has drawn: it stands in for both widgets
 			clearWidgets(q.ctx)
@@ -259,38 +251,20 @@ func Extension() *sdk.Extension {
 		if name == "" && project() == "" {
 			return
 		}
-		refresh.Drawn(time.Now())
-		in := piginbox.SelfInfo{Name: name, Project: project(), Role: piginbox.TeamRole(os.Getenv), Model: ctx.ModelQualified()}
-		if u, err := ctx.GetContextUsage(); err == nil && u != nil {
-			in.Tokens, in.Window = u.Tokens, u.ContextWindow
-		}
+		in := piginbox.SelfInfo{Name: name, Project: project()}
 		draw.Do(drawReq{ctx: ctx, in: in, cwd: ctx.Cwd(), mine: mine})
 	}
 	tp.read = func(ctx sdk.Context) { redraw(ctx, nil) }
-	// A finished tool call is the moment the task or the context use changed
-	// inside a long turn (takvrv): a hug task write reads the rows again, an old
-	// context use is redrawn with the rows already read, anything else does
-	// nothing.
+	// A finished tool call is the moment the task changed inside a long turn
+	// (takvrv): a hug task write reads the rows again, anything else does
+	// nothing (the widget holds no context use any more: pig's line has it).
 	e.OnEvent("tool_result", func(ctx sdk.Context, data map[string]any) (any, error) {
 		if shown(ctx) == "" && project() == "" {
 			return nil, nil
 		}
-		switch refresh.AfterTool(data, time.Now()) {
+		switch refresh.AfterTool(data) {
 		case piginbox.RefreshTask:
 			redraw(ctx, nil)
-		case piginbox.RefreshContext:
-			in := piginbox.SelfInfo{Name: shown(ctx), Model: ctx.ModelQualified()}
-			if u, err := ctx.GetContextUsage(); err == nil && u != nil {
-				in.Tokens, in.Window = u.Tokens, u.ContextWindow
-			}
-			viewMu.Lock()
-			have := viewMine != nil
-			viewMu.Unlock()
-			if have {
-				draw.Do(drawReq{ctx: ctx, in: in, cwd: ctx.Cwd(), ctxOnly: true})
-			} else {
-				redraw(ctx, nil)
-			}
 		}
 		return nil, nil
 	})

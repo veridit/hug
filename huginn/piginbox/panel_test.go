@@ -33,7 +33,7 @@ func TestWaitsOn(t *testing.T) {
 // drawn for; one row only, the waiting ones first (those waiting on this
 // session before the others).
 func TestPanelFoldedNamesEachOtherMemberOnceWaitersFirst(t *testing.T) {
-	got := PanelFolded(panelRows(), "crab", 120)
+	got := PanelFolded(panelRows(), "crab", "foreman", 120)
 	for _, n := range []string{"panda", "wren", "sheep"} {
 		if strings.Count(got, n) != 1 {
 			t.Errorf("folded line names %s %d times, want 1: %q", n, strings.Count(got, n), got)
@@ -53,24 +53,12 @@ func TestPanelFoldedNamesEachOtherMemberOnceWaitersFirst(t *testing.T) {
 	}
 }
 
-func TestPanelFoldedNobodyElseLiveIsNoPanel(t *testing.T) {
-	if got := PanelFolded([]Row{{Name: "crab"}}, "crab", 80); got != "" {
-		t.Errorf("only the coordinator live: folded = %q, want none", got)
-	}
-	if got := PanelFolded(nil, "crab", 80); got != "" {
-		t.Errorf("nobody live: folded = %q, want none", got)
-	}
-	if got := PanelOpen([]Row{{Name: "crab"}}, "crab", 80, 30, time.Now()); got != nil {
-		t.Errorf("only the coordinator live: open = %q, want none", got)
-	}
-}
-
 // 4: at 80 columns the line says who waits first, what does not fit becomes
 // +N, and no name or task id is cut in the middle.
 func TestPanelFoldedFitsTheWidthAndCountsWhatDoesNot(t *testing.T) {
 	rows := panelRows()
 	for _, w := range []int{20, 30, 40, 50, 60, 79, 80, 100, 200} {
-		got := PanelFolded(rows, "crab", w)
+		got := PanelFolded(rows, "crab", "foreman", w)
 		if Cells(got) > w {
 			t.Errorf("width %d: line is %d cells: %q", w, Cells(got), got)
 		}
@@ -86,11 +74,11 @@ func TestPanelFoldedFitsTheWidthAndCountsWhatDoesNot(t *testing.T) {
 			}
 		}
 	}
-	got := PanelFolded(rows, "crab", 45)
-	if !strings.HasPrefix(got, "🐼 panda q5t0yh") || !strings.HasSuffix(got, "+2") && !strings.HasSuffix(got, "+1") {
+	got := PanelFolded(rows, "crab", "foreman", 45)
+	if !strings.HasPrefix(got, "🦀 crab") || !strings.Contains(got, "│ 🐼 panda q5t0yh") || !strings.HasSuffix(got, "+2") && !strings.HasSuffix(got, "+1") {
 		t.Errorf("width 45: want panda first and a +N at the end: %q", got)
 	}
-	if wide := PanelFolded(rows, "crab", 120); strings.Contains(wide, "+") {
+	if wide := PanelFolded(rows, "crab", "foreman", 120); strings.Contains(wide, "+") {
 		t.Errorf("width 120 holds all three, got %q", wide)
 	}
 }
@@ -99,10 +87,11 @@ func TestPanelFoldedFitsTheWidthAndCountsWhatDoesNot(t *testing.T) {
 // check's text, the waiting first, at most a third of the screen, then +N more.
 func TestPanelOpenRowsWaitInsteadOfCheck(t *testing.T) {
 	now := time.Date(2026, 12, 26, 10, 4, 0, 0, time.UTC)
-	got := PanelOpen(panelRows(), "crab", 100, 30, now)
-	if len(got) != 3 {
-		t.Fatalf("rows = %d, want 3 (the other members only): %q", len(got), got)
+	got := PanelOpen(panelRows(), "crab", "foreman", 100, 30, now)
+	if len(got) != 4 || got[0] != "🦀 crab · foreman" {
+		t.Fatalf("rows = %d, want 4 (the foreman, then the other members): %q", len(got), got)
 	}
+	got = got[1:]
 	if !strings.Contains(got[0], "panda") || !strings.Contains(got[0], "◷ in review by crab · 4m") || strings.Contains(got[0], "Test: a") {
 		t.Errorf("panda's row must show the wait instead of the check: %q", got[0])
 	}
@@ -124,15 +113,15 @@ func TestPanelOpenIsAtMostAThirdOfTheScreenThenMore(t *testing.T) {
 	for _, n := range []string{"a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"} {
 		rows = append(rows, Row{Name: n, Task: "t" + n, Total: 2})
 	}
-	got := PanelOpen(rows, "crab", 80, 12, time.Now()) // a third of 12 rows is 4
+	got := PanelOpen(rows, "crab", "foreman", 80, 12, time.Now()) // a third of 12 rows is 4, the foreman's own among them
 	if len(got) != 4 {
 		t.Fatalf("rows = %d, want 4: %q", len(got), got)
 	}
-	if last := got[3]; !strings.Contains(last, "+5 more") {
-		t.Errorf("last row = %q, want '+5 more' (3 of 8 members shown)", last)
+	if last := got[3]; !strings.Contains(last, "+6 more") {
+		t.Errorf("last row = %q, want '+6 more' (2 of 8 members shown)", last)
 	}
-	if n := len(PanelOpen(rows[:3], "crab", 80, 12, time.Now())); n != 3 {
-		t.Errorf("3 members in 12 rows: %d rows, want 3 and no +N", n)
+	if n := len(PanelOpen(rows[:3], "crab", "foreman", 80, 12, time.Now())); n != 4 {
+		t.Errorf("3 members in 12 rows: %d rows, want 4 (the foreman and 3) and no +N", n)
 	}
 }
 

@@ -1,0 +1,1 @@
+- A PiG session's name now stands once on hug's upper line (a member's own line, the foreman's panel row) and no longer on the bottom line, which holds only the usage; a member's line drops the model, the role and the context use that pig's own lines show
