@@ -11,12 +11,14 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
 doing_since: "2026-12-26T05:27"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-26T05:42"
 ---
 
 ## Goal
@@ -64,3 +66,4 @@ panda: AMEND answered at 42ca43c166c342b280db41e2526538adb09f23ab (pushed). stor
 - 2026-12-26T05:39 answer 1 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-26T05:42 panda read the answer: hug task note tyc8f8 "panda: AMEND answered at 42ca43c166c342b280db41e2526538adb09f23ab (pushed). store.go: unmetFixes gives the dep --remove…"
 - 2026-12-26T05:42 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T05:42 doing/active -> doing/review (review)
