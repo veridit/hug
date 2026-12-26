@@ -81,6 +81,9 @@ type Config struct {
 	// Team holds hug's team settings ("team": {...}): read by hug's PiG
 	// extension (huginn/piginbox), kept here so Save writes them back.
 	Team *TeamSettings `json:"team,omitempty"`
+	// Pig holds the settings of hug's PiG extension ("pig": {...}): read by it
+	// (huginn/pigusage), kept here so Save writes them back.
+	Pig *PigSettings `json:"pig,omitempty"`
 	// SyncGate is the placement gate at hug mem sync (rnpdnm B). It is
 	// local only: config.json is never in a repository, and the terms name
 	// clients and people. Absent, sync seeds it once from the local store.
@@ -106,6 +109,12 @@ func (c Config) BoardNudges() bool { return c.NudgeBoard == nil || *c.NudgeBoard
 // repeated here as raw JSON so a Save keeps whatever it holds).
 type TeamSettings struct {
 	Compact json.RawMessage `json:"compact,omitempty"`
+}
+
+// PigSettings: Usage false turns the usage-against-time display of hug's PiG
+// extension off (yc7kgz); unset means on.
+type PigSettings struct {
+	Usage *bool `json:"usage,omitempty"`
 }
 
 // ToolRecalls reports whether tool-call recall is on (tool_recall, default off).
