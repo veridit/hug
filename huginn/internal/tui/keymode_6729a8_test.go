@@ -13,6 +13,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
@@ -355,6 +356,12 @@ func TestEditorTakesTheBoxTextAndBringsItBackUnsent6729a8(t *testing.T) {
 	}
 	t.Setenv("VISUAL", script)
 	t.Setenv("EDITOR", "")
+	// A failure bound, never waited for: a step that never comes (the editor
+	// or its fifo, the program's end) stood still for 19 minutes once.
+	wd := time.AfterFunc(time.Minute, func() {
+		panic("TestEditorTakesTheBoxTextAndBringsItBackUnsent6729a8: no end after a minute: a step waits (the editor start, its release, or the program's end)")
+	})
+	defer wd.Stop()
 	final, out := boxRunHook(t, []string{"r", "typed so far", "\x18"}, tea.WithoutRenderer(), func(i int, b *boxProg) {
 		if i != 2 {
 			return

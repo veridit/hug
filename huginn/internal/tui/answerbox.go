@@ -218,7 +218,8 @@ func (m model) editBoxText() (tea.Model, tea.Cmd) {
 		m.message = "no editor: " + werr.Error() + " (the text stays in the box)"
 		return m, nil
 	}
-	ex := newEditorExec("text", f.Name()) // the terminal itself, as an editor needs
+	ex := newEditorExec("text", f.Name())
+	ex.cmd.Stdin = os.Stdin // the terminal itself, as an editor needs; bubbletea would copy its reader into a pipe
 	path := f.Name()
 	m.keyHeld = true
 	return m, ex.teaCmd(func(e error, _ bool) tea.Msg { return boxEditedMsg{path: path, given: text, err: e} })

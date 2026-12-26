@@ -44,15 +44,37 @@ func (e *editorExec) teaCmd(done func(err error, changed bool) tea.Msg) tea.Cmd 
 	return tea.Exec(e, func(err error) tea.Msg { return done(err, e.changed) })
 }
 
-func (e *editorExec) SetStdin(io.Reader)  {}
-func (e *editorExec) SetStdout(io.Writer) {}
-func (e *editorExec) SetStderr(io.Writer) {}
+// SetStdin and SetStdout are given what the program reads and writes. When
+// the program reads the terminal itself (its input has a file descriptor:
+// the answer reader, the key translator) the editor gets the terminal, not a
+// pipe bubbletea would fill from that reader; a program with another input
+// (a pipe in a test) hands it on as bubbletea does.
+func (e *editorExec) SetStdin(r io.Reader) {
+	if e.cmd.Stdin != nil {
+		return // the caller chose (the box: always the terminal itself)
+	}
+	if _, ok := r.(interface{ Fd() uintptr }); ok {
+		e.cmd.Stdin = os.Stdin
+		return
+	}
+	e.cmd.Stdin = r
+}
+
+func (e *editorExec) SetStdout(w io.Writer) { e.cmd.Stdout = w }
+
+// SetStderr: the editor's stderr is run's own (a pty, copied to w).
+func (e *editorExec) SetStderr(w io.Writer) { e.errOut = w }
 
 // Run is the editor, from start to the program's exit. The terminal is
 // the real one: bubbletea would copy its reader into a pipe, which an editor
 // cannot use.
 func (e *editorExec) Run() error {
-	e.cmd.Stdin, e.cmd.Stdout = os.Stdin, os.Stdout
+	if e.cmd.Stdin == nil {
+		e.cmd.Stdin = os.Stdin
+	}
+	if e.cmd.Stdout == nil {
+		e.cmd.Stdout = os.Stdout
+	}
 	before := e.snapshot()
 	last, err := runCapturingStderr(e.cmd, e.errOut)
 	after := e.snapshot()
