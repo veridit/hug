@@ -87,6 +87,7 @@ hug land (crab): step: local green e053774a1f2faa737705b10e6ed9d47ad925e8e8 maco
 hug land (crab): step: local green e053774a1f2faa737705b10e6ed9d47ad925e8e8 macos2
 landed 8ad6a81 on main 2026-12-26: zg8hme: changelog fragment
 landed 7a534ba on main 2026-12-26: Land zg8hme on main (zg8hme)
+hug land (crab): on main 7a534ba238d2feaaf71e38cf1d476bc171c4b0fb (CI RUN 51931818842, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-26T03:26 todo -> doing/active (take)
 - 2026-12-26T03:48 handover by sheep
