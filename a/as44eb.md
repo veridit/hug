@@ -50,6 +50,7 @@ hug land (crab): step: replayed 2ad91aa83fed82c0ae6e56145fe1a1fe129cb28a as 5538
 hug land (crab): step: pushed 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b to ci/as44eb-rz6qtc-0stvf7-d4tcja-ygjs8g-land
 hug land (crab): step: CI run 51872126598 on 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b
 hug land (crab): step: local green 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b extras
+panda (nsj8hz): looks right; two waits not covered, zbdbtm tabTo and zq6pwa waitScreen. Both safe: the first runs after the start wait, which asks boardRead, the second waits for a row; both passed with the read slowed by 3 s.
 ## History
 - 2026-12-25T20:28 todo -> doing/active (take with 7s8f61)
 - 2026-12-25T20:39 doing/active -> doing/review (review)
