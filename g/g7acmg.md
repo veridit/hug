@@ -58,3 +58,4 @@ Design as built (SHA 4873a4866bd3f440a69826c3afd4e3c6cb6c1239, toolwatch.go): si
 - 2026-12-26T01:09 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 4873a4866bd3f440a69826c3afd4e3c6cb6c1239. Read the diff, and ran it on real processes on this Mac: 'sleep 1750' and 'timeout 1800 sleep 29m' are waits until their end, 'sleep 40' and an idle 'cat' are not. The alarm 15 minutes after the sleep's end is what I want. It goes with 5xaxd6 in the next land.
+- 2026-12-26T01:09 answer 1 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
