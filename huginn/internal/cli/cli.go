@@ -495,6 +495,32 @@ func (a *App) whoTakes(f flags) taker {
 	return t
 }
 
+// doneFromTodoFix: done on a todo task is refused (done comes only from
+// doing) and the fix is the take THIS taker can make now: with the task they
+// are on when there is one (the tick's own line, 9psaxv), then done when
+// every check is settled.
+func (a *App) doneFromTodoFix(s *session, f flags, e error) error {
+	var te *task.Error
+	if !errors.As(e, &te) || te.Kind != "not-allowed" || te.ID == "" {
+		return e
+	}
+	d, err := s.s.Get(te.ID)
+	if err != nil || d.Task.State != "todo" {
+		return e
+	}
+	who := a.whoTakes(f)
+	ts, _ := s.s.Tasks()
+	if fix := s.s.TakeHint(d.Task, task.Taker{Name: who.assignee(), Model: who.Model}, ts); fix != "" {
+		te.Fix = fix
+		// The close follows only when it would be accepted: with a check still
+		// open done refuses at once, so the take alone is the fix.
+		if task.AllSettled(d.Task) {
+			te.Fix += " && hug task done " + d.Task.ID
+		}
+	}
+	return e
+}
+
 // takePlace is where a take happens: the working directory's branch and
 // worktree, or --branch/--worktree.
 func (a *App) takePlace(ctx context.Context, f flags) task.Place {
@@ -1838,6 +1864,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 				return nil, e
 			}
 			r, e = s.s.Done(f.args[0])
+			e = a.doneFromTodoFix(s, f, e)
 			doneNow = e == nil && r.Changed
 			// The reflection is stored only once done succeeded (tb0dra):
 			// a blocked done keeps the answer for the next try. No answer is
@@ -2570,7 +2597,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		ts, _ := s.s.Tasks()
 		if fix := s.s.TakeHint(r.Task, task.Taker{Name: who.assignee(), Model: who.Model}, ts); fix != "" {
 			msg, _ := reply["message"].(string) // what the tick said stays (sz4vk6)
-			reply["message"] = strings.TrimPrefix(msg+"\n"+r.Task.ID+" is not taken: a check ticked on it is work in hand, so take it (with the task you are on when they ship together)", "\n")
+			reply["message"] = strings.TrimPrefix(msg+"\n"+r.Task.ID+" is not taken (the tick is written, nothing was refused): a check ticked on it is work in hand, so take it (with the task you are on when they ship together)", "\n")
 			reply["fix"] = fix
 		}
 	}
