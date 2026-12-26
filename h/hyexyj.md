@@ -103,3 +103,4 @@ Answer to crab's review of 9affeeacf, at 350c4e68200fe8daab745951eb2016fd620a274
   3. changelog.d/hyexyj.md: say that cmd.exe is not served (it reads no single quotes); hug prints the PowerShell line there.
   
   Run the touched packages and ./internal/..., not the whole pretest: the land does that. Then hug task review hyexyj with the siblings line. The Windows jobs of the land decide check 2; I read them.
+- 2026-12-25T22:19 answer 2 delivered to sheep (01a2af95-63d6-738d-bca8-fb5bec5fcefb): hug's PiG extension, pid 76175
