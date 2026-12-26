@@ -11,15 +11,13 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "10.00"
 doing_since: "2026-12-26T04:39"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
 revised_budget: true
-review_by: "crab"
-review_since: "2026-12-26T05:49"
 ---
 
 ## Goal
@@ -49,6 +47,7 @@ Found by crab reviewing 6729a8; v2612.1.6 does it too. Task with 5 requests, REQ
 - 2026-12-26T05:17 review 4 by crab: approve 6b498fecc0f482ec1b54fbf583c14565a744e135, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2026-12-26T05:27 review 5 by crab: amend 6b498fecc0f482ec1b54fbf583c14565a744e135, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2026-12-26T05:34 review 6 by crab: approve 418c18bc9618ce009bda98d55b7e3fc0b9eb2852, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T05:49 review 7 by crab: amend 51929578271, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -133,3 +132,6 @@ fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey 3qpxtb, push it
   APPROVE 418c18bc9618ce009bda98d55b7e3fc0b9eb2852. Tests only since 6b498fecc; stageBoard now panics at once in a parallel test, on every machine.
 - 2026-12-26T05:34 answer 6 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-26T05:49 doing/landing -> doing/review (review)
+- 2026-12-26T05:49 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  AMEND, one word, and it is my fault: I proposed the name. internal/env TestEveryHUGNameIsKnown (run 51929578271, windows 4/8): 'stage_test.go:24 uses HUG_TEST_STAGEBOARD, which is not on env.Known'. Call it STAGEBOARD_IS_SERIAL, without HUG_ (it is no setting of hug's, so not on the list). Run ./internal/env and TestFailedEditor..., push, hand in.
