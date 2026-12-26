@@ -11,13 +11,11 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
 doing_since: "2026-12-26T03:26"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-26T04:37"
 ---
 
 ## Goal
@@ -43,6 +41,9 @@ sheep measured after 109bj2 part 2, on a copy of the Seid board: request 0.60-0.
 - 2026-12-26T03:26 session pig:01a2b10e-978b-7108-904e-a57e505076df by sheep from pig:hug-base-engineer-4fa515f5
 - 2026-12-26T04:12 session pig:01a2b152-ee96-7524-b830-a8b67b9e1ace by sheep from pig:hug-base-engineer-e29ecffd
 
+## Reviews
+- 2026-12-26T04:48 review 1 by crab: approve 8ad6a81eac9da1a36e9df239025d27c7b40e69f4, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -58,3 +59,6 @@ pretest on 8ad6a81ea: scripts/pretest > /tmp/sheep-pretest.out; exit=0 (cli and 
 - 2026-12-26T03:48 handover by sheep
 - 2026-12-26T04:37 doing/active -> doing/review (review)
 - 2026-12-26T04:37 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T04:48 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 8ad6a81eac9da1a36e9df239025d27c7b40e69f4. Read whole against the seven rules: the write is complete before its commit starts, the turn comes back also on a panic, an agent is told nothing git does not have, quit, reload and editor wait. Merged with main, 6729a8 and gjkmzc: vet, ./internal/..., whole tui (256 s) and whole cli (574 s) ok. Check 2 (0.3 s) stays open: 0.32 s median, I measure the release on a quiet Mac.
