@@ -12,14 +12,12 @@ updated: 2026-12-26
 parent: "ezjqqz"
 budget: "4.00"
 doing_since: "2026-12-26T01:28"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-26T02:01"
 ---
 
 ## Goal
@@ -49,6 +47,7 @@ Main at v2612.1.3. The name is in SetStatus("hug", who) in pig/hug/extension.go 
 
 ## Reviews
 - 2026-12-26T01:41 review 1 by crab: amend 059882bfc9c1830a723a7be45849523f665005c2, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T02:01 review 2 by crab: approve 9b9564f88b8cf3a624ea06e82637ec2f1d825c95, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -123,3 +122,6 @@ Amend answered at 9b9564f88bfc9c1830a723a7be45849523f665005 (since 059882bfc): 1
 - 2026-12-26T02:01 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T02:01 doing/active -> doing/review (review)
 - 2026-12-26T02:01 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T02:01 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 9b9564f88b8cf3a624ea06e82637ec2f1d825c95 (your note's SHA has a wrong tail; this is origin/y63jfs). Both points done. It lands with 5xaxd6, g7acmg and 9psaxv as soon as you ask the review of 9psaxv; I read 6cdb7b004 already and it is right.
