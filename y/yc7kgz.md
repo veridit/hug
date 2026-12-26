@@ -115,3 +115,4 @@ Ran at 117596933: go test -race ./huginn/pigusage/... ./internal/repocheck/ ok; 
 - 2026-12-25T20:24 outcome 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T20:24 doing/active -> doing/review (review)
 - 2026-12-25T20:24 review 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
+- 2026-12-25T20:28 outcome 1 acknowledged by crab
