@@ -13,23 +13,42 @@ import (
 // box keeps the keyboard). At rest it is one row; F2 and /team-panel open the
 // list, and a message the user sends folds it. Why one row, with the measured
 // page numbers, is at the top of huginn/piginbox/panel.go: do not make it two.
-// It lives here, in its own file, apart from the footer line (yc7kgz).
+// What is mounted, which rows it shows and when hug is read again is decided
+// by piginbox.PanelCtl (tested without pig); this file only does what it says.
+// It lives apart from the footer line (yc7kgz).
 type teamPanel struct {
 	state piginbox.PanelState
+	ctl   piginbox.PanelCtl
 
 	mu         sync.Mutex
 	self       string
-	rows       []piginbox.Row
-	live       bool // this session is the coordinator and its panel is mounted
 	invalidate func()
 	height     func() int
+	handle     *sdk.OverlayHandle
+	// set by the extension: draw hug again now; put the widgets back; take
+	// them away once the panel has drawn.
+	read         func(ctx sdk.Context)
+	showWidgets  func(ctx sdk.Context)
+	clearWidgets func(ctx sdk.Context)
+	ctx          sdk.Context
+	hasCtx       bool
+	renderedOnce bool
 }
 
 // Render is the overlay's rows at width w: nothing while nobody else is live.
+// Its first call after a mount takes the widgets away.
 func (p *teamPanel) Render(w int) []string {
 	p.mu.Lock()
-	rows, self, height := p.rows, p.self, p.height
+	rows, self, height, ctx, has := p.ctl.Rows(), p.self, p.height, p.ctx, p.hasCtx
+	first := !p.renderedOnce
+	p.renderedOnce = true
 	p.mu.Unlock()
+	if first {
+		p.ctl.Rendered()
+		if has && p.clearWidgets != nil {
+			go p.clearWidgets(ctx) // not on the render's own path
+		}
+	}
 	w = max(w-1, 1) // a line as wide as the terminal ends pig
 	if p.state.Open() {
 		h := 0
@@ -65,20 +84,12 @@ func (p *teamPanel) redraw() {
 	}
 }
 
-// active is whether this session shows the panel (it is the coordinator).
-func (p *teamPanel) active() bool {
+// apply is one draw's reads: it keeps ctx for the timer's and F2's draws,
+// does what the decision says about the overlay and redraws it. It reports
+// whether the panel now stands in for the widgets.
+func (p *teamPanel) apply(ctx sdk.Context, self string, r piginbox.PanelRead) (hides bool) {
 	p.mu.Lock()
-	defer p.mu.Unlock()
-	return p.live
-}
-
-// set is a full draw of the coordinator: the rows of every live member. The
-// first one mounts the overlay.
-func (p *teamPanel) set(ctx sdk.Context, self string, rows []piginbox.Row) {
-	p.mu.Lock()
-	p.self, p.rows = self, rows
-	mount := !p.live
-	p.live = true
+	p.self, p.ctx, p.hasCtx = self, ctx, true
 	p.height = func() (h int) {
 		defer func() {
 			if recover() != nil { // a context of a replaced session
@@ -88,23 +99,86 @@ func (p *teamPanel) set(ctx sdk.Context, self string, rows []piginbox.Row) {
 		return ctx.Height()
 	}
 	p.mu.Unlock()
-	if mount {
-		go ctx.Custom(p, sdk.RemoteOverlayOptions{Overlay: true, OverlayOptions: &sdk.OverlayOptions{
-			Anchor: "top-center", NonCapturing: true, Width: sdk.OverlayPercent(100),
-		}})
+	d := p.ctl.Apply(time.Now(), r)
+	if d.Mount {
+		p.mount(ctx)
+	}
+	if d.Unmount {
+		p.mu.Lock()
+		h := p.handle
+		p.mu.Unlock()
+		if h != nil {
+			h.Hide()
+		}
 	}
 	p.redraw()
+	return p.ctl.HidesWidgets()
 }
 
-// toggle is F2 and /team-panel.
+// mount runs the overlay until it ends, and says so: the widgets come back and
+// the next draw mounts it again.
+func (p *teamPanel) mount(ctx sdk.Context) {
+	p.mu.Lock()
+	p.renderedOnce = false
+	p.mu.Unlock()
+	go func() {
+		start := time.Now()
+		_, err := ctx.Custom(p, sdk.RemoteOverlayOptions{
+			Overlay: true,
+			OverlayOptions: &sdk.OverlayOptions{
+				Anchor: "top-center", NonCapturing: true, Width: sdk.OverlayPercent(100),
+			},
+			OnHandle: func(h *sdk.OverlayHandle) {
+				p.mu.Lock()
+				p.handle = h
+				p.mu.Unlock()
+			},
+		})
+		p.mu.Lock()
+		p.handle = nil
+		p.mu.Unlock()
+		gaveUp := p.ctl.Ended(time.Now(), time.Since(start))
+		if p.showWidgets != nil {
+			p.showWidgets(ctx)
+		}
+		if gaveUp {
+			reason := "it ended at once"
+			if err != nil {
+				reason = err.Error()
+			}
+			ctx.Notify("hug: the team panel could not stay on screen ("+reason+"); F2 tries again", "warn")
+		}
+	}()
+}
+
+// toggle is F2 and /team-panel: opening it reads hug again at once.
 func (p *teamPanel) toggle(ctx sdk.Context) error {
-	if !p.active() {
+	if !p.ctl.Coordinator() {
 		ctx.Notify("hug: the team panel is the coordinator's; this session has none", "info")
 		return nil
 	}
-	p.state.Toggle()
+	if p.state.Toggle() {
+		p.ctl.Opened()
+		if p.read != nil {
+			p.read(ctx)
+		}
+	}
 	p.redraw()
 	return nil
+}
+
+// refreshDue is called by the watch's one-second loop: a read that failed, or
+// is a minute old under a panel that is up, is read again.
+func (p *teamPanel) refreshDue() {
+	if !p.ctl.Due(time.Now()) {
+		return
+	}
+	p.mu.Lock()
+	ctx, has := p.ctx, p.hasCtx
+	p.mu.Unlock()
+	if has && p.read != nil {
+		p.read(ctx)
+	}
 }
 
 // install registers the key, the command and the events that fold the panel.

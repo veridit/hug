@@ -29,7 +29,7 @@ func TestPanelCtlMountsOnceAndAgainAfterTheOverlayEnded(t *testing.T) {
 	if !c.HidesWidgets() {
 		t.Fatal("once the panel has drawn it replaces the widgets")
 	}
-	c.Ended(t0.Add(2 * time.Second)) // Custom returned: no UI yet, an error, the overlay ended
+	c.Ended(t0.Add(2*time.Second), time.Minute) // Custom returned: no UI yet, an error, the overlay ended
 	if c.HidesWidgets() {
 		t.Fatal("the widgets must come back when the panel ended")
 	}
@@ -70,14 +70,17 @@ func TestPanelCtlFailedReadsKeepWhatWasShown(t *testing.T) {
 	if len(c.Rows()) != 2 || c.Due(t0.Add(3*time.Minute+5*time.Second)) {
 		t.Fatalf("a good read must replace the rows and end the retry: %v", c.Rows())
 	}
-	// bounded: 12 failures in a row and it waits for the next event
+	// bounded: 12 failures in a row, then it waits for the next event
 	now := t0.Add(4 * time.Minute)
 	for i := 0; i < 13; i++ {
+		now = now.Add(time.Second)
 		c.Apply(now, PanelRead{})
-		now = now.Add(5 * time.Second)
+		if i < 11 && !c.Due(now.Add(5*time.Second)) {
+			t.Fatalf("failure %d: no retry due in 5 s", i+1)
+		}
 	}
-	if c.Due(now.Add(time.Hour).Add(-59 * time.Minute)) {
-		t.Fatal("still retrying after 12 failures")
+	if c.Due(now.Add(5 * time.Second)) {
+		t.Fatal("still retrying after 12 failures in a row")
 	}
 }
 
@@ -93,7 +96,7 @@ func TestPanelCtlNoLongerCoordinatorEndsThePanel(t *testing.T) {
 	if c.Coordinator() || c.Rows() != nil {
 		t.Fatalf("still coordinator %v rows %v", c.Coordinator(), c.Rows())
 	}
-	c.Ended(t0.Add(time.Minute)) // Hide returned
+	c.Ended(t0.Add(time.Minute), time.Minute) // Hide returned
 	if c.HidesWidgets() {
 		t.Fatal("the widgets must be back")
 	}
@@ -129,5 +132,30 @@ func TestPanelCtlReadsAgainOnOpenAndEvery60Seconds(t *testing.T) {
 	other.Apply(t0, PanelRead{CoordOK: true})
 	if other.Due(t0.Add(time.Hour)) {
 		t.Fatal("a session that is not the coordinator reads every minute")
+	}
+}
+
+// Custom that returns at once every time (no UI) is not tried in a loop: after
+// three quick ends nothing is mounted until F2.
+func TestPanelCtlGivesUpAfterThreeQuickEndsUntilF2(t *testing.T) {
+	var c PanelCtl
+	now := t0
+	for i := 0; i < 3; i++ {
+		if d := c.Apply(now, coordRead(Row{Name: "panda"})); !d.Mount {
+			t.Fatalf("try %d: no mount", i+1)
+		}
+		now = now.Add(time.Second)
+		gave := c.Ended(now, time.Second)
+		if gave != (i == 2) {
+			t.Fatalf("try %d: gaveUp = %v", i+1, gave)
+		}
+		now = now.Add(5 * time.Second)
+	}
+	if d := c.Apply(now, coordRead(Row{Name: "panda"})); d.Mount {
+		t.Fatal("mounted a fourth time")
+	}
+	c.Opened()
+	if d := c.Apply(now, coordRead(Row{Name: "panda"})); !d.Mount {
+		t.Fatal("F2 must try to mount again")
 	}
 }

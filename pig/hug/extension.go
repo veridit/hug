@@ -159,6 +159,28 @@ func Extension() *sdk.Extension {
 		return piginbox.SelfLines(v, fit(w))
 	}
 	_, member := piginbox.TeamMember(os.Getenv)
+	// The two widgets above the input: the session's own line, and for the
+	// coordinator the team lines, until its panel has drawn (h89d0c).
+	showWidgets := func(ctx sdk.Context) {
+		ctx.SetWidgetRenderer("hug", selfWidget)
+		viewMu.Lock()
+		n := len(viewRow)
+		viewMu.Unlock()
+		if n == 0 {
+			ctx.SetWidgetRenderer("hug-team", nil)
+			return
+		}
+		ctx.SetWidgetRenderer("hug-team", func(w int) []string {
+			viewMu.Lock()
+			defer viewMu.Unlock()
+			return piginbox.TeamLines(viewRow, fit(w), time.Now())
+		})
+	}
+	clearWidgets := func(ctx sdk.Context) {
+		ctx.SetWidgetRenderer("hug", nil)
+		ctx.SetWidgetRenderer("hug-team", nil)
+	}
+	tp.showWidgets, tp.clearWidgets = showWidgets, clearWidgets
 	draw := piginbox.NewCoalescer(func(q drawReq) {
 		name := q.in.Name
 		if name == "" { // not named yet: the line without a name, nothing asked of hug
@@ -172,7 +194,7 @@ func Extension() *sdk.Extension {
 			viewMu.Lock()
 			viewIn.Tokens, viewIn.Window, viewIn.Model = q.in.Tokens, q.in.Window, q.in.Model
 			viewMu.Unlock()
-			if !tp.active() { // the coordinator has the panel, no widget
+			if !tp.ctl.HidesWidgets() { // the panel stands in for it once drawn
 				q.ctx.SetWidgetRenderer("hug", selfWidget) // sets the renderer again: pig draws it
 			}
 			return
@@ -181,47 +203,46 @@ func Extension() *sdk.Extension {
 		if mine == nil {
 			var ok bool
 			if mine, ok = doingRows(q.cwd, name); !ok {
+				tp.ctl.Apply(time.Now(), piginbox.PanelRead{}) // not a quiet team: read again in 5 s
 				return
 			}
 		}
 		in := q.in
 		in.Row = piginbox.BoardRows(mine, time.Local)[name]
-		var rows []piginbox.Row
-		coordinator := false
+		// h89d0c: what hug said, and whether it said anything. A read that
+		// fails is not an empty team: PanelCtl keeps what was shown and asks
+		// for the draw again in 5 s.
+		read := piginbox.PanelRead{CoordOK: true}
+		var all, live []byte
 		if member { // the team lines are a member's; a session shown by hand asks nothing more
-			co, _ := hugOut(q.cwd, "task", "coordinator", "--json")
-			coordinator = piginbox.CoordinatorName(co) == name
-		}
-		if coordinator {
-			if all, ok := hugOut(q.cwd, "task", "ls", "--state", "doing", "--jsonl"); ok {
-				board := piginbox.BoardRows(all, time.Local)
-				live, _ := hugOut(q.cwd, "team", "ls")
-				for _, n := range piginbox.LiveNames(live) {
-					r := board[n]
-					r.Name = n
-					rows = append(rows, r)
-				}
+			co, ok := hugOut(q.cwd, "task", "coordinator", "--json")
+			read.CoordOK = ok
+			read.IsCoord = ok && piginbox.CoordinatorName(co) == name
+			if read.IsCoord {
+				var ok1, ok2 bool
+				all, ok1 = hugOut(q.cwd, "task", "ls", "--state", "doing", "--jsonl")
+				live, ok2 = hugOut(q.cwd, "team", "ls")
+				read.RowsOK = ok1 && ok2
 			}
 		}
+		if read.RowsOK {
+			board := piginbox.BoardRows(all, time.Local)
+			for _, n := range piginbox.LiveNames(live) {
+				r := board[n]
+				r.Name = n
+				read.Rows = append(read.Rows, r)
+			}
+		}
+		hides := tp.apply(q.ctx, name, read)
+		rows := tp.ctl.Rows() // the coordinator's last good rows; none for anyone else
 		viewMu.Lock()
 		viewIn, viewRow, viewMine = in, rows, mine
 		viewMu.Unlock()
-		if coordinator { // h89d0c: one panel at the top, and neither widget above the input
-			q.ctx.SetWidgetRenderer("hug", nil)
-			q.ctx.SetWidgetRenderer("hug-team", nil)
-			tp.set(q.ctx, name, rows)
+		if hides { // the panel has drawn: it stands in for both widgets
+			clearWidgets(q.ctx)
 			return
 		}
-		q.ctx.SetWidgetRenderer("hug", selfWidget)
-		if rows == nil {
-			q.ctx.SetWidgetRenderer("hug-team", nil)
-			return
-		}
-		q.ctx.SetWidgetRenderer("hug-team", func(w int) []string {
-			viewMu.Lock()
-			defer viewMu.Unlock()
-			return piginbox.TeamLines(viewRow, fit(w), time.Now())
-		})
+		showWidgets(q.ctx)
 	})
 	// redraw asks for a draw; mine is this member's doing rows when the
 	// handler read them already (agent_end), nil to read them.
@@ -237,6 +258,7 @@ func Extension() *sdk.Extension {
 		}
 		draw.Do(drawReq{ctx: ctx, in: in, cwd: ctx.Cwd(), mine: mine})
 	}
+	tp.read = func(ctx sdk.Context) { redraw(ctx, nil) }
 	// A finished tool call is the moment the task or the context use changed
 	// inside a long turn (takvrv): a hug task write reads the rows again, an old
 	// context use is redrawn with the rows already read, anything else does
@@ -493,6 +515,7 @@ func Extension() *sdk.Extension {
 			defer t.Stop()
 			for {
 				piginbox.Take(dir, pid, sessionID(), send)
+				tp.refreshDue() // a failed read, or a minute-old one under a panel that is up (h89d0c)
 				select {
 				case <-s:
 					return
