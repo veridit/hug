@@ -11,12 +11,14 @@ created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T20:28"
 doing_with: "7s8f61"
-stage: "active"
+stage: "review"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["crab"]
+review_since: "2026-12-25T20:39"
+review_by: "crab"
 ---
 
 ## Goal
@@ -45,3 +47,4 @@ check 2: boardRead is asked by every wait in the package's 17 tmux test files at
 Read by a separate session (pig -p, claude-sonnet-5-5, no tools, only the diff and the start code), not by its author: cause consistent, nothing weakened, two greps owed. Both done: 'reading the board' is only in boardRead itself, so no test waits for it; the one tmux file without boardRead is escape_tmux_test.go, a helper that waits for nothing on a start. panda is asked too (vtrr7s).
 ## History
 - 2026-12-25T20:28 todo -> doing/active (take with 7s8f61)
+- 2026-12-25T20:39 doing/active -> doing/review (review)
