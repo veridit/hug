@@ -68,7 +68,7 @@ func (m *model) sendMarkedRequest(text string) {
 	release := m.hold()
 	r, err := m.store.RequestFor(ids, text, who)
 	if err == nil && r.Changed && m.opts.Commit != nil {
-		err = m.opts.Commit("hug task request " + strings.Join(ids, ","))
+		err = m.commitNow("hug task request " + strings.Join(ids, ","))
 	}
 	release()
 	if err != nil {

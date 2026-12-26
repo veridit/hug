@@ -1,1 +1,0 @@
-- hug task answer: the reviewer who approved a task now in landing takes the approval back with `hug task answer ID "AMEND ..."` in one command; anyone else is told `hug task review ID --by NAME`. hug land re-reads each approval before it pushes to main and stops, pushing nothing, when it was taken back while CI ran.

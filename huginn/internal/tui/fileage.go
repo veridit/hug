@@ -79,8 +79,9 @@ func (m model) readAges() tea.Cmd {
 	if m.ages == nil || m.store == nil || !inGitCheckout(m.store.Root) {
 		return nil
 	}
-	ages, root := m.ages, m.store.Root
+	ages, root, commits := m.ages, m.store.Root, m.commits
 	return func() tea.Msg {
+		commits.waitAll()
 		ages.times(root)
 		return agesMsg{}
 	}

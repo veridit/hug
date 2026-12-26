@@ -18,6 +18,7 @@ type delivery struct {
 	path         string // the task's file when it was written
 	message      string // the message line right after the write
 	movedTo      string
+	commit       *commitJob // the write's commit: the delivery starts after it (zg8hme)
 }
 
 // deliveredMsg says a delivery ended: its receipt or its error, and the
@@ -49,6 +50,14 @@ func (m model) startDelivery(d delivery) tea.Cmd {
 	q.wg.Add(1)
 	go func() {
 		defer q.wg.Done()
+		if d.commit != nil {
+			// An agent is never told of an answer git does not have.
+			<-d.commit.done
+			if d.commit.err != nil {
+				result <- deliveredMsg{delivery: d, gen: gen, sn: loadSnapshot(s, loads, closes, lint)}
+				return
+			}
+		}
 		receipt, err := deliver(d.id, d.kind, d.by)
 		result <- deliveredMsg{delivery: d, receipt: receipt, err: err, gen: gen, sn: loadSnapshot(s, loads, closes, lint)}
 	}()

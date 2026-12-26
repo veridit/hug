@@ -371,7 +371,7 @@ func (m *model) attachCapture(t task.Task, name string) {
 		return
 	}
 	if m.opts.Commit != nil {
-		if e := m.opts.Commit("hug task attach " + t.ID); e != nil {
+		if e := m.commitNow("hug task attach " + t.ID); e != nil {
 			m.message = note + " · " + e.Error()
 			return
 		}

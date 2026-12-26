@@ -339,7 +339,7 @@ func (m *model) createForCapture(title string) {
 		said = "created " + r.Task.ID + " · " + note + " · not attached: " + e.Error()
 	}
 	if m.opts.Commit != nil {
-		if e := m.opts.Commit("hug task new " + r.Task.ID); e != nil {
+		if e := m.commitNow("hug task new " + r.Task.ID); e != nil {
 			said += " · " + e.Error()
 		}
 	}
