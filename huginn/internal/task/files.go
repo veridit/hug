@@ -439,18 +439,29 @@ func FullName(name, tail string, files []string) string {
 		if len(f) <= len(best) || !strings.HasPrefix(text, f) {
 			continue
 		}
-		if end := len(f); end < len(text) {
-			c := text[end]
-			if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.IndexByte("_+@=-/", c) >= 0 {
-				continue
-			}
-			if c == '.' && end+1 < len(text) && (text[end+1] >= 'a' && text[end+1] <= 'z' || text[end+1] >= 'A' && text[end+1] <= 'Z' || text[end+1] >= '0' && text[end+1] <= '9') {
-				continue
-			}
+		if !NameEndsAt(text, len(f)) {
+			continue
 		}
 		best = f
 	}
 	return best
+}
+
+// NameEndsAt says whether a file name may end at text[end:]: at the end, or
+// before a character that does not run on into a longer name or word
+// (d3kqnt).
+func NameEndsAt(text string, end int) bool {
+	if end >= len(text) {
+		return true
+	}
+	c := text[end]
+	if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.IndexByte("_+@=-/", c) >= 0 {
+		return false
+	}
+	if c == '.' && end+1 < len(text) && (text[end+1] >= 'a' && text[end+1] <= 'z' || text[end+1] >= 'A' && text[end+1] <= 'Z' || text[end+1] >= '0' && text[end+1] <= '9') {
+		return false
+	}
+	return true
 }
 
 // attachedNames are the names of a task's files, by folder walk, no reads.

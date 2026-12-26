@@ -23,3 +23,29 @@ func TestAFileWithSpacesIsMarkedAndPictured(t *testing.T) {
 		t.Errorf("pictureNamed plain = %q", got)
 	}
 }
+
+// The viewer's link: file:NAME for a name with spaces is one link, in
+// reading order, with its #section; the Deriv.md inside it is no second link.
+func TestViewerLinksAFileWithSpaces(t *testing.T) {
+	t.Parallel()
+	files := []string{"doc-059 - Deriv.md", "plain.md"}
+	text := "see file:doc-059 - Deriv.md#Intro\nand file:plain.md, again file:doc-059 - Deriv.md; Deriv.md alone"
+	var m model
+	stops, _ := m.scanFileLinks("f/", files, text)
+	var got []string
+	for _, s := range stops {
+		got = append(got, s.shown+"="+s.file.name+"@"+s.file.section)
+	}
+	want := []string{"doc-059 - Deriv.md#Intro=doc-059 - Deriv.md@Intro", "plain.md=plain.md@", "doc-059 - Deriv.md=doc-059 - Deriv.md@"}
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] || got[2] != want[2] {
+		t.Fatalf("stops = %q, want %q", got, want)
+	}
+	if text[stops[0].at:stops[0].at+len("doc-059")] != "doc-059" || stops[0].at > stops[1].at {
+		t.Errorf("offsets out of order or off: %d, %d", stops[0].at, stops[1].at)
+	}
+	// With no such file nothing changes.
+	stops, _ = m.scanFileLinks("f/", []string{"plain.md"}, "x file:plain.md y")
+	if len(stops) != 1 || stops[0].shown != "plain.md" {
+		t.Errorf("plain: %+v", stops)
+	}
+}
