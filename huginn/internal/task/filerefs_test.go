@@ -16,7 +16,7 @@ func fileRefsPlain(doc []byte, self string) []Ref {
 		if !ok || strings.HasPrefix(name, "/") || (!strings.Contains(name, ".") && !strings.Contains(name, "/")) || lostAfter(doc, m[2]+len(name)) {
 			continue
 		}
-		out = append(out, Ref{Task: self, Name: name, Raw: "file:" + name})
+		out = append(out, Ref{Task: self, Name: name, Raw: "file:" + name, Tail: lineTail(doc, m[2]+len(name))})
 	}
 	for _, m := range taskRef().FindAllSubmatchIndex(doc, -1) {
 		ref, name := string(doc[m[2]:m[3]]), string(doc[m[4]:m[5]])

@@ -230,19 +230,43 @@ func (m model) attachments(t task.Task, text string) string {
 	if len(files) == 0 {
 		return text
 	}
+	return markAttachments(text, files)
+}
+
+// markAttachments is attachments for the files given. A name with spaces is
+// read as the attach note wrote it: the longest file the words after file:
+// spell out, through task.FullName (d3kqnt).
+func markAttachments(text string, files []string) string {
 	words := strings.Fields(text)
-	for i, w := range words {
+	var out []string
+	for i := 0; i < len(words); i++ {
+		w := words[i]
 		trimmed := strings.TrimRight(w, ".,;:)")
 		tail := w[len(trimmed):]
 		bare := strings.TrimPrefix(trimmed, "file:")
+		hit := ""
 		for _, f := range files {
 			if bare == f || strings.HasSuffix(bare, "/"+f) {
-				words[i] = "▸ " + f + tail
+				hit = f
 				break
 			}
 		}
+		if hit == "" && strings.HasPrefix(trimmed, "file:") {
+			rest := " " + strings.Join(words[i+1:], " ")
+			if full := task.FullName(bare, rest, files); full != bare {
+				k := len(strings.Fields(full))
+				last := words[i+k-1]
+				tail = last[len(strings.TrimRight(last, ".,;:)")):]
+				hit, i = full, i+k-1
+			}
+		}
+		if hit == "" {
+			out = append(out, w)
+			continue
+		}
+		out = append(out, "▸ "+hit+tail)
 	}
-	return strings.Join(words, " ")
+	return strings.Join(out, " ")
 }
 
 // stampAt reads a stamp as hug writes it, UTC with Z or the older local
