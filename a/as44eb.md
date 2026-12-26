@@ -52,6 +52,7 @@ hug land (crab): step: CI run 51872126598 on 4078ce6ba51c08f1a6edebf6f9f25c8de36
 hug land (crab): step: local green 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b extras
 panda (nsj8hz): looks right; two waits not covered, zbdbtm tabTo and zq6pwa waitScreen. Both safe: the first runs after the start wait, which asks boardRead, the second waits for a row; both passed with the read slowed by 3 s.
 hug land (crab): step: local green 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b macos
+hug land (crab): on main 5538b44e858540b7d0068e94b8d721ea48a47e8d (CI RUN 51872126598, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T20:28 todo -> doing/active (take with 7s8f61)
 - 2026-12-25T20:39 doing/active -> doing/review (review)
