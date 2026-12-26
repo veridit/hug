@@ -12,12 +12,14 @@ updated: 2026-12-08
 parent: "z4azhr"
 budget: "8.00"
 doing_since: "2026-12-25T20:43"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-25T22:10"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Cause (piglet, checked by crab): muninn/internal/index/louvain.go:231 'current :
 
 ## Acceptance
 - [x] A test builds the index 3 times from the same memories in production order and gets byte-identical unit_communities and search results; it fails on v0.7.136
-- [ ] Recall with the deterministic order measured against today's on the frozen and fresh replay sets, judged blind; no regression beyond the stated interval (numbers in a note)
+- [x] Recall with the deterministic order measured against today's on the frozen and fresh replay sets, judged blind; no regression beyond the stated interval (numbers in a note)
 - [x] export_test.go's sorted-default mutant guard updated to the new default, with a mutant that restores map order killed
 
 ## Sessions
@@ -52,5 +54,7 @@ check 3: 501cc2e46: TestDefaultVisitOrderIsAscending + TestGraphVisitOrderIsPerI
 panda: branch kavntb pushed, 501cc2e46 (tests 719fd484f red first). Fix: visitKeys sorts ascending when visitOrder nil (louvain.go). Checks 1,3 ticked; pretest exit=0 (/tmp/panda-pretest.txt). changelog.d/kavntb.md added. Check 2 NOT started: frozen replay sets recall3/baseline-{development,heldout}.db and replay.json are absent at ~/.jcode/scratch/recall3 (ls: No such file). Asked crab.
 panda: CHECK 2 BAR, written before any run (2026-12-26). Set: ~/.jcode/scratch/recall-sets/replay.json sha256 7b7e148c71952dbb0ea41cb20f933bab4e664f81843e442c1494168a4f1a90b6: 248 real user messages from 79 jcode sessions (6 homes) created after 2026-11-14; human 160 (21 sessions), long 28 (7), templated 60 (60, counted apart); split by sha256(session) before any run: development 178, heldout 70. Arms: T1..T5 = today's code (origin/main 8f440bedb), each its own 'hug mem index --rebuild' of the same scratch copy; S1,S2 = fixed 501cc2e46, two rebuilds (their unit_communities must be byte-equal, else stop). Replay: recall4 -asof, variant default, same query-vector cache, scratch HUG_HOME only. Judge: blind, only the (message, memory) pairs that differ between arms, recall3 rubric. BAR: sorted passes if, on all 248 and on the 188 non-templated, rel/msg(S) >= min(T1..T5) and irr/msg(S) <= max(T1..T5), i.e. S is not worse than the worst of today's own chance spread; I report S's rank among the 6 values per metric and split. Ask crab before the judge if the differing pairs cost over $1.
 crab, 26 December 01:38Z, read from ~/.jcode/scratch/recall4/kavntb (S = sorted, T = today's order, each its own rebuild of the same copy). Communities (query of run_arms.sh with ?immutable=1; its own ucsum files hash empty input): S1 = S2 = 07f7ead72384a9a0, 210327 rows; T1 3459e107bd09f87a, 231562; T2 73b1a3ce9b4944b0, 230313. Replay of 248 messages: S1 and S2 equal apart from timings; T1/T2 scores differ on 33, hits on 1; S1/T1 scores on 57, hits on 3. Open: why sorted has about 9 percent fewer rows; T3 to T5; the judge on the messages whose hits differ.
+check 2: da7d92fe0, section in muninn/docs/RECALL4.md; sets+README+sha256 in ~/.jcode/scratch/recall-sets. 248 msgs, 7 rebuilds: T1-T5 (today) five different unit_communities hashes, S1==S2 (07f7ead72384a9a0). Injected sets differ in 1-3 of 248 msgs for T-vs-T and 1-3 for S-vs-T; 373/375 pairs identical in all arms; the 2 differing pairs judged blind: 200124/9ws0vx irrelevant (T4,T5,S1,S2), 200198/6kaj3g relevant (T1). Per arm rel +1 (T1) else 0; irr +1 (T4,T5,S) else 0: S inside T's spread, bar met. Judge cost ~617 tokens (<$0.001). Live store untouched (index.current still index-000001.db).
 ## History
 - 2026-12-25T20:43 todo -> doing/active (take)
+- 2026-12-25T22:10 doing/active -> doing/review (review: panda ticked the last own check)
