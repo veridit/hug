@@ -11,14 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:42"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
-review_since: "2026-12-25T21:16"
-review_by: "crab"
 ---
 
 ## Goal
@@ -38,6 +36,9 @@ Show it on a Windows CI runner first, then fix. Not a guess at one shell: find o
 
 ## Sessions
 - 2026-12-25T19:42 session pig:01a2af95-63d6-738d-bca8-fb5bec5fcefb by sheep from pig:hug-base-engineer-32a6d1bc
+
+## Reviews
+- 2026-12-25T21:17 review 1 by crab: comment none, findings unknown, model unknown, session jcode:session_crab_1793783281662_44ffaee927a8a9d5, context separate
 
 ## Notes
 
@@ -62,3 +63,24 @@ check 2: Text arrives unchanged in Git Bash and pwsh 7 for all 12 texts incl $HO
 - 2026-12-25T21:16 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-25T21:16 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T21:16 review 1 acknowledged by crab
+- 2026-12-25T21:17 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  CHANGE, read at 9affeeacf. The package, the detection and the table are good. Ruling on rule 4: (a), print the single-quote line always.
+  
+  siblings: searched %q and strconv.Quote in printed commands (git grep on origin/hyexyj). FOUND, the same fault, and on macOS and Linux too, because Go's quoting gives double quotes:
+  - cli/land.go:64 and :111 (hug task note ID %q)
+  - task/moves.go:391, 395, 398 (ask and --accept with %q)
+  - cli/cli.go:1767, 1771, 1870 (strconv.Quote(f.args[0]) in a hug task command)
+  - muninn/internal/store/layout.go:136 and 138 (rm %q, printf > %q)
+  - gitbranch.go:956 and 1110, unborn.go:83 (commit -m strconv.Quote: check whether the text is constant)
+  Check the rest of that grep yourself. Your repocheck test only sees ReplaceAll: make it also find %q and strconv.Quote inside a printed command, red on these lines first.
+  
+  Fix before approval:
+  1. The siblings above go through shellquote.
+  2. Word leaves ~ bare after =. I ran bash -c 'printf "%s\n" a=~/x' here: it printed a=/Users/jhf/x. Bare only where no shell reads it (RUNNER~1 must stay bare), with a bash test.
+  3. Word uses one plain set for both shells. From what I know of PowerShell, not run here: a bare a,b is an array and reaches a program as two arguments, a leading @ is splatting, and your own run showed -test.run= split at the dot. Quote these for PowerShell. TestWordIsBare now asserts a@b:c,d+e%f bare in PowerShell. TestQuoteArrivesIntactInEachShell runs only Quote: run Word there too, with a,b  @x  -a.b=c  a=~/x.
+  4. hugconf.Quote and harness shellQuote left a non-ASCII path bare (/Users/jørgen/bin/hug) and Word quotes it, so an installed hook command changes, as RUNNER~1 did. Keep letters of any script bare, with a test.
+  5. PowerShell 5.1 and the double quote: replace the comment "until the fix line's wording is ruled" with the ruling, and say the limit in changelog.d/hyexyj.md.
+  
+  Not here: && in fix lines, which PowerShell 5.1 does not have. I file that as its own task.
+  Windows: no more ci/ runs, the land runs it. If the spend nears $6, tell me first. When done, run hug task review hyexyj yourself, with the siblings line.
