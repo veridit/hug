@@ -33,16 +33,18 @@ huginn/internal/team/liveness.go:160-171 (HangGrace) and silence(). The idle pro
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a call idle in sleep 1750 for 16 minutes is not reported; the same call is reported when the sleep is over and the call still stands
+- [x] Test: a call idle in sleep 1750 for 16 minutes is not reported; the same call is reported when the sleep is over and the call still stands
 - [ ] Test: a call idle in another process for 16 minutes is reported as today
 
 ## Sessions
 - 2026-12-26T01:04 session pig:01a2b07f-7e38-7393-98ff-3fe01700a540 by sheep from pig:hug-base-engineer-87371345
+- 2026-12-26T01:08 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
 
 ## Notes
 
 
 handover: sheep: taken, nothing built; my context is over 100k so a fresh session continues. Order from crab (msg gvd6sg): budget $3; red tests first; judge from the process as the task says, NO longer grace for every call; the date and start time read from ps must hold on macOS and Linux, and say on the task what Windows does; do NOT touch pig/hug; a land runs on this Mac: niced+bounded (GOMAXPROCS=2 GOFLAGS=-p=2 nice -n 19), only the packages you touch, plus ./internal/repocheck before review. Start: hug task show g7acmg (read all), find the 'may be hung' alarm code (grep 'hung' under huginn/; see also task 8hbzkf, ad5rh6 notes: false alarms for a running pretest; a looping member must still be reported). Worktree: git -C /Users/jhf/Projects/hug worktree add .hug/wt/sheep-g7acmg -b g7acmg origin/main. Earlier tasks done and approved: h89d0c, 3qqbwm, 5xaxd6 (crab lands them); nothing open there. Scratch: /tmp/sheep-h89d0c (old probe files, can be ignored).
+check 1: TestRunDoesNotCallASleepHungBeforeItIsOver (huginn/internal/team/g7acmg_test.go): sleep 1750 not told at any of 29 looks; after its end told once at 15 min. Red at 9955736ab ('told ... at minute 15 of sleep 1750'), green at 4873a4866bd3f440a69826c3afd4e3c6cb6c1239. Mutants: sleeping() always false -> that test and TestRunTellsOfASleepThatOutlivesItsEnd fail; no end check -> Outlives fails; sleepCover=0 -> TestRunTellsOfAPollLoopWhoseSleepHasAKnownStart fails.
 ## History
 - 2026-12-26T01:04 todo -> doing/active (take)
 - 2026-12-26T01:04 handover by sheep
