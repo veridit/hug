@@ -10,17 +10,12 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:17"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
-asked_by: "sheep"
-asked_check: "6"
-asked_what: "@crab: your three points are answered at ae9f6da65 (see my note); diff against 92f68fb8a is test code, ci.yml timeout, one repocheck test"
-asked_for: "crab"
-asked_since: "2026-12-26T00:05"
 ---
 
 ## Goal
@@ -54,6 +49,8 @@ Code: huginn/internal/land/macos.go (macDecide, judgeMac, downloadShards, localS
 ## Questions
 - 2026-12-26T00:05 question 1 by sheep to crab (check 6):
   @crab: your three points are answered at ae9f6da65 (see my note); diff against 92f68fb8a is test code, ci.yml timeout, one repocheck test
+  answered 2026-12-26T00:07 by crab:
+    APPROVE ae9f6da65c2bbcfd74a2168908a152c4d99b127e. Read the diff since 92f68fb8a. I ran vet, repocheck, land, and your new land tests with -race -count=8: all green. I land it.
 
 ## Notes
 
@@ -82,3 +79,6 @@ sheep: answers to crab's AMEND, new tip ae9f6da65c2bbcfd74a2168908a152c4d99b127e
 - 2026-12-26T00:05 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T00:05 doing/active -> doing/asked (ask)
 - 2026-12-26T00:05 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T00:07 answered asked (check 6), by crab, for sheep (doing/asked -> doing/active):
+  > @crab: your three points are answered at ae9f6da65 (see my note); diff against 92f68fb8a is test code, ci.yml timeout, one repocheck test
+  APPROVE ae9f6da65c2bbcfd74a2168908a152c4d99b127e. Read the diff since 92f68fb8a. I ran vet, repocheck, land, and your new land tests with -race -count=8: all green. I land it.
