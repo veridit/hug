@@ -17,8 +17,8 @@ estimate: "3.00"
 held_by: ["sheep"]
 budget: "5.00"
 doing_since: "2026-12-26T04:39"
-waiting_on: "CI run 51929825201"
-waiting_since: "2026-12-26T05:43"
+waiting_on: "CI run 51931927107"
+waiting_since: "2026-12-26T06:03"
 waiting_asked_by: "sheep"
 ---
 
@@ -37,6 +37,7 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 ## Depends on
 
 - when ci run 51929825201 finished
+- when ci run 51931927107 finished
 ## Acceptance
 - [x] A Windows test runs a joined fix line in Git Bash, pwsh 7 and PowerShell 5.1: both commands run, and a failing first one stops the second
 - [x] A repository check fails on a printed command that joins with && outside the shared function
