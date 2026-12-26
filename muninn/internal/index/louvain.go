@@ -29,10 +29,10 @@ type Graph struct {
 	// Loads counts adjacencies read from storage (4vd1mz's counting test).
 	Loads int
 
-	// visitOrder is a per-graph test seam. Nil preserves production map order.
+	// visitOrder is a per-graph test seam. Nil is production: ascending id (kavntb).
 	// It is never configured by a command, flag or persisted state.
-	visitOrder func([]int)
-	mapVisits  int // counts actual nil-seam traversals for package tests
+	visitOrder    func([]int)
+	defaultVisits int // counts nil-seam traversals (sorted) for package tests
 }
 
 // NewGraph returns an empty graph.
@@ -71,9 +71,10 @@ func sortedKeys[V any](m map[int]V) []int {
 	return out
 }
 
-// visitKeys collects the same map traversal in both paths. Only an explicitly
-// injected test schedule may reorder it. Storage encoding uses sortedKeys,
-// independently of the algorithm's visitation order.
+// visitKeys returns m's keys in the order the algorithm visits them: ascending
+// id, so the same graph always gives the same communities (kavntb; Go map
+// order gave another partition on every run). Only an explicitly injected
+// test schedule may reorder it. Storage encoding uses sortedKeys.
 func visitKeys[V any](g *Graph, m map[int]V) []int {
 	out := make([]int, 0, len(m))
 	for k := range m {
@@ -82,7 +83,8 @@ func visitKeys[V any](g *Graph, m map[int]V) []int {
 	if g.visitOrder != nil {
 		g.visitOrder(out)
 	} else {
-		g.mapVisits++
+		sort.Ints(out)
+		g.defaultVisits++
 	}
 	return out
 }

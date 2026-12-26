@@ -38,11 +38,11 @@ func TestGraphVisitOrderIsPerInstance(t *testing.T) {
 		}
 		g.Update([]UnitDelta{{New: []int{1, 2, 3, 4}}})
 		if ix == plain {
-			if g.visitOrder != nil || g.mapVisits == 0 {
-				t.Fatalf("production nil path not exercised: nil=%v map visits=%d", g.visitOrder == nil, g.mapVisits)
+			if g.visitOrder != nil || g.defaultVisits == 0 {
+				t.Fatalf("production nil path not exercised: nil=%v default visits=%d", g.visitOrder == nil, g.defaultVisits)
 			}
-		} else if calls == 0 || g.mapVisits != 0 {
-			t.Fatalf("controlled schedule unused or leaked: calls=%d map visits=%d", calls, g.mapVisits)
+		} else if calls == 0 || g.defaultVisits != 0 {
+			t.Fatalf("controlled schedule unused or leaked: calls=%d default visits=%d", calls, g.defaultVisits)
 		}
 	}
 }
