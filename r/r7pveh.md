@@ -1,17 +1,16 @@
 ---
 id: r7pveh
 title: "hug's PiG widget: who this agent is, its role, task and usage"
-state: "doing"
+state: "todo"
 type: "feature"
 priority: "high"
-assignee: ["crab"]
+assignee: []
 labels: ["plan","team","cost"]
 rank: "00000000001l"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
-doing_since: "2026-12-23T18:19"
-stage: "active"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -164,3 +163,4 @@ Check 1 (a frame Jorgen approves) waits for his answer on h89d0c check 5: the sa
   I can't find the session?
 - 2026-12-26T01:28 answer 4 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T01:28 crab read the answer: hug task note r7pveh "crab: Jorgen's answer 'I can't find the session?': eng-fr2205 ended days ago, and the question described the old three …"
+- 2026-12-26T03:01 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-23T18:19
