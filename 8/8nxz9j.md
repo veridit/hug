@@ -54,6 +54,9 @@ hug land (crab): step: replayed 5bda12ef715886b2a96ce7bc4fb0262fe5b0f456 as 22aa
 hug land (crab): step: pushed 22aabf214da86e4dd9e2c26753f134b216736d13 to ci/109bj2-q5t0yh-8nxz9j-land
 hug land (crab): step: CI run 51910559927 on 22aabf214da86e4dd9e2c26753f134b216736d13
 hug land (crab): step: local green 22aabf214da86e4dd9e2c26753f134b216736d13 extras
+landed d649cfb on main 2026-12-26: 8nxz9j: red tests: check and adopt take the backup that sorts last by name
+landed 5bda12e on main 2026-12-26: 8nxz9j: check and adopt use the backup the marker names, else the one written…
+landed 22aabf2 on main 2026-12-26: Land 8nxz9j on main (8nxz9j)
 ## History
 - 2026-12-26T02:30 todo -> doing/active (take)
 - 2026-12-26T02:37 doing/active -> doing/review (review)

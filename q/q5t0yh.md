@@ -126,6 +126,12 @@ hug land (crab): step: replayed 3b606884ee90e05466592d485c8e66d6e9e2b2bf as fefe
 hug land (crab): step: pushed 22aabf214da86e4dd9e2c26753f134b216736d13 to ci/109bj2-q5t0yh-8nxz9j-land
 hug land (crab): step: CI run 51910559927 on 22aabf214da86e4dd9e2c26753f134b216736d13
 hug land (crab): step: local green 22aabf214da86e4dd9e2c26753f134b216736d13 extras
+landed dd30707 on main 2026-12-26: q5t0yh: red tests for clearing compaction and the restore (signature stubs only)
+landed 353350d on main 2026-12-26: q5t0yh: clearing compaction and the restore (no model call; pig's summary over…
+landed e7c3a94 on main 2026-12-26: q5t0yh: changelog fragment
+landed 5ad90f7 on main 2026-12-26: q5t0yh: review amends 1-5: tail counted as text, older restores dropped, runes…
+landed 3b60688 on main 2026-12-26: q5t0yh: the foreman's inbox is cut at the old end (newest messages stay)
+landed fefebfb on main 2026-12-26: Land q5t0yh on main (q5t0yh)
 ## History
 - 2026-12-25T23:51 todo -> doing/active (take)
 - 2026-12-25T23:53 doing/active -> doing/waiting (wait)
