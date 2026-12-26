@@ -1,21 +1,21 @@
 ---
 id: q5t0yh
 title: "Compaction clears old tool output first and restores the task from hug"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["panda"]
-labels: ["team","plan"]
+labels: ["team"]
 rank: "00000000001o"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T23:51"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["panda"]
+done_at: "2026-12-26T02:59"
+done_release: "v2612.1.5"
 ---
 
 ## Goal
@@ -133,6 +133,7 @@ landed 5ad90f7 on main 2026-12-26: q5t0yh: review amends 1-5: tail counted as te
 landed 3b60688 on main 2026-12-26: q5t0yh: the foreman's inbox is cut at the old end (newest messages stay)
 landed fefebfb on main 2026-12-26: Land q5t0yh on main (q5t0yh)
 hug land (crab): on main fefebfbe27f95493633daa8537c7453a362edddc (CI RUN 51910559927, 17 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.1.5 (dd30707)
 ## History
 - 2026-12-25T23:51 todo -> doing/active (take)
 - 2026-12-25T23:53 doing/active -> doing/waiting (wait)
@@ -153,3 +154,4 @@ hug land (crab): on main fefebfbe27f95493633daa8537c7453a362edddc (CI RUN 519105
   > review by crab
   APPROVE 3b606884ee90e05466592d485c8e66d6e9e2b2bf. The newest messages stay, which was the point. It does not count the left-out messages and may start inside one, as I had asked otherwise; '(older cut) read the rest: hug msg inbox' is enough, no more round for that.
 - 2026-12-26T02:29 answer 2 not delivered to panda: no jcode session named panda works in /Users/jhf/Projects/hug
+- 2026-12-26T02:59 doing/active -> done (done, by release v2612.1.5: every check holds); was doing_since: 2026-12-25T23:51
