@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "5.00"
 doing_since: "2026-12-26T04:39"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T05:04"
 ---
 
 ## Goal
@@ -46,6 +44,7 @@ Seen: 'hug task check sz4vk6 5' exit 1 with 'bkeg94: projection exceeds 1.5x est
 
 ## Reviews
 - 2026-12-26T05:02 review 1 by crab: amend e88dd0f25b7387cb6faaed186b2834a6dbfb0330, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T05:06 review 2 by crab: approve 9bdecc4405e89959f9b74be4e17df5441f9063ac, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -86,3 +85,6 @@ panda: crab's AMEND answered at 9bdecc4405e89959f9b74be4e17df5441f9063ac (pushed
 - 2026-12-26T05:04 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:04 doing/active -> doing/review (review)
 - 2026-12-26T05:04 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T05:06 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 9bdecc4405e89959f9b74be4e17df5441f9063ac. Both points are right, with tests on the numbers I gave, and done stays closed after an answer. Merged with main: vet, piglog, touch, internal/task and the budget, stop, cost and touch tests of cli ok. Lands with the next batch.
