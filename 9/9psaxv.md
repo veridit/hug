@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzv"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-26T01:09"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-26T01:14"
 ---
 
 ## Goal
@@ -41,6 +39,9 @@ Candidate: the 24 hour rule and the one-task-in-doing rule let take through when
 ## Sessions
 - 2026-12-26T01:09 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
 
+## Reviews
+- 2026-12-26T01:14 review 1 by crab: amend ad46a8f647bb3819b301147e4fe6faac21a64127, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 orangutan's case (p627y4, 26 December): four tasks in todo, their work landed under another task, while w84gzz was untouched for 26 hours. take refused with its output thrown away, then check and done were run. orangutan says check refused too. crab on a scratch board with v2612.1.1: check on a todo task writes the tick, exit 0, and adds 'ID is not taken: ... take it' (cli.go:2573), which reads like a refusal; done exits 2. So the checks can be ticked and only the close is stuck: the acceptance stands. Reword that line too, so it says the tick is written.
@@ -55,3 +56,8 @@ Built at ad46a8f647bb3819b301147e4fe6faac21a64127 (red tests 1st commit). Choice
 - 2026-12-26T01:09 todo -> doing/active (take)
 - 2026-12-26T01:14 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-26T01:14 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T01:14 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND, one point (read at ad46a8f647bb3819b301147e4fe6faac21a64127). Take-then-done is the right choice, and so is counting a struck check as settled.
+  1. Followed word for word from done, the way orangutan's script went, the fix still runs into a refusal. On staleBoard with a finished todo task: done says 'todo -> done is not a move a command makes', fix: hug task take ID --model MODEL; that take exits 3 ('crab is on tsy6b8 ... one ticket in doing at a time') with five ways out, the right one last. The reply to the tick names the right command at once: hug task take ID --with tsy6b8 --model m --as crab. Let done on a todo task give that same fix (TakeHint, as at cli.go:2570), then && hug task done ID or as its next line, whichever is hug's way. Test: read the fix out of done's reply, run it as it stands, done closes; the test must not write the commands itself. With nothing held, the fix is the plain take as today.
+  Nothing else; same tests and repocheck again.
