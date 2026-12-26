@@ -56,3 +56,4 @@ check 2: crab read c13adb9dc; sheep: red at 28e97375d under -race ('DATA RACE ru
 - 2026-12-26T01:04 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE c13adb9dca2a76887f67c8d1b6d62b6fbfc5692e. Cause confirmed in bubbletea v1.3.10 key.go:554 and key_sequences.go:34, and in bubbles' runeutil. The other text input, muninn/internal/tui/tui.go:120, runs one program per process and no test starts two, so it stays. It goes with the next land (one is running).
+- 2026-12-26T01:04 answer 1 delivered to sheep (01a2b07f-7e38-7393-98ff-3fe01700a540): hug's PiG extension, pid 17620
