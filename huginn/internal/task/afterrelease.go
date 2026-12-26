@@ -317,6 +317,22 @@ func isPersonCheck(t Task, people []Person, i int, text string) bool {
 	return is
 }
 
+// AgentProgress is Progress without the checks for a person (isPersonCheck):
+// they cost the agent nothing, so a projection of what the agent's work costs
+// leaves them out of both numbers (29zwey).
+func (t Task) AgentProgress(people []Person) (done, total int) {
+	for i, a := range t.Acceptance {
+		if a.Struck || isPersonCheck(t, people, i, a.Text) {
+			continue
+		}
+		total++
+		if a.Checked {
+			done++
+		}
+	}
+	return done, total
+}
+
 func ownerOf(t Task) string {
 	if len(t.Assignee) > 0 {
 		return strings.Join(t.Assignee, ", ")
