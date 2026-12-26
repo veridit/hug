@@ -106,3 +106,4 @@ check 5: captures of foreman and member at 100 and 80 columns are in the note (n
 ## History
 - 2026-12-26T01:28 todo -> doing/active (take)
 - 2026-12-26T01:39 doing/active -> doing/review (review)
+- 2026-12-26T01:39 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
