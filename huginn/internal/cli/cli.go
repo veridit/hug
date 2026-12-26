@@ -2570,7 +2570,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		ts, _ := s.s.Tasks()
 		if fix := s.s.TakeHint(r.Task, task.Taker{Name: who.assignee(), Model: who.Model}, ts); fix != "" {
 			msg, _ := reply["message"].(string) // what the tick said stays (sz4vk6)
-			reply["message"] = strings.TrimPrefix(msg+"\n"+r.Task.ID+" is not taken: a check ticked on it is work in hand, so take it (with the task you are on when they ship together)", "\n")
+			reply["message"] = strings.TrimPrefix(msg+"\n"+r.Task.ID+" is not taken (the tick is written, nothing was refused): a check ticked on it is work in hand, so take it (with the task you are on when they ship together)", "\n")
 			reply["fix"] = fix
 		}
 	}
