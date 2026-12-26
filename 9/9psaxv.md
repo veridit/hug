@@ -87,3 +87,4 @@ fix: fix the defect on the branch of 5xaxd6 g7acmg 9psaxv, push it, then hug lan
   2. Then update cli_test.go:271 to the take that is printed (it names the real model and name now, which is better than MODEL).
   3. Run the WHOLE ./huginn/internal/cli package once, niced, and write its last line in the note.
   y63jfs goes first: Jorgen waits for it. Do this right after you hand that in; I land them together with 5xaxd6 and g7acmg.
+- 2026-12-26T01:36 answer 3 delivered to sheep (01a2b0bc-d22d-70aa-8083-319c492f9876): hug's PiG extension, pid 53158
