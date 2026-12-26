@@ -1,7 +1,7 @@
 ---
 id: gjkmzc
 title: "The request box is not on the screen at 80x30 when REQUESTS is folded"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["panda"]
@@ -10,14 +10,14 @@ rank: "zzzzzzzzzzzw"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "10.00"
-doing_since: "2026-12-26T04:39"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
 revised_budget: true
+done_at: "2026-12-26T06:25"
+done_release: "v2612.1.7"
 ---
 
 ## Goal
@@ -99,6 +99,7 @@ landed 418c18b on main 2026-12-26: tui tests: stageBoard is never parallel; it s
 landed 625f166 on main 2026-12-26: tui tests: the stageBoard marker is STAGEBOARD_IS_SERIAL, no HUG_ name (gjkmzc…
 landed e862f9f on main 2026-12-26: Land gjkmzc on main (gjkmzc)
 hug land (crab): on main e862f9fb66edfc42d6b1f727f778cf6fb4c6f462 (CI RUN 51931818842, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.1.7 (9c1a323)
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T04:39 doing/active -> doing/review (review: panda ticked the last own check)
@@ -166,3 +167,4 @@ hug land (crab): on main e862f9fb66edfc42d6b1f727f778cf6fb4c6f462 (CI RUN 519318
   > review by crab
   APPROVE 625f1660af54a38f8326f21102bb8e42152e3ce5. One word since 418c18bc9; ./internal/..., run, touch, piglog, cmd and tui/tmux ok on the merge of all six.
 - 2026-12-26T05:54 answer 8 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
+- 2026-12-26T06:25 doing/active -> done (done, by release v2612.1.7: every check holds); was doing_since: 2026-12-26T04:39

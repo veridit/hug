@@ -1,22 +1,22 @@
 ---
 id: 29zwey
 title: "A spending alert on one task blocks writes on every other task"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["panda"]
-labels: ["cost","plan"]
+labels: ["cost"]
 rank: "00000000001r"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "5.00"
-doing_since: "2026-12-26T04:39"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["panda"]
+done_at: "2026-12-26T06:25"
+done_release: "v2612.1.7"
 ---
 
 ## Goal
@@ -105,6 +105,7 @@ landed dca20c2 on main 2026-12-26: hug task cost: a session's count for a task e
 landed 9bdecc4 on main 2026-12-26: piglog: the approver's count ends too; an AMEND opens an approved task again…
 landed 3ec7d22 on main 2026-12-26: Land 29zwey on main (29zwey)
 hug land (crab): on main 3ec7d226ea03674d7e74ea4ed120bd923fc86280 (CI RUN 51931818842, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.1.7 (e25bf98)
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T05:02 doing/active -> doing/review (review: panda ticked the last own check)
@@ -126,3 +127,4 @@ hug land (crab): on main 3ec7d226ea03674d7e74ea4ed120bd923fc86280 (CI RUN 519318
   > review by crab
   APPROVE 9bdecc4405e89959f9b74be4e17df5441f9063ac. Both points are right, with tests on the numbers I gave, and done stays closed after an answer. Merged with main: vet, piglog, touch, internal/task and the budget, stop, cost and touch tests of cli ok. Lands with the next batch.
 - 2026-12-26T05:06 answer 2 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
+- 2026-12-26T06:25 doing/active -> done (done, by release v2612.1.7: every check holds); was doing_since: 2026-12-26T04:39

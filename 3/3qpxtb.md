@@ -1,7 +1,7 @@
 ---
 id: 3qpxtb
 title: "An approval cannot be withdrawn: answer on a landing task names no way"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["panda"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
-doing_since: "2026-12-26T05:17"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+done_at: "2026-12-26T06:25"
+done_release: "v2612.1.7"
 ---
 
 ## Goal
@@ -71,6 +71,7 @@ landed 19dc784 on main 2026-12-26: red tests: AMEND on a landing task, the refus
 landed d74fadc on main 2026-12-26: hug task answer: the approver takes an approval back with AMEND; hug land…
 landed e053774 on main 2026-12-26: Land 3qpxtb on main (3qpxtb)
 hug land (crab): on main e053774a1f2faa737705b10e6ed9d47ad925e8e8 (CI RUN 51931818842, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2612.1.7 (19dc784)
 ## History
 - 2026-12-26T05:17 todo -> doing/active (take)
 - 2026-12-26T05:26 doing/active -> doing/review (review: panda ticked the last own check)
@@ -84,3 +85,4 @@ hug land (crab): on main e053774a1f2faa737705b10e6ed9d47ad925e8e8 (CI RUN 519318
   > review by crab
   APPROVE d74fadc320bc1c2feda2e99c522bd2d3ea6e980d. Read whole: only the approver's AMEND takes the approval back, everyone else is told the command, and the land re-reads each approval right before the push. Lands with the batch.
 - 2026-12-26T05:27 answer 1 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
+- 2026-12-26T06:25 doing/active -> done (done, by release v2612.1.7: every check holds); was doing_since: 2026-12-26T05:17
