@@ -6,7 +6,7 @@ type: chore
 priority: ""
 assignee: ["sheep"]
 labels: ["land","cost"]
-rank: "000000000003"
+rank: "000000000008"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"

@@ -6,7 +6,7 @@ type: feature
 priority: "medium"
 assignee: ["crab"]
 labels: ["tui"]
-rank: "00000000002h"
+rank: "00000000002q"
 created: 2026-12-24
 updated: 2026-12-24
 model: "claude-sonnet-5-5"

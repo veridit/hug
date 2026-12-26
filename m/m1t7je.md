@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["sheep"]
 labels: ["team"]
-rank: "00000000000c"
+rank: "00000000001"
 created: 2026-12-10
 updated: 2026-12-10
 model: "claude-sonnet-5-5"
