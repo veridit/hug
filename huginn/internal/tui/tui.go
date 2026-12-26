@@ -571,6 +571,13 @@ func (m model) afterUpdate(cmd tea.Cmd) (tea.Model, tea.Cmd) {
 // Update is one step, after which a message left from another screen
 // goes (clearStaleMessage, tz9z14).
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	// 5xaxd6: bubbletea hands every space key one package-level slice, and
+	// bubbles' textinput cleans the runes of a key in place, so two programs in
+	// one process (the tests') wrote the same memory. A key's runes are ours.
+	if k, ok := msg.(tea.KeyMsg); ok && len(k.Runes) > 0 {
+		k.Runes = append([]rune(nil), k.Runes...)
+		msg = k
+	}
 	// A message set outside a step (Run's "reloaded hug") belongs to the
 	// screen it first shows on.
 	if m.message != "" && m.messageAt == "" {

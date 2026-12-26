@@ -1,0 +1,1 @@
+- Fixed: hug tui no longer shares the runes of a key with bubbletea's own slice, a data race under -race when two TUI programs run in one process (tests on Linux).
