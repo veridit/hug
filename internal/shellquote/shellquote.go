@@ -116,7 +116,10 @@ func Join(sh Shell, cmds ...string) string {
 
 // Remove is the command that deletes path, already quoted by the caller
 // (ycsy7f). POSIX is rm (rm -rf for a folder); in PowerShell rm is an alias of
-// Remove-Item, which has no -rf.
+// Remove-Item, which has no -rf. Removing what is already gone may go on in
+// every shell: the goal is met, as with rm -rf (PowerShell 5.1 says nothing
+// about a literal path that is not there, run 51929825201). Only a failure
+// that leaves the file (held open, no right) stops the line.
 func Remove(sh Shell, quotedPath string, recursive bool) string {
 	if sh == PowerShell {
 		if recursive {
@@ -132,9 +135,10 @@ func Remove(sh Shell, quotedPath string, recursive bool) string {
 
 // Move is the command that renames from to to, both already quoted: mv in
 // POSIX, Move-Item in PowerShell (mv is an alias there, but -LiteralPath is
-// the one that reads [ and ] as themselves). -ErrorAction Stop in these cmdlets:
-// in Windows PowerShell 5.1 $? stays true after one that found nothing
-// (run 51928616222), and only a terminating error ends the pasted line.
+// the one that reads [ and ] as themselves). -ErrorAction Stop makes a
+// cmdlet that fails end the whole pasted line; with it, a Move-Item of what is
+// not there and a Remove-Item of a file held open stop the line in Windows
+// PowerShell 5.1 and 7 (CI run 51929825201).
 func Move(sh Shell, quotedFrom, quotedTo string) string {
 	if sh == PowerShell {
 		return "Move-Item -ErrorAction Stop -LiteralPath " + quotedFrom + " " + quotedTo

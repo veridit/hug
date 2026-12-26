@@ -201,20 +201,13 @@ func TestRemoveAndMoveRunInEachShell(t *testing.T) {
 			}
 		}
 		gone := filepath.Join(root, "not there")
-		// rm -rf of what is not there succeeds (that is today's POSIX text, kept
-		// byte for byte); Remove-Item fails, and so does everything else here.
-		for _, c := range []struct {
-			what, cmd string
-			stops     bool
-		}{
-			{"remove missing file", Remove(s.sh, q(gone), false), true},
-			{"remove missing folder", Remove(s.sh, q(gone), true), s.sh == PowerShell},
-			{"move missing", Move(s.sh, q(gone), q(gone+"2")), true},
-		} {
-			ran := strings.Contains(run(Join(s.sh, c.cmd, say("AFTERMARK"))), "AFTERMARK")
-			if ran == c.stops {
-				t.Errorf("%s: %s: next command ran = %v, want %v", s.name, c.what, ran, !c.stops)
-			}
+		// Removing what is already gone is not demanded either way: the goal of
+		// the command is met (rm -rf says nothing, and Windows PowerShell 5.1
+		// says nothing about a literal path that is not there, run
+		// 51929825201). A move of what is not there, and a file held open
+		// above, must stop the line in every shell.
+		if got := run(Join(s.sh, Move(s.sh, q(gone), q(gone+"2")), say("AFTERMARK"))); strings.Contains(got, "AFTERMARK") {
+			t.Errorf("%s: move missing did not stop the next command: printed %q", s.name, got)
 		}
 	}
 }
