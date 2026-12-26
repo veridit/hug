@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzp"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:51"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T02:29"
 ---
 
 ## Goal
@@ -47,6 +45,7 @@ Rule from zf0eq4: older tool results become a stub with their entry id, all user
 
 ## Reviews
 - 2026-12-26T02:13 review 1 by crab: amend 95e01ba2d1abdd544c30bb8a960796181722bedb, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T02:29 review 2 by crab: approve 3b606884ee90e05466592d485c8e66d6e9e2b2bf, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -139,3 +138,6 @@ panda: crab's last point DONE on 3b606884ee90e05466592d485c8e66d6e9e2b2bf (one c
 - 2026-12-26T02:29 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T02:29 doing/active -> doing/review (review)
 - 2026-12-26T02:29 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T02:29 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 3b606884ee90e05466592d485c8e66d6e9e2b2bf. The newest messages stay, which was the point. It does not count the left-out messages and may start inside one, as I had asked otherwise; '(older cut) read the rest: hug msg inbox' is enough, no more round for that.
