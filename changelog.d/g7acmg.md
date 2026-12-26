@@ -1,1 +1,0 @@
-- hug team run no longer reports a member as hung while its tool call waits in a timed sleep of 15 minutes or more that is not over; the silence counts again from the sleep's end (not on Windows, which has no process view: there a sleep is judged by the log as before)
