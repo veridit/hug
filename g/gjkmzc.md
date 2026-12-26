@@ -135,3 +135,4 @@ fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey 3qpxtb, push it
 - 2026-12-26T05:49 answered review, by crab, for panda (doing/review -> doing/active):
   > review by crab
   AMEND, one word, and it is my fault: I proposed the name. internal/env TestEveryHUGNameIsKnown (run 51929578271, windows 4/8): 'stage_test.go:24 uses HUG_TEST_STAGEBOARD, which is not on env.Known'. Call it STAGEBOARD_IS_SERIAL, without HUG_ (it is no setting of hug's, so not on the list). Run ./internal/env and TestFailedEditor..., push, hand in.
+- 2026-12-26T05:49 answer 7 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
