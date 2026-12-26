@@ -5,12 +5,15 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // 109bj2: nothing that grows with the board's history runs on the UI thread.
@@ -52,7 +55,7 @@ func upThread(t *testing.T, entered <-chan struct{}, what string, step func()) {
 	select {
 	case <-done:
 	case <-entered:
-		t.Fatalf("%s: the UI thread asked git for the file ages and waits on it", what)
+		t.Fatalf("%s: the UI thread waits on a blocked read of git (the file ages or a delivery)", what)
 	}
 }
 
@@ -210,4 +213,173 @@ func TestAgesOfNewCommitsAreReadOnlyFromThem(t *testing.T) {
 	put("p/t1/f.txt", "f")
 	commit(10, "f on the rewritten history")
 	check("rewritten history", 1, false)
+}
+
+// A file renamed onto a name that was there (and deleted) has the renamed file's age,
+// every time (the merge reads a map).
+func TestRenameOntoAnExistingNameKeepsTheRenamedFilesAge(t *testing.T) {
+	for i := 0; i < 20; i++ {
+		root := t.TempDir()
+		at := func(h int) time.Time { return time.Date(2026, 12, 1, h, 0, 0, 0, time.UTC) }
+		put := func(name, text string) {
+			if err := os.MkdirAll(filepath.Dir(filepath.Join(root, name)), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(root, name), []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		gitAt(t, root, at(0), "init", "-q", "-b", "hug/tasks")
+		put("p/t1/old.txt", "the file that is there, with a text of its own, long enough")
+		put("p/t1/new.txt", "the file that is renamed onto it, with another text altogether")
+		for i, n := range []string{"p/t1/old.txt", "p/t1/new.txt"} {
+			gitAt(t, root, at(3+4*i), "add", n)
+			gitAt(t, root, at(3+4*i), "commit", "-q", "-m", n)
+		}
+		log := &ageLog{}
+		log.times(root)
+		gitAt(t, root, at(19), "rm", "-q", "p/t1/old.txt")
+		gitAt(t, root, at(19), "commit", "-q", "-m", "the name is free")
+		gitAt(t, root, at(20), "mv", "p/t1/new.txt", "p/t1/old.txt")
+		gitAt(t, root, at(20), "commit", "-q", "-m", "rename onto the name")
+		log.times(root)
+		want := readFileAges(root)
+		if got := log.latest(); !maps.Equal(got, want) {
+			t.Fatalf("run %d: ages\n got %v\nwant %v (a full read)", i, got, want)
+		}
+	}
+}
+
+// Check 2: a delivery asks git about every session folder; it runs off the UI
+// thread. The write is shown at once and takes the next key; the receipt is
+// shown when the delivery ends, on the task it was for, also when the reader
+// moved on, and Run waits for a delivery begun before the quit.
+func TestDeliveryDoesNotWaitOnTheUIThread(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	m := stageBoard(t)
+	m.opts.User = "jhf"
+	m.width, m.height = 120, 30
+	m.resize()
+	m.setView("list")
+	m.clamp()
+	gate, entered, onUI := make(chan struct{}), make(chan struct{}, 4), make(chan struct{}, 4)
+	var once sync.Once
+	release := func() { once.Do(func() { close(gate) }) }
+	t.Cleanup(release)
+	m.opts.Deliver = func(id, kind, by string) (string, error) {
+		// Called from the step itself (deliver is on the stack) is the UI
+		// thread; from its own goroutine it is not.
+		if buf := make([]byte, 1<<16); strings.Contains(string(buf[:runtime.Stack(buf, false)]), "(*model).deliver(") {
+			onUI <- struct{}{}
+		}
+		entered <- struct{}{}
+		<-gate
+		if _, err := m.store.Delivered(id, task.Item{Kind: kind, N: 1}, "crab", "session_crab_1_ab", ""); err != nil {
+			return "", err
+		}
+		return "pending, delivered to crab (session_crab_1_ab)", nil
+	}
+	m = selectRow(t, m, "ffffff")
+	var cmd tea.Cmd
+	upThread(t, onUI, "request", func() {
+		m = press0(m, "r")
+		for _, r := range "make it per board" {
+			m = press0(m, string(r))
+		}
+		m, cmd = key(m, "enter")
+	})
+	if !strings.Contains(m.message, "requested ffffff") || strings.Contains(m.message, "pending") {
+		t.Fatalf("message %q: want the write shown at once, with no receipt yet", m.message)
+	}
+	started := m.deliveries.started
+	_ = cmd
+	if len(started) != 1 {
+		t.Fatalf("%d deliveries started by the request, want 1", len(started))
+	}
+	// The delivery runs as a command; the reader moves to another task and
+	// the program is quitting meanwhile.
+	msgs := messagesOf(started[0])
+	<-entered
+	moved := ""
+	upThread(t, onUI, "the next key", func() {
+		m = press0(m, "esc")
+		for _, i := range m.indices() {
+			if m.visible[i].ID != "ffffff" {
+				m.cursor, moved = i, m.visible[i].ID
+				break
+			}
+		}
+	})
+	if moved == "" || mustSelected(t, m).ID != moved {
+		t.Fatalf("the reader did not move off the task: %q", moved)
+	}
+	quit := make(chan struct{})
+	go func() { m.waitDeliveries(); close(quit) }()
+	select {
+	case <-quit:
+		t.Fatal("Run would return while a delivery is still running: its receipt would be lost")
+	default:
+	}
+	release()
+	var msg tea.Msg
+	for ok := false; !ok; {
+		msg = <-msgs
+		_, ok = msg.(deliveredMsg)
+	}
+	<-quit
+	next, _ := m.Update(msg)
+	m = next.(model)
+	if got := mustSelected(t, m).ID; got != moved {
+		t.Fatalf("the receipt moved the reader to %s from %s", got, moved)
+	}
+	var tk task.Task
+	for _, x := range m.all {
+		if x.ID == "ffffff" {
+			tk = x
+		}
+	}
+	if page := ansi.Strip(m.detailText(tk)); !strings.Contains(page, "· pending, delivered to crab") {
+		t.Fatalf("the receipt is not on ffffff after the delivery ended:\n%s", page)
+	}
+}
+
+// press0 is press without running the deliveries a step starts.
+func press0(m model, ks ...string) model {
+	for _, k := range ks {
+		m, _ = key(m, k)
+	}
+	return m
+}
+
+// A quick quit: bubbletea drops the commands it has not run when the program
+// ends. The delivery is not one of them: Run's wait ends, and Deliver was
+// called once, though the command was never run.
+func TestQuitWaitsOnlyForDeliveriesNotForTheirCommands(t *testing.T) {
+	// Serial: stageBoard writes a package variable.
+	m := stageBoard(t)
+	m.opts.User = "jhf"
+	m.width, m.height = 120, 30
+	m.resize()
+	m.setView("list")
+	m.clamp()
+	var mu sync.Mutex
+	calls := 0
+	m.opts.Deliver = func(id, kind, by string) (string, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		calls++
+		return "pending, delivered to crab", nil
+	}
+	m = selectRow(t, m, "ffffff")
+	m = press0(m, "r")
+	for _, r := range "make it per board" {
+		m = press0(m, string(r))
+	}
+	m, _ = key(m, "enter") // the command it returns is never run
+	m.waitDeliveries()
+	mu.Lock()
+	defer mu.Unlock()
+	if calls != 1 {
+		t.Fatalf("Deliver was called %d times, want once, with the command never run", calls)
+	}
 }
