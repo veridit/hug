@@ -83,3 +83,4 @@ panda: built at 27e34544aaea228bc9e4784bc70a8d360a4b9376 (branch vj1wrm = gjkmzc
   5. The branch holds tyc8f8 at 42ca43c16, which is red on Windows. Do tyc8f8's two points now, before this, and merge the new tyc8f8 here; the two land together.
   
   Then -race on tui whole, cmd/hug, cli whole, windows vet, and one run of e on a board with over 1,100 task files, said in the note.
+- 2026-12-26T06:53 answer 1 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
