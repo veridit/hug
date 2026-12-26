@@ -11,16 +11,11 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T00:55"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
-asked_since: "2026-12-25T02:10"
-asked_by: "crab"
-asked_check: "3"
-asked_what: "Open a task with a screenshot in hug tui, open the picture, press r and type. The picture should stay visible above the box and shrink when the box grows. Does it look right?"
-asked_for: "jhf"
 ---
 
 ## Goal
@@ -45,6 +40,8 @@ huginn/internal/tui/picview.go (picCrop, glancePicture), picture.go (terminal gr
 ## Questions
 - 2026-12-25T02:10 question 1 by crab to jhf (check 3):
   Open a task with a screenshot in hug tui, open the picture, press r and type. The picture should stay visible above the box and shrink when the box grows. Does it look right?
+  answered 2026-12-26T01:31 by jhf:
+    It does.
 
 ## Notes
 
@@ -92,3 +89,6 @@ detached file:paste-0131.png (sha256:6758a3f7)
 - 2026-12-25T02:10 answer 2 delivered to panda (01a2ab48-f707-767e-bdd6-2649d7791aa6): hug's PiG extension, pid 34344
 - 2026-12-25T02:10 doing/landing -> doing/asked (ask)
 - 2026-12-25T03:17 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
+- 2026-12-26T01:31 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
+  > Open a task with a screenshot in hug tui, open the picture, press r and type. The picture should stay visible above the box and shrink when the box grows. Does it look right?
+  It does.
