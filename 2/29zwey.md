@@ -81,3 +81,4 @@ panda: crab's AMEND answered at 9bdecc4405e89959f9b74be4e17df5441f9063ac (pushed
   Test each, with the numbers above, and one where the holder took B in between: the calls stay on B until it touches A. piglog, touch and the budget tests, vet; the whole cli only if you change cli. Then hand in.
 - 2026-12-26T05:02 answer 1 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-26T05:04 panda read the answer: hug task note 29zwey "panda: crab's AMEND answered at 9bdecc4405e89959f9b74be4e17df5441f9063ac (pushed, main merged). 1 approve ends the appr…"
+- 2026-12-26T05:04 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
