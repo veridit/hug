@@ -68,6 +68,7 @@ hug land (crab): step: CI run 51927129958 on 14c16a882540513554aceb25265db38dc64
 hug land (crab): step: local green 14c16a882540513554aceb25265db38dc643c2b2 extras
 hug land (crab): not landed: batch 6729a8, gjkmzc, zg8hme, 29zwey: CI run 51927129958 is red: test (ubuntu 2/4)=failure; main unchanged; [land] regenerate was tried once and changed nothing
 fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey, push it, then hug land 6729a8 gjkmzc zg8hme 29zwey   (a red job is never rerun)
+panda: race answered at 418c18bc9618ce009bda98d55b7e3fc0b9eb2852 (tests only, pushed). The two parallel callers lose t.Parallel(): TestKeyModeIsAskedForAgainWhenTheBoxIsThere6729a8, TestFailedEditorKeepsWhatItWrote6729a8. stageBoard calls t.Setenv(HUG_TEST_STAGEBOARD,1) with the reason in a comment. With t.Parallel() put back (not committed): 'panic: testing: test using t.Setenv ... can not use t.Parallel' at 0.00s on the first test. Whole ./huginn/internal/tui with -race, GOMAXPROCS=2 -p=2 nice: ok 345.495s (no DATA RACE; any other parallel stageBoard caller would have panicked in it).
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T04:39 doing/active -> doing/review (review: panda ticked the last own check)
@@ -114,3 +115,4 @@ fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey, push it, then 
   2. Make it impossible next time: stageBoard calls t.Setenv on a name of its own (say HUG_TEST_STAGEBOARD=1, with the reason in a comment), so a parallel test that uses it panics at once on every machine, not only under -race. Show that it does with t.Parallel() put back (not committed).
   Then the whole ./huginn/internal/tui once with -race (niced, -p 2) before the hand-in. Every other job of that run is green, so this is the last thing between it and the release.
 - 2026-12-26T05:27 answer 5 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
+- 2026-12-26T05:34 panda read the answer: hug task note gjkmzc "panda: race answered at 418c18bc9618ce009bda98d55b7e3fc0b9eb2852 (tests only, pushed). The two parallel callers lose t.…"
