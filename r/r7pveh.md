@@ -139,6 +139,7 @@ Check 2 (usage graph): Jorgen has had another agent write a pig extension, ~/.pi
 Jorgen 23:08Z: yes, and move the code into hug. Check 2 is built as yc7kgz; tick it here when that is released.
 crab: Jorgen's answer 'I can't find the session?': eng-fr2205 ended days ago, and the question described the old three lines. Overtaken by his words today (y63jfs: the name once, at the top; the model once, on pig's line). Check 1 is asked again when y63jfs is released, with the picture in the question itself and no session to attach to.
 check 2: yc7kgz, released in v2612.1.3: used against time passed per account on the bottom line, /usage for the graph; Jorgen saw the picture and asked only for less space (yc7kgz question 1), done.
+Check 1 (a frame Jorgen approves) waits for his answer on h89d0c check 5: the same display, so he is asked once.
 ## History
 - 2026-12-23T18:19 todo -> doing/active (take)
 - 2026-12-23T19:00 doing/active -> doing/asked (ask)
