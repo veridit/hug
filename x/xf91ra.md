@@ -35,13 +35,16 @@ huginn/internal/tui/picview.go (picCrop, glancePicture), picture.go (terminal gr
 ## Acceptance
 - [x] tmux test with a picture in a kitty-graphics capable mode or the fallback: after r the frame still draws the picture, fitted to the rows above the box
 - [x] Esc or Enter on the box redraws the picture at its old size and zoom (test)
-- [ ] @jhf: r on a screenshot, the image stays visible while typing
+- [x] @jhf: r on a screenshot, the image stays visible while typing
 
 ## Questions
 - 2026-12-25T02:10 question 1 by crab to jhf (check 3):
   Open a task with a screenshot in hug tui, open the picture, press r and type. The picture should stay visible above the box and shrink when the box grows. Does it look right?
   answered 2026-12-26T01:31 by jhf:
     It does.
+
+## Sessions
+- 2026-12-26T01:32 session pig:01a2b078-cd64-76d3-81e0-d96516a06d88 by crab from pig:hug-base-foreman-b7d5f012
 
 ## Notes
 
@@ -70,6 +73,7 @@ shipped in v2612.0.44 (878ea2b)
 landed 5c99cab on main 2026-12-25: Release v2612.0.44
 file:paste-0131.png (54207 bytes, sha256:6758a3f7) pasted from the clipboard in hug tui
 detached file:paste-0131.png (sha256:6758a3f7)
+check 3: Jorgen, 26 December: 'It does.' (question 3)
 ## History
 - 2026-12-25T00:55 todo -> doing/active (take)
 - 2026-12-25T01:05 doing/active -> doing/review (review: panda ticked the last own check)
@@ -93,3 +97,4 @@ detached file:paste-0131.png (sha256:6758a3f7)
   > Open a task with a screenshot in hug tui, open the picture, press r and type. The picture should stay visible above the box and shrink when the box grows. Does it look right?
   It does.
 - 2026-12-26T01:31 answer 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T01:32 crab read the answer: hug task check xf91ra 3 "Jorgen, 26 December: 'It does.' (question 3)"
