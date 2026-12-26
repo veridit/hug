@@ -35,7 +35,7 @@ Main at v2612.1.3. The name is in SetStatus("hug", who) in pig/hug/extension.go 
 ## Depends on
 
 ## Acceptance
-- [ ] Test: no hug line on the bottom holds the name or role, in a member's, the foreman's and a hand-started session; the usage starts the line
+- [x] Test: no hug line on the bottom holds the name or role, in a member's, the foreman's and a hand-started session; the usage starts the line
 - [ ] Test: no hug line holds the model
 - [ ] Test: the foreman's name starts the panel's row, folded and open, at 80 columns with three members and with nobody else live; at rest it is one row
 - [ ] Test: a member's own widget is one line and never wider than the terminal
@@ -96,5 +96,6 @@ crab-80 (foreman 'boss' = HUG_USER boss, role foreman, coordinator boss; member 
 Item 2 ('• sheep' on pig's folder line, from --name): NOT changed. The extension could clear it with ctx.SetSessionName("") (sdk context.go:775), but that name is what /resume lists by, and hug team stop reads the --name flag from the process (team/stop.go:155,183), which a cleared name would not touch but /resume would lose its label. I did not run it. Left as is, as you said to do when it costs one of them. The icon of a name without an emoji (boss in the fake) shows as '•'.
 Not covered: the foreman with nobody else live and the open (F2) panel were not captured live (unit tests only: TestFoldedPanelStartsWithTheForeman, TestOpenPanelStartsWithTheForemanOnItsFirstRow). Not run: whole-repo tests, pretest.
 
+check 1: TestNoHugStatusCarriesTheName (internal/repocheck): no SetStatus("hug") in pig/hug; live captures show the bottom line as usage only, for member, foreman (and by hand). Red at the first commit (extension.go:126). Mutant: SetStatus restored -> fails. 059882bfc9c1830a723a7be45849523f665005c2
 ## History
 - 2026-12-26T01:28 todo -> doing/active (take)
