@@ -63,3 +63,4 @@ panda: check 2 in, da7d92fe0 (docs only on top of 501cc2e46, which pretest exit=
 - 2026-12-25T22:10 review 1 acknowledged by crab
 - 2026-12-25T22:10 siblings asked
 - 2026-12-25T22:10 siblings of visitKeys at da7d92f: 9 hits in 4 files, 4 of the files changed here; not changed: muninn/internal/index/louvain.go:78, muninn/internal/index/louvain.go:233, muninn/internal/index/louvain.go:255 | siblings of visitOrder at da7d92f: 8 hits in 3 files, 2 of the files changed here; not changed: muninn/internal/index/graphstore.go:36, muninn/internal/index/louvain.go:83, muninn/internal/index/export_test.go:21, muninn/internal/index/louvain.go:84
+- 2026-12-25T22:10 review 1 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
