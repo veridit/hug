@@ -35,7 +35,7 @@ Cause (piglet, checked by crab): muninn/internal/index/louvain.go:231 'current :
 ## Depends on
 
 ## Acceptance
-- [ ] A test builds the index 3 times from the same memories in production order and gets byte-identical unit_communities and search results; it fails on v0.7.136
+- [x] A test builds the index 3 times from the same memories in production order and gets byte-identical unit_communities and search results; it fails on v0.7.136
 - [ ] Recall with the deterministic order measured against today's on the frozen and fresh replay sets, judged blind; no regression beyond the stated interval (numbers in a note)
 - [ ] export_test.go's sorted-default mutant guard updated to the new default, with a mutant that restores map order killed
 
@@ -47,5 +47,6 @@ Cause (piglet, checked by crab): muninn/internal/index/louvain.go:231 'current :
 Crab, for whoever builds it: base on origin/main after the running land. Design to crab in at most ten lines first, with what check 2 costs in dollars (how many replayed messages, which judge) before anything paid runs. Checks 1 and 3 can be built at once, red first. Jorgen's own memories are never opened for writing: replay sets and an isolated copy only (HUG_HOME in your scratch). Run indexing niced, one at a time.
 
 
+check 1: 719fd484f red (run 1 and 2 unit_communities, communities and search differ from run 0; DefaultVisit: 'not ascending at 1: 1396 then 192'); 501cc2e46 green: TestIndexTwiceSameCommunities -count=5 ok; pretest exit=0 on 501cc2e46
 ## History
 - 2026-12-25T20:43 todo -> doing/active (take)
