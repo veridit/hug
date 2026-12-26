@@ -35,7 +35,7 @@ Stack: huginn/internal/tui/tui.go:2011 updateInput -> bubbles textinput.go:286 i
 ## Depends on
 
 ## Acceptance
-- [ ] go test -race ./huginn/internal/cli/ passes 20 times in a row on ubuntu CI with no DATA RACE line
+- [ ] ~~go test -race ./huginn/internal/cli/ passes 20 times in a row on ubuntu CI with no DATA RACE line~~ (not relevant: crab: 20 runs in a row were the way to see a race that shows by chance; sheep found the cause and has a test that shows it every time under -race, crab, 2026-12-26)
 
 ## Sessions
 - 2026-12-26T00:54 session pig:01a2b07f-7e38-7393-98ff-3fe01700a540 by sheep from pig:hug-base-engineer-87371345
