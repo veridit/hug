@@ -133,6 +133,7 @@ handed on after v2612.0.37: check 1 open, crab's active work
 crab 2026-12-24 23:06Z: withdrew the question on check 1. sheep and panda started before v2612.0.37 and still run the old extension, so Jørgen would have seen no widget. Ask again when one of them has a fresh session, with its real frame attached.
 Check 2 (usage graph): Jorgen has had another agent write a pig extension, ~/.pig/agent/extensions/usage-pace (2026-12-25): /usage shows used against time passed per account and window, and one footer line. It does what his 11:09Z note asks. hug draws no usage of its own; strike check 2 when he says so. The missing widget in his own session is 0stvf7.
 Jorgen 23:08Z: yes, and move the code into hug. Check 2 is built as yc7kgz; tick it here when that is released.
+crab: Jorgen's answer 'I can't find the session?': eng-fr2205 ended days ago, and the question described the old three lines. Overtaken by his words today (y63jfs: the name once, at the top; the model once, on pig's line). Check 1 is asked again when y63jfs is released, with the picture in the question itself and no session to attach to.
 ## History
 - 2026-12-23T18:19 todo -> doing/active (take)
 - 2026-12-23T19:00 doing/active -> doing/asked (ask)
@@ -156,3 +157,4 @@ Jorgen 23:08Z: yes, and move the code into hug. Check 2 is built as yc7kgz; tick
   > The widget at the bottom of a team member's PiG session now follows the work inside a long turn (v2612.0.39). See it live: tmux -L team attach -t eng-fr2205 (leave with Ctrl-B, then D). Three lines at the bottom: name, role and model, then the task with its progress and context, and the name once more at the very end. Is this what you want to see there?
   I can't find the session?
 - 2026-12-26T01:28 answer 4 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T01:28 crab read the answer: hug task note r7pveh "crab: Jorgen's answer 'I can't find the session?': eng-fr2205 ended days ago, and the question described the old three …"
