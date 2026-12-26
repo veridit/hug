@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:17"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2026-12-25T23:57"
 ---
 
 ## Goal
@@ -37,7 +39,7 @@ Code: huginn/internal/land/macos.go (macDecide, judgeMac, downloadShards, localS
 - [x] Test: a GitHub job that started and was cancelled with no step gets its shard run here
 - [x] Test: land started again after a red run does not count a shard from an older SHA
 - [x] Test: a GitHub-green shard whose artifact is missing stops the land (mutant killed)
-- [ ] Test: when no shard is left, the local run waits and asks again until every macOS job ended green or is covered
+- [x] Test: when no shard is left, the local run waits and asks again until every macOS job ended green or is covered
 - [ ] @crab: review; ./internal/... and the touched packages green
 
 ## Sessions
@@ -51,5 +53,7 @@ check 1: TestLandMacRunsOnlyTheShardGitHubHasNotStarted: shards run "1", artifac
 check 2: TestLandMacShardThatGotNoMachineIsRunHere (runs shard 2 only); TestPlanMac 'no machine' case
 check 3: TestLandMacShardGreenOnAnOlderCommitIsRunAgain (shards run '1,1'). Mutants: dropping greensOf's SHA test, or savedDir's SHA key, or resume's base check alone leaves it green (independent guards; a fresh land also starts with no records); dropping the record check AND the SHA key in savedDir fails it: 'shards run "1", want 1,1'
 check 4: TestLandMacGreenShardWithoutItsArtifactDoesNotLand; mutant: no -p shard-macos-K patterns fails TestLandMacRunsOnlyTheShardGitHubHasNotStarted
+check 5: TestLandMacRunsNothingWhenGitHubHasAllMachines (running jobs, then green: 0 local runs, 3 artifacts). Mutant 'running counts as done' is killed by TestPlanMac only (the land test races the goroutine against fake rounds)
 ## History
 - 2026-12-25T23:17 todo -> doing/active (take)
+- 2026-12-25T23:57 doing/active -> doing/review (review: sheep ticked the last own check)
