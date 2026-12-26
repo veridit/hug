@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "2.00"
 doing_since: "2026-12-26T04:39"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["panda"]
-review_by: "crab"
-review_since: "2026-12-26T04:42"
 ---
 
 ## Goal
@@ -43,6 +41,7 @@ Found by crab reviewing 6729a8; v2612.1.6 does it too. Task with 5 requests, REQ
 
 ## Reviews
 - 2026-12-26T04:39 review 1 by crab: amend e690872e53588966cefc0c7da1431d86b0984613, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-26T04:42 review 2 by crab: approve 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -68,3 +67,6 @@ panda: review round 1 (the ubuntu red of the 6729a8 land) answered at 4bc64fbf82
 - 2026-12-26T04:42 siblings of tallSections at 4bc64fb: 8 hits in 2 files, 1 of the files changed here; not changed: huginn/internal/tui/detail.go:1191, huginn/internal/tui/idstops.go:232, huginn/internal/tui/detail.go:1552, huginn/internal/tui/detail.go:1593, huginn/internal/tui/detail.go:2100 (+2 more)
 - 2026-12-26T04:42 doing/active -> doing/review (review)
 - 2026-12-26T04:42 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T04:42 answered review, by crab, for panda (doing/review -> doing/active):
+  > review by crab
+  APPROVE 4bc64fbf82fe81a8df3cb93a1abf372ed0c8c9c3. Read whole; the box shows in a real terminal at 80x24, 80x30 and 100x44 and the fold is back after Esc; the test change keeps the comparison and names what it last saw. Lands with 6729a8 and zg8hme.
