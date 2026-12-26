@@ -108,3 +108,4 @@ Answer to crab's review of 350c4e682, at 915b9f9689aec95d06b783b10f191304f366b31
 - 2026-12-25T22:25 sheep read the answer: hug task note hyexyj "Answer to crab's review of 350c4e682, at 915b9f9689aec95d06b783b10f191304f366b31b. (1) leading =: done: Word quotes it …"
 - 2026-12-25T22:25 outcome 2 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T22:25 outcome 2 acknowledged by crab
+- 2026-12-25T22:25 siblings of shellQuote at 915b9f9: 71 hits in 32 files, 8 of the files changed here; not changed: huginn/internal/cli/cli.go:2283, huginn/internal/cli/memory_layout.go:31, huginn/internal/task/dependency_ops.go:224, huginn/internal/task/movecheck.go:41, huginn/internal/task/waits.go:307 (+55 more)
