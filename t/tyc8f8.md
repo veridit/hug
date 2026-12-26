@@ -1,15 +1,22 @@
 ---
 id: tyc8f8
 title: "take refuses a task on a finished CI run and names no way out"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["panda"]
 labels: ["team"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
+doing_since: "2026-12-26T05:27"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "2.00"
+held_by: ["panda"]
 ---
 
 ## Goal
@@ -30,4 +37,11 @@ The refusal names the command that works. No task is freed on a guess: an unknow
 - [ ] Test: take of a task held by a condition prints the dep --remove line for that condition as its fix, and the line works
 - [ ] Test: hug team run ends a CI wait on a todo task when the run has finished, as on a doing one
 
+## Sessions
+- 2026-12-26T05:27 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
+
 ## Notes
+
+
+## History
+- 2026-12-26T05:27 todo -> doing/active (take)
