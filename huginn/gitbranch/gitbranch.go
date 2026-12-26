@@ -18,6 +18,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/veridit/hug/internal/shellquote"
+
 	"github.com/veridit/hug/internal/gitbin"
 )
 
@@ -178,12 +180,7 @@ type ErrRaced struct{ RemoteHead, Dir, Fix string }
 func (e *ErrRaced) Error() string {
 	return "update lost push race; remote state restored at " + e.RemoteHead + "\nfix: " + e.Fix
 }
-func quote(s string) string {
-	if runtime.GOOS == "windows" {
-		return "\"" + strings.ReplaceAll(s, "\"", "\"\"") + "\""
-	}
-	return "'" + strings.ReplaceAll(s, "'", "'\"'\"'") + "'"
-}
+func quote(s string) string                  { return shellquote.Quote(shellquote.Current(), s) }
 func (r *Repository) fix(args string) string { return "git -C " + quote(r.Dir) + " " + args }
 func (r *Repository) runAt(dir string, args ...string) (string, error) {
 	// The data branch is not code: the host project's hooks (core.hooksPath is

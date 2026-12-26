@@ -5,6 +5,8 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/veridit/hug/internal/shellquote"
+
 	"github.com/veridit/hug/internal/cond"
 )
 
@@ -319,12 +321,7 @@ func unknownCondition(id, text string, line int, path string, err error) Finding
 		Fix:     "hug task dep " + who + " --remove " + shellQuote("when "+text)}
 }
 
-func shellQuote(s string) string {
-	if !strings.ContainsAny(s, " \t'\"\\$`!*?;&|<>()[]{}#~") {
-		return s
-	}
-	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
-}
+func shellQuote(s string) string { return shellquote.Word(shellquote.Current(), s) }
 
 // WaitSummary is the unmet waits in one line: "when load below 120 (load is
 // 140.2); when group auth closed (3 open in group auth)".

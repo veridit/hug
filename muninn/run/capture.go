@@ -14,6 +14,8 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/veridit/hug/internal/shellquote"
+
 	"github.com/spf13/cobra"
 	"github.com/veridit/hug/muninn/internal/app"
 	"github.com/veridit/hug/muninn/internal/config"
@@ -254,13 +256,6 @@ func captureFix(harnessName, home, session string) string {
 	return "hug mem capture --help"
 }
 
-var plainArg = regexp.MustCompile(`^[A-Za-z0-9_./:@%+=,-]+$`)
-
 // quoteIfNeeded quotes s for a shell only when it holds a space, a quote or
 // another character the shell would read.
-func quoteIfNeeded(s string) string {
-	if plainArg.MatchString(s) {
-		return s
-	}
-	return shellQuote(s)
-}
+func quoteIfNeeded(s string) string { return shellquote.Word(shellquote.Current(), s) }

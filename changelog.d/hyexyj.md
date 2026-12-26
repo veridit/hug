@@ -1,0 +1,1 @@
+- Fix lines that quote a value now use single quotes on Windows, where Git Bash and PowerShell expanded a dollar name or a backtick inside the double quotes hug printed; a quote inside the text is written for the shell in use (Git Bash if MSYSTEM or a POSIX SHELL is set, else PowerShell).
