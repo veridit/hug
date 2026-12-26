@@ -246,6 +246,7 @@ func (m *model) runEditor(t task.Task) tea.Cmd {
 		return nil
 	}
 	done := editorMsg{path: path, edited: []editedTask{asOpened(t, original)}}
+	m.waitCommits() // the editor opens after the commit of the last write (zg8hme)
 	m.lastExec, m.lastEdit = cmd, done
 	m.editing = true // a change on disk meanwhile waits for the editor to close
 	return tea.ExecProcess(cmd, func(e error) tea.Msg { done.err = e; return done })
@@ -305,7 +306,7 @@ func (m *model) finish(r task.Result, err error, action string) {
 		m.message += "\n" + strings.Join(r.Warnings, "\n")
 	}
 	if r.Changed && m.opts.Commit != nil && !(action == "take" && m.opts.Take != nil) {
-		if e := m.opts.Commit("hug task " + action + " " + r.Task.ID); e != nil {
+		if e := m.commitWrite(r.Task.ID, "hug task "+action+" "+r.Task.ID); e != nil {
 			m.message = e.Error()
 		}
 	}
@@ -554,7 +555,7 @@ func (m *model) deliver(r task.Result, err error, kind, by string) {
 		return
 	}
 	// Off the UI thread (109bj2): afterUpdate starts it.
-	m.deliveries.pending = append(m.deliveries.pending, delivery{id: r.Task.ID, kind: kind, by: by, path: r.Task.Path, message: m.message, movedTo: m.movedTo})
+	m.deliveries.pending = append(m.deliveries.pending, delivery{id: r.Task.ID, kind: kind, by: by, path: r.Task.Path, message: m.message, movedTo: m.movedTo, commit: m.commitFor(r.Task.ID)})
 }
 
 // hold takes the board's write turn when the TUI was given one (95ahtk):
@@ -563,7 +564,22 @@ func (m *model) hold() func() {
 	if m.opts.Turn == nil {
 		return func() {}
 	}
-	return m.opts.Turn()
+	// A write waits for the commit of the one before (zg8hme).
+	m.commits.waitAll()
+	h := &heldTurn{release: m.opts.Turn()}
+	c := m.commits
+	if c == nil {
+		return h.release
+	}
+	c.cur = h
+	return func() {
+		if c.cur == h {
+			c.cur = nil
+		}
+		if !h.handed {
+			h.release()
+		}
+	}
 }
 
 // pastTense is an action as its result reads (z82qsy): what was done,
@@ -618,7 +634,7 @@ func (m *model) addCheck(t task.Task, text string) {
 		return
 	}
 	if m.opts.Commit != nil {
-		if e := m.opts.Commit("hug task set " + t.ID + " --accept"); e != nil {
+		if e := m.commitNow("hug task set " + t.ID + " --accept"); e != nil {
 			m.message = e.Error()
 			return
 		}
