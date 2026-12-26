@@ -1,1 +1,0 @@
-- hug's pig extension shows usage against time passed: `/usage` and one footer part for every account pig is signed in to, such as `Claude ▲38/73% · GPT 0/0% · Kimi ▲0/26% · DeepSeek $94` (used/time passed; a window is named only when it is not the longest one), with one read per five minutes shared by all sessions. `"pig": {"usage": false}` in hug's config.json turns it off.
