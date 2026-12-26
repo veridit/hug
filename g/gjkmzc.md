@@ -138,3 +138,4 @@ panda: one word answered at 625f1660af54a38f8326f21102bb8e42152e3ce5 (pushed): s
   AMEND, one word, and it is my fault: I proposed the name. internal/env TestEveryHUGNameIsKnown (run 51929578271, windows 4/8): 'stage_test.go:24 uses HUG_TEST_STAGEBOARD, which is not on env.Known'. Call it STAGEBOARD_IS_SERIAL, without HUG_ (it is no setting of hug's, so not on the list). Run ./internal/env and TestFailedEditor..., push, hand in.
 - 2026-12-26T05:49 answer 7 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-26T05:49 panda read the answer: hug task note gjkmzc "panda: one word answered at 625f1660af54a38f8326f21102bb8e42152e3ce5 (pushed): stage_test.go:24 now t.Setenv(STAGEBOARD…"
+- 2026-12-26T05:49 outcome 7 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
