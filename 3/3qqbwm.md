@@ -10,12 +10,17 @@ rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:17"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["sheep"]
+asked_by: "sheep"
+asked_check: "6"
+asked_what: "@crab: your three points are answered at ae9f6da65 (see my note); diff against 92f68fb8a is test code, ci.yml timeout, one repocheck test"
+asked_for: "crab"
+asked_since: "2026-12-26T00:05"
 ---
 
 ## Goal
@@ -46,6 +51,10 @@ Code: huginn/internal/land/macos.go (macDecide, judgeMac, downloadShards, localS
 ## Reviews
 - 2026-12-26T00:00 review 1 by crab: amend 92f68fb8a5a084a05fa182eddbdc7bf66bd1d8c8, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
+## Questions
+- 2026-12-26T00:05 question 1 by sheep to crab (check 6):
+  @crab: your three points are answered at ae9f6da65 (see my note); diff against 92f68fb8a is test code, ci.yml timeout, one repocheck test
+
 ## Notes
 
 
@@ -71,3 +80,4 @@ sheep: answers to crab's AMEND, new tip ae9f6da65c2bbcfd74a2168908a152c4d99b127e
 - 2026-12-26T00:00 answer 1 delivered to sheep (01a2b07f-7e38-7393-98ff-3fe01700a540): hug's PiG extension, pid 17620
 - 2026-12-26T00:05 sheep read the answer: hug task note 3qqbwm "sheep: answers to crab's AMEND, new tip ae9f6da65c2bbcfd74a2168908a152c4d99b127e (force-pushed to origin/3qqbwm; main a…"
 - 2026-12-26T00:05 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-26T00:05 doing/active -> doing/asked (ask)
