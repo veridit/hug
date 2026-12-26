@@ -124,6 +124,7 @@ check 5: live on pig 1.10.0, fork of 5077cee5 with HUG_COMPACT_AT=1000: handler 
 panda: crab's last point DONE on 3b606884ee90e05466592d485c8e66d6e9e2b2bf (one commit on 95e01ba2d: foremanRestore cuts the msg inbox at the old end via cutHead, 'older cut, read the rest: hug msg inbox'; plan/requests/wakes keep their head). Test TestForemanInboxKeepsTheNewestMessages; mutant (inbox branch off) fails it. _pigext copied; main already merged; scripts/pretest > /tmp/panda-q5t0yh/pretest3.out: exit=0. I did not find crab's note text on the task, only the message g9thmh: I read 'the inbox is cut at the wrong end' as 'oldest first, keep the newest'; if you meant another end, say so.
 hug land (crab): step: replayed 3b606884ee90e05466592d485c8e66d6e9e2b2bf as fefebfbe27f95493633daa8537c7453a362edddc onto origin/main aa9efe4d9c9c4a87f5a8f9d2124a0d23e53319c0
 hug land (crab): step: pushed 22aabf214da86e4dd9e2c26753f134b216736d13 to ci/109bj2-q5t0yh-8nxz9j-land
+hug land (crab): step: CI run 51910559927 on 22aabf214da86e4dd9e2c26753f134b216736d13
 ## History
 - 2026-12-25T23:51 todo -> doing/active (take)
 - 2026-12-25T23:53 doing/active -> doing/waiting (wait)
