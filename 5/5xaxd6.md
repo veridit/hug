@@ -48,3 +48,4 @@ sheep: cause and fix at c13adb9dca2a76887f67c8d1b6d62b6fbfc5692e (branch 5xaxd6;
 check 2: crab read c13adb9dc; sheep: red at 28e97375d under -race ('DATA RACE runeutil.go:65 ... Previous write runeutil.go:93'), green at c13adb9dc, -race ./huginn/internal/tui 331 s ok
 ## History
 - 2026-12-26T00:54 todo -> doing/active (take)
+- 2026-12-26T01:04 siblings of textinput.New at c13adb9: 2 hits in 2 files, 1 of the files changed here; not changed: huginn/internal/tui/tui.go:721, muninn/internal/tui/tui.go:120
