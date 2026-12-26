@@ -860,6 +860,7 @@ func (e Env) waitCI(ctx context.Context, wt string, rs []Request, sha, ref, know
 			continue
 		}
 		bad = 0
+		mac.offer(v) // 3qqbwm: the local macOS run asks this view before each shard
 		lr.recordGreens()
 		// GitHub ran every job green: the macOS run here is not needed.
 		if r := lr.red(); r != nil && !(v.Green() && r.Step == "macOS tests") {

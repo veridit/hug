@@ -37,6 +37,21 @@ type agyConv struct {
 	step       int
 }
 
+// pigSessionID is the id of a world's n-th pig run. It is made of n alone, never
+// of a pid: hug seeds the name it picks for an unnamed session with the id, so
+// an id that changes between runs changes the name, and sometimes into one the
+// test uses itself (8xb201). The seeds are those whose picked name no test of
+// this package quotes (TestPigIDsAvoidTestNames checks it; when a test starts
+// using another name, it names the seed to drop).
+var pigSeeds = []int{2, 3, 4, 5, 7, 8, 9, 14, 16, 17, 18, 22, 23, 24, 26, 27, 29, 32, 36}
+
+func pigSessionID(n int) string {
+	if n < 1 || n > len(pigSeeds) {
+		panic(fmt.Sprintf("pigSessionID(%d): a world starts at most %d pig runs; add seeds to pigSeeds (TestPigIDsAvoidTestNames shows which are safe)", n, len(pigSeeds)))
+	}
+	return fmt.Sprintf("019b0000-0000-7000-8000-%012d", pigSeeds[n-1])
+}
+
 func (w *world) newPID() int {
 	w.nextPID++
 	w.running[w.nextPID] = true
@@ -172,7 +187,8 @@ func (w *world) pig(folder string) *pigRun {
 	r := &pigRun{w: w, pid: w.newPID(), ext: sleep.Process.Pid, folder: folder, stopped: make(chan struct{}), extCmd: sleep}
 	r.reap = func() { reap.Do(func() { sleep.Wait() }) }
 	w.parents[r.pid] = w.daemon
-	r.id = fmt.Sprintf("019b0000-0000-7000-8000-%012d", r.ext)
+	w.pigSeq++
+	r.id = pigSessionID(w.pigSeq)
 	r.file = filepath.Join(w.pigDir, "sessions", "--"+strings.ReplaceAll(strings.Trim(folder, "/"), "/", "-")+"--", "2026-12-08T18-34-21-141Z_"+r.id+".jsonl")
 	must(w.t, os.MkdirAll(filepath.Dir(r.file), 0o700))
 	r.line(map[string]any{"type": "session", "version": 3, "id": r.id, "timestamp": "2026-12-08T18:34:21.141Z", "cwd": folder})

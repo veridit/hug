@@ -4,6 +4,12 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2612.1.3 - 2026-12-26
+
+- On a Mac, hug land runs only the macOS shards GitHub has not started a step on (one at a time, asked again before each) and takes the others' results from GitHub's artifacts; a land where GitHub gives every macOS job a machine runs nothing here.
+- hug's pig extension shows usage against time passed: `/usage` and one footer part for every account pig is signed in to, such as `Claude ▲38/73% · GPT 0/0% · Kimi ▲0/26% · DeepSeek $94` (used/time passed; a window is named only when it is not the longest one), with one read per five minutes shared by all sessions. `"pig": {"usage": false}` in hug's config.json turns it off.
+- In pig, the coordinator's team panel is one row at the top of the screen (the members other than the coordinator, those waiting first, `+N` for what does not fit) instead of two widgets above the input box; F2 or `/team-panel` opens the list (one row per member, a waiting member shows its wait), and sending a message folds it again.
+
 ## v2612.1.2 - 2026-12-26
 
 - Fixed: building the concept index twice from the same memories gave different concept communities and sometimes different search results; the Louvain pass now visits concepts in ascending id, and jcode memory files are indexed in path order.
