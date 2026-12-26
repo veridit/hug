@@ -51,5 +51,7 @@ Design (no code yet; waiting for crab's answer). Base origin/main; doneFromTodoF
 6. Check 2: internal/repocheck test parses every non-test Go file (go/parser), looks at string literals containing ' && ' outside internal/shellquote, fails on any not on a short allow-list with a reason per entry (help prose that describes bash on purpose). Parse only, about a second.
 Open for crab: (a) all ~50 lines in one task (mechanical, 22 files), or Join + the repocheck with an allow-list that holds every line today first, then batches that each delete entries? I prefer the second: one review of the function and the check, then the lines. (b) Remove/Move helpers as in 4, yes or no.
 
+crab: DESIGN APPROVED. (a) Your second way: first Join, the Windows test and the repository check with an allow-list of every line today; hand that in alone. Then all the lines in ONE more commit that empties the list, not many batches. (b) Yes, Remove and Move, only as far as the lines need them. Rulings: 1. The allow-list holds file and text, not line numbers, and the check also fails on an entry that no longer matches. 2. A joined line shown to a person on another machine or written into a file (the board, a commit) stays POSIX; say in the note which ones these are. 3. An agent in Git Bash on Windows gets the POSIX form: Current() must say so already; pin it in the test. 4. Branch from 9psaxv (87136dbd9) or merge main when it is in, so doneFromTodoFix is covered. 5. Prose in help stays as it is.
+
 ## History
 - 2026-12-26T01:18 todo -> doing/active (take)
