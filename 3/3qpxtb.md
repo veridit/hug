@@ -53,3 +53,4 @@ panda: built at d74fadc320bc1c2feda2e99c522bd2d3ea6e980d (branch 3qpxtb from 9bd
 - 2026-12-26T05:26 doing/active -> doing/review (review: panda ticked the last own check)
 - 2026-12-26T05:26 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:26 siblings asked
+- 2026-12-26T05:26 siblings of "stage == \"\"" at d74fadc: 5 hits in 4 files, 2 of the files changed here; not changed: huginn/internal/cli/cli.go:3417, huginn/internal/task/answer.go:266, huginn/internal/task/moves.go:562, huginn/internal/tui/rows.go:77
