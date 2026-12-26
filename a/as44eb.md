@@ -1,7 +1,7 @@
 ---
 id: as44eb
 title: "Screen tests press keys before the board is read"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["crab"]
@@ -9,14 +9,12 @@ labels: []
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
-doing_since: "2026-12-25T20:28"
-doing_with: "7s8f61"
-stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["crab"]
+done_at: "2026-12-25T21:04"
 ---
 
 ## Goal
@@ -56,9 +54,11 @@ hug land (crab): on main 5538b44e858540b7d0068e94b8d721ea48a47e8d (CI RUN 518721
 landed 7752c77 on main 2026-12-25: Screen tests wait until the first board is read (as44eb)
 landed 2ad91aa on main 2026-12-25: Screen tests: the other eight files wait for the board too (as44eb)
 landed 5538b44 on main 2026-12-25: Land as44eb on main (as44eb)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T20:28 todo -> doing/active (take with 7s8f61)
 - 2026-12-25T20:39 doing/active -> doing/review (review)
 - 2026-12-25T20:39 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE 2ad91aa83fed82c0ae6e56145fe1a1fe129cb28a. Branch as44eb. Tests only; the separate reading is in the note.
+- 2026-12-25T21:04 doing/active -> done (done); was doing_since: 2026-12-25T20:28; doing_with: 7s8f61
