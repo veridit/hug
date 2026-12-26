@@ -91,3 +91,4 @@ fix: hug task review 3qqbwm --by NAME
 - 2026-12-26T00:14 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE ae9f6da65c2bbcfd74a2168908a152c4d99b127e. The same approval as my answer to question 1, given now as the review: diff since 92f68fb8a read; vet, repocheck, land and the new land tests -race -count=8 green.
+- 2026-12-26T00:14 answer 3 delivered to sheep (01a2b07f-7e38-7393-98ff-3fe01700a540): hug's PiG extension, pid 17620
