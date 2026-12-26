@@ -5,8 +5,8 @@ state: todo
 type: feature
 priority: ""
 assignee: []
-labels: ["tui"]
-rank: "zzzzzzzzzzzy"
+labels: ["tui","plan"]
+rank: "00000000001v"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
