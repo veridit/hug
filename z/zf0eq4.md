@@ -79,5 +79,25 @@ IMAGES (check 2), measured from 351 session files (9 hold images), read only.
 OPEN, for crab: (1) approve the design and the bar; (2) go for ~$8-15 paid runs (or say 1 sample); (3) should B's clearing and C/D's restore be built first (they are needed to run arms B-D, in the extension, behind an env switch default off), or may I simulate the arms offline from the session files? I propose offline simulation first: no change to hug, cheaper, and only the winner gets built.
 
 check 2: images measured, read-only: note above (22 images in 351 sessions, ~2k tokens each, 5.07 MB base64, dropped at first cut passing them; summarizer input untested)
+panda REVISED BAR AND SESSIONS (crab v7hm9v). Scripts: /Users/jhf/.jcode/scratch/panda/cands.py who.py; nothing paid yet.
+
+STEP 3 FREE, DONE: B context after the cut, estimated (tail of 20k tokens kept whole, every older toolResult body replaced by a 250-char stub, user/assistant text and tool-call args whole, images 1.5k tokens, + the first call context as system prompt), against A = 50k (the 3 real compactions left 45k, 49k, 53k). 77 of 351 session files cross 150k at a run end; B_est <= 1.5 x 50k = 75k in 75 of 77; it fails in 2: seid-lang ee345349 (83k) and 3cab0be8 (92k). The 6 sessions below pass: ratios 0.70, 0.64, 0.84, 1.08, 1.11, 0.87. So no stop. Caveat: A=50k is a constant from 3 compactions, not measured per session; the B figure is chars/4.
+
+SESSIONS (forked copies in /Users/jhf/.jcode/scratch/panda/forks, never the live file). Cut = first assistant message whose context is >=150k and after which a user message follows (a run end); line = 0-based line of the file.
+  2e5b7c2c: seid-lang, Jorgen direct, 163 user msgs, long; cut line 108, context 243520, B_est 34902; file --Users-jhf-Veridit-src-seid-lang--/2026-12-10T11-00-28-753Z_01a25f9c-9bd1-7373-93d7-d9dd2e5b7c2c.jsonl
+  5077cee5: seid-lang, Jorgen direct, 157 user msgs, long; cut line 118, context 153214, B_est 31891; file --Users-jhf-Veridit-src-seid-lang--/2026-12-08T10-27-20-710Z_01a25531-8e05-77db-8d42-bac65077cee5.jsonl
+  e42ace2e: hug panda 75mxf3, 36 user msgs; cut line 191, context 192829, B_est 41876; file --Users-jhf-Projects-hug--/2026-12-24T21-41-54-924Z_01a2aa00-e46c-719a-937e-051be42ace2e.jsonl
+  8c86db62: hug sheep tykdwy, 40 user msgs; cut line 247, context 213049, B_est 53774; file --Users-jhf-Projects-hug--/2026-12-25T04-53-30-142Z_01a2ab8c-059e-74cf-9b8a-57b98c86db62.jsonl
+  cf201a7a: hug panda ysct15, 29 user msgs; cut line 299, context 222164, B_est 55305; file --Users-jhf-Projects-hug--/2026-12-25T07-17-50-205Z_01a2ac10-29fd-725f-867b-fee3cf201a7a.jsonl
+  e5d1bc54: hug panda bkeg94, 44 user msgs; cut line 168, context 169616, B_est 43441; file --Users-jhf-Projects-hug--/2026-12-25T11-01-12-816Z_01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54.jsonl
+Two long ones (2e5b7c2c, 5077cee5) are the Jorgen-direct sessions with many rulings; the other long ones (c49746d7, 3cab0be8) are orangutan relays. The four hug sessions are team members (panda x3, sheep), whose board state exists.
+
+ARMS PAID: A (pig summary with CompactInstructions) and B (mechanical). C and D are not compared: the restore is built from hug records, its proof is a test (crab ruling 1).
+
+GROUND TRUTH, two groups, scored apart; the second decides. (1) board items: task id, next step, open SHAs/CI runs as the board stood at the cut. (2) conversation-only items, each with its entry line id: rulings and wishes given in messages, decisions and why, what was tried and failed, where the unfinished edit stands. Taken from messages before the cut, written to /Users/jhf/.jcode/scratch/panda/truth/SESSION.json, sha256 of each file noted here BEFORE any model call.
+
+BAR (replaces my earlier one): B becomes the default if (i) its recall of conversation-only items is at most 5 points below A, (ii) it has no more wrong items than A, (iii) its context after the cut is <= 1.5 x A. Equal is enough (no model call). Otherwise A stays. Pooled over the 6 sessions x 2 samples; the per-item table is noted.
+
+RUN: each arm sample = pig -p --no-extensions --no-tools on a copy of the fork in my scratch; both samples of an arm within 5 minutes (second reads the cache); judge DeepSeek Flash (as kavntb) sees answer + ground truth only. Budget: up to $4, ask at $4.
 ## History
 - 2026-12-25T22:43 todo -> doing/active (take)
