@@ -67,3 +67,4 @@ check 3: piglog/end_29zwey_test.go: TestCountEndsAtDoneAndGiveBackAndTheNextTake
 ## History
 - 2026-12-26T04:39 todo -> doing/active (take)
 - 2026-12-26T05:02 doing/active -> doing/review (review: panda ticked the last own check)
+- 2026-12-26T05:02 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
