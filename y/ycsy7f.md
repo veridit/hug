@@ -1,14 +1,21 @@
 ---
 id: ycsy7f
 title: "Fix lines join commands with \u0026\u0026, which Windows PowerShell 5.1 lacks"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: []
 rank: "zzzzzzzzzzzt"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-26T01:18"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -29,4 +36,11 @@ git grep '&& (hug|git|rm|cd)' in non-test Go files. PowerShell 7 has &&, 5.1 doe
 - [ ] A Windows test runs a joined fix line in Git Bash, pwsh 7 and PowerShell 5.1: both commands run, and a failing first one stops the second
 - [ ] A repository check fails on a printed command that joins with && outside the shared function
 
+## Sessions
+- 2026-12-26T01:18 session pig:01a2b0bc-d22d-70aa-8083-319c492f9876 by sheep from pig:hug-base-engineer-87371345
+
 ## Notes
+
+
+## History
+- 2026-12-26T01:18 todo -> doing/active (take)
