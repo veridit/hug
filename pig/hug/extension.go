@@ -69,12 +69,14 @@ package hug
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	sdk "github.com/MichaelKinsy/PiG/extensions/sdk"
@@ -289,6 +291,49 @@ func Extension() *sdk.Extension {
 		}
 		return nil, nil
 	})
+	// Compaction clears old tool output first (q5t0yh): a team member's
+	// compaction is answered here with no model call, and pig's own summary
+	// runs only when this returns nil (over the limit, off, not a member, any
+	// failure). Never a cancel. Every answer of a member is logged with why.
+	e.OnEvent(sdk.EventSessionBeforeCompact, func(ctx sdk.Context, data map[string]any) (any, error) {
+		member, isMember := piginbox.TeamMember(os.Getenv)
+		settings, _ := piginbox.LoadCompactSettings(piginbox.SettingsPath(os.Getenv, os.UserConfigDir, os.UserHomeDir))
+		file := ""
+		if f, err := ctx.GetSessionFile(); err == nil && f != nil {
+			file = *f
+		}
+		res, out := piginbox.BeforeCompactFrom(data, os.Getenv, settings, file)
+		if !isMember {
+			return res, nil
+		}
+		var before *int
+		if prep, ok := data["preparation"].(map[string]any); ok {
+			if f, ok := prep["tokensBefore"].(float64); ok {
+				n := int(f)
+				before = &n
+			}
+		}
+		lastBefore.Store(before)
+		if dir, err := sdk.AgentDir(); err == nil {
+			sid, _ := ctx.GetSessionID()
+			piginbox.AppendCompactEvent(dir, piginbox.CompactEvent{Status: "handler", Handler: out.Status, Why: out.Reason, Member: member, Role: piginbox.TeamRole(os.Getenv), Project: piginbox.TeamProject(os.Getenv), Model: ctx.ModelQualified(), Session: sid, Before: before, Task: doingTasks(ctx.Cwd(), member)})
+		}
+		return res, nil
+	})
+	// After every compaction of a member's session (hug's own, /compact, an
+	// overflow's): one message, with no model call and no turn, that tells it
+	// the context is small now and what the board says about its task. It is
+	// the only message a compaction sends.
+	e.OnEvent(sdk.EventSessionCompact, func(ctx sdk.Context, _ map[string]any) (any, error) {
+		member, ok := piginbox.TeamMember(os.Getenv)
+		if !ok {
+			return nil, nil
+		}
+		known, _ := lastTasks.Load().(string)
+		text := piginbox.RestoreText(func(args ...string) ([]byte, error) { return hugRun(ctx.Cwd(), args...) }, member, piginbox.TeamRole(os.Getenv), known, lastBefore.Load())
+		ctx.SendMessage(piginbox.RestoreType, text, true, sdk.SendMessageOptions{TriggerTurn: sdk.Bool(false)})
+		return nil, nil
+	})
 	compactor := &piginbox.Compactor{}
 	e.OnEvent("turn_start", func(ctx sdk.Context, _ map[string]any) (any, error) {
 		if _, ok := piginbox.TeamMember(os.Getenv); ok {
@@ -355,6 +400,9 @@ func Extension() *sdk.Extension {
 		// hug task ls runs only when a line is written.
 		log := func(e piginbox.CompactEvent) {
 			e.Task = doingTasks(ctx.Cwd(), member)
+			if e.Task != "" {
+				lastTasks.Store(e.Task)
+			}
 			piginbox.AppendCompactEvent(agentDir, e)
 		}
 		// The context after the last compaction, once a run has measured it.
@@ -376,11 +424,6 @@ func Extension() *sdk.Extension {
 					d.Status = "done"
 					log(d)
 					afters.Mark(sid)
-					// Tell the member, with no model call (a message that starts
-					// no turn), so it does not stop believing its context is full.
-					if text, ok := piginbox.CompactNotice(d.Status, d.Before); ok {
-						ctx.SendMessage("hug.compacted", text, true, sdk.SendMessageOptions{TriggerTurn: sdk.Bool(false)})
-					}
 				},
 				OnError: func(err error) {
 					done()
@@ -516,6 +559,14 @@ func Extension() *sdk.Extension {
 
 var afters = &piginbox.AfterMarks{}
 
+// lastBefore is the context size the last before-compact event of this process
+// reported, lastTasks the task ids the member held when the log last asked:
+// the restore names them when the board cannot be read.
+var (
+	lastBefore atomic.Pointer[int]
+	lastTasks  atomic.Value
+)
+
 // doingTasks is the ids of the tasks member is doing, for the compaction log: ""
 // when hug cannot say (not a hug repository, no hug, no task, a slow answer).
 func doingTasks(cwd, member string) string {
@@ -534,14 +585,29 @@ func doingRows(cwd, member string) ([]byte, bool) {
 
 // hugOut is what `hug ARGS` prints in cwd; ok is false when hug cannot say.
 func hugOut(cwd string, args ...string) ([]byte, bool) {
+	out, err := hugRun(cwd, args...)
+	return out, err == nil
+}
+
+// hugRun is hugOut with the reason: hug's own first error line, or why it
+// could not run.
+func hugRun(cwd string, args ...string) ([]byte, error) {
 	bin, err := exec.LookPath("hug")
 	if err != nil {
-		return nil, false
+		return nil, err
 	}
 	c, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(c, bin, args...)
 	cmd.Dir = cwd
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
 	out, err := cmd.Output()
-	return out, err == nil
+	if err != nil {
+		if first, _, _ := strings.Cut(strings.TrimSpace(stderr.String()), "\n"); first != "" {
+			err = fmt.Errorf("%s", first)
+		}
+		return nil, err
+	}
+	return out, nil
 }
