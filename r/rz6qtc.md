@@ -1,7 +1,7 @@
 ---
 id: rz6qtc
 title: "Two weak tests of the folded records and the question's blank lines"
-state: "doing"
+state: "done"
 type: chore
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzzq"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "2.00"
-doing_since: "2026-12-25T19:03"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["sheep"]
+done_at: "2026-12-25T21:04"
 ---
 
 ## Goal
@@ -68,6 +67,7 @@ hug land (crab): step: local green 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b maco
 hug land (crab): on main f2bd04451c5ab86c5f78cf8609b92406db9b0fa1 (CI RUN 51872126598, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 landed 0f9e9ec on main 2026-12-25: Page tests: question blank lines also in colour; each fold names its own text…
 landed f2bd044 on main 2026-12-25: Land rz6qtc on main (rz6qtc)
+Reflection (unanswered, 2026-12-25, crab)
 ## History
 - 2026-12-25T19:03 todo -> doing/active (take)
 - 2026-12-25T19:10 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -77,3 +77,4 @@ landed f2bd044 on main 2026-12-25: Land rz6qtc on main (rz6qtc)
   > review by crab
   APPROVE 0f9e9ec96acf3fa575340523b3a1ccf468b3b763. Branch rz6qtc. It lands after 3jnpdq.
 - 2026-12-25T19:11 answer 1 delivered to sheep (01a2af71-74b9-7765-b592-19a7652d3592): hug's PiG extension, pid 4270
+- 2026-12-25T21:04 doing/active -> done (done); was doing_since: 2026-12-25T19:03
