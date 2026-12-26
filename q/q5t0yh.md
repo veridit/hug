@@ -132,6 +132,7 @@ landed e7c3a94 on main 2026-12-26: q5t0yh: changelog fragment
 landed 5ad90f7 on main 2026-12-26: q5t0yh: review amends 1-5: tail counted as text, older restores dropped, runes…
 landed 3b60688 on main 2026-12-26: q5t0yh: the foreman's inbox is cut at the old end (newest messages stay)
 landed fefebfb on main 2026-12-26: Land q5t0yh on main (q5t0yh)
+hug land (crab): on main fefebfbe27f95493633daa8537c7453a362edddc (CI RUN 51910559927, 17 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T23:51 todo -> doing/active (take)
 - 2026-12-25T23:53 doing/active -> doing/waiting (wait)
