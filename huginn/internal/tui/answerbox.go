@@ -2,6 +2,8 @@ package tui
 
 import (
 	"fmt"
+	"os"
+	"os/exec"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/cursor"
@@ -10,6 +12,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/veridit/hug/huginn/internal/editor"
 	"github.com/veridit/hug/huginn/internal/task"
 )
 
@@ -87,6 +90,7 @@ func (m *model) openAnswer() tea.Cmd { return m.openBox(answerPrompt) }
 // (qpp30y: it showed only after the first key), its cursor blinking.
 func (m *model) openBox(prompt string) tea.Cmd {
 	m.prompt = prompt
+	m.boxKept = ""
 	m.answerBox.Reset()
 	m.fitAnswerBox()
 	cmd := m.answerBox.Focus()
@@ -122,12 +126,21 @@ func (m model) answerLines() []string {
 			out = append(out, answerIndent+pad+l)
 		}
 	}
+	if m.boxKept != "" {
+		// A kept file's path is all of it on screen, wrapped, never cut.
+		for _, l := range hang(answerIndent+"kept: ", m.boxKept, len(answerIndent)+len("kept: "), m.width) {
+			out = append(out, m.styles.accent.Render(l))
+		}
+	}
 	return out
 }
 
 // updateAnswer handles a key in the box: Enter sends what it holds, as
 // the answer or the request, every other key edits it.
 func (m model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	if msg.String() == boxEditorKey {
+		return m.editBoxText()
+	}
 	if msg.String() == "enter" && !msg.Paste {
 		text := strings.TrimSpace(m.answerBox.Value())
 		prompt := m.prompt
@@ -173,6 +186,78 @@ func (m model) updateAnswer(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.revealAnswerBox() // a growing box stays in view
 	}
 	return m, cmd
+}
+
+// boxEditorKey takes the text so far into the editor (6729a8): the way to go
+// on with a long answer. Ctrl-X as in readline's Ctrl-X Ctrl-E; the textarea
+// binds neither.
+const boxEditorKey = "ctrl+x"
+
+// boxEditedMsg is the editor closed on the box's text, in the file at path.
+type boxEditedMsg struct {
+	path  string
+	given string // the text the editor was given
+	err   error
+}
+
+// editBoxText writes the box's text to a file of its own and runs the
+// editor on it. The box stays open and its text unsent; the keyboard mode is
+// given back before the editor starts (keyHeld, read after this Update) and
+// asked for again when the text is back.
+func (m model) editBoxText() (tea.Model, tea.Cmd) {
+	f, err := os.CreateTemp("", "hug-box-*.md")
+	if err != nil {
+		m.message = "no editor: " + err.Error() + " (the text stays in the box)"
+		return m, nil
+	}
+	text := strings.TrimRight(m.answerBox.Value(), "\n") + "\n"
+	_, werr := f.WriteString(text)
+	if cerr := f.Close(); werr == nil {
+		werr = cerr
+	}
+	if werr != nil {
+		_ = os.Remove(f.Name())
+		m.message = "no editor: " + werr.Error() + " (the text stays in the box)"
+		return m, nil
+	}
+	args := editor.Command()
+	cmd := exec.Command(args[0], append(args[1:], f.Name())...)
+	cmd.Stdin = os.Stdin // the terminal itself, as an editor needs; bubbletea would copy its reader into a pipe
+	path := f.Name()
+	m.keyHeld = true
+	return m, tea.ExecProcess(cmd, func(e error) tea.Msg { return boxEditedMsg{path: path, given: text, err: e} })
+}
+
+// boxEdited brings the edited text back into the box, unsent.
+func (m model) boxEdited(e boxEditedMsg) model {
+	m.keyHeld = false
+	b, err := os.ReadFile(e.path)
+	switch {
+	case e.err != nil:
+		// A failed editor may still have written what he typed: that file is
+		// kept, and named, unless it is what the editor was given.
+		if err == nil && string(b) != e.given {
+			m.message = "the editor failed: " + e.err.Error() + " (the box has the old text)"
+			m.boxKept = e.path
+			m.syncDetail() // the box sits in the page: the path is drawn under it
+		} else {
+			_ = os.Remove(e.path)
+			m.message = "the editor failed: " + e.err.Error() + " (the text stays in the box)"
+		}
+	case err != nil:
+		_ = os.Remove(e.path)
+		m.message = "the edited text is not readable: " + err.Error() + " (the text stays in the box)"
+	case m.boxPrompt():
+		_ = os.Remove(e.path)
+		text := strings.TrimRight(strings.ReplaceAll(string(b), "\r\n", "\n"), "\n")
+		m.answerBox.SetValue(text)
+		m.fitAnswerBox()
+		m.syncDetail()
+		m.message = "text back from the editor: Enter sends it"
+	default:
+		_ = os.Remove(e.path)
+	}
+	return m
 }
 
 // requestKey opens the request box for the selected task, in its detail
@@ -270,15 +355,13 @@ func (m model) requestLines(t task.Task, markAt func(string, int) string) []stri
 			line += m.styleMarked(" · "+mark(home), w, m.styles.dim) // where it lives (ec6z6j check 4)
 		}
 		out = append(out, line)
-		text := mark(safe(strings.TrimRight(r.Text, "\n")))
-		out = append(out, m.hangStyled("   ", text, 3, w, m.styles.normal)...)
+		out = append(out, m.hangMarkdown("   ", r.Text, 3, w, m.styles.normal)...)
 		if tg := requestTargets(r); tg != "" {
 			out = append(out, m.hangStyled("   ", mark(safe(tg)), 3, w, m.styles.dim)...) // each target, pending or resolved
 		}
 		if a := r.Resolved; a != nil {
 			w := markAt(stopResolved, i)
-			account := markPlain(safe(strings.TrimRight(a.Text, "\n")), w, true)
-			out = append(out, m.hangStyled("   └ "+oneLine(a.By)+": ", account, 5, w, m.styles.status["done"])...)
+			out = append(out, m.hangMarkdown("   └ "+oneLine(a.By)+": ", a.Text, 5, w, m.styles.status["done"])...)
 		}
 	}
 	if m.prompt == requestPrompt {
@@ -295,6 +378,29 @@ func (m model) hangStyled(prefix, body string, indent int, w string, style lipgl
 		lines[k] = m.styleMarked(l, w, style)
 	}
 	return lines
+}
+
+// hangMarkdown is text drawn as Markdown (6729a8: bold, code, lists, code
+// blocks as in the Goal and a question), hung under prefix at indent. The
+// ids in it are marked where they stand, as a question's are; the prefix is
+// drawn in style, the text in the colours Markdown gives it.
+func (m model) hangMarkdown(prefix, text string, indent int, w string, style lipgloss.Style) []string {
+	room := m
+	// glamour wraps two short of its width; one column is kept for the ▸
+	// that marks an id. The first line carries the whole prefix.
+	room.width = max(10, m.width-max(indent, ansi.StringWidth(prefix))+1)
+	rendered := strings.Trim(m.markStyled(room.questionMarkdown(strings.TrimRight(safe(text), "\n")), w, true), "\n")
+	under := strings.Repeat(" ", indent)
+	var out []string
+	for i, l := range strings.Split(rendered, "\n") {
+		l = strings.TrimRight(l, " ")
+		if i == 0 {
+			out = append(out, style.Render(prefix)+l)
+		} else {
+			out = append(out, under+l)
+		}
+	}
+	return out
 }
 
 // revealAnswerBox scrolls the page so the question the open answer box
