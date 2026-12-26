@@ -77,6 +77,7 @@ hug land (crab): step: CI run 51866126232 on af91f1e2cb4796b23ce0539dae44691f85a
 hug land (crab): step: local green af91f1e2cb4796b23ce0539dae44691f85a18b20 extras
 hug land (crab): not landed: batch rz6qtc, 0stvf7, d4tcja, ygjs8g: CI run 51866126232 is red: test (macos 3/3)=failure (it ran on GitHub); main unchanged
 fix: fix the defect on the branch of rz6qtc 0stvf7 d4tcja ygjs8g, push it, then hug land rz6qtc 0stvf7 d4tcja ygjs8g   (a red job is never rerun)
+hug land (crab): step: replayed 6d6ec4ecbda859350531e7c25e9022d71b38434f as fc2574fd3033d3cb7937e9139833e0682ef14791 onto origin/main e4d481e56495d8eed9c1a7fc38caf0db974076b1
 ## History
 - 2026-12-25T19:24 todo -> doing/active (take)
 - 2026-12-25T19:26 handover by sheep
