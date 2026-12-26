@@ -11,16 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"
 doing_since: "2026-12-25T09:29"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
-asked_what: "Jørgen moves a check without looking up how, after release"
-asked_for: "jhf"
-asked_since: "2026-12-25T12:45"
-asked_by: "crab"
-asked_check: "5"
 ---
 
 ## Goal
@@ -48,6 +43,8 @@ What names a check by number: asked_check and the questions, asked_show, 'check 
 ## Questions
 - 2026-12-25T12:45 question 1 by crab to jhf (check 5):
   Jørgen moves a check without looking up how, after release
+  answered 2026-12-26T02:28 by jhf:
+    Approved, and this as moved.
 
 ## Notes
 
@@ -174,3 +171,6 @@ shipped in v2612.0.51 (dba7dbf)
 - 2026-12-25T12:45 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T12:16
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
 - 2026-12-26T02:27 moved check 6 to 5 by jhf: "Jørgen moves a check without looking up how, after release" (check 5 is now 6; notes before this line name the old numbers)
+- 2026-12-26T02:28 answered asked (check 5), by jhf, for crab (doing/asked -> doing/active):
+  > Jørgen moves a check without looking up how, after release
+  Approved, and this as moved.
