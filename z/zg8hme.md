@@ -37,7 +37,7 @@ sheep measured after 109bj2 part 2, on a copy of the Seid board: request 0.60-0.
 
 ## Acceptance
 - [x] A note splits the 0.6 s by step on a copy of the Seid board
-- [ ] Measured on the copy, 10 answers and 10 ticks on a quiet Mac: median at most 0.3 s from Enter to the next key drawn
+- [x] Measured on the copy, 10 answers and 10 ticks on a quiet Mac: median at most 0.3 s from Enter to the next key drawn
 - [x] Test: after a write the board shows it in every view, also when another writer changed another task meanwhile
 
 ## Sessions
@@ -92,6 +92,7 @@ landed 8ad6a81 on main 2026-12-26: zg8hme: changelog fragment
 landed 7a534ba on main 2026-12-26: Land zg8hme on main (zg8hme)
 hug land (crab): on main 7a534ba238d2feaaf71e38cf1d476bc171c4b0fb (CI RUN 51931818842, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.1.7 (8ad6a81)
+check 2: crab, released v2612.1.7 on a Seid copy (3,100 tasks), Mac 60-72% idle, a real pty 160x50, from Enter to the next key (r) drawn: 10 answers 0.23-0.25 s, 10 ticks 0.21-0.26 s; median of all 0.24, slowest 0.26. All 20 writes are in git, each with its own commit. The first series of requests: median 0.25, slowest 0.28.
 ## History
 - 2026-12-26T03:26 todo -> doing/active (take)
 - 2026-12-26T03:48 handover by sheep
