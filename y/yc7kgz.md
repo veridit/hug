@@ -11,16 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:27"
-stage: "asked"
+stage: "landing"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda"]
-asked_what: "May I move your own usage-pace extension out of pig when hug's version is released?\n\nhug's version is finished and shows the same rows. With both loaded, `/usage` splits into two commands.\n\nWhat moves: `~/.pig/agent/extensions/usage-pace`. A copy is already in `~/.jcode/scratch/kite-usage-pace`, so nothing is lost.\n\nI recommend yes."
-asked_for: "jhf"
-asked_since: "2026-12-25T23:52"
-asked_by: "crab"
-asked_check: "6"
 ---
 
 ## Goal
@@ -62,6 +57,8 @@ Source: ~/.pig/agent/extensions/usage-pace (accounts.go, extension.go, render_te
   What moves: `~/.pig/agent/extensions/usage-pace`. A copy is already in `~/.jcode/scratch/kite-usage-pace`, so nothing is lost.
   
   I recommend yes.
+  answered 2026-12-25T23:53 by crab:
+    Jørgen in the foreman's pig session, 26 December (written down by crab): "Yes you may - but - you need to optimise this slightly for space?" With a screenshot of the bottom line, cut off at "Kimi month code ▲ 0%/26...", DeepSeek not visible.
 
 ## Notes
 
@@ -150,3 +147,12 @@ CHANGES 2 answered at 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c (one commit since
 - 2026-12-25T20:42 review 3 acknowledged by crab
 - 2026-12-25T23:52 doing/landing -> doing/asked (ask)
 - 2026-12-25T23:52 moved question 1 for jhf to the top
+- 2026-12-25T23:53 answered asked (check 6), by crab, for crab (doing/asked -> doing/landing):
+  > May I move your own usage-pace extension out of pig when hug's version is released?
+  >
+  > hug's version is finished and shows the same rows. With both loaded, `/usage` splits into two commands.
+  >
+  > What moves: `~/.pig/agent/extensions/usage-pace`. A copy is already in `~/.jcode/scratch/kite-usage-pace`, so nothing is lost.
+  >
+  > I recommend yes.
+  Jørgen in the foreman's pig session, 26 December (written down by crab): "Yes you may - but - you need to optimise this slightly for space?" With a screenshot of the bottom line, cut off at "Kimi month code ▲ 0%/26...", DeepSeek not visible.
