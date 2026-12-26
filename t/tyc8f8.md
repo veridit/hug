@@ -67,3 +67,4 @@ panda: AMEND answered at 42ca43c166c342b280db41e2526538adb09f23ab (pushed). stor
 - 2026-12-26T05:42 panda read the answer: hug task note tyc8f8 "panda: AMEND answered at 42ca43c166c342b280db41e2526538adb09f23ab (pushed). store.go: unmetFixes gives the dep --remove…"
 - 2026-12-26T05:42 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-26T05:42 doing/active -> doing/review (review)
+- 2026-12-26T05:42 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
