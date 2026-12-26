@@ -61,6 +61,7 @@ hug land (crab): step: CI run 51931017819 on f054aaddc046fa6aa012a196797fd879c10
 hug land (crab): step: local green f054aaddc046fa6aa012a196797fd879c10f622e extras
 hug land (crab): not landed: batch 6729a8, gjkmzc, zg8hme, 29zwey, 3qpxtb, tyc8f8: CI run 51931017819 is red: test (windows 7/8)=failure; main unchanged
 fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey 3qpxtb tyc8f8, push it, then hug land 6729a8 gjkmzc zg8hme 29zwey 3qpxtb tyc8f8   (a red job is never rerun)
+hug land (crab): step: replayed d74fadc320bc1c2feda2e99c522bd2d3ea6e980d as e053774a1f2faa737705b10e6ed9d47ad925e8e8 onto origin/main 3ec7d226ea03674d7e74ea4ed120bd923fc86280
 ## History
 - 2026-12-26T05:17 todo -> doing/active (take)
 - 2026-12-26T05:26 doing/active -> doing/review (review: panda ticked the last own check)
