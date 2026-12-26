@@ -37,6 +37,7 @@ func TestMain(m *testing.M) {
 // owned by daemon (this test process: a running pid), as jcode records it
 // in active_pids; a dead session's daemon is a pid that does not run.
 type world struct {
+	pigSeq              int // pig runs started in this world (agents_fixture_test.go pigSessionID)
 	clockMu             sync.Mutex
 	t                   *testing.T
 	root, home, jhome   string
