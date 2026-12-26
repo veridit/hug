@@ -56,3 +56,23 @@ func TestStopOnActiveTaskStillLetsTheRecordOfOtherTasksThrough29zwey(t *testing.
 	allowed(t, a, "answer", two, "APPROVE a4f1e4f41234567 green", "--as", "crab")
 	allowed(t, a, "done", two)
 }
+
+// Ruling 4: the projection counts the checks an agent does. A check for a
+// person (@name) costs the agent nothing and is left out of both numbers.
+// $94 spent, estimate $100: 2 of 4 ticked would project $188; the two left
+// are jhf's, so the agent's checks are 2 of 2: $94.
+func TestProjectionLeavesOutChecksForAPerson29zwey(t *testing.T) {
+	t.Parallel()
+	a, one, _ := costBoard(t)
+	execute(t, a, "set", one, "--accept", "second item")
+	execute(t, a, "set", one, "--accept", "@jhf looks at the page")
+	execute(t, a, "set", one, "--accept", "@jhf tries it in iTerm2")
+	execute(t, a, "take", one, "--estimate", "100", "--model", "m")
+	execute(t, a, "check", one, "1", "evidence here")
+	execute(t, a, "check", one, "2", "evidence here")
+	code, out := runText(a, "show", one)
+	if code != 0 || strings.Contains(out, "stop and ask") || !strings.Contains(out, "projection $94.00") {
+		t.Fatalf("show (exit %d): want a projection of $94.00 and no stop:\n%s", code, out)
+	}
+	allowed(t, a, "next")
+}
