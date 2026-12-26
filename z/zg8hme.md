@@ -62,3 +62,4 @@ pretest on 8ad6a81ea: scripts/pretest > /tmp/sheep-pretest.out; exit=0 (cli and 
 - 2026-12-26T04:48 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 8ad6a81eac9da1a36e9df239025d27c7b40e69f4. Read whole against the seven rules: the write is complete before its commit starts, the turn comes back also on a panic, an agent is told nothing git does not have, quit, reload and editor wait. Merged with main, 6729a8 and gjkmzc: vet, ./internal/..., whole tui (256 s) and whole cli (574 s) ok. Check 2 (0.3 s) stays open: 0.32 s median, I measure the release on a quiet Mac.
+- 2026-12-26T04:48 answer 1 delivered to sheep (01a2b152-ee96-7524-b830-a8b67b9e1ace): hug's PiG extension, pid 20794
