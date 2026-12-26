@@ -57,6 +57,7 @@ landed 715fc5d on main 2026-12-19: ci: one queue per branch; main skips a commit
 shipped in v2612.0.1 (715fc5d)
 handed on after v2612.0.1: check 1 open, crab's active work
 crab 20:45: given back to todo; not worked this week. Held only as a doing anchor; the bug run and g681hf order come first.
+Crab, for sheep: the change landed on 19 December (715fc5d); what is left is measuring, checks 1, 2, 4 and 6. gh api only, no builds: a land runs on this Mac. (1) The table over the runs since 12 December: per run, macOS jobs that never got a machine, minutes waited, before and after 19 December. (2) and (4) and (6) from the same data where it shows them; for 6 name two pushes to one branch that waited or replaced each other, do not make test pushes. Note that hug land since then runs the macOS tests on this Mac too and counts them when GitHub's job gets no machine, so say what a missing machine still costs a land in minutes, and whether anything is left to do. If nothing is, say so: closing is a good answer.
 ## History
 - 2026-12-18T07:35 todo -> doing/active (take with atbme8)
 - 2026-12-18T07:35 doing/active -> doing/asked (ask)
