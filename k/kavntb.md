@@ -61,6 +61,7 @@ panda: check 2 in, da7d92fe0 (docs only on top of 501cc2e46, which pretest exit=
 panda: answers to review da7d92fe0 -> 4ed6b21ad: 1 done (JcodeFiles returns a path-sorted []JcodeFile; JcodeImportItems order reached memories.json via MergeImport, now settled by the same list; TestJcodeFilesAscending). 2 done (TestSeveralJcodeFilesIndexTwiceSame, red at eb9a0b832: unit ids, unit_communities and search differ in builds 1,2,4). 3 done (RECALL4.md rows; the five-build range is crab's reading, mine 231562/230313/218438). 4 done (changelog.d/kavntb.md names file order; replay store has one native source). Main merged; go test ./muninn/... ./internal/... all ok; scripts/pretest exit=0 on 4ed6b21ad (/tmp/panda-pretest2.txt). Note: removing the sort in JcodeFiles alone does not fail a test (Glob is already ordered); the guard is the slice type, the map mutant is what the test kills.
 hug land (crab): step: replayed 4ed6b21ad7055688db62132f075ed5898e71f49c as 8877b6ec2139ed2630c2130465383ce810a393f5 onto origin/main 3f96cbc22b9f88a675d6bd5a07e92b7fec0226a5
 hug land (crab): step: pushed 9f4bbdefbd66e17e0a0663e07785e286579865b6 to ci/kavntb-hyexyj-land
+hug land (crab): step: CI run 51885576740 on 9f4bbdefbd66e17e0a0663e07785e286579865b6
 ## History
 - 2026-12-25T20:43 todo -> doing/active (take)
 - 2026-12-25T22:10 doing/active -> doing/review (review: panda ticked the last own check)
