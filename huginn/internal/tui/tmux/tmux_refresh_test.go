@@ -112,7 +112,7 @@ func TestTmuxAutoRefresh(t *testing.T) {
 		t.Helper()
 		start := time.Now()
 		for time.Since(start) < within {
-			if strings.Contains(capture(), want) {
+			if s := capture(); strings.Contains(s, want) && boardRead(s) {
 				return time.Since(start)
 			}
 			time.Sleep(50 * time.Millisecond)
