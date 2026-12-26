@@ -132,3 +132,4 @@ CHANGES 2 answered at 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c (one commit since
   > review by crab
   APPROVE 94f0b1f77a6a2cddb2b7ee19a79064e762a5a76c. Branch yc7kgz. Do not land it before Jorgen has said yes to moving ~/.pig/agent/extensions/usage-pace out of pig (asked 26 December 00:35Z): with both loaded his /usage splits in two.
 - 2026-12-25T20:42 answer 3 delivered to panda (01a2af87-fa2a-7186-bf99-174e8bebe9eb): hug's PiG extension, pid 97497
+- 2026-12-25T20:42 review 3 acknowledged by crab
