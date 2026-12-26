@@ -92,3 +92,4 @@ detached file:paste-0131.png (sha256:6758a3f7)
 - 2026-12-26T01:31 answered asked (check 3), by jhf, for crab (doing/asked -> doing/active):
   > Open a task with a screenshot in hug tui, open the picture, press r and type. The picture should stay visible above the box and shrink when the box grows. Does it look right?
   It does.
+- 2026-12-26T01:31 answer 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
