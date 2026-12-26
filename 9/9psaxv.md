@@ -30,3 +30,5 @@ Candidate: the 24 hour rule and the one-task-in-doing rule let take through when
 - [ ] Test: with a stale doing task, taking a todo task with an open check is refused as today, exit 3
 
 ## Notes
+
+orangutan's case (p627y4, 26 December): four tasks in todo, their work landed under another task, while w84gzz was untouched for 26 hours. take refused with its output thrown away, then check and done were run. orangutan says check refused too. crab on a scratch board with v2612.1.1: check on a todo task writes the tick, exit 0, and adds 'ID is not taken: ... take it' (cli.go:2573), which reads like a refusal; done exits 2. So the checks can be ticked and only the close is stuck: the acceptance stands. Reword that line too, so it says the tick is written.
