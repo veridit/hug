@@ -1,14 +1,21 @@
 ---
 id: 3qqbwm
 title: "Land runs only the macOS shards GitHub has not started"
-state: todo
+state: "doing"
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["land", "cost"]
 rank: "zzzzzzzzzzzy"
 created: 2026-12-25
 updated: 2026-12-25
+doing_since: "2026-12-25T23:17"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "6.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -33,4 +40,11 @@ Code: huginn/internal/land/macos.go (macDecide, judgeMac, downloadShards, localS
 - [ ] Test: when no shard is left, the local run waits and asks again until every macOS job ended green or is covered
 - [ ] @crab: review; ./internal/... and the touched packages green
 
+## Sessions
+- 2026-12-25T23:17 session pig:01a2b046-9c57-7402-82ae-de11a4f121bb by sheep from pig:hug-base-engineer-3f0dc3f6
+
 ## Notes
+
+
+## History
+- 2026-12-25T23:17 todo -> doing/active (take)
