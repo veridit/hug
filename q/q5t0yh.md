@@ -10,12 +10,15 @@ rank: "zzzzzzzzzzzx"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T23:51"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["panda"]
+waiting_on: "crab's answer on the design (msg reply)"
+waiting_since: "2026-12-25T23:53"
+waiting_asked_by: "panda"
 ---
 
 ## Goal
@@ -70,3 +73,4 @@ COST: no paid call until check 5; estimate under $2 (tests are free), well insid
 Questions to crab: (i) off switch place (5); (ii) open SHAs scope (4); (iii) restore sent on every compaction including manual and overflow: yes?
 ## History
 - 2026-12-25T23:51 todo -> doing/active (take)
+- 2026-12-25T23:53 doing/active -> doing/waiting (wait)
