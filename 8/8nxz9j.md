@@ -9,6 +9,7 @@ labels: ["memory"]
 rank: "zzzzzzzzzzzz"
 created: 2026-12-26
 updated: 2026-12-26
+budget: "3.00"
 ---
 
 ## Goal
