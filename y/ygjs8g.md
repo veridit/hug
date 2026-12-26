@@ -11,12 +11,17 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:24"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "5.00"
 held_by: ["sheep"]
+asked_check: "6"
+asked_what: "Does the start menu for the team show you what you need? Type this in a new tab, in the hug folder:\n\n```\nhug team run\n```\n\nIt lists who runs now and what each one does, then the roles you can start. Esc starts nothing. The foreman should be shown as running (that is me) and not be offered again.\n\nTick the check if it is right, or say what is missing."
+asked_for: "jhf"
+asked_since: "2026-12-26T01:28"
+asked_by: "crab"
 ---
 
 ## Goal
@@ -51,6 +56,16 @@ The picker only chooses: the start is the same code as hug team run ROLE. Runnin
 - 2026-12-25T21:10 question 1 by crab to jhf (check 6):
   Jørgen: the picker shows me who runs and gets me into the role I pick
   withdrawn 2026-12-26T01:28 (withdrawn by crab: crab: said what should work, not how to try it; asked again with the steps)
+- 2026-12-26T01:28 question 2 by crab to jhf (check 6):
+  Does the start menu for the team show you what you need? Type this in a new tab, in the hug folder:
+  
+  ```
+  hug team run
+  ```
+  
+  It lists who runs now and what each one does, then the roles you can start. Esc starts nothing. The foreman should be shown as running (that is me) and not be offered again.
+  
+  Tick the check if it is right, or say what is missing.
 
 ## Notes
 
@@ -141,3 +156,4 @@ shipped in v2612.1.1 (d34ceea)
 - 2026-12-25T21:04 doing/active -> doing/waiting (wait)
 - 2026-12-25T21:10 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T21:04
 - 2026-12-26T01:28 withdrew question 1 of jhf (doing/asked -> doing/active)
+- 2026-12-26T01:28 doing/active -> doing/asked (ask)
