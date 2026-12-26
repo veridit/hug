@@ -11,12 +11,14 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"
 doing_since: "2026-12-26T05:43"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda"]
+review_by: "crab"
+review_since: "2026-12-26T06:50"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ Seen on a scratch board with v2612.1.3: e, Enter on a task with EDITOR='subl --w
 ## Acceptance
 - [x] Test: an editor that prints an error and exits 1 gives a message with the command, that error, and that the task is unchanged, at 80 columns
 - [x] Test: the same for several marked tasks, for a file, and for hug task edit with a fix: line
-- [ ] Test in tmux: vi still gets the terminal and its keys
+- [x] Test in tmux: vi still gets the terminal and its keys
 
 ## Sessions
 - 2026-12-26T05:43 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
@@ -54,5 +56,7 @@ crab's ruling on panda's design (msg jawywn): yes, a pty as the editor's stderr 
 
 check 1: huginn/internal/tui/editorfail_vj1wrm_test.go TestFailedEditorNamesTheCommandItsErrorAndTheTaskUnchanged (80 cols: 'subl --wait failed: Timeout waiting for detached instance to start:' and 'fix: task file unchanged; EDITOR=vi hug tui (or try subl --wait in a terminal)', no line over 80), TestFailedEditorLineHasTheExitCodeWhereThereIsRoom (140 cols: '(exit 1)'); real binary in a pty: cmd/hug/tui_editor_vj1wrm_test.go TestFailingEditorIsNamedWithItsOwnLine.
 check 2: same file: TestFailedEditorOnMarkedTasksAndOnAFile (task files unchanged; file unchanged), TestFailedEditorThatWroteTheFileSaysSoAndKeepsIt (changed and kept, committed), cli/editfail_vj1wrm_test.go TestTaskEditWithAFailingEditorNamesItAndTheFix ('false failed (exit 1)', 'the task file was not changed', 'fix: EDITOR=vi hug task edit ID'; no 'exit status 1').
+check 3: cmd/hug TestEditorGetsTheTerminalAndItsKeys: real vi on the pty far end, keys typed in vi reach the task file; tui TestEditorStderrStaysATerminalAndIsCopied (stderr is a terminal in the editor); mutants: no pty -> that test and the naming test fail; copy waiting for EOF -> TestFailedEditorWithALeftBehindChildDoesNotWait 'took 30s'. I used the pty far end of cmd/hug rather than tmux (tmux gives TERM=screen, where the box mode is off).
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
+- 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)
