@@ -4,7 +4,7 @@ title: "CI: macOS shards must not wait 15 minutes for a runner"
 state: "todo"
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["sheep"]
 labels: ["cost","land"]
 rank: "zzzzzzzzzwu"
 created: 2026-12-18
