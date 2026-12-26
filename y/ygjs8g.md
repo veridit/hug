@@ -98,6 +98,7 @@ landed 692c1ea on main 2026-12-25: gofmt widget.go and its embedded copy (ygjs8g
 landed 444b5fd on main 2026-12-25: Test: the picker test uses an empty pig folder, not this machine's (ygjs8g)
 landed 6d6ec4e on main 2026-12-25: Test: also no XDG_CONFIG_HOME pig folder (ygjs8g, panda's review)
 landed 4078ce6 on main 2026-12-25: Land ygjs8g on main (ygjs8g)
+hug land (crab): on main 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b (CI RUN 51872126598, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-25T19:24 todo -> doing/active (take)
 - 2026-12-25T19:26 handover by sheep
