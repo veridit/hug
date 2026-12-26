@@ -65,6 +65,7 @@ hug land (crab): step: local green f19beda8dc2939f90b47563c8b3e585403b294a2 maco
 landed 9955736 on main 2026-12-26: g7acmg: tests: a timed sleep is not a hung tool call (red)
 landed 4873a48 on main 2026-12-26: g7acmg: a timed sleep that is not over is a wait, not a hung tool call
 landed 4a44f6f on main 2026-12-26: Land g7acmg on main (g7acmg)
+hug land (crab): on main 4a44f6f13ec7b40e5575cff6504497ec79846571 (CI RUN 51906612921, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 19 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2026-12-26T01:04 todo -> doing/active (take)
 - 2026-12-26T01:04 handover by sheep
