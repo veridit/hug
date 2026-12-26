@@ -39,15 +39,18 @@
 //     stalled), pokes a stalled member (xkc80k's text, two per unchanged
 //     state) and tells the coordinator (pg9hn8); this extension sends no poke.
 //
-//   - Who and widget (r7pveh): a team member's terminal tab title, footer and
-//     a two-line widget say "ICON NAME · ROLE" and its task, check dots, first
-//     open check (or wait, with how long) and context used/window. The
-//     coordinator's session also shows the team heading: one row per live
-//     member. Drawn at load and at the start and end of each run, never on a
-//     timer; the hug calls run off the handler's path. A pig started by hand
-//     (no HUG_USER) shows the same under the name hug gave its run (0stvf7),
-//     inside a folder with a hug board: with no task one line, name and
-//     project. It is drawing only; it is not a team member.
+//   - Who and widget (r7pveh, y63jfs): the name stands once, on hug's upper
+//     line, and pig's own lines keep the model and the context use. A team
+//     member's terminal tab title says "ICON NAME · ROLE"; its widget is one
+//     line: name, task, check dots and the first open check (or the wait, with
+//     how long). The coordinator's panel row (pig/hug/panel.go) starts with
+//     itself, "ICON NAME · ROLE", then the live members; with nobody else
+//     live it is that alone. hug's bottom line is only usage. Drawn at load and
+//     at the start and end of each run, never on a timer; the hug calls run
+//     off the handler's path. A pig started by hand (no HUG_USER) shows the
+//     same under the name hug gave its run (0stvf7), inside a folder with a hug
+//     board: with no task one line, name and project; without a name yet,
+//     "hug · no name yet". It is drawing only; it is not a team member.
 //
 //   - Guard (y70rra): at tool_call, a bash command that can end processes this
 //     session did not start (pkill, killall, kill -1, kill fed by pgrep) is

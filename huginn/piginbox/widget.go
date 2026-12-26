@@ -362,8 +362,9 @@ func SelfLines(in SelfInfo, width int) []string {
 			return nil
 		}
 		// A new session in a board, not named yet (hug names it at its
-		// first message): one line without a name.
-		return []string{Truncate("hug · "+Clean(in.Project), width)}
+		// first message): one line that says so; pig's next line has the
+		// folder, so no project here.
+		return []string{Truncate("hug · no name yet", width)}
 	}
 	in.Name = Clean(in.Name)
 	in.Row.Task, in.Row.Check, in.Row.Wait = Clean(in.Row.Task), Clean(in.Row.Check), Clean(in.Row.Wait)

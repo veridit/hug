@@ -148,7 +148,7 @@ func TestAgentNameTakesTheNewestRecord(t *testing.T) {
 // says hug is on.
 func TestUnnamedSessionInABoardDrawsTheLineWithoutAName(t *testing.T) {
 	got := SelfLines(SelfInfo{Project: "hug"}, 80)
-	if want := []string{"hug · hug"}; len(got) != 1 || got[0] != want[0] {
+	if want := []string{"hug · no name yet"}; len(got) != 1 || got[0] != want[0] {
 		t.Errorf("got %q, want %q", got, want)
 	}
 	if got := SelfLines(SelfInfo{}, 80); got != nil {
