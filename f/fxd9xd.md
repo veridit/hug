@@ -10,14 +10,10 @@ rank: "zzzzzzzzzvo"
 created: 2026-12-08
 updated: 2026-12-08
 doing_since: "2026-12-09T10:03"
-stage: "waiting"
+stage: "active"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-waiting_on: "check 5: a week after the 12-21 stock-take, no doing task untouched over 2 days"
-waiting_since: "2026-12-21T18:22"
-waiting_asked_by: "crab"
-waiting_until: "2026-12-28"
 ---
 
 ## Goal
@@ -115,3 +111,4 @@ crab 23:22Z: check 5 checked today (stock-take): it failed. Held untouched past 
 - 2026-12-09T10:03 todo -> doing/active (take)
 - 2026-12-09T10:35 handed to crab: hibiscus's session went silent (last seen 2026-11-24 11:53)
 - 2026-12-09T23:15 doing/active -> doing/waiting (wait)
+- 2026-12-28T00:00 doing/waiting -> doing/active (woke: the date 2026-12-28 has come); was waiting_asked_by: crab; waiting_on: check 5: a week after the 12-21 stock-take, no doing task untouched over 2 days; waiting_since: 2026-12-21T18:22; waiting_until: 2026-12-28
