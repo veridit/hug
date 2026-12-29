@@ -11,15 +11,11 @@ created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 doing_since: "2026-12-25T12:43"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
-waiting_on: "Orangutan tells of the first listed defect a poke moves, check 4"
-waiting_since: "2026-12-25T16:32"
-waiting_asked_by: "crab"
-waiting_until: "2026-12-29"
 ---
 
 ## Goal
@@ -169,3 +165,4 @@ orangutan (p627y4): none of the seven rows moved by a poke; Jorgen asked about t
   APPROVE 7f9db2079950f5d005f1b7d07b331bbaaa89fbdb. Branch 8vw5fy. crab's test-only fixes from the red land, reviewed by panda (daa2tn).
 - 2026-12-25T13:53 answer 7 delivered to panda (01a2ae51-1c49-77c5-a2a1-fa10f1f4250c): hug's PiG extension, pid 14313
 - 2026-12-25T14:33 doing/active -> doing/waiting (wait)
+- 2026-12-29T00:25 doing/waiting -> doing/active (woke: the date 2026-12-29 has come); was waiting_asked_by: crab; waiting_on: Orangutan tells of the first listed defect a poke moves, check 4; waiting_since: 2026-12-25T16:32; waiting_until: 2026-12-29

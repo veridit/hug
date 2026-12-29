@@ -10,16 +10,12 @@ rank: "00000000001h"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","panda"]
 doing_since: "2026-12-25T04:24"
-waiting_on: "Orangutan starts a hug team member in Seid, checks 1 and 2"
-waiting_since: "2026-12-25T16:32"
-waiting_asked_by: "crab"
-waiting_until: "2026-12-29"
 ---
 
 ## Goal
@@ -174,3 +170,4 @@ check 3: TestLsCostSaysWhatEachMemberCost (huginn/internal/cli/cost_test.go:167,
 - 2026-12-25T09:29 panda read the answer: hug task wait a4zj2d "on sz4vk6, a detour crab asked for (xz52bd); resume after its design note"
 - 2026-12-25T09:29 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T09:29 outcome 3 acknowledged by crab
+- 2026-12-29T00:25 doing/waiting -> doing/active (woke: the date 2026-12-29 has come); was waiting_asked_by: crab; waiting_on: Orangutan starts a hug team member in Seid, checks 1 and 2; waiting_since: 2026-12-25T16:32; waiting_until: 2026-12-29
