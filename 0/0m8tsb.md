@@ -1,7 +1,7 @@
 ---
 id: 0m8tsb
 title: "session_end capture fails before extraction on jcode sessions"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
@@ -9,12 +9,11 @@ labels: ["memory"]
 rank: "zzzzzzzzzt9"
 created: 2026-11-20
 updated: 2026-11-20
-doing_since: "2026-12-25T05:11"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
+done_at: "2026-12-31T21:06"
 ---
 
 ## Goal
@@ -65,6 +64,7 @@ landed 74f278f on main 2026-12-25: Land 0m8tsb on main (0m8tsb)
 hug land (crab): on main 74f278fb6aaddeeb7c23b9883d0bc84e139653c8 (CI RUN 51768235567 18/18)
 shipped in v2612.0.48 (aa5c876)
 check 2: crab, 31 December, capture_runs read only, from the release of v2612.0.48 (2026-12-25 06:24 -0400): session_end rows 17, 'capture failed before' 0, 'no saved session' 10 as skipped. Before it: 52 failures 19-24 December. The store has rows until 26 December; the Mac has been off the net since.
+Reflection (unanswered, 2026-12-31, crab)
 ## History
 - 2026-12-25T05:11 todo -> doing/active (take)
 - 2026-12-25T05:19 doing/active -> doing/review (review)
@@ -91,3 +91,4 @@ check 2: crab, 31 December, capture_runs read only, from the release of v2612.0.
 - 2026-12-26T03:02 doing/active -> doing/waiting (wait until 2026-12-27)
 - 2026-12-27T00:00 doing/waiting -> doing/active (woke: the date 2026-12-27 has come); was waiting_asked_by: crab; waiting_on: the count on 2026-12-26 09:00, check 2 (wake 1dsdhw); waiting_since: 2026-12-26T03:02; waiting_until: 2026-12-27
 - 2026-12-31T21:06 crab back on it after the wait
+- 2026-12-31T21:06 doing/active -> done (done); was doing_since: 2026-12-25T05:11
