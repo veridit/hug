@@ -2668,6 +2668,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		g, _ := reply["guide"].([]string)
 		reply["guide"] = append(g, "reflect: "+task.ReflectQuestion+". Answer: hug task done "+r.Task.ID+" --reflect \"...\"")
 	}
+	if e == nil {
+		briefWrite(reply, cmd, f, r, noteText)
+	}
 	return reply, e
 }
 
@@ -3028,7 +3031,10 @@ func (a *App) Run(ctx context.Context, args []string) int {
 			}
 		}
 	}
-	if t, ok := reply["task"].(Reply); ok {
+	if t, ok := reply["task"].(Reply); ok && isBrief(t) {
+		// A write's reply (7df33r): who the task is; what changed follows.
+		fmt.Fprintf(a.Out, "%s  %s  %s  %s\n", t["slug"], t["title"], t["id"], t["state"])
+	} else if t, ok := reply["task"].(Reply); ok {
 		fmt.Fprintf(a.Out, "%s  %s  %s  %s\n", t["slug"], t["title"], t["id"], t["state"])
 		// The stage, worded as the TUI row's second line, so a wait or a
 		// review is seen in show too (456vyt: a wait printed nothing).
