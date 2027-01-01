@@ -22,7 +22,17 @@ func failingEditor(t *testing.T, msg string) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	if err := os.Symlink(exe, filepath.Join(dir, "subl")); err != nil {
+	if runtime.GOOS == "windows" {
+		// Windows finds only names that end in a PATHEXT ending, and a link
+		// needs a privilege: the editor is a copy named subl.exe.
+		b, err := os.ReadFile(exe)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "subl.exe"), b, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	} else if err := os.Symlink(exe, filepath.Join(dir, "subl")); err != nil {
 		t.Skipf("no symlink: %v", err)
 	}
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
@@ -45,6 +55,16 @@ func finishEdit(t *testing.T, m model) (model, error) {
 }
 
 const sublSays = "Timeout waiting for detached instance to start:"
+
+// failedLine is what the screen says of the failed "subl --wait" whose last
+// stderr line was msg. Windows captures nothing (capture_other.go: the editor
+// keeps the real stderr), so there the line has no words of the editor's own.
+func failedLine(msg string) string {
+	if runtime.GOOS == "windows" {
+		return "subl --wait failed"
+	}
+	return "subl --wait failed: " + msg
+}
 
 func screenAt80(t *testing.T, m model) string {
 	t.Helper()
@@ -71,7 +91,7 @@ func TestFailedEditorNamesTheCommandItsErrorAndTheTaskUnchanged(t *testing.T) {
 	}
 	text := screenAt80(t, m)
 	for _, want := range []string{
-		"subl --wait failed: " + sublSays,
+		failedLine(sublSays),
 		"fix: task file unchanged; EDITOR=vi hug tui (or try subl --wait in a terminal)",
 	} {
 		if !strings.Contains(text, want) {
@@ -89,7 +109,7 @@ func TestFailedEditorOnMarkedTasksAndOnAFile(t *testing.T) {
 	failingEditor(t, sublSays)
 	m.editMarked([]string{"000001", "000002"})
 	m, _ = finishEdit(t, m)
-	if text := screenAt80(t, m); !strings.Contains(text, "subl --wait failed: "+sublSays) || !strings.Contains(text, "task files unchanged") {
+	if text := screenAt80(t, m); !strings.Contains(text, failedLine(sublSays)) || !strings.Contains(text, "task files unchanged") {
 		t.Errorf("marked tasks:\n%s", text)
 	}
 	m, _ = filesModel(t)
@@ -99,7 +119,7 @@ func TestFailedEditorOnMarkedTasksAndOnAFile(t *testing.T) {
 	}
 	m, _ = key(m, "enter")
 	m, _ = finishEdit(t, m)
-	if text := screenAt80(t, m); !strings.Contains(text, "subl --wait failed: "+sublSays) || !strings.Contains(text, "file unchanged") {
+	if text := screenAt80(t, m); !strings.Contains(text, failedLine(sublSays)) || !strings.Contains(text, "file unchanged") {
 		t.Errorf("a file:\n%s", text)
 	}
 }
@@ -114,7 +134,7 @@ func TestFailedEditorThatWroteTheFileSaysSoAndKeepsIt(t *testing.T) {
 	m.runEditor(mustSelected(t, m))
 	m, _ = finishEdit(t, m)
 	text := screenAt80(t, m)
-	if !strings.Contains(text, "subl --wait failed: crashed late (exit 1)") || !strings.Contains(text, "task file changed and kept") {
+	if !strings.Contains(text, failedLine("crashed late")+" (exit 1)") || !strings.Contains(text, "task file changed and kept") {
 		t.Errorf("screen:\n%s", text)
 	}
 	if len(*commits) != 1 {
@@ -131,7 +151,7 @@ func TestFailedEditorLineHasTheExitCodeWhereThereIsRoom(t *testing.T) {
 	m, _ = finishEdit(t, m)
 	m.width = 140
 	m.resize()
-	if text := ansi.Strip(m.View()); !strings.Contains(text, "subl --wait failed: "+sublSays+" (exit 1)") {
+	if text := ansi.Strip(m.View()); !strings.Contains(text, failedLine(sublSays)+" (exit 1)") {
 		t.Errorf("screen at 140:\n%s", text)
 	}
 }
