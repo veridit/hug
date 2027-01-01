@@ -114,6 +114,18 @@ func (h *hostRig) wait(label, channel string) {
 	}
 }
 
+// waitShowing waits on the outer server's channel and, when it never comes,
+// fails with what the window shows.
+func (h *hostRig) waitShowing(w *window, channel string) {
+	h.t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if out, err := exec.CommandContext(ctx, h.tmux, "-L", h.outLabel, "wait-for", channel).CombinedOutput(); err != nil {
+		scr, _ := h.tm(h.outLabel, "capture-pane", "-p", "-t", w.session)
+		h.t.Fatalf("waiting for %s: %v %s\nthe window shows:\n%s", channel, err, out, scr)
+	}
+}
+
 // starterEnv is what a person's shell has: extra entries win over the base.
 func (h *hostRig) starterEnv(extra ...string) []string {
 	env := []string{"HOME=" + h.dir, "HUG_HOME=" + filepath.Join(h.dir, "hughome"), "PATH=" + h.bin + ":" + filepath.Dir(h.tmux) + ":/usr/bin:/bin",
@@ -282,12 +294,9 @@ func TestCtrlQDetachesAndTheSettingMovesIt(t *testing.T) {
 		h.wait(h.outLabel, "attached")
 		w.keys("0a") // a first line proves the keys reach the member
 		h.wait(h.outLabel, "got-oak")
-		w.keys("11", "0a") // Ctrl+Q is now the member's: it reads the line
-		if out, err := exec.Command(h.tmux, "-L", h.outLabel, "wait-for", "got-oak").CombinedOutput(); err != nil {
-			scr, _ := h.tm(h.outLabel, "capture-pane", "-p", "-t", w.session)
-			t.Fatalf("no line reached the member: %v %s\nwindow:\n%s", err, out, scr)
-		}
-		w.keys("05") // Ctrl+E detaches
+		w.keys("11", "0a")          // Ctrl+Q is now the member's: it reads the line
+		h.waitShowing(w, "got-oak") // no line reaches the member if Ctrl+Q detached instead
+		w.keys("05")                // Ctrl+E detaches
 		h.wait(h.outLabel, "done-"+w.id)
 		if w.exit() != "0" || !h.alive("oak") {
 			t.Fatalf("Ctrl+E: exit %q, oak alive %v", w.exit(), h.alive("oak"))
@@ -398,3 +407,22 @@ func TestStopEndsOneHostedMemberAndLeavesTheOthers(t *testing.T) {
 }
 
 func syscall0() os.Signal { return syscall.Signal(0) }
+
+// With no terminal (stdin is not one) the run is today's, in this process's
+// own output: no tmux server is started (check 5).
+func TestRunWithNoTerminalRunsInThisProcess(t *testing.T) {
+	t.Parallel()
+	h := newHostRig(t)
+	cmd := exec.Command(h.hug, "team", "run", "engineer", "--name", "maple")
+	cmd.Dir, cmd.Env = h.repo, h.starterEnv()
+	cmd.Stdin = strings.NewReader("") // the stand-in pig reads this and ends
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("hug team run with no terminal: %v\n%s", err, out)
+	}
+	if h.out("env-maple") == "" {
+		t.Fatal("the stand-in pig did not run in this process")
+	}
+	if out, err := h.tm(h.hugLabel, "list-sessions"); err == nil {
+		t.Fatalf("hug started its own tmux server with no terminal: %s", out)
+	}
+}

@@ -29,6 +29,13 @@ assignee or note author in the last 30 days and no running hug team run holds;
 never a digit suffix. While it runs, DATA/team/live/NAME.KEY.json (KEY: this repository)
 holds its pid, role, board and start; a file whose pid is dead counts for nothing.
 
+In a terminal with tmux installed, hug team run starts the member inside hug's own tmux
+server (tmux -L hug, config DATA/team/tmux.conf, never your ~/.tmux.conf) and attaches this
+window to it: closing the window or quitting the terminal stops no member. hug team run NAME
+of a member that runs there opens it again; Ctrl+Q (HUG_TEAM_DETACH_KEY, a tmux key name)
+leaves the window and the member runs on. In its own window as before: no tmux on PATH,
+Windows, no terminal, a run already in a tmux pane, or a member started by an earlier hug.
+
 hug team stop NAME ends that one member of this repository: the run whose pid its live file
 holds (checked to be a hug team run with a pig --name NAME), its pig and its tmux
 pane (the pane the run records from TMUX_PANE), never the tmux server or another
