@@ -11,15 +11,13 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "7.00"
 doing_since: "2027-01-01T19:52"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
 held_by: ["sheep"]
 revised_budget: true
-review_by: "crab"
-review_since: "2027-01-01T22:28"
 ---
 
 ## Goal
@@ -51,6 +49,7 @@ The 30 s beat is CIPoll (huginn/internal/team/ci.go:18), others in that loop not
 - 2027-01-01T22:07 review 1 by crab: amend 06a09bd3493dcbe2db314c4c4ff7001370bae107, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T22:09 review 2 by crab: approve 8ee0a8a1f28b77e2827d2c9804d51ea8cdcb586c, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T22:13 review 3 by crab: approve 2e4f0da1b5483ff185caf8dd11744c657410fa81, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T22:28 review 4 by crab: approve 6aee4d8e3df28cefce5f3e92465a6e01c5dfc02f, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -111,3 +110,6 @@ fix: fix the defect on the branch of ayvw9p srnb1s, push it, then hug land ayvw9
 - 2027-01-01T22:13 answer 3 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
 - 2027-01-01T22:28 siblings of piglog at 6aee4d8: 50 hits in 18 files, 3 of the files changed here; not changed: huginn/internal/cli/budget.go:13, huginn/internal/cli/cli.go:33, huginn/internal/cli/cost.go:9, huginn/internal/cli/reviewsession.go:9, huginn/internal/cli/touch.go:42 (+45 more)
 - 2027-01-01T22:28 doing/landing -> doing/review (review)
+- 2027-01-01T22:28 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 6aee4d8e3df28cefce5f3e92465a6e01c5dfc02f. Since 2e4f0da1b only the stamp test's PATH changed.
