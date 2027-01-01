@@ -1,7 +1,7 @@
 ---
 id: ss51aj
 title: "Times on the board mean the same moment in every time zone"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["badger"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzzx"
 created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
+doing_since: "2027-01-01T22:14"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "4.00"
+held_by: ["badger"]
 ---
 
 ## Goal
@@ -40,4 +47,11 @@ Direction, to be argued with in a note first: write stamps with their zone (2026
 - [ ] Test: a time still to come is never shown as waiting since, nor a negative age
 - [ ] Test: merging a side from a UTC machine with one from here keeps the right order
 
+## Sessions
+- 2027-01-01T22:14 session pig:01a2d2f4-4e5d-76bf-afca-ec20e981fc96 by badger from pig:hug-base-engineer-a12621de
+
 ## Notes
+
+
+## History
+- 2027-01-01T22:14 todo -> doing/active (take)
