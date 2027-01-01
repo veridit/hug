@@ -1,15 +1,22 @@
 ---
 id: env0x9
 title: "A task that waits for the next release is not called forgotten"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: []
 rank: "zzzzzzzzzzzz"
 created: 2027-01-01
 updated: 2027-01-01
 budget: "2.50"
+doing_since: "2027-01-01T19:49"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "1.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -30,4 +37,11 @@ huginn/internal/team/liveness.go waits(): no wait line and no date counts as ove
 - [ ] Test: an idle member whose landed task waits on the next release is not poked, and the foreman hears nothing
 - [ ] Test: a wait with free text that names nothing is still told, as today
 
+## Sessions
+- 2027-01-01T19:49 session pig:01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620 by sheep from pig:hug-base-engineer-99440819
+
 ## Notes
+
+
+## History
+- 2027-01-01T19:49 todo -> doing/active (take)
