@@ -11,12 +11,14 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "3.00"
 doing_since: "2027-01-01T22:13"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2027-01-01T22:33"
 ---
 
 ## Goal
@@ -37,7 +39,7 @@ huginn/internal/team/main.go: Config.Board is set (gitbranch.Locate(c.Cwd).Commo
 - [x] Test through Main: two repositories, a live member in each: ls in one names only its own; red before the fix
 - [x] Test through Main: stop NAME for a member of the other repository refuses, says where it runs, and ends nothing
 - [x] Test: in a worktree of the repository ls and stop see its members
-- [ ] Test: outside a repository stop refuses; ls lists all with their project
+- [x] Test: outside a repository stop refuses; ls lists all with their project
 
 ## Sessions
 - 2027-01-01T22:14 session pig:01a2d2e7-34d1-70fc-a63d-ed85ed274964 by sheep from pig:hug-base-engineer-a12621de
@@ -49,5 +51,7 @@ sheep, SHA 880519693d08883efb76f8e7b90dfb0f688a8c3f (pushed, main merged). Red f
 check 1: TestLsInOneProjectNamesOnlyItsOwnMembers / TestStopOfAMemberOfAnotherProjectRefusesSaysWhereAndEndsNothing / TestLsAndStopInAWorktreeSeeTheRepositorysMembers / TestOutsideEveryProjectStopRefusesAndLsListsAllWithTheirProject: ok at 880519693d08883efb76f8e7b90dfb0f688a8c3f
 check 2: TestLsInOneProjectNamesOnlyItsOwnMembers / TestStopOfAMemberOfAnotherProjectRefusesSaysWhereAndEndsNothing / TestLsAndStopInAWorktreeSeeTheRepositorysMembers / TestOutsideEveryProjectStopRefusesAndLsListsAllWithTheirProject: ok at 880519693d08883efb76f8e7b90dfb0f688a8c3f
 check 3: TestLsInOneProjectNamesOnlyItsOwnMembers / TestStopOfAMemberOfAnotherProjectRefusesSaysWhereAndEndsNothing / TestLsAndStopInAWorktreeSeeTheRepositorysMembers / TestOutsideEveryProjectStopRefusesAndLsListsAllWithTheirProject: ok at 880519693d08883efb76f8e7b90dfb0f688a8c3f
+check 4: TestLsInOneProjectNamesOnlyItsOwnMembers / TestStopOfAMemberOfAnotherProjectRefusesSaysWhereAndEndsNothing / TestLsAndStopInAWorktreeSeeTheRepositorysMembers / TestOutsideEveryProjectStopRefusesAndLsListsAllWithTheirProject: ok at 880519693d08883efb76f8e7b90dfb0f688a8c3f
 ## History
 - 2027-01-01T22:13 todo -> doing/active (take)
+- 2027-01-01T22:33 doing/active -> doing/review (review: sheep ticked the last own check)
