@@ -123,6 +123,7 @@ hug land (crab): step: pushed 94abca3d88184d6ab229b8358f44fd8c538c9dc6 to ci/ayv
 hug land (crab): step: CI run 53202324816 on 94abca3d88184d6ab229b8358f44fd8c538c9dc6
 hug land (crab): step: local green 94abca3d88184d6ab229b8358f44fd8c538c9dc6 extras
 hug land (crab): step: local green 94abca3d88184d6ab229b8358f44fd8c538c9dc6 macos1
+hug land (crab): step: local green 94abca3d88184d6ab229b8358f44fd8c538c9dc6 macos2
 ## History
 - 2027-01-01T20:08 todo -> todo/depends (ask)
 - 2027-01-01T20:08 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
