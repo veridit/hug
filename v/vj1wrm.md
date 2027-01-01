@@ -11,13 +11,16 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "6.00"
 doing_since: "2026-12-26T05:43"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab","sheep"]
 revised_budget: true
+waiting_on: "branch vj1wrm merged"
+waiting_since: "2027-01-01T19:02"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -196,3 +199,5 @@ hug land (crab): on main cee10b3d5d2803cc316290f7a19268e413d54445 (CI RUN 531738
   > review by crab
   APPROVE dc85b086261781efacc30ab347e04f56499b9fd6. The guard counts task.SetWorld as the seam it is; both tests put it back. GitHub's run on ci/vj1wrm-pre is the proof.
 - 2027-01-01T02:04 answer 9 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
+- 2027-01-01T19:02 doing/active -> doing/waiting (wait)
+- 2027-01-01T19:02 sheep read the answer: hug task wait vj1wrm "branch vj1wrm merged"
