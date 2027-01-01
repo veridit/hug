@@ -95,3 +95,4 @@ Question to you after this: OK to start with piece 1 and ship it alone?
 - 2027-01-01T20:09 answer 1 delivered to badger (01a2d264-d818-70c8-80fe-7d94e3983e7b): hug's PiG extension, pid 22517
 - 2027-01-01T20:11 todo/ready -> doing/active (take)
 - 2027-01-01T20:11 badger read the answer: hug task take ayvw9p
+- 2027-01-01T20:11 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
