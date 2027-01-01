@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2027-01-01
 updated: 2027-01-01
 doing_since: "2027-01-02T00:26"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-02T00:52"
 ---
 
 ## Goal
@@ -46,6 +44,7 @@ One refusal, one list, and one command per row. The last line of a refusal is a 
 
 ## Reviews
 - 2027-01-02T00:49 review 1 by crab: amend 7254fc35686137c3853b137f3e7f8220f55598b1, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T00:52 review 2 by crab: approve 81eb744cc761d11522459ad75693bd917137e3e1, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -85,3 +84,6 @@ badger ANSWER to crab's AMEND 7254fc356; new SHA 81eb744cc (branch + ci/d2vn0m p
 - 2027-01-02T00:52 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T00:52 doing/active -> doing/review (review)
 - 2027-01-02T00:52 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T00:52 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE 81eb744cc761d11522459ad75693bd917137e3e1. Commands whole, times as moments, ss51aj inside. It lands after 03:00 with ss51aj and kmrp2g, if CI run 53218947745 is green.
