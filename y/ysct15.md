@@ -1,7 +1,7 @@
 ---
 id: ysct15
 title: "Palette: say what › does, ? for help, ids match anywhere"
-state: "doing"
+state: "done"
 type: "bug"
 priority: ""
 assignee: ["crab"]
@@ -10,18 +10,13 @@ rank: "zzzzzzzzzxi"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-doing_since: "2026-12-25T03:17"
-stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab"]
-asked_what: "Does linking a task by a part of its id work for you now?\n\nClose `hug tui` and open it again first, so you get the new version. I have tried these steps in it:\n\n1. Open any task and type `:link dependency 4e7f`\n2. It offers `h4e7f1`. Press Enter once\n3. It wants a yes before it runs hug task dep ... --add h4e7f1\n4. Press Esc: nothing is changed (Enter would save the link)\n\nTick the check if it is right, or say what is not."
-asked_for: "jhf"
-asked_since: "2027-01-01T20:17"
-asked_by: "crab"
-asked_check: "4"
+done_at: "2027-01-01T20:36"
+done_release: "v2612.0.47"
 ---
 
 ## Goal
@@ -43,7 +38,7 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
 - [x] footer reads like 'a row with › has more choices: Enter shows them' and the no-choices line names ? (golden)
 - [x] ? in the palette opens help; F1 still works (test)
 - [x] '74ct' offers hd74ct; a prefix match is listed first (test)
-- [ ] @jhf: link dependency 74ct finds hd74ct, and ? shows help
+- [x] @jhf: link dependency 74ct finds hd74ct, and ? shows help
 
 ## Questions
 - 2026-12-25T05:36 question 1 by crab to jhf (check 4):
@@ -84,6 +79,8 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
   4. Press Esc: nothing is changed (Enter would save the link)
   
   Tick the check if it is right, or say what is not.
+  answered 2027-01-01T20:36 by jhf:
+    answered by ticking check 4
 
 ## Requests
 - 2026-12-31T21:46 request 1 by jhf:
@@ -164,3 +161,16 @@ file:screen-0203.ans (10364 bytes, sha256:f06924e6) screen capture from hug tui
 - 2027-01-01T20:11 doing/active -> doing/asked (ask)
 - 2027-01-01T20:17 withdrew question 4 of jhf (doing/asked -> doing/active)
 - 2027-01-01T20:17 doing/active -> doing/asked (ask)
+- 2027-01-01T20:36 answered asked (question 5, check 4), by jhf, for crab (doing/asked -> doing/active):
+  > Does linking a task by a part of its id work for you now?
+  >
+  > Close `hug tui` and open it again first, so you get the new version. I have tried these steps in it:
+  >
+  > 1. Open any task and type `:link dependency 4e7f`
+  > 2. It offers `h4e7f1`. Press Enter once
+  > 3. It wants a yes before it runs hug task dep ... --add h4e7f1
+  > 4. Press Esc: nothing is changed (Enter would save the link)
+  >
+  > Tick the check if it is right, or say what is not.
+  answered by ticking check 4
+- 2027-01-01T20:36 doing/active -> done (done after jhf ticked check 4 (release v2612.0.47)); was doing_since: 2026-12-25T03:17
