@@ -87,6 +87,8 @@ hug land (crab): step: replayed 41acc0f8809564a8aa2e1bed8e3b90e83a50efba as 7b19
 hug land (crab): step: pushed 7b1903b6e70f64a7fab9d404bdb5cdb82d9f4d4e to ci/r6ksdf-land
 hug land (crab): step: CI run 53176972239 on 7b1903b6e70f64a7fab9d404bdb5cdb82d9f4d4e
 hug land (crab): step: local green 7b1903b6e70f64a7fab9d404bdb5cdb82d9f4d4e extras
+hug land (crab): not landed: CI run 53176972239 is red: test (ubuntu 4/4)=failure; main unchanged
+fix: fix the defect on the branch of r6ksdf, push it, then hug land r6ksdf   (a red job is never rerun)
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
