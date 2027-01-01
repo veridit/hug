@@ -10,10 +10,14 @@ rank: "zzzzzzzzzw6"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
-stage: "ready"
+stage: "design"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+design_question: "Is this how you want to go into an agent from hug tui?\n\nYou said: connect to members when I'm running on my laptop. In `hug tui` there would be a team page:\n\n```\nTEAM\n\u003e 🐑 sheep   working   0rj6k2 team lines in PiG     4 min   $1.20\n  🦡 badger  working   ayvw9p edit in a draft       1 min   $0.80\n  🦀 crab    waiting   for the tests                6 min   $3.10\n\nEnter open · m message · Space peek · s stop\n```\n\n- **Enter** opens the agent's own real screen, full size. You see it work and type to it, as if you had started it there\n- **Ctrl+]** brings you back to `hug tui`. The agent goes on\n- Closing a window stops nobody. Open it again from any window\n- Later an agent on the server stands in the same list and opens the same way\n\nI have tried the opening and going back with a real PiG: colours, Shift+Enter, Option+arrows, pasting and the wheel all work. Underneath it uses tmux, but you never see or learn it.\n\nMy earlier plan was to build our own terminal, two to three weeks. This is a few days, and that can still come later.\n\n(a) Yes, build it\n(b) Yes, but another key than Ctrl+]\n(c) No, in your words\n\nI suggest (a)."
+design_for: "jhf"
+design_since: "2027-01-01T20:21"
+design_asked_by: "crab"
 ---
 
 ## Goal
@@ -43,6 +47,34 @@ To discuss with Jørgen before design: spawn, restart after crash or upgrade, at
   finch's round 2: you get agents inside hug's own TUI either way, because hug draws each agent's screen itself. Behind it sits a small 'host' that keeps agents running when the TUI exits: tmux at first, hidden and never shown, swapped for a Go host (2-3 weeks) if a trial is clean. The trial: an engineer spends ~2 days on a small Go program that runs pig, jcode and agy inside it, then you run one real agent in it for an hour each (3 hours) and list what breaks. Clean: Go host, tmux goes. Not: tmux stays. Go, with you doing the 3 hours?
   answered 2026-12-10T18:47 by jhf:
     Let's discuss an intelligent design for PTY forwarding an escape sequence to get out of it. This is basically a lightweight TMUX inside our harness embedding something else, right? I have to know what kind of architecture you're thinking of here.
+- 2027-01-01T20:21 question 3 by crab to jhf (check 1):
+  Is this how you want to go into an agent from hug tui?
+  
+  You said: connect to members when I'm running on my laptop. In `hug tui` there would be a team page:
+  
+  ```
+  TEAM
+  > 🐑 sheep   working   0rj6k2 team lines in PiG     4 min   $1.20
+    🦡 badger  working   ayvw9p edit in a draft       1 min   $0.80
+    🦀 crab    waiting   for the tests                6 min   $3.10
+  
+  Enter open · m message · Space peek · s stop
+  ```
+  
+  - **Enter** opens the agent's own real screen, full size. You see it work and type to it, as if you had started it there
+  - **Ctrl+]** brings you back to `hug tui`. The agent goes on
+  - Closing a window stops nobody. Open it again from any window
+  - Later an agent on the server stands in the same list and opens the same way
+  
+  I have tried the opening and going back with a real PiG: colours, Shift+Enter, Option+arrows, pasting and the wheel all work. Underneath it uses tmux, but you never see or learn it.
+  
+  My earlier plan was to build our own terminal, two to three weeks. This is a few days, and that can still come later.
+  
+  (a) Yes, build it
+  (b) Yes, but another key than Ctrl+]
+  (c) No, in your words
+  
+  I suggest (a).
 
 ## Notes
 
@@ -153,3 +185,4 @@ RULES: no tmux installed or Windows: hug team run works as today in its own wind
 - 2026-12-10T18:47 answer 3 acknowledged by crab
 - 2026-12-10T18:47 crab read the answer: hug task note zxrb07 "crab 17:47Z, Jørgen asked (answer 3): PTY forwarding and an escape key, 'a lightweight tmux inside our harness?' Answer…"
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: finch); was doing_since: 2026-12-10T11:27
+- 2027-01-01T20:21 todo/ready -> todo/design (ask)
