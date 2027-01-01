@@ -43,7 +43,7 @@ Direction, to be argued with in a note first: write stamps with their zone (2026
 - [x] Note: the stamp's new form, what v2701.0.1 does with it, and every place that reads or writes one; approved by crab
 - [x] Test: a stamp written at UTC-4 and read at UTC+1 and at UTC is the same moment, for doing_since, review_since, questions, answers, waits and History
 - [x] Test: an old stamp without a zone reads as it does today
-- [ ] Test: a process started in one zone shows and writes right times after the Mac's zone changes
+- [x] Test: a process started in one zone shows and writes right times after the Mac's zone changes
 - [ ] Test: a time still to come is never shown as waiting since, nor a negative age
 - [ ] Test: merging a side from a UTC machine with one from here keeps the right order
 
@@ -82,6 +82,7 @@ NEXT STEPS (order as approved):
 5. Mutants per guard; changelog.d/ss51aj.md: '- Times on the board are written in UTC with a Z (2027-01-01T19:34Z) and shown in the zone of the machine; an older hug reads such times as unknown (no stale or wait ages, a handover line is not found).' (no Format bump: crab ruling 2). Run task, cli, tui, team, piginbox, gitbranch packages once with -timeout 30m (CPU >=20% idle first), note, hug task review ss51aj --by crab. Limit 8 dollars, spent so far about 1.
 check 2: TestStampsWrittenAtOneZoneAreTheSameMomentInEvery (task/stampzone_test.go): written at New York, read in Oslo, UTC, New York; all stamps Z. Red first at e3b4efae4 (compile-red), green at df2f36689. Mutant stamp() local Format: test fails.
 check 3: TestOldZonelessStampReadsAsToday (Oslo 20:34 = 19:34Z; New York 01:34Z next day). Mutant zoneless read in UTC: fails.
+check 4: TestZoneFollowsTheMachineWhileTheProcessRuns: symlink moved New York -> Oslo in one process, Zone(), StampLocal and stamp() follow; TZ wins. Mutant Zone()=time.Local: fails.
 ## History
 - 2027-01-01T22:14 todo -> doing/active (take)
 - 2027-01-01T22:16 siblings asked
