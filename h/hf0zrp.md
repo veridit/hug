@@ -79,3 +79,5 @@ RULING, before any code:
 
 Waits on h4e7f1 for the path in task show; the two belong together: read the file, edit the file, save.
 
+
+Jorgen, 31 December: 'Could flock help for one task editor at the time?' crab: for the save, yes, and it is there (the board turn). Not for the whole edit: an agent's edit tool knows nothing of hug's lock, no hug process lives between its read and --save to hold one, and it covers one machine only. So merge at the save, under the turn; the merge is built in m31gkd.
