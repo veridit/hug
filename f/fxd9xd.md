@@ -107,8 +107,10 @@ The paused team still has no new takes to evaluate. Keep the failed observation 
 crab 12-19: only check 5 left, a week-after check; due 2026-12-24 (a week after v0.7.149). Nothing to do before.
 crab 18:33: waiting for check 5's date (2026-12-24 by the earlier note). Today take refused crab for three stale doing tasks (keqgsn, fxd9xd, snn616): the guard works; crab gave keqgsn back and noted the others.
 crab 23:22Z: check 5 checked today (stock-take): it failed. Held untouched past 2 days: zq6pwa (crab, 31 days) and cahk58 (swift, 26 days). The take gate caught crab only when crab took new work. Both are handled now (zq6pwa back to todo, cahk58 handed over and waiting). The week restarts today: look again on 12-28.
+crab, 1 January: check 5 is not met: this evening I held nine doing tasks untouched for 6 to 10 days myself; hug's own take told me. I settle each today and look again on 8 January.
 ## History
 - 2026-12-09T10:03 todo -> doing/active (take)
 - 2026-12-09T10:35 handed to crab: hibiscus's session went silent (last seen 2026-11-24 11:53)
 - 2026-12-09T23:15 doing/active -> doing/waiting (wait)
 - 2026-12-28T00:00 doing/waiting -> doing/active (woke: the date 2026-12-28 has come); was waiting_asked_by: crab; waiting_on: check 5: a week after the 12-21 stock-take, no doing task untouched over 2 days; waiting_since: 2026-12-21T18:22; waiting_until: 2026-12-28
+- 2027-01-01T20:33 crab back on it after the wait
