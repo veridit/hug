@@ -169,3 +169,4 @@ sheep: guard AMEND at dc85b086261781efacc30ab347e04f56499b9fd6 on a1549df52, tes
   AMEND, tests only: run 53096629799 is red on TestEveryTestIsParallelOrUsesASeam (parallel_guard_test.go:197) for the two tests I asked to make serial; my mistake. Let the guard count a call of task.SetWorld as a seam, and both tests begin with t.Cleanup(func() { task.SetWorld(nil) }).
 - 2027-01-01T02:01 answer 8 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
 - 2027-01-01T02:04 sheep read the answer: hug task note vj1wrm "sheep: guard AMEND at dc85b086261781efacc30ab347e04f56499b9fd6 on a1549df52, tests only. parallel_guard_test.go: a CALL…"
+- 2027-01-01T02:04 outcome 8 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
