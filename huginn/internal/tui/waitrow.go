@@ -269,21 +269,8 @@ func markAttachments(text string, files []string) string {
 	return strings.Join(out, " ")
 }
 
-// stampAt reads a stamp as hug writes it, UTC with Z or the older local
-// form without a zone.
-func stampAt(stamp string) (time.Time, bool) {
-	stamp = strings.Trim(strings.TrimSpace(stamp), `"'`)
-	for _, layout := range []string{"2006-01-02T15:04:05Z", time.RFC3339, "2006-01-02T15:04"} {
-		loc := time.Local
-		if strings.HasSuffix(stamp, "Z") || strings.Contains(stamp, "+") {
-			loc = time.UTC
-		}
-		if at, e := time.ParseInLocation(layout, stamp, loc); e == nil {
-			return at, true
-		}
-	}
-	return time.Time{}, false
-}
+// stampAt reads a stamp as hug writes it (task.ParseStamp).
+func stampAt(stamp string) (time.Time, bool) { return task.ParseStamp(stamp) }
 
 // sinceText is "since 14:42" for a stamp of today, "since 15 Nov" for an
 // older one, in local time; "" when it does not read.
@@ -292,7 +279,7 @@ func sinceText(stamp string) string {
 	if !ok {
 		return ""
 	}
-	at, today := at.In(time.Local), now().In(time.Local)
+	at, today := at.In(task.Zone()), now().In(task.Zone())
 	if at.Year() == today.Year() && at.YearDay() == today.YearDay() {
 		return "since " + at.Format("15:04")
 	}
@@ -524,7 +511,7 @@ func (m model) withLongName(t task.Task, head string) string {
 // (atex3d, crab 23:07Z: the cell keeps its 9 cells, so no "until" and no
 // year; the second line has the whole date). "" when v is no date.
 func untilCell(v string) string {
-	d, err := time.ParseInLocation("2006-01-02", strings.TrimSpace(v), time.Local)
+	d, err := time.ParseInLocation("2006-01-02", strings.TrimSpace(v), task.Zone())
 	if err != nil {
 		return ""
 	}

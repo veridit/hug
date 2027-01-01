@@ -1,0 +1,1 @@
+- Times on the board are written in UTC with a Z (2027-01-01T19:34Z) and shown in the zone the machine has now, also by a program that ran on through a trip; an older hug reads such times as unknown (no stale or wait ages, a handover line is not found).

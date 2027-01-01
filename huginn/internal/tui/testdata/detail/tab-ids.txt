@@ -27,8 +27,8 @@ waits on NOTED_ and zzzzzz first
                                                                                 
 ⌄ HISTORY (2)                                                                   
                                                                                 
-• ################ todo -> doing/active (take)                                  
-• ################ doing/active -> doing/waiting (wait)                         
+• ################Z todo -> doing/active (take)                                 
+• ################Z doing/active -> doing/waiting (wait)                        
                                                                                 
                                                                                 
                                                                                 
@@ -68,8 +68,8 @@ waits on NOTED_ and zzzzzz first
                                                                                                                                             
 ⌄ HISTORY (2)                                                                                                                               
                                                                                                                                             
-• ################ todo -> doing/active (take)                                                                                              
-• ################ doing/active -> doing/waiting (wait)                                                                                     
+• ################Z todo -> doing/active (take)                                                                                             
+• ################Z doing/active -> doing/waiting (wait)                                                                                    
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

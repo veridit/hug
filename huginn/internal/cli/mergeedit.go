@@ -140,7 +140,7 @@ func asError(k *editKept) error {
 // file as opened. merged is nil when lines collided (or the editor's file is
 // not a task hug can merge); collided then names them.
 func (a *App) mergeMeanwhile(before task.Task, original, edited, committed []byte) (merged []byte, collided []string, err error) {
-	out, kept, e := task.MergeTask(before.Path, original, edited, committed, task.MergeSide{Who: "the editor", At: time.Now().UTC().Format("2006-01-02T15:04"), Subject: "hug task edit " + before.ID})
+	out, kept, e := task.MergeTask(before.Path, original, edited, committed, task.MergeSide{Who: "the editor", At: task.StampText(time.Now()), Subject: "hug task edit " + before.ID})
 	if e != nil {
 		return nil, []string{"the edited file, which hug cannot read (" + e.Error() + ")"}, nil
 	}

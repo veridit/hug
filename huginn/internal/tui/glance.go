@@ -280,12 +280,12 @@ func (m model) glanceNote() string {
 	if a, ok := m.fileAgeOf(t, name); ok && m.glanceRepo == "" {
 		// When it was attached, and changed if later (65kjn8).
 		at := time.Unix(a.added, 0)
-		line := "added " + at.Local().Format("2006-01-02 15:04")
+		line := "added " + at.In(task.Zone()).Format("2006-01-02 15:04")
 		if age := friendlyAge(now().Sub(at)); age != "" {
 			line += " · " + age
 		}
 		if a.changed > a.added {
-			line += " · changed " + time.Unix(a.changed, 0).Local().Format("2006-01-02 15:04")
+			line += " · changed " + time.Unix(a.changed, 0).In(task.Zone()).Format("2006-01-02 15:04")
 		}
 		parts = append(parts, line)
 	}

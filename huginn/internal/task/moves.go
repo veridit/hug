@@ -20,7 +20,7 @@ import (
 // it.
 var Now = time.Now
 
-func stamp() string { return Now().Format("2006-01-02T15:04") }
+func stamp() string { return StampText(Now()) }
 
 // RemoveField deletes frontmatter field k (and its continuation lines), if
 // present.
@@ -835,7 +835,7 @@ func checkAskedOpen(t Task, check, except int) error {
 			continue
 		}
 		k, c := strconv.Itoa(q.N), strconv.Itoa(check)
-		since := strings.Replace(q.At, "T", " ", 1)
+		since := StampLocal(q.At)
 		return usageErr(t.ID, "question "+k+" already asks check "+c+" (to "+q.To+", since "+since+"): withdraw it and ask again; to put a question first instead, hug task ask order --to "+q.To+" "+t.ID+"#"+k, "hug task ask "+t.ID+" --withdraw "+k)
 	}
 	return nil
@@ -864,9 +864,9 @@ func (s *Store) Withdraw(ref string, n int, by, reason string) (Result, error) {
 	case q.N == 0:
 		return Result{}, usageErr(id, "no question "+strconv.Itoa(n)+" on "+id, "hug task show "+id)
 	case q.Answer != nil:
-		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" was answered at "+strings.Replace(q.Answer.At, "T", " ", 1)+": an answer stays", "hug task show "+id)
+		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" was answered at "+StampLocal(q.Answer.At)+": an answer stays", "hug task show "+id)
 	case q.Withdrawn != nil:
-		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" is already withdrawn ("+strings.Replace(q.Withdrawn.At, "T", " ", 1)+", "+q.Withdrawn.Text+")", PersonWait{For: q.To, What: q.Text, Check: q.Check}.AskCommand(id))
+		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" is already withdrawn ("+StampLocal(q.Withdrawn.At)+", "+q.Withdrawn.Text+")", PersonWait{For: q.To, What: q.Text, Check: q.Check}.AskCommand(id))
 	}
 	by = strings.TrimSpace(by)
 	coordinator, _ := Coordinator(s.Root)

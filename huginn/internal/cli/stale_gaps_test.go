@@ -135,7 +135,7 @@ func TestStaleNothingWhenGitCannotRead(t *testing.T) {
 	if last != nil || why == "" {
 		t.Errorf("git unreadable: workTouched %v, why %q; want nil (hug cannot say) and git's reason", last, why)
 	}
-	if st := task.StaleTasks(ts, "crab", last, task.StepConfig{}, time.Date(2026, 12, 9, 12, 0, 0, 0, time.Local)); len(st) != 0 {
+	if st := task.StaleTasks(ts, "crab", last, task.StepConfig{}, time.Date(2026, 12, 9, 12, 0, 0, 0, time.UTC)); len(st) != 0 {
 		t.Errorf("git unreadable: %d stale, want none: %+v", len(st), st)
 	}
 }

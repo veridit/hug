@@ -26,8 +26,8 @@ no dependencies or dependents
                                                                                                     
 ⌄ HISTORY (2)                                                                                       
                                                                                                     
-• 2026-11-17T09:50 doing/active -> doing/asked (ask)                                                
-• 2026-11-17T09:50 asked question 2 of jhf, 2 open (doing/asked -> doing/asked)                     
+• 2026-11-17T09:50Z doing/active -> doing/asked (ask)                                               
+• 2026-11-17T09:50Z asked question 2 of jhf, 2 open (doing/asked -> doing/asked)                    
                                                                                                     
                                                                                                     
                                                                                                     

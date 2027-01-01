@@ -910,7 +910,7 @@ func (e Env) DeliverAgy(conv, folder string) ([]string, error) {
 	}
 	sort.SliceStable(cands, func(i, j int) bool {
 		a, b := cands[i].m, cands[j].m
-		return a.At < b.At || a.At == b.At && a.ID < b.ID
+		return a.At < b.At || a.At == b.At && a.ID < b.ID // stamps: text order (messages are RFC 3339 UTC)
 	})
 	var out []string
 	for _, cd := range cands {

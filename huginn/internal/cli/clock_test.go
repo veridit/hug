@@ -10,7 +10,7 @@ import (
 // lastTick is a tenth of a second before midnight on a day that is not
 // today (jsyksd): a test that dates a note with the wall clock instead of
 // the board clock fails on it every time, not only when CI crosses midnight.
-var lastTick = time.Date(2026, 1, 31, 23, 59, 59, 900_000_000, time.Local)
+var lastTick = time.Date(2026, 1, 31, 23, 59, 59, 900_000_000, time.UTC)
 
 // pinClock sets the board clock (task.Now) to at for the test and returns
 // at's date. A test that calls it must not be parallel: task.Now is shared.

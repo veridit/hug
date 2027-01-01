@@ -13,7 +13,7 @@ import (
 // the same person's name with an agent's model is (the exemption is the
 // model, not the name).
 func TestStaleNeverAPersonsOwnTake(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	mine := newTaskIn(t, s, "Jørgen's", "c")
 	agent := newTaskIn(t, s, "An agent's", "c")
@@ -35,7 +35,7 @@ func TestStaleNeverAPersonsOwnTake(t *testing.T) {
 // A doing task in review is the reviewer's to move, not stale for its
 // holder; given back to active it is.
 func TestStaleNotWhileInReview(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	id := newTaskIn(t, s, "Reviewed", "c")
 	mustOK(t)(s.Take(id, "crab"))
@@ -49,7 +49,7 @@ func TestStaleNotWhileInReview(t *testing.T) {
 // An epic is skipped while a todo child got a touch within StaleAfter (its
 // holder's note on it), even though no child is doing.
 func TestStaleEpicBusyByATodoChildsTouch(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	epic := newTaskIn(t, s, "Epic", "c")
 	kid := newTaskIn(t, s, "Todo child", "c")
@@ -67,7 +67,7 @@ func TestStaleEpicBusyByATodoChildsTouch(t *testing.T) {
 // An epic is skipped while a doing child was taken within StaleAfter:
 // doing_since alone, no touch of it in last.
 func TestStaleEpicBusyByAChildTakenToday(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	epic := newTaskIn(t, s, "Epic", "c")
 	kid := newTaskIn(t, s, "Child", "c")
@@ -84,7 +84,7 @@ func TestStaleEpicBusyByAChildTakenToday(t *testing.T) {
 // Every check ticked is not "every check holds" while hug task done would
 // not go through: an open child or an open dependency.
 func TestStaleFinishedNeedsChildrenAndDependencies(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	epic := newTaskIn(t, s, "Epic", "c")
 	kid := newTaskIn(t, s, "Open child", "c")
@@ -114,7 +114,7 @@ func TestStaleFinishedNeedsChildrenAndDependencies(t *testing.T) {
 // agent's answer is not. With two answers by a person, the newest is
 // quoted.
 func TestStalePersonAnswer(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	agent := newTaskIn(t, s, "Agent answered", "c")
 	two := newTaskIn(t, s, "Two answers", "c")
@@ -144,7 +144,7 @@ func TestStalePersonAnswer(t *testing.T) {
 
 // Stale tasks are listed oldest first, whatever the board's order.
 func TestStaleOldestFirst(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	a := newTaskIn(t, s, "A", "c")
 	b := newTaskIn(t, s, "B", "c")
