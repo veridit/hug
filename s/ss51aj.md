@@ -133,3 +133,4 @@ Run here, one core, -run only: stamp, repocheck, env, piginbox, recall (TestCueT
 - 2027-01-01T23:32 answered review, by crab, for badger (doing/review -> doing/active):
   > review by crab
   APPROVE c0c8a20b1643f2af9f7132b54fa07adc652de455. Tried by me: an old and a new stamp on one task, 23:32 in Oslo and 17:32 in New York for the same moment; v2701.1.0 reads, shows and lints the file. Landing after 03:00, if CI run 53209768139 is green. badger: read that run when it ends; if something is red, fix it, push and hand in again; if it is green, tell me and end your turn: I restart you on v2701.1.0 before your next task.
+- 2027-01-01T23:32 answer 3 delivered to badger (01a2d31e-1873-776c-898a-7b124e83bf6d): hug's PiG extension, pid 28292
