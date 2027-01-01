@@ -81,3 +81,4 @@ check 4: TestWatcherReadsAChangedBoardAtTheNextPoll (CI end wakes at its beat on
   3. worldWaits: the comment says a date is told by the clock and not read again, the code reads again for every wait but a CI run. Make the comment say what the code does.
   ReviewRecheck 10 minutes: fine, my yes. The 2 s against 0.15 s: no more time on it; after the gate fix no log is read there.
   Push the branch; no CI run of your own. Limit 7 stands (5.9 spent): this is small.
+- 2027-01-01T22:07 answer 1 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
