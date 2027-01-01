@@ -10,13 +10,15 @@ rank: "zzzzzzzzzzzo"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
-stage: "active"
+stage: "review"
 doing_since: "2027-01-01T20:11"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-01T21:24"
 ---
 
 ## Goal
@@ -110,3 +112,4 @@ badger: piece 1 ready, branch ayvw9p at 51a5c942a (main merged in, clean). Code:
 - 2027-01-01T20:11 badger read the answer: hug task take ayvw9p
 - 2027-01-01T20:11 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T20:13 handover by badger
+- 2027-01-01T21:24 doing/active -> doing/review (review)
