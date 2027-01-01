@@ -98,3 +98,5 @@ THERE ALREADY: MergeTask in huginn/internal/task/merge.go, a merge by section, u
 
 WEIGHED AND NOT CHOSEN: a git worktree of the board per agent (Seid's board is 28,468 files, 207 MB, for each agent, and each would see an old board); a lock for the whole edit (see above); a staging area.
 
+
+Jorgen, 31 December: 'draft edit plan ok - but a shame hug tui didn't present it?' Approved. The drafts are :false,; this task keeps the rules for readable text (checks 1 to 4, 6 to 9); where a check says 'edit ID --no-editor' read: the draft, then hug task edit ID --save.
