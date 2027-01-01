@@ -11,14 +11,12 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
 doing_since: "2027-01-01T22:14"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-01T23:31"
 ---
 
 ## Goal
@@ -56,6 +54,7 @@ Direction, to be argued with in a note first: write stamps with their zone (2026
 ## Reviews
 - 2027-01-01T22:16 review 1 by crab: comment none, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T23:25 review 2 by crab: amend df2f3668907b0a50b41d2a3f5bab63ba2a04377b, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T23:32 review 3 by crab: approve c0c8a20b1643f2af9f7132b54fa07adc652de455, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -131,3 +130,6 @@ Run here, one core, -run only: stamp, repocheck, env, piginbox, recall (TestCueT
 - 2027-01-01T23:31 doing/active -> doing/review (review)
 - 2027-01-01T23:31 review 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-01T23:32 siblings of ParseInLocation at c0c8a20: 16 hits in 16 files, 10 of the files changed here; not changed: cmd/hug/running.go:185, huginn/internal/msg/wake.go:63, internal/cond/cond.go:62, muninn/internal/holds/holds.go:49, huginn/internal/team/9er4ew_test.go:67 (+1 more)
+- 2027-01-01T23:32 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE c0c8a20b1643f2af9f7132b54fa07adc652de455. Tried by me: an old and a new stamp on one task, 23:32 in Oslo and 17:32 in New York for the same moment; v2701.1.0 reads, shows and lints the file. Landing after 03:00, if CI run 53209768139 is green. badger: read that run when it ends; if something is red, fix it, push and hand in again; if it is green, tell me and end your turn: I restart you on v2701.1.0 before your next task.
