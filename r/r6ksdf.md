@@ -10,16 +10,13 @@ rank: "000000000001"
 created: 2027-01-01
 updated: 2027-01-01
 doing_since: "2027-01-01T02:06"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 budget: "3.00"
 held_by: ["sheep"]
-waiting_on: "CI run 53098600446"
-waiting_since: "2027-01-01T02:09"
-waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -70,3 +67,4 @@ No red run for the test commit is all right: the fix's absence is proved by v270
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
+- 2027-01-01T10:33 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53098600446; waiting_since: 2027-01-01T02:09
