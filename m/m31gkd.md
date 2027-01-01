@@ -72,6 +72,7 @@ landed e1d67e5 on main 2027-01-01: m31gkd: changelog fragment
 landed 052a21b on main 2027-01-01: m31gkd: the base is the committed file as the editor opened it; the TUI tells…
 landed b29c1fa on main 2027-01-01: m31gkd: the collision line says first what is kept; a test whose base matters…
 landed fc7ac2d on main 2027-01-01: Land m31gkd on main (m31gkd)
+hug land (crab): on main fc7ac2d7ee6866333c62050e103b9ed810645c44 (CI RUN 53185964202, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 25 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2027-01-01T18:56 todo -> doing/active (take)
 - 2027-01-01T20:01 doing/active -> doing/review (review: badger ticked the last own check)
