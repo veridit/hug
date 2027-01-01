@@ -3,6 +3,8 @@ package cli
 import (
 	"strings"
 	"testing"
+
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // tyc8f8 check 1: a take refused by a condition names the command that ends
@@ -26,7 +28,10 @@ func TestTakeHeldByAConditionNamesTheDepRemoveLine(t *testing.T) {
 // crab's AMEND: the remove line comes first only for a lone condition hug
 // cannot read; a condition it read and found not met keeps 'hug task show'.
 func TestTakeHeldByAReadConditionKeepsShowAsItsFix(t *testing.T) {
-	t.Parallel()
+	t.Cleanup(func() { task.SetWorld(nil) }) // the seam the guard counts (v7yz67)
+	// Not parallel until v7yz67 is fixed: the state waits are read against is
+	// one variable for the process, and another parallel test sets it to its own
+	// folder (CI run 53095006772, ubuntu).
 	for _, c := range []struct{ name, dep string }{
 		{"a date in the future", "when date 2099-01-01"},
 		{"a load above the bar", "when load below 0.00001"},
@@ -75,7 +80,10 @@ func TestTakeHeldByAnUnknownRunSaysWhatToLookAtFirst(t *testing.T) {
 // merged (never "unknown: no branch ... in this clone", as on Windows, run
 // 51931017819).
 func TestAnOpenBranchTheCloneHasIsReadNotUnknown(t *testing.T) {
-	t.Parallel()
+	t.Cleanup(func() { task.SetWorld(nil) }) // the seam the guard counts (v7yz67)
+	// Not parallel until v7yz67 is fixed: the state waits are read against is
+	// one variable for the process, and another parallel test sets it to its own
+	// folder (CI run 53095006772, ubuntu).
 	a := boardApp(t)
 	lgit(t, a.Cwd, "checkout", "-q", "-b", "tyc8f8-open")
 	lgit(t, a.Cwd, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "work")
