@@ -114,6 +114,7 @@ landed dc85b08 on main 2027-01-01: vj1wrm: the guard counts a call of task.SetWo
 landed cee10b3 on main 2027-01-01: Land vj1wrm on main (vj1wrm)
 hug land (crab): on main cee10b3d5d2803cc316290f7a19268e413d54445 (CI RUN 53173839290, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (unanswered, 2027-01-01, crab)
+landed 2517c08 on main 2027-01-01: tui: open /dev/ptmx again when macOS says so (r6ksdf, vj1wrm)
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
 - 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)

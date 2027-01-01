@@ -76,6 +76,10 @@ hug land (crab): step: local green 43c3240d1a37d7227faf6f517db6162db3b71051 extr
 hug land (crab): step: local green 43c3240d1a37d7227faf6f517db6162db3b71051 macos1
 hug land (crab): step: local green 43c3240d1a37d7227faf6f517db6162db3b71051 macos2
 hug land (crab): step: local green 43c3240d1a37d7227faf6f517db6162db3b71051 macos3
+landed c5eae13 on main 2027-01-01: e3x9kp: red tests: a member on another task still hears that its CI run ended
+landed 0c5936d on main 2027-01-01: e3x9kp: a CI wake for a member on another task is a message, not a failure
+landed 43c3240 on main 2027-01-01: Land e3x9kp on main (e3x9kp)
+landed 4a8cd99 on main 2027-01-01: e3x9kp AMEND: the member is told the run ended whatever the board says to ending…
 ## History
 - 2027-01-01T19:02 todo -> doing/active (take)
 - 2027-01-01T19:05 doing/active -> doing/review (review: sheep ticked the last own check)
