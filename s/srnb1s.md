@@ -11,12 +11,15 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "5.00"
 doing_since: "2027-01-01T19:52"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
 held_by: ["sheep"]
+waiting_on: "crab: ok to add the profile switch and the one-read fix"
+waiting_since: "2027-01-01T20:09"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -51,3 +54,4 @@ sheep: CHECK 1, the profile (current main 8b00f182f built with a scratch pprof s
 check 1: note on srnb1s: profile of the current version, per pass costs (ciStep 82 ms, liveStep 23 ms, reviewStep 9 ms per 30 s beat, 3 board opens, ~10 git per beat); cause = board opened 3x per beat, not the PiG-log spend; crab's bursts not reproduced (0.18 s vs 2.3 s)
 ## History
 - 2027-01-01T19:52 todo -> doing/active (take)
+- 2027-01-01T20:09 doing/active -> doing/waiting (wait)
