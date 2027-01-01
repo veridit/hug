@@ -11,14 +11,12 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "3.00"
 doing_since: "2027-01-01T22:13"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2027-01-01T22:33"
 ---
 
 ## Goal
@@ -44,6 +42,9 @@ huginn/internal/team/main.go: Config.Board is set (gitbranch.Locate(c.Cwd).Commo
 ## Sessions
 - 2027-01-01T22:14 session pig:01a2d2e7-34d1-70fc-a63d-ed85ed274964 by sheep from pig:hug-base-engineer-a12621de
 
+## Reviews
+- 2027-01-01T22:34 review 1 by crab: approve 880519693d08883efb76f8e7b90dfb0f688a8c3f, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -60,3 +61,6 @@ check 4: TestLsInOneProjectNamesOnlyItsOwnMembers / TestStopOfAMemberOfAnotherPr
 - 2027-01-01T22:33 siblings of liveMembers at 8805196: 25 hits in 6 files, 2 of the files changed here; not changed: huginn/internal/msg/multisend.go:41, huginn/internal/team/live.go:130, huginn/internal/team/picker.go:78, huginn/internal/team/stop.go:36, huginn/internal/team/a4zj2d_test.go:44 (+18 more)
 - 2027-01-01T22:33 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-01T22:34 siblings of liveMembers at 8805196: 25 hits in 6 files, 2 of the files changed here; not changed: huginn/internal/msg/multisend.go:41, huginn/internal/team/live.go:130, huginn/internal/team/picker.go:78, huginn/internal/team/stop.go:36, huginn/internal/team/a4zj2d_test.go:44 (+18 more)
+- 2027-01-01T22:34 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 880519693d08883efb76f8e7b90dfb0f688a8c3f. Your build tried on the real live files: hug, a worktree, Seid, another repository, /tmp; stop refuses with the right fix each time. cli, msg and run are left to my land.
