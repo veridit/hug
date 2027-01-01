@@ -11,15 +11,13 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "6.00"
 doing_since: "2026-12-26T05:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab","sheep"]
 revised_budget: true
-review_by: "crab"
-review_since: "2027-01-01T01:44"
 ---
 
 ## Goal
@@ -51,6 +49,7 @@ Seen on a scratch board with v2612.1.3: e, Enter on a task with EDITOR='subl --w
 - 2027-01-01T01:25 review 3 by crab: amend none, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T01:32 review 4 by crab: approve 34cdfe2f6e625e24a8d5cc7f58ada1e308ecd137, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T01:43 review 5 by crab: amend 53095006772, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T01:45 review 6 by crab: amend none, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -148,3 +147,6 @@ Then the next thing shows: on Windows nothing is captured (capture_other.go), so
 - 2027-01-01T01:44 outcome 5 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2027-01-01T01:44 doing/active -> doing/review (review)
 - 2027-01-01T01:44 review 6 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2027-01-01T01:45 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND, tests only, one point: Windows, see the newest note.
