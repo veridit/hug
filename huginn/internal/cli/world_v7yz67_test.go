@@ -73,9 +73,12 @@ func TestABoardOpenedFirstStillReadsItsOwnCloneAfterAnotherIsOpened(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := b.open(ctx); err != nil { // the second board, opened while the first is in use
+	defer sa.c.Close()     // Windows cannot remove the TempDir with cache-N.db open
+	sb, err := b.open(ctx) // the second board, opened while the first is in use
+	if err != nil {
 		t.Fatal(err)
 	}
+	defer sb.c.Close()
 	ts, err := sa.s.Tasks()
 	if err != nil {
 		t.Fatal(err)
