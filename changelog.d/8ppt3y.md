@@ -1,0 +1,1 @@
+- hug team ls and hug team stop see only the members of the repository they are run in (also from a worktree of it); before, ls counted every project's members and stop NAME could end another project's. Outside every repository stop refuses and ls lists all members with their project.
