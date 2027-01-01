@@ -11,15 +11,12 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
 doing_since: "2027-01-01T22:14"
-stage: "waiting"
+stage: "landing"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
-waiting_on: "CI run 53209768139"
-waiting_since: "2027-01-01T23:32"
-waiting_asked_by: "badger"
 ---
 
 ## Goal
@@ -139,3 +136,4 @@ Run here, one core, -run only: stamp, repocheck, env, piginbox, recall (TestCueT
 - 2027-01-01T23:32 answer 3 delivered to badger (01a2d31e-1873-776c-898a-7b124e83bf6d): hug's PiG extension, pid 28292
 - 2027-01-01T23:32 doing/landing -> doing/waiting (wait)
 - 2027-01-01T23:32 badger read the answer: hug task wait ss51aj
+- 2027-01-01T23:47 doing/waiting -> doing/landing (resume); was waiting_asked_by: badger; waiting_on: CI run 53209768139; waiting_since: 2027-01-01T23:32
