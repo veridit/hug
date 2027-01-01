@@ -51,7 +51,7 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
 - [x] Test (internal/tmuxtest, a stand-in pig): hug team run starts the member in hug's own server and attaches; killing the attached client leaves the member running
 - [x] Test: hug team run NAME of a running member attaches to it and starts no second one
 - [x] Test: Ctrl+Q, as byte 0x11 and as CSI 113;5u, detaches with exit 0 and the member runs on; the setting moves it to another key
-- [ ] Test: a second member started from another environment gets its own HUG_*, PI_* and PATH
+- [x] Test: a second member started from another environment gets its own HUG_*, PI_* and PATH
 - [ ] Test: no tmux, no terminal, Windows or inside another tmux: runs as today
 - [ ] Test: hug team stop NAME ends that member and leaves the server's other members running
 - [ ] Live: a real pig in it: Shift+Enter, Option+arrows, paste, wheel, colours, and the time from Ctrl+Q to the shell, noted; agy's use of Ctrl+Q noted
@@ -86,5 +86,6 @@ sheep: red tests committed 4e213d7cb on zrym8c (huginn/internal/team/host_zrym8c
 check 1: 169d15f1a: TestRunHostsTheMemberAndClosingTheWindowLeavesItRunning: go test -count=5 -run '...TestRunHosts...' ./huginn/internal/team -> ok 26.5s. Red first at 4e213d7cb ('hug's server should have one live pane for maple, has []'). Mutant: TMUX guard removed -> TestRunWithNoTmuxOrInsideAnotherTmux.../inside_another_tmux fails (waiting for up-maple); closing the window = kill of the outer terminal session, hug ended (done-N trap), pig alive
 check 2: 169d15f1a: TestRunOfARunningMemberAttachesToIt ok. Mutant (attach-to-running condition made false) -> 'hug team run maple started a second run: panes ["run-89205 0" "run-89393 1"]'
 check 3: 169d15f1a: TestCtrlQDetachesAndTheSettingMovesIt/{byte,csi-u,moved} ok (-count=12 earlier, -count=5 in the set). Exit status read from the window's own shell: 0; pig alive after. Setting: a server started with C-q, a later member with HUG_TEAM_DETACH_KEY=C-e; Ctrl+Q then reaches the member (got-oak), Ctrl+E detaches. Mutants: bind line removed -> /byte 'waiting for done-2'; source-file removed -> /moved 'waiting for got-oak'; setting ignored -> /moved same
+check 4: 169d15f1a: TestASecondMemberGetsItsStartersEnvironment ok: oak has its HUG_X, PI_CODING_AGENT_DIR, PATH, a TMUX; nothing of maple's starter (FIRST_ONLY, HUG_X=first, /first). Mutant os.Clearenv removed -> 'oak's environment has the first starter's "FIRST_ONLY"'
 ## History
 - 2027-01-02T00:25 todo -> doing/active (take)
