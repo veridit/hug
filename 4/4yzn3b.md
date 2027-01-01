@@ -56,3 +56,4 @@ badger HAND-IN 4yzn3b 4e8210c32 (branch off origin/d2vn0m 81eb744cc; pushed with
 - 2027-01-02T00:57 doing/active -> doing/review (review: badger ticked the last own check)
 - 2027-01-02T00:57 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T00:57 siblings asked
+- 2027-01-02T00:57 siblings of withdraw at 4e8210c: 178 hits in 32 files, 10 of the files changed here; not changed: huginn/internal/cli/askquestions.go:36, huginn/internal/cli/cli.go:736, huginn/internal/cli/help.go:32, huginn/internal/cli/writebrief.go:80, huginn/internal/mcp/server.go:243 (+163 more)
