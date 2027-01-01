@@ -535,7 +535,7 @@ func derivedFindings(tasks []Task) []Finding {
 		switch want {
 		case "depends":
 			b := Blocked(t, tasks)[0]
-			why = "it needs " + b.ID + " (" + b.State + ")"
+			why = "it depends on " + b.ID + " (" + b.State + ")"
 		case "draft":
 			why = "it is not complete (no Goal or no acceptance item)"
 		case "ready", "active":
@@ -545,7 +545,7 @@ func derivedFindings(tasks []Task) []Finding {
 		default:
 			why = "its " + want + " fields are set"
 		}
-		p := fmt.Sprintf("stage %s disagrees with the task: %s, so its stage is %s", StageLabel(t.Stage), why, StageLabel(want))
+		p := fmt.Sprintf("stage %s disagrees with the task: %s, so its stage is %s", t.Stage, why, want)
 		if want == "" {
 			p = fmt.Sprintf("stage %s disagrees with the task: %s", t.Stage, why)
 		}

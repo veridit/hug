@@ -34,7 +34,7 @@ var commands = []command{
 	{"rebalance", "", "Rekey rank prefixes; order unchanged", false},
 	{"help", "", "All keys and commands", false},
 	{"todo", "", "Filter todo", true}, {"doing", "", "Filter in progress", true}, {"done", "", "Filter completed", true},
-	{"needs", "", "Filter tasks that need a task not yet done", true}, {"depends", "", "Filter tasks that need a task not yet done", true}, {"dropped", "", "Filter dropped", true},
+	{"needs", "", "Filter tasks that need a task not yet done", true}, {"depends", "", "The word before needs; it still filters", true}, {"dropped", "", "Filter dropped", true},
 	{"state", "state", "todo, doing, done, needs, dropped", true}, {"type", "type", "feature, bug, chore, spike, docs", true},
 	{"priority", "priority", "critical, high, medium, low", true},
 	{"tag", "tag", "One of the board's tags", true}, {"epic", "epic", "An epic and its children", true},

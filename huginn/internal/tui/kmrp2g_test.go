@@ -238,3 +238,24 @@ func TestFollowingANeedOfATaskThatNeedsNothingSaysSo(t *testing.T) {
 		t.Errorf("message %q, want %q", m.message, "it needs no task")
 	}
 }
+
+// crab's second note: the menu offers needs once; typed depends still runs.
+func TestThePaletteOffersNeedsOnceAndDependsStillRuns(t *testing.T) {
+	t.Parallel()
+	m, _ := linkBoard(t)
+	m.width, m.height = 140, 40
+	m.resize()
+	for _, typed := range []string{"de", "n", "d", ""} {
+		scr := screenOf(press(m, ":", typed))
+		if n := strings.Count(scr, "Filter tasks that need a task not yet done"); n > 1 {
+			t.Errorf(":%s offers the needs filter %d times:\n%s", typed, n, scr)
+		}
+		if strings.Contains(scr, "depends") {
+			t.Errorf(":%s still lists depends:\n%s", typed, scr)
+		}
+	}
+	x := press(m, ":", "depends", "enter")
+	if len(x.visible) != 2 {
+		t.Errorf(":depends Enter shows %d rows, want the 2 blocked tasks", len(x.visible))
+	}
+}

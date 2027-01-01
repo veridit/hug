@@ -116,14 +116,14 @@ func TestLintRequiredNodeFieldMissing(t *testing.T) {
 func TestLintDerivedStageDisagrees(t *testing.T) {
 	dep := stageDoc("bbbbbb", "state: \"doing\"\nstage: \"active\"")
 	done := stageDoc("cccccc", "state: \"dropped\"")
-	wantOnly(t, codes(dep, stageDoc("aaaaaa", "state: \"todo\"\nstage: \"ready\"", "bbbbbb")), "stage-disagrees", "stage ready disagrees with the task: it needs bbbbbb (doing), so its stage is needs")
+	wantOnly(t, codes(dep, stageDoc("aaaaaa", "state: \"todo\"\nstage: \"ready\"", "bbbbbb")), "stage-disagrees", "stage ready disagrees with the task: it depends on bbbbbb (doing), so its stage is depends")
 	if got := codes(dep, stageDoc("aaaaaa", "state: \"todo\"\nstage: \"depends\"", "bbbbbb")); len(got) != 0 {
 		t.Fatalf("todo/depends on a doing task: %q", got)
 	}
-	wantOnly(t, codes(done, stageDoc("aaaaaa", "state: \"todo\"\nstage: \"depends\"", "cccccc")), "stage-disagrees", "stage needs disagrees with the task: nothing holds it: no open dependency, and none of its stage's fields is set, so its stage is ready")
-	wantOnly(t, codes(done, stageDoc("aaaaaa", "state: \"doing\"\nstage: \"depends\"", "cccccc")), "stage-disagrees", "stage needs disagrees with the task: nothing holds it: no open dependency, and none of its stage's fields is set, so its stage is active")
+	wantOnly(t, codes(done, stageDoc("aaaaaa", "state: \"todo\"\nstage: \"depends\"", "cccccc")), "stage-disagrees", "stage depends disagrees with the task: nothing holds it: no open dependency, and none of its stage's fields is set, so its stage is ready")
+	wantOnly(t, codes(done, stageDoc("aaaaaa", "state: \"doing\"\nstage: \"depends\"", "cccccc")), "stage-disagrees", "stage depends disagrees with the task: nothing holds it: no open dependency, and none of its stage's fields is set, so its stage is active")
 	// Precedence (Jørgen 10:18): depends beats design, deferred beats depends.
-	wantOnly(t, codes(dep, stageDoc("aaaaaa", "state: \"todo\"\nstage: \"design\"\ndesign_question: \"q\"\ndesign_for: \"jhf\"", "bbbbbb")), "stage-disagrees", "it needs bbbbbb (doing), so its stage is needs")
+	wantOnly(t, codes(dep, stageDoc("aaaaaa", "state: \"todo\"\nstage: \"design\"\ndesign_question: \"q\"\ndesign_for: \"jhf\"", "bbbbbb")), "stage-disagrees", "it depends on bbbbbb (doing), so its stage is depends")
 	if got := codes(dep, stageDoc("aaaaaa", "state: \"todo\"\nstage: \"deferred\"\ndeferred_reason: \"after v1\"", "bbbbbb")); len(got) != 0 {
 		t.Fatalf("deferred over depends: %q", got)
 	}

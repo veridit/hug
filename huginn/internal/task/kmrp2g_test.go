@@ -32,3 +32,14 @@ func TestStatesTextSaysNeedsForTheStage(t *testing.T) {
 		t.Errorf("the order lines still say depends:\n%s", out)
 	}
 }
+
+// crab's first note: a lint finding is about the file's text, where the
+// stored word is the only valid one.
+func TestStageFindingKeepsTheStoredWord(t *testing.T) {
+	t.Parallel()
+	dep := stageDoc("bbbbbb", "state: \"doing\"\nstage: \"active\"")
+	got := codes(dep, stageDoc("aaaaaa", "state: \"todo\"\nstage: \"ready\"", "bbbbbb"))
+	if len(got) != 1 || !strings.Contains(got[0], "it depends on bbbbbb (doing), so its stage is depends") {
+		t.Errorf("finding %q: want the stored word depends", got)
+	}
+}
