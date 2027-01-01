@@ -44,15 +44,19 @@ func TestEditorGetsTheTerminalAndItsKeys(t *testing.T) {
 	f := newFarEnd(t)
 	f.answer = darkBG
 	f.startShell(fx.bin, fx.dir, env, "tui")
-	f.waitFor("the board", func(o string) bool { return strings.Contains(o, "Colour answer fixture") })
+	f.waitFor("the board", func(o string) bool { return strings.Contains(ansi.Strip(o), "Colour answer fixture") })
 	f.release()
 	f.write("\r") // open the task
 	f.write("e")
-	f.waitFor("the edit question", func(o string) bool { return strings.Contains(o, "in vi") })
+	f.waitFor("the edit question", func(o string) bool { return strings.Contains(ansi.Strip(o), "in vi") })
 	f.write("\r")
-	f.waitFor("vi's screen", func(o string) bool { return strings.Contains(o, "## Goal") })
+	// vi on Linux is vim with colours: its text has colour codes inside it
+	// (CI run 53095006772), so every wait reads the text without them.
+	f.waitFor("vi's screen", func(o string) bool { return strings.Contains(ansi.Strip(o), "## Goal") })
 	f.write("Gohug-vj1wrm-typed in vi\x1b:wq\r")
-	f.waitFor("the TUI again", func(o string) bool { return strings.Contains(o, "editor closed") || strings.Contains(o, "re-linted") })
+	f.waitFor("the TUI again", func(o string) bool {
+		return strings.Contains(ansi.Strip(o), "editor closed") || strings.Contains(ansi.Strip(o), "re-linted")
+	})
 	f.write("q")
 	if status := f.ended(); status != "0" {
 		t.Fatalf("hug tui ended with status %s; the terminal got:\n%q", status, tail(f.output(), 1500))
