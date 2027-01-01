@@ -39,6 +39,7 @@ The 30 s beat is CIPoll (huginn/internal/team/ci.go:18), others in that loop not
 - [x] Test: with no change on the board a pass reads no task and starts no git
 - [x] Measured: under 1 s of processor time in 10 minutes for an idle member, before and after in the note
 - [x] Test: a message, a CI end and a review still wake the member as fast as before
+- [ ] @crab: Measured on the released version: an idle member (and the foreman's run) uses under 1 s of processor in 10 minutes, ps -o time= before and after, noted
 
 ## Sessions
 - 2027-01-01T19:52 session pig:01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620 by sheep from pig:hug-base-engineer-99440819
@@ -82,3 +83,4 @@ check 4: TestWatcherReadsAChangedBoardAtTheNextPoll (CI end wakes at its beat on
   ReviewRecheck 10 minutes: fine, my yes. The 2 s against 0.15 s: no more time on it; after the gate fix no log is read there.
   Push the branch; no CI run of your own. Limit 7 stands (5.9 spent): this is small.
 - 2027-01-01T22:07 answer 1 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
+- 2027-01-01T22:08 sheep read the answer: hug task set srnb1s
