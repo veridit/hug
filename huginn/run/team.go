@@ -152,31 +152,56 @@ func init() {
 	// the pig this run started, so a second live session of the name is no
 	// obstacle.
 	team.CIWake = func(name, dir string, w team.CIWait, text string) error {
-		app := func(args ...string) (string, error) {
-			var out bytes.Buffer
-			if code := teamApp(name, dir, &out).Run(context.Background(), args); code != 0 {
-				return "", fmt.Errorf("hug task %s: exit %d: %s", strings.Join(args, " "), code, strings.TrimSpace(out.String()))
-			}
-			return out.String(), nil
+		app := func(args ...string) (string, error) { return ciBoardApp(name, dir, args...) }
+		// The member is told the run ended whatever the board says to ending
+		// the wait (the spending guard, another task in doing, a read that
+		// failed): the wake is the message, and the board's refusal goes into
+		// it (e3x9kp). The watcher does not wake a wait twice.
+		refused := func(step string, err error) {
+			text += "\nhug could not " + step + " on task " + w.Task + ": " + err.Error() + "\nfix: hug task show " + w.Task
 		}
 		if _, err := app("dep", w.Task, "--remove", "when ci run "+w.Run+" finished"); err != nil {
-			return err
+			refused("end the wait", err)
+			return ciSend(dir, name, text)
 		}
 		stage, open, err := ciTaskState(name, dir, w.Task)
 		if err != nil {
-			return err
+			refused("read the task", err)
+			return ciSend(dir, name, text)
 		}
 		switch {
 		case len(open) > 0:
 			text += "\nTask " + w.Task + " still waits on CI run " + strings.Join(open, ", ") + ": hug wakes you again when it has finished."
 		case stage == "waiting":
 			if _, err := app("resume", w.Task); err != nil {
-				return err
+				// The member took another task meanwhile, as it should: the
+				// wait is over and it is told what to do.
+				if other := busyOn(err.Error()); other != "" {
+					text += "\nYou are on " + other + ": finish or park " + other + ", then hug task resume " + w.Task + "."
+				} else {
+					refused("resume it", err)
+				}
 			}
 		}
-		_, err = msgEnv().SendAsMemberSession("ci", dir, name, pigSession(), text)
-		return err
+		return ciSend(dir, name, text)
 	}
+}
+
+// ciBoardApp runs hug task args as the member. A test replaces it to make a
+// board step fail.
+var ciBoardApp = func(name, dir string, args ...string) (string, error) {
+	var out bytes.Buffer
+	if code := teamApp(name, dir, &out).Run(context.Background(), args); code != 0 {
+		return "", fmt.Errorf("hug task %s: exit %d: %s", strings.Join(args, " "), code, strings.TrimSpace(out.String()))
+	}
+	return out.String(), nil
+}
+
+// ciSend tells the member's session text, from "ci" (harness team). A test
+// replaces it to read what the member is told.
+var ciSend = func(dir, name, text string) error {
+	_, err := msgEnv().SendAsMemberSession("ci", dir, name, pigSession(), text)
+	return err
 }
 
 func init() {
@@ -317,4 +342,19 @@ func heldBy(held []string, name string) bool {
 		}
 	}
 	return false
+}
+
+// busyOn is the task a refused resume says the member is on ("not taking X:
+// NAME is on Y (title): one ticket in doing at a time"), "" for any other
+// refusal.
+func busyOn(refusal string) string {
+	if !strings.Contains(refusal, "one ticket in doing at a time") {
+		return ""
+	}
+	_, rest, ok := strings.Cut(refusal, " is on ")
+	if !ok {
+		return ""
+	}
+	id, _, _ := strings.Cut(rest, " ")
+	return id
 }
