@@ -343,6 +343,9 @@ type session struct {
 	nudged bool
 	// sync is how this command starts background passes.
 	sync SyncSettings
+	// openedHead is the last commit's file of each task an editor opened, at
+	// the time it opened (m31gkd): path -> openedFile.
+	openedHead sync.Map
 	// takeFix is a fix the take itself gives on success: hug task ls of the
 	// taker's doing tasks when the stale check was skipped (fxd9xd).
 	takeFix string
@@ -2447,6 +2450,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		if err != nil {
 			return nil, err
 		}
+		a.beforeEdit(s, d.Task)
 		runErr := c.Run()
 		// A file the editor wrote before it failed is taken as a good exit
 		// takes it (vj1wrm): re-checked and committed, and the failure said.

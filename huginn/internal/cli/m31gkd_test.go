@@ -231,7 +231,6 @@ func TestOtherWritesDoNotWaitForAnOpenEditor(t *testing.T) {
 	}
 }
 
-
 // m31gkd check 2 (this side): hug tui's e calls afterEdit inside the board
 // turn with the file as the editor opened it, then commits: the same steps
 // here, the editor's save being a write of the opened bytes with the change.
@@ -253,6 +252,7 @@ func TestTUIEditorCloseKeepsWhatOthersWroteMeanwhile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	a.beforeEdit(s, d.Task)
 	execute(t, a, "note", id, "note written while the editor was open")
 	execute(t, a, "check", id, "1", "tick written while the editor was open")
 	execute(t, a, "answer", id, "the IN PROGRESS rows", "--as", "jhf")
@@ -276,6 +276,26 @@ func TestTUIEditorCloseKeepsWhatOthersWroteMeanwhile(t *testing.T) {
 	for _, want := range []string{"Goal as edited.", "note written while the editor was open", "tick written while the editor was open", "the IN PROGRESS rows"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("%q is gone after the editor saved:\n%s", want, out)
+		}
+	}
+}
+
+// A file that holds what was never committed when the editor opens it (written
+// by hand, or by an older hug) keeps that too: it is the editor's side, not
+// something others deleted.
+func TestEditOfAFileWithUncommittedTextKeepsItAndWhatOthersWrote(t *testing.T) {
+	t.Parallel()
+	a, id := editBoard(t)
+	rawEdit(t, a, id, "## Purpose\nP", "## Purpose\nP written by hand")
+	h := openHeld(t, a, id, "Goal as written.", "Goal as edited.")
+	execute(t, a, "note", id, "note written while the editor was open")
+	if _, e := h.close(t); e != nil {
+		t.Fatalf("edit: %v", e)
+	}
+	out := shownTask(t, a, id)
+	for _, want := range []string{"Goal as edited.", "P written by hand", "note written while the editor was open"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("%q is gone:\n%s", want, out)
 		}
 	}
 }

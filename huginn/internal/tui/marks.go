@@ -406,7 +406,7 @@ func (m *model) editMarked(ids []string) tea.Cmd {
 			m.message = t.ID + ": " + err.Error()
 			return nil
 		}
-		edited = append(edited, asOpened(t, original))
+		edited = append(edited, m.opened(t, original))
 		files = append(files, f)
 	}
 	if len(files) == 0 {

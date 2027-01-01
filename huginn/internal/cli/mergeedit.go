@@ -22,6 +22,21 @@ type editKept struct {
 
 func (e *editKept) Error() string { return e.Problem + "\nfix: " + e.Fix }
 
+// openedFile is the last commit's file of a task when an editor opened it.
+type openedFile struct {
+	b  []byte
+	ok bool
+}
+
+// beforeEdit notes the last commit's file of t, as the editor opens it: the
+// base afterEdit merges what others commit meanwhile over.
+func (a *App) beforeEdit(s *session, t task.Task) {
+	b, ok, err := s.r.ShowHead(filepath.ToSlash(t.Path))
+	if err == nil {
+		s.openedHead.Store(t.Path, openedFile{b, ok})
+	}
+}
+
 // afterEdit is everything that follows an editor closing on a task file,
 // shared by hug task edit and the TUI's e (finch's zknz8h round-3 review: the
 // TUI started the editor itself and skipped both): before is the task as it
@@ -50,12 +65,23 @@ func (a *App) afterEdit(ctx context.Context, s *session, before task.Task, origi
 	if err != nil {
 		return err
 	}
+	// The base is the committed file as it was when the editor opened, not
+	// the bytes it opened: those may hold what was never committed (a file
+	// written by hand, an older hug's), which is the editor's side.
+	base := original
+	if v, found := s.openedHead.Load(before.Path); found {
+		s.openedHead.Delete(before.Path)
+		if o := v.(openedFile); o.ok {
+			base = o.b
+		}
+	}
 	if !ok || committed == nil {
 		committed = original
 	}
 	var kept *editKept
-	if !bytes.Equal(committed, original) {
-		merged, collided, err := a.mergeMeanwhile(before, original, edited, committed)
+	meanwhile := !bytes.Equal(committed, base)
+	if meanwhile {
+		merged, collided, err := a.mergeMeanwhile(before, base, edited, committed)
 		if err != nil {
 			return err
 		}
@@ -73,8 +99,10 @@ func (a *App) afterEdit(ctx context.Context, s *session, before task.Task, origi
 			return err
 		}
 	}
+	// The task the edit is judged against: as the editor opened it, or, when
+	// others committed meanwhile, as it is committed now.
 	guarded := before
-	if d := task.Parse(before.Path, committed); d != nil {
+	if d := task.Parse(before.Path, committed); meanwhile && d != nil {
 		guarded = d.Task
 	}
 	after := task.Parse(before.Path, edited)
@@ -82,7 +110,11 @@ func (a *App) afterEdit(ctx context.Context, s *session, before task.Task, origi
 		return asError(kept)
 	}
 	if e := a.editGuard(ctx, s, guarded, after.Task); e != nil {
-		if err := os.WriteFile(path, committed, 0o644); err != nil {
+		back := original
+		if meanwhile {
+			back = committed
+		}
+		if err := os.WriteFile(path, back, 0o644); err != nil {
 			return err
 		}
 		s.s.Invalidate()
