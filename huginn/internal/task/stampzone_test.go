@@ -1,6 +1,7 @@
 package task
 
 import (
+	bstamp "github.com/veridit/hug/internal/stamp"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -99,9 +100,9 @@ func TestZoneFollowsTheMachineWhileTheProcessRuns(t *testing.T) {
 	t.Setenv("TZ", "")
 	dir := t.TempDir()
 	link := filepath.Join(dir, "localtime")
-	old := localtimeLink
-	localtimeLink = link
-	t.Cleanup(func() { localtimeLink = old })
+	old := bstamp.LocaltimeLink
+	bstamp.LocaltimeLink = link
+	t.Cleanup(func() { bstamp.LocaltimeLink = old })
 	point := func(zone string) {
 		os.Remove(link)
 		if e := os.Symlink("/var/db/timezone/zoneinfo/"+zone, link); e != nil {
@@ -166,5 +167,17 @@ func TestTakenAtOrdersByMomentWithOldAndNewStamps(t *testing.T) {
 	}
 	if !(newer.TakenAt < old.TakenAt) {
 		t.Fatalf("18:30Z must sort before 19:30Z: %q vs %q", newer.TakenAt, old.TakenAt)
+	}
+}
+
+// ss51aj: a time shown in a line is in the zone of the machine now, not the
+// zone the process started in.
+func TestHandoverLineShowsTheZoneOfTheMachine(t *testing.T) {
+	seen := time.Date(2027, 1, 1, 19, 34, 0, 0, time.UTC)
+	for zone, want := range map[string]string{"America/New_York": "14:34", "Europe/Oslo": "20:34"} {
+		t.Setenv("TZ", zone)
+		if got := (Handover{From: "a", To: "b", Seen: seen}).Line(); !strings.Contains(got, "2027-01-01 "+want+")") {
+			t.Errorf("%s: %q lacks %s", zone, got, want)
+		}
 	}
 }

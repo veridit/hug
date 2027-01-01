@@ -246,7 +246,7 @@ func openChecks(t Task) int {
 func personAnswer(t Task, people []Person) (Resolution, bool) {
 	var best Resolution
 	for _, q := range t.Questions {
-		if a := q.Answer; a != nil && a.At >= best.At {
+		if a := q.Answer; a != nil && StampCmp(a.At, best.At) >= 0 {
 			if _, ok := PersonByName(people, a.By); ok {
 				best = *a
 			}

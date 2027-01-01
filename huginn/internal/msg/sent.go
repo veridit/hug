@@ -143,7 +143,7 @@ func (e Env) sent(c me, unreadOnly bool) (Reply, error) {
 			}
 		}
 	}
-	older := func(a, b Message) bool { return a.At < b.At || a.At == b.At && a.ID < b.ID }
+	older := func(a, b Message) bool { return a.At < b.At || a.At == b.At && a.ID < b.ID } // stamps: text order (messages are RFC 3339 UTC)
 	sort.SliceStable(open, func(i, j int) bool { return older(open[i].m, open[j].m) })
 	sort.SliceStable(done, func(i, j int) bool { return older(done[j].m, done[i].m) })
 	all := open

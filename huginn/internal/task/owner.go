@@ -486,7 +486,7 @@ func OwnerFindings(live *Liveness, ts []Task, now time.Time, people ...Person) [
 		who := strings.Join(t.Assignee, ", ")
 		problem := "owner " + who + " of " + t.ID + " has had no live session"
 		if !last.IsZero() {
-			problem += " since " + last.Local().Format("2006-01-02 15:04")
+			problem += " since " + last.In(Zone()).Format("2006-01-02 15:04")
 		}
 		if why != "" {
 			problem += " (" + why + ")"

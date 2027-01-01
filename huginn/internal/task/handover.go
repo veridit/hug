@@ -32,7 +32,7 @@ func (h Handover) Line() string {
 	if h.Closed {
 		how = "ended (closed "
 	}
-	return "handed to " + h.To + ": " + h.From + "'s session " + how + h.Seen.Local().Format("2006-01-02 15:04") + ")"
+	return "handed to " + h.To + ": " + h.From + "'s session " + how + h.Seen.In(Zone()).Format("2006-01-02 15:04") + ")"
 }
 
 // coordinatorHere reports whether the coordinator can take tasks: a person

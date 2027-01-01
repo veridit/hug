@@ -2,6 +2,7 @@ package recall
 
 import (
 	"fmt"
+	"github.com/veridit/hug/internal/stamp"
 	"math"
 	"regexp"
 	"sort"
@@ -987,7 +988,7 @@ func requestFor(t BoardTask, who, coordinator string) bool {
 
 // cueTime is a board timestamp as a reader says it: "2026-11-18 00:58".
 func cueTime(at string) string {
-	at = strings.Replace(at, "T", " ", 1)
+	at = stamp.Local(at) // in the zone of the machine now (ss51aj)
 	if len(at) > 16 {
 		at = at[:16]
 	}

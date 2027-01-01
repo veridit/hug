@@ -1007,7 +1007,7 @@ func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
 		if len(rs) == 0 {
 			continue
 		}
-		if at := rs[0].At; req == nil || at < reqAt {
+		if at := rs[0].At; req == nil || StampBefore(at, reqAt) {
 			req, reqAt, reqN = &ts[i], at, rs[0]
 		}
 	}
@@ -1016,11 +1016,11 @@ func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
 	var fresh *Task
 	var freshN *NewTask
 	for i := range ts {
-		if n := NewTaskFor(ts[i], f.Me, f.Coordinator); n != nil && (fresh == nil || n.At < freshN.At) {
+		if n := NewTaskFor(ts[i], f.Me, f.Coordinator); n != nil && (fresh == nil || StampBefore(n.At, freshN.At)) {
 			fresh, freshN = &ts[i], n
 		}
 	}
-	if fresh != nil && (req == nil || freshN.At < reqAt) {
+	if fresh != nil && (req == nil || StampBefore(freshN.At, reqAt)) {
 		return Result{Task: *fresh, Next: "hug task show " + fresh.ID + ", triage the new task by " + freshN.By + " (edit, set, take, drop, dep, note or answer it)"}, nil
 	}
 	if req != nil {
@@ -1036,7 +1036,7 @@ func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
 		if len(qs) == 0 {
 			continue
 		}
-		if asked == nil || qs[0].At < askedQ.At {
+		if asked == nil || StampBefore(qs[0].At, askedQ.At) {
 			asked, askedQ = &ts[i], qs[0]
 		}
 	}
@@ -1064,7 +1064,7 @@ func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
 		// (3jtfw9): reading it is the next thing to do. Newest first.
 		var newest *Task
 		for i := range ts {
-			if AnswerFor(ts[i], f.Mine) && !(ts[i].State == "doing" && handedOff(f, ts[i])) && (newest == nil || ts[i].Answer.At > newest.Answer.At) {
+			if AnswerFor(ts[i], f.Mine) && !(ts[i].State == "doing" && handedOff(f, ts[i])) && (newest == nil || StampBefore(newest.Answer.At, ts[i].Answer.At)) {
 				newest = &ts[i]
 			}
 		}
