@@ -13,7 +13,6 @@ import (
 	"sync"
 	"syscall"
 	"testing"
-	"time"
 )
 
 // A program the editor leaves behind (subl) holds stderr open: the message
@@ -32,13 +31,19 @@ func TestFailedEditorWithALeftBehindChildDoesNotWait(t *testing.T) {
 		}
 	})
 	m.runEditor(mustSelected(t, m))
-	start := time.Now()
 	m, _ = finishEdit(t, m)
-	if took := time.Since(start); took > 5*time.Second { // the child sleeps 30 s
-		t.Fatalf("the editor's end took %v: the copy waited for the left-behind child", took)
-	}
-	if _, err := os.Stat(pidfile); err != nil {
+	// No clock: the child sleeps 30 s, so a copy that did not wait for it
+	// leaves it alive when the editor's end is done.
+	b, err := os.ReadFile(pidfile)
+	if err != nil {
 		t.Fatalf("the editor left no child behind: %v", err)
+	}
+	pid, err := strconv.Atoi(strings.TrimSpace(string(b)))
+	if err != nil {
+		t.Fatalf("the child's pidfile holds %q: %v", b, err)
+	}
+	if syscall.Kill(pid, 0) != nil {
+		t.Fatalf("the left-behind child %d is gone after the editor's end: the copy waited for it", pid)
 	}
 	if text := screenAt80(t, m); !strings.Contains(text, "subl --wait failed: "+sublSays) {
 		t.Errorf("screen:\n%s", text)
