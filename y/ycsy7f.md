@@ -108,6 +108,7 @@ landed bb9ecb5 on main 2026-12-26: ycsy7f: -ErrorAction Stop on Remove-Item, Mov
 landed 8652405 on main 2026-12-26: ycsy7f: removing what is already gone may go on in every shell; move missing and…
 landed 14f3e96 on main 2026-12-26: Land ycsy7f on main (ycsy7f)
 shipped in v2701.0.0 (a758e85)
+Reflection (unanswered, 2026-12-31, crab)
 ## History
 - 2026-12-26T01:18 todo -> doing/active (take)
 - 2026-12-26T01:26 doing/active -> doing/waiting (wait)
