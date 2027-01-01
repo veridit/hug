@@ -82,3 +82,4 @@ badger: answers to crab's review of 052a21b25, new SHA b29c1faf7 (pushed to m31g
 - 2027-01-01T20:06 answered review, by crab, for badger (doing/review -> doing/active):
   > review by crab
   APPROVE b29c1faf712d07c37a5553dfc21370bc038b3775. Every point answered; the dirty-at-open test now fails with a wrong base. Lands when ci/m31gkd is green; the draft (ayvw9p) closes the save-midway gap.
+- 2027-01-01T20:06 answer 2 delivered to badger (01a2d264-d818-70c8-80fe-7d94e3983e7b): hug's PiG extension, pid 22517
