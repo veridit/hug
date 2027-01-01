@@ -225,7 +225,7 @@ func (m *model) executeAction() tea.Cmd {
 // runEditor opens the task file in the user's editor; editorMsg comes back
 // with the path, so the result is checked for that task (rx74bp).
 func (m *model) runEditor(t task.Task) tea.Cmd {
-	filename, e := m.editorPath(t)
+	filename, note, e := m.editorTarget(t)
 	if e != nil {
 		m.message = e.Error()
 		return nil
@@ -244,7 +244,7 @@ func (m *model) runEditor(t task.Task) tea.Cmd {
 		m.message = err.Error()
 		return nil
 	}
-	done := editorMsg{path: path, edited: []editedTask{m.opened(t, original)}}
+	done := editorMsg{path: path, note: note, edited: []editedTask{m.opened(t, original)}}
 	m.waitCommits() // the editor opens after the commit of the last write (zg8hme)
 	m.lastExec, m.lastEdit, m.lastEditor = cmd, done, ex
 	m.editing = true // a change on disk meanwhile waits for the editor to close
@@ -362,6 +362,16 @@ func (m *model) clearStaleMessage(before string) {
 	case m.messageAt != place:
 		m.message, m.messageAt = "", ""
 	}
+}
+
+// editorTarget is the file e opens for t: the person's draft of it when
+// Options.OpenDraft makes one (ayvw9p), else the task file itself.
+func (m model) editorTarget(t task.Task) (path, note string, err error) {
+	if m.opts.OpenDraft != nil {
+		return m.opts.OpenDraft(t)
+	}
+	path, err = m.editorPath(t)
+	return path, "", err
 }
 
 // Malformed files stay repairable, but neither absolute paths nor symlinks may escape the store.
@@ -599,6 +609,9 @@ func pastTense(action string) string {
 // t (m31gkd: the last commit's file is the base for what others write while
 // the editor is open).
 func (m *model) opened(t task.Task, original []byte) editedTask {
+	if m.opts.OpenDraft != nil { // the editor has a draft, not the task file
+		return editedTask{task: t}
+	}
 	if m.opts.BeforeEdit != nil {
 		m.opts.BeforeEdit(t)
 	}

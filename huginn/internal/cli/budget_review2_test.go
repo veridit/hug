@@ -183,8 +183,7 @@ func TestBudgetEditGuard(t *testing.T) {
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	execute(t, a, "take", one, "--estimate", "200", "--budget", "95", "--model", "m") // $94: under
-	useEditor(t, a, `budget: "95.00"`, `budget: "100000.00"`)
-	if code, out := runText(a, "edit", one); code == 0 || !strings.Contains(out, "nothing committed") {
+	if code, out := fileEdit(t, a, one, `budget: "95.00"`, `budget: "100000.00"`); code == 0 || !strings.Contains(out, "nothing committed") {
 		t.Fatalf("holder's edit of its budget went through: %d\n%s", code, out)
 	}
 	if _, out := runText(a, "show", one); !strings.Contains(out, "budget $95.00") {
@@ -192,7 +191,7 @@ func TestBudgetEditGuard(t *testing.T) {
 	}
 	a.Agents = nil
 	a.Env["HUG_USER"] = "other"
-	allowed(t, a, "edit", one)
+	mustFileEdit(t, a, one, `budget: "95.00"`, `budget: "100000.00"`)
 	if _, out := runText(a, "show", one); !strings.Contains(out, "budget $100000.00") {
 		t.Fatalf("someone else's edit of the budget did not go through:\n%s", out)
 	}
@@ -221,8 +220,7 @@ func TestBudgetRound4Survivors(t *testing.T) {
 		a, one, _ := costBoard(t)
 		execute(t, a, "take", one, "--estimate", "200", "--budget", "95") // $94: under
 		execute(t, a, "set", one, "--state", "todo")
-		useEditor(t, a, c.from, c.to)
-		if code, out := runText(a, "edit", one); code == 0 || !strings.Contains(out, "nothing committed") {
+		if code, out := fileEdit(t, a, one, c.from, c.to); code == 0 || !strings.Contains(out, "nothing committed") {
 			t.Fatalf("%s: a past holder's edit went through: %d\n%s", c.name, code, out)
 		}
 		r := execute(t, a, "show", one, "--json")["task"].(Reply)

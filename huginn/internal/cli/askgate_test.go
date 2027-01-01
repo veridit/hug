@@ -23,8 +23,7 @@ func TestAskingAPersonRefusesABrokenTask(t *testing.T) {
 	}
 	execute(t, a, "resume", id)
 	// A broken finding the agent can fix: the Goal emptied by hand.
-	useEditor(t, a, "## Goal\nG\n", "## Goal\n")
-	execute(t, a, "edit", id)
+	mustFileEdit(t, a, id, "## Goal\nG\n", "## Goal\n")
 	before := taskFile(t, a, id)
 	for _, args := range [][]string{
 		{"ask", id, "does check 2 hold?", "--to", "jhf", "--check", "2", "--as", "kestrel"},
@@ -52,16 +51,13 @@ func TestAskingAPersonRefusesABrokenTask(t *testing.T) {
 	// to hold the question back (crab 00:05); a broken finding of another
 	// kind is.
 	d := execute(t, a, "new", "Draft", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one")["task"].(Reply)["id"].(string)
-	useEditor(t, a, "## Goal\nG\n", "## Goal\n")
-	execute(t, a, "edit", d)
-	useEditor(t, a, "- [ ] one\n", "")
-	execute(t, a, "edit", d)
+	mustFileEdit(t, a, d, "## Goal\nG\n", "## Goal\n")
+	mustFileEdit(t, a, d, "- [ ] one\n", "")
 	if code, out := runText(a, "design", d, "which layout?", "--for", "jhf"); code != 0 {
 		t.Fatalf("design --for on a task without acceptance is refused: exit %d\n%s", code, out)
 	}
 	execute(t, a, "design", d, "--clear")
-	useEditor(t, a, "type: feature", "type: featur")
-	execute(t, a, "edit", d)
+	mustFileEdit(t, a, d, "type: feature", "type: featur")
 	if code, out := runText(a, "design", d, "which layout?", "--for", "jhf"); code != 2 || !strings.Contains(out, "is not ready to hand to jhf: 1 broken finding: [unknown-type] unknown type featur") || !strings.HasSuffix(out, "fix: hug task set "+d+" --type feature\n") {
 		t.Fatalf("design --for on a task with an unknown type: exit %d\n%s", code, out)
 	}
@@ -133,8 +129,7 @@ func TestAskOnShippedTaskStillRefusesOtherBrokenFindings(t *testing.T) {
 	execute(t, a, "take", id, "--model", "test-model", "--as", "crab")
 	execute(t, a, "note", id, "shipped in v0.7.59 (9349d00aaaa)")
 	execute(t, a, "check", id, "1")
-	useEditor(t, a, "type: feature", "type: featur")
-	execute(t, a, "edit", id)
+	mustFileEdit(t, a, id, "type: feature", "type: featur")
 	before := taskFile(t, a, id)
 	code, out := runText(a, "ask", id, "is it done?", "--to", "jhf", "--as", "crab")
 	if code != 2 || !strings.Contains(out, "is not ready to hand to jhf: 1 broken finding: [unknown-type] unknown type featur") || strings.Contains(out, "[shipped-not-done]") || !strings.HasSuffix(out, "fix: hug task set "+id+" --type feature\n") {

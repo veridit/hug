@@ -111,9 +111,18 @@ func (a *App) runEdit(ctx context.Context, s *session, f flags) (Reply, error) {
 		c.Stdout = a.Err
 	}
 	c.Stderr = a.Err
+	opened, _ := os.ReadFile(df.path)
 	if runErr := c.Run(); runErr != nil {
-		// The draft stays as the editor left it: nothing on the board changed.
-		return nil, a.editorFailed(id, ed, false, runErr)
+		// A draft the editor wrote before it failed is saved as a good exit's
+		// is, and the failure is still said (vj1wrm); else nothing changed.
+		now, _ := os.ReadFile(df.path)
+		if bytes.Equal(now, opened) {
+			return nil, a.editorFailed(id, ed, false, runErr)
+		}
+		if _, e := a.saveDraft(ctx, s, d.Task, df, true); e != nil {
+			return nil, e
+		}
+		return nil, a.editorFailed(id, ed, true, runErr)
 	}
 	return a.saveDraft(ctx, s, d.Task, df, true)
 }
@@ -231,11 +240,19 @@ func (a *App) reconcile(t task.Task, df draftFile, text string, base, cur []byte
 	return res, df.write(settled.Render(), cur)
 }
 
-// saveDraft merges the draft into the board and commits (--save, and the
-// editor closing). closed: a draft unchanged is removed and nothing is said.
-func (a *App) saveDraft(ctx context.Context, s *session, t task.Task, df draftFile, closed bool) (Reply, error) {
-	release := s.turn()
-	defer release()
+// savedDraft is what a save did: same when the draft said what the task did
+// (it is removed, nothing is written), else the lint findings after it.
+type savedDraft struct {
+	same bool
+	fs   []task.Finding
+}
+
+// saveDraftNow merges the draft into the task file and lints, without the
+// board turn and without committing: the caller holds the turn and commits
+// (hug task edit --save; hug tui's e, which commits itself). Nothing is
+// saved when lines collide, a line cannot be saved, or the task would lint
+// broken: the draft stays and the error names the line and the command.
+func (a *App) saveDraftNow(ctx context.Context, s *session, t task.Task, df draftFile) (*savedDraft, error) {
 	s.s.Invalidate()
 	text, e1 := os.ReadFile(df.path)
 	base, e2 := os.ReadFile(df.base)
@@ -262,10 +279,7 @@ func (a *App) saveDraft(ctx context.Context, s *session, t task.Task, df draftFi
 		return nil, &OperationError{Problem: "nothing saved: you and the board changed the same lines (" + strings.Join(res.kept, ", ") + "); the draft in " + df.path + " now has both texts between >>> lines; keep one, delete the >>> lines", Fix: "hug task edit " + t.ID}
 	case res.same:
 		df.remove()
-		r := Reply{}
-		r["message"] = "nothing changed in " + t.ID
-		r["next"] = "hug task show " + t.ID
-		return r, nil
+		return &savedDraft{same: true}, nil
 	}
 	before, err := s.boardFindings(ctx, a.Cwd)
 	if err != nil {
@@ -292,15 +306,32 @@ func (a *App) saveDraft(ctx context.Context, s *session, t task.Task, df draftFi
 			return nil, &OperationError{Problem: fmt.Sprintf("nothing saved, the draft stays in %s: the task would not lint: %s line %d: %s", df.path, t.Path, x.Line, x.Problem), Fix: x.FixLine()}
 		}
 	}
+	df.remove()
+	return &savedDraft{fs: fs}, nil
+}
+
+// saveDraft is hug task edit --save, and the editor closing: the save under
+// the board turn, then the commit.
+func (a *App) saveDraft(ctx context.Context, s *session, t task.Task, df draftFile, closed bool) (Reply, error) {
+	release := s.turn()
+	defer release()
+	sv, err := a.saveDraftNow(ctx, s, t, df)
+	if err != nil {
+		return nil, err
+	}
+	r := Reply{}
+	if sv.same {
+		r["message"] = "nothing changed in " + t.ID
+		r["next"] = "hug task show " + t.ID
+		return r, nil
+	}
 	if err := s.commit("hug task edit " + t.ID); err != nil {
 		return nil, err
 	}
-	df.remove()
-	r := Reply{}
-	r = lintReply(r, fs, "", "")
+	r = lintReply(r, sv.fs, "", "")
 	r["saved"] = t.ID
 	r["next"] = "hug task show " + t.ID
-	for _, x := range fs {
+	for _, x := range sv.fs {
 		if x.Path == t.Path {
 			r["next"] = x.FixLine()
 			break

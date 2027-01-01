@@ -20,8 +20,7 @@ func TestFinch5EditRevisedBudget(t *testing.T) {
 		f3(t, a, "take", one, "--estimate", "80", "--model", "m")
 		e := -1
 		if edit {
-			useEditor(t, a, "id: "+one, "revised_budget: true\nid: "+one)
-			e = f3(t, a, "edit", one)
+			e, _ = fileEdit(t, a, one, "id: "+one, "revised_budget: true\nid: "+one)
 		}
 		more5(t, a, one, "s-more")
 		est3(t, a, one)
@@ -40,8 +39,7 @@ func TestFinch5EditUnparsable(t *testing.T) {
 		a, one, _ := costBoard(t)
 		a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 		f3(t, a, "take", one, "--estimate", "80", "--budget", "100", "--model", "m")
-		useEditor(t, a, "id: ", to)
-		e := f3(t, a, "edit", one)
+		e, _ := fileEdit(t, a, one, "id: ", to)
 		more5(t, a, one, "s-more")
 		_, out := runText(a, "show", one)
 		t.Logf("to=%q edit %d; show: %.200s", to, e, out)

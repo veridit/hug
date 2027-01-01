@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -132,4 +133,59 @@ func useEditor(t *testing.T, a *App, from, to string) {
 	// a's environment, passed to the editor it starts: the process's stays
 	// as it is, so this test can run in parallel with others (0sbvnq).
 	a.Env["VISUAL"], a.Env[editFrom], a.Env[editTo] = exe, from, to
+}
+
+// fileEdit is what hug task edit did before drafts (ayvw9p): the task file
+// with the first from replaced by to (from "" leaves it), run through the
+// guard and committed, as an editor closing on the board's own file. hug
+// task edit no longer does this; the guard stays for a file changed by hand
+// (its safety net), so the tests of the guard and the tests that need a task
+// file in an odd shape come here. code is 0 or 1, out the refusal.
+func fileEdit(t *testing.T, a *App, id, from, to string) (code int, out string) {
+	t.Helper()
+	ctx := context.Background()
+	s, err := a.openBoard(ctx, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.c.Close()
+	s.s.Actor = a.actor(flags{}) // as the command line sets it
+	d, err := s.s.Get(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.r.Dir, d.Task.Path)
+	original, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.beforeEdit(s, d.Task)
+	edited := original
+	if from != "" {
+		edited = []byte(strings.Replace(string(original), from, to, 1))
+		if bytes.Equal(edited, original) {
+			t.Fatalf("%q is not in %s", from, path)
+		}
+	}
+	if err := os.WriteFile(path, edited, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	release := s.turn()
+	defer release()
+	e := a.afterEdit(ctx, s, d.Task, original)
+	if e == nil {
+		e = s.commit("hug task edit " + id)
+	}
+	if e != nil {
+		return 1, e.Error() + "\nnothing committed"
+	}
+	return 0, ""
+}
+
+// mustFileEdit is fileEdit for a fixture: a refusal fails the test.
+func mustFileEdit(t *testing.T, a *App, id, from, to string) {
+	t.Helper()
+	if code, out := fileEdit(t, a, id, from, to); code != 0 {
+		t.Fatalf("file edit of %s: %s", id, out)
+	}
 }

@@ -91,6 +91,11 @@ type Options struct {
 	// BeforeEdit, when set, is told each task the editor is opening, before
 	// it opens: AfterEdit needs the committed file as it was then (m31gkd).
 	BeforeEdit func(task.Task)
+	// OpenDraft, when set, is what e opens in place of the task file: the
+	// path of the person's draft of t (made, or the one left behind), and
+	// the one line that says which it is (ayvw9p). AfterEdit then saves
+	// that draft.
+	OpenDraft func(t task.Task) (path, note string, err error)
 	// AfterEdit, when set, is what hug task edit does after its editor
 	// closes (guard the budget lines, put the file back on a refusal, record
 	// the holders), run for each task the editor opened before the commit,
@@ -205,6 +210,8 @@ type editorMsg struct {
 	// changed: the editor failed after it wrote the file (vj1wrm): the edit
 	// is taken as a good exit takes it, and the failure is still said.
 	changed bool
+	// note is the line OpenDraft said about the draft it opened.
+	note string
 	// edited are the tasks the editor opened, as they were: handed to
 	// Options.AfterEdit when it closes.
 	edited []editedTask
@@ -1760,7 +1767,11 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			}
 		} else {
-			m.message = "editor closed; re-linted"
+			closed := "editor closed; re-linted"
+			if msg.note != "" {
+				closed = msg.note + "; editor closed"
+			}
+			m.message = closed
 			if len(msg.ids) > 0 {
 				m.unmark(msg.ids)
 			}
@@ -1775,7 +1786,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				// Say what the edit broke and how to repair it, in the
 				// footer and the bar under it, instead of a quiet message.
 				// A failed commit keeps its message: that matters more.
-				if m.message == "editor closed; re-linted" {
+				if m.message == closed {
 					m.message = ""
 				}
 			} else {

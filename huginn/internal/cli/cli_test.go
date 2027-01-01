@@ -487,11 +487,7 @@ func TestLintNextFixesFirstFinding(t *testing.T) {
 	if clean["next"] != "hug task take "+id {
 		t.Fatalf("clean lint keeps the usual next: %v", clean)
 	}
-	useEditor(t, a, "## Depends on\n", "## Depends on\nIs there a task:asdfasdf or ticket:asdlfkjasldkfj?\n")
-	edited := execute(t, a, "edit", id)
-	if edited["next"] != "hug task edit "+id {
-		t.Fatalf("edit next: %v", edited)
-	}
+	mustFileEdit(t, a, id, "## Depends on\n", "## Depends on\nIs there a task:asdfasdf or ticket:asdlfkjasldkfj?\n")
 	for _, args := range [][]string{{"lint"}, {"lint", "--json"}, {"lint", id}} {
 		out := &bytes.Buffer{}
 		a.Out, a.Err = out, &bytes.Buffer{}
@@ -557,8 +553,7 @@ func TestLintNeverSilentSummaryCodesHelp(t *testing.T) {
 	if l, ok := set["lint"].(*TaskLint); !ok || l.Fix != "hug task set "+long+` --title "..."` {
 		t.Fatalf("set reply lint: %+v", set["lint"])
 	}
-	useEditor(t, a, "## Principle\nQ\n", "")
-	execute(t, a, "edit", long)
+	mustFileEdit(t, a, long, "## Principle\nQ\n", "")
 	code, out, _ := run("lint", "--summary")
 	t.Log("--summary:\n" + out)
 	if code != 0 || !strings.HasPrefix(out, "2 findings (0 broken) in 2 codes:\n") || strings.Contains(out, "\t") ||
@@ -663,8 +658,7 @@ func TestLintJudgesOpenTasksOnly(t *testing.T) {
 	}
 	// Broken (not-a-dependency) on a task, then the task is done.
 	closedBroken := execute(t, a, "new", "Closed one", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
-	useEditor(t, a, "## Depends on\n", "## Depends on\nNothing\n")
-	execute(t, a, "edit", closedBroken)
+	mustFileEdit(t, a, closedBroken, "## Depends on\n", "## Depends on\nNothing\n")
 	execute(t, a, "check", closedBroken, "1")
 	execute(t, a, "take", closedBroken)
 	execute(t, a, "done", closedBroken)
@@ -715,7 +709,7 @@ func TestLintJudgesOpenTasksOnly(t *testing.T) {
 	openLong := execute(t, a, "new", "Open advice", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	execute(t, a, "set", openLong, "--title", strings.Repeat("Long title ", 9)) // new refuses it (fkpyg3); set keeps it as advice
 	openBroken := execute(t, a, "new", "Open broken", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
-	execute(t, a, "edit", openBroken)
+	mustFileEdit(t, a, openBroken, "## Depends on\n", "## Depends on\nNothing\n")
 	out := run("lint")
 	iBroken, iAdvice := strings.Index(out, "  "+openBroken+"  not-a-dependency  -> "), strings.Index(out, "  "+openLong+"  long-title  -> ")
 	if iBroken < 0 || iAdvice < 0 || iAdvice < iBroken || strings.Contains(out, closedAdvice) || strings.Contains(out, closedBroken) || strings.Contains(out, doneOpen) {

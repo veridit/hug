@@ -386,17 +386,20 @@ func (m *model) bulkOne(k, action, id, value, with string) error {
 // editMarked opens every marked task in one editor; when it closes, the
 // edit is committed once and the marks go.
 func (m *model) editMarked(ids []string) tea.Cmd {
-	var files []string
+	var files, notes []string
 	var edited []editedTask
 	first := ""
 	for _, t := range m.all {
 		if !contains(ids, t.ID) {
 			continue
 		}
-		f, e := m.editorPath(t)
+		f, note, e := m.editorTarget(t)
 		if e != nil {
 			m.message = t.ID + ": " + e.Error()
 			return nil
+		}
+		if note != "" {
+			notes = append(notes, t.ID+": "+note)
 		}
 		if first == "" {
 			first = t.Path
@@ -421,7 +424,7 @@ func (m *model) editMarked(ids []string) tea.Cmd {
 	}
 	m.waitCommits() // the editor opens after the commit of the last write (zg8hme)
 	m.editing = true
-	done := editorMsg{path: first, ids: ids, edited: edited}
+	done := editorMsg{path: first, ids: ids, note: strings.Join(notes, "; "), edited: edited}
 	m.lastExec, m.lastEdit, m.lastEditor = cmd, done, ex
 	return ex.teaCmd(func(e error, changed bool) tea.Msg { done.err, done.changed = e, changed; return done })
 }
