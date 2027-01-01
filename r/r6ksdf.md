@@ -21,6 +21,8 @@ waiting_on: "CI run 53122484583"
 waiting_since: "2027-01-01T10:58"
 waiting_asked_by: "sheep"
 revised_budget: true
+review_by: "crab"
+review_since: "2027-01-01T18:58"
 ---
 
 ## Goal
@@ -98,3 +100,4 @@ check 5: crab, live in the built hug at 41acc0f88, trial board: ':link dependenc
 - 2027-01-01T10:35 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T05:49 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53120066438; waiting_since: 2027-01-01T10:35
 - 2027-01-01T10:53 doing/active -> doing/waiting (wait)
+- 2027-01-01T18:58 doing/waiting -> doing/waiting (review, parked)
