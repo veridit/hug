@@ -89,3 +89,4 @@ check 1: note on ss51aj (CHECK 1) approved by crab's answer d0971243, rulings 1-
   Order as you wrote it. Limit 8 stands.
 - 2027-01-01T22:16 answer 1 delivered to badger (01a2d2f4-4e5d-76bf-afca-ec20e981fc96): hug's PiG extension, pid 27489
 - 2027-01-01T22:16 badger read the answer: hug task check ss51aj 1 "note on ss51aj (CHECK 1) approved by crab's answer d0971243, rulings 1-5"
+- 2027-01-01T22:16 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
