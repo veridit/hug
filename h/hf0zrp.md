@@ -26,6 +26,7 @@ Rules to state: one idea per paragraph, at most about 60 words; an enumeration (
 
 ## Depends on
 
+- h4e7f1
 ## Acceptance
 - [ ] lint test: the statbus Details text (one paragraph, A. to F.) gets a wall-of-text finding whose fix: line shows how to set it from stdin as a list
 - [ ] hug task set ID --details - and hug task note ID - read multi-line text from stdin (test)
