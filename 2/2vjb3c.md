@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: []
 labels: ["tui"]
-rank: "00000000000a"
+rank: "00000000000d"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
