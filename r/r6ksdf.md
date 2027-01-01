@@ -83,6 +83,7 @@ check 2: run 53122484583 attempt 2 at 41acc0f88: windows 2/8, ubuntu and macos 2
 check 3: run 53122484583 attempt 2 at 41acc0f88: windows 2/8, ubuntu and macos 2/3 (tui) green; its only red is test-shards, because macos 3/3 found no machine in 15 minutes
 check 4: run 53122484583 attempt 2 at 41acc0f88: windows 2/8, ubuntu and macos 2/3 (tui) green; its only red is test-shards, because macos 3/3 found no machine in 15 minutes
 check 5: crab, live in the built hug at 41acc0f88, trial board: ':link dependency' with 4 middle letters, Enter asks 'hug task dep f251f2 --add n8rzsr', Enter saves it, the page shows 'DEPENDENCIES n8rzsr second thing'; goto with 4 letters and with a slug opens the task; 'zzzz' says 'no open task matches zzzz'; a note holding id letters stays as typed
+hug land (crab): step: replayed 41acc0f8809564a8aa2e1bed8e3b90e83a50efba as 7b1903b6e70f64a7fab9d404bdb5cdb82d9f4d4e onto origin/main 8b00f182f22aec1d2341cdc39587360304d8aa99
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
