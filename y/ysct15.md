@@ -11,17 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T03:17"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab"]
-asked_by: "crab"
-asked_check: "4"
-asked_what: "Is linking a task by part of its id easy now? A minute in `hug tui`:\n\n- open any task and type `:link`, then pick dependency\n- type `74ct`: it should offer `hd74ct` (Esc leaves without a change)\n- press `?` while it lists choices: help should open\n\nTick the check if it feels right, or say what does not."
-asked_for: "jhf"
-asked_since: "2026-12-26T01:28"
 ---
 
 ## Goal
@@ -56,6 +51,7 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
   - press `?` while it lists choices: help should open
   
   Tick the check if it feels right, or say what does not.
+  withdrawn 2026-12-31T21:47 (withdrawn by crab: named a closed task, which the list never offers)
 
 ## Requests
 - 2026-12-31T21:46 request 1 by jhf:
@@ -113,3 +109,4 @@ file:paste-2145.png (345302 bytes, sha256:397f7996) pasted from the clipboard in
 - 2026-12-31T21:46 request 1 by jhf
 - 2026-12-31T21:46 request 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-31T21:47 resolved request 1 by crab
+- 2026-12-31T21:47 withdrew question 2 of jhf (doing/asked -> doing/active)
