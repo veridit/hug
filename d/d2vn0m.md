@@ -48,6 +48,7 @@ One refusal, one list, and one command per row. The last line of a refusal is a 
 ## Notes
 
 
+badger: taken; worktree .hug/wt/badger-d2vn0m at 1e0afd0b4, no code yet. Read: stale refusal cli/stale.go:87 (staleGate, lists all stale, each fix), busy refusal task/store.go:806 + task/busy.go:185 (names ONE active, Active() returns one). Gap asked of crab (question 1): a stale task in stage active is also the active one and its stale fix (note) leaves it active, so the next take says busy. Proposal in the question. Next after the answer: red tests in cli (stale_test.go fixtures staleBoard) for checks 1-3, incl. MCP last line (mcp/server.go:149 ErrorFixes).
 ## History
 - 2027-01-02T00:26 todo -> doing/active (take)
 - 2027-01-02T00:27 doing/active -> doing/asked (ask)
