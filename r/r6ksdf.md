@@ -86,6 +86,7 @@ check 5: crab, live in the built hug at 41acc0f88, trial board: ':link dependenc
 hug land (crab): step: replayed 41acc0f8809564a8aa2e1bed8e3b90e83a50efba as 7b1903b6e70f64a7fab9d404bdb5cdb82d9f4d4e onto origin/main 8b00f182f22aec1d2341cdc39587360304d8aa99
 hug land (crab): step: pushed 7b1903b6e70f64a7fab9d404bdb5cdb82d9f4d4e to ci/r6ksdf-land
 hug land (crab): step: CI run 53176972239 on 7b1903b6e70f64a7fab9d404bdb5cdb82d9f4d4e
+hug land (crab): step: local green 7b1903b6e70f64a7fab9d404bdb5cdb82d9f4d4e extras
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
