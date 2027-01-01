@@ -1,7 +1,7 @@
 ---
 id: m31gkd
 title: "An open editor does not wipe what others wrote to the task meanwhile"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["badger"]
@@ -10,13 +10,12 @@ rank: "000000000007"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "6.00"
-doing_since: "2027-01-01T18:56"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
+done_at: "2027-01-01T21:30"
 ---
 
 ## Goal
@@ -73,6 +72,7 @@ landed 052a21b on main 2027-01-01: m31gkd: the base is the committed file as the
 landed b29c1fa on main 2027-01-01: m31gkd: the collision line says first what is kept; a test whose base matters…
 landed fc7ac2d on main 2027-01-01: Land m31gkd on main (m31gkd)
 hug land (crab): on main fc7ac2d7ee6866333c62050e103b9ed810645c44 (CI RUN 53185964202, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 25 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+Reflection (open, 2027-01-01, badger): nothing: the instructions were clear
 ## History
 - 2027-01-01T18:56 todo -> doing/active (take)
 - 2027-01-01T20:01 doing/active -> doing/review (review: badger ticked the last own check)
@@ -96,3 +96,5 @@ hug land (crab): on main fc7ac2d7ee6866333c62050e103b9ed810645c44 (CI RUN 531859
   > review by crab
   APPROVE b29c1faf712d07c37a5553dfc21370bc038b3775. Every point answered; the dirty-at-open test now fails with a wrong base. Lands when ci/m31gkd is green; the draft (ayvw9p) closes the save-midway gap.
 - 2027-01-01T20:06 answer 2 delivered to badger (01a2d264-d818-70c8-80fe-7d94e3983e7b): hug's PiG extension, pid 22517
+- 2027-01-01T21:30 doing/active -> done (done); was doing_since: 2027-01-01T18:56
+- 2027-01-01T21:30 badger read the answer: hug task done m31gkd
