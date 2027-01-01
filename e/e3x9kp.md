@@ -44,7 +44,6 @@ Code: where hug team run resumes after a run (huginn/internal/team, 'could not w
 
 ## Depends on
 
-- when ci run 53177689272 finished
 - when ci run 53178065619 finished
 ## Acceptance
 - [x] Test: a member with A parked on a run and B active: the run ends, the member gets one message with the task, the run and its result, and B stays active
