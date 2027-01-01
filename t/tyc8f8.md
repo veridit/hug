@@ -4,7 +4,7 @@ title: "take refuses a task on a finished CI run and names no way out"
 state: "doing"
 type: bug
 priority: ""
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["team"]
 rank: "zzzzzzzzzzzx"
 created: 2026-12-26
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 ---
 
 ## Goal
@@ -86,3 +86,4 @@ fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey 3qpxtb tyc8f8, 
   2. WHY IS THE BRANCH UNKNOWN ON WINDOWS? 'when branch tyc8f8-open merged at deb21f0d1797 (unknown: no branch tyc8f8-open in this clone)', in a clone where the branch was just made and the tip was recorded by dep --add. internal/cond/git.go asks 'rev-parse --verify --quiet REF^{commit}' for the recorded tip, then the branch: both came back empty. If that is so for everybody on Windows, 'when branch X merged' never ends there. My first guess, not checked: ^ and { } on the way through git.cmd or a shell (gitbin.Path()), or the folder. Find it with a small test pushed to ci/tyc8f8, let the windows job speak. If it is hug's fault and small, fix it here; if it is only the test's setting, say what.
   This after vj1wrm's current step, or before it if you are waiting on something. Limit stays 3 dollars; ask if the second point needs more.
 - 2026-12-26T06:01 answer 3 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
+- 2026-12-31T21:04 handed to crab: panda's session went silent (last seen 2026-12-21 12:35)

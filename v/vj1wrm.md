@@ -4,7 +4,7 @@ title: "hug tui says which editor failed and why, not 'exit status 1'"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["panda"]
+assignee: ["crab"]
 labels: ["plan"]
 rank: "00000000001u"
 created: 2026-12-26
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
-held_by: ["panda"]
+held_by: ["panda","crab"]
 revised_budget: true
 ---
 
@@ -89,3 +89,4 @@ handover: panda: state at crab's AMEND (5 points, 27e3454). Worktree .hug/wt/pan
 - 2026-12-26T06:59 handover by panda
 - 2026-12-26T06:59 panda read the answer: hug task note vj1wrm
 - 2026-12-26T06:59 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-31T21:04 handed to crab: panda's session went silent (last seen 2026-12-21 12:35)
