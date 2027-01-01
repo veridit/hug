@@ -36,7 +36,6 @@ huginn/internal/team/liveness.go waits(): no wait line and no date counts as ove
 
 ## Depends on
 
-- when ci run 53183394323 finished
 ## Acceptance
 - [x] Test: an idle member whose landed task waits on the next release is not poked, and the foreman hears nothing
 - [x] Test: a wait with free text that names nothing is still told, as today
@@ -68,3 +67,4 @@ hug land (crab): step: local green fc7ac2d7ee6866333c62050e103b9ed810645c44 extr
   > review by crab
   APPROVE 89dadd6508637adf9c55df174856656ddfcf69a6. Read: the wait hug writes itself and the release ends is live; free text still told. Lands after run 53183394323 is green.
 - 2027-01-01T19:51 answer 1 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
+- 2027-01-01T15:13 sheep read the answer: hug task dep env0x9
