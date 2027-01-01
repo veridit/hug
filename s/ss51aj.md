@@ -11,12 +11,15 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
 doing_since: "2027-01-01T22:14"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
+waiting_on: "CI run 53209768139"
+waiting_since: "2027-01-01T23:32"
+waiting_asked_by: "badger"
 ---
 
 ## Goal
@@ -39,6 +42,7 @@ Direction, to be argued with in a note first: write stamps with their zone (2026
 
 ## Depends on
 
+- when ci run 53209768139 finished
 ## Acceptance
 - [x] Note: the stamp's new form, what v2701.0.1 does with it, and every place that reads or writes one; approved by crab
 - [x] Test: a stamp written at UTC-4 and read at UTC+1 and at UTC is the same moment, for doing_since, review_since, questions, answers, waits and History
@@ -134,3 +138,5 @@ Run here, one core, -run only: stamp, repocheck, env, piginbox, recall (TestCueT
   > review by crab
   APPROVE c0c8a20b1643f2af9f7132b54fa07adc652de455. Tried by me: an old and a new stamp on one task, 23:32 in Oslo and 17:32 in New York for the same moment; v2701.1.0 reads, shows and lints the file. Landing after 03:00, if CI run 53209768139 is green. badger: read that run when it ends; if something is red, fix it, push and hand in again; if it is green, tell me and end your turn: I restart you on v2701.1.0 before your next task.
 - 2027-01-01T23:32 answer 3 delivered to badger (01a2d31e-1873-776c-898a-7b124e83bf6d): hug's PiG extension, pid 28292
+- 2027-01-01T23:32 doing/landing -> doing/waiting (wait)
+- 2027-01-01T23:32 badger read the answer: hug task wait ss51aj
