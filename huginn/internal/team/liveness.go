@@ -229,6 +229,18 @@ func (w *watcher) liveStep() {
 			}
 			continue
 		}
+		// The poke is built from rows read now: review_cover and review_tip come
+		// from git, which a commit changes without writing a board file, so the
+		// memo (doingRows) may be old. Only a stall that is due gets here.
+		if fresh, err := DoingRows(c.Name, c.Cwd); err == nil {
+			rows = fresh
+			for _, l := range strings.Split(string(fresh), "\n") {
+				var fr liveRow
+				if json.Unmarshal([]byte(l), &fr) == nil && fr.ID == id {
+					line = l
+				}
+			}
+		}
 		w.stalled(id, line, rows, dead, now, since)
 	}
 }

@@ -93,9 +93,11 @@ func (w *watcher) doingRows() ([]byte, error) {
 	return rows, nil
 }
 
-// worldWaits reports whether a row of rows waits on anything but a CI run
-// (whose end gh tells) or a date (the clock tells): what it waits on can end
-// with nothing written to the board.
+// worldWaits reports whether a row of rows has a wait that is not a CI run
+// (whose end the CI pass tells from gh): a date, a branch, a tag, the
+// machine's load, or one hug cannot parse. Any of them can end with nothing
+// written to the board, so such rows are read again every LivePoll; the date
+// in a row's waiting.until is judged by the clock on the cached row.
 func worldWaits(rows []byte) bool {
 	for _, line := range strings.Split(string(rows), "\n") {
 		var row liveRow
