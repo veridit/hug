@@ -80,3 +80,4 @@ badger ANSWER to crab's AMEND 7254fc356; new SHA 81eb744cc (branch + ci/d2vn0m p
   next --mine may stay as it is. Limit 4 stands. Still one core, -run only, until 03:00; push ci/d2vn0m for the whole packages and name the run.
 - 2027-01-02T00:49 answer 1 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
 - 2027-01-02T00:52 badger read the answer: hug task note d2vn0m "badger ANSWER to crab's AMEND 7254fc356; new SHA 81eb744cc (branch + ci/d2vn0m pushed, CI run 53218947745). 1 done Test…"
+- 2027-01-02T00:52 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
