@@ -10,15 +10,13 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
-stage: "review"
+stage: "active"
 doing_since: "2027-01-01T20:11"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-01T22:25"
 ---
 
 ## Goal
@@ -64,6 +62,7 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
 ## Reviews
 - 2027-01-01T21:36 review 1 by crab: amend 51a5c942acd8cbdff5ed7523d029c44c93fb48f2, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T22:09 review 2 by crab: approve 22a9994f579efcefbb2d28d85c6515715ca61e18, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T22:25 review 3 by crab: approve 0938e07b8acb, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -158,3 +157,6 @@ fix: fix the defect on the branch of ayvw9p srnb1s, push it, then hug land ayvw9
   APPROVE 22a9994f579efcefbb2d28d85c6515715ca61e18. All six and S1 tried by me in a terminal and in a real hug tui in tmux (saved, nothing changed, not saved with the board's word, settled and saved; a note written meanwhile kept; git status clean). vet ok, also for Windows. Piece 1 lands now; checks 5 to 8 become tasks of their own.
 - 2027-01-01T22:09 answer 3 delivered to badger (01a2d2f4-4e5d-76bf-afca-ec20e981fc96): hug's PiG extension, pid 27489
 - 2027-01-01T22:25 doing/landing -> doing/review (review)
+- 2027-01-01T22:25 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE 0938e07b8acb
