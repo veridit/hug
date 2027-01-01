@@ -11,12 +11,14 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "2.50"
 doing_since: "2027-01-01T19:49"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2027-01-01T19:51"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ huginn/internal/team/liveness.go waits(): no wait line and no date counts as ove
 
 ## Acceptance
 - [x] Test: an idle member whose landed task waits on the next release is not poked, and the foreman hears nothing
-- [ ] Test: a wait with free text that names nothing is still told, as today
+- [x] Test: a wait with free text that names nothing is still told, as today
 
 ## Sessions
 - 2027-01-01T19:49 session pig:01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620 by sheep from pig:hug-base-engineer-99440819
@@ -44,5 +46,7 @@ huginn/internal/team/liveness.go waits(): no wait line and no date counts as ove
 
 
 check 1: TestRunNeverPokesATaskThatWaitsOnTheNextRelease (team/afterrelease_env0x9_test.go) at 89dadd6508637adf9c55df174856656ddfcf69a6: a waiting row with waiting.on 'the next release' and a silent log for 100 min: no poke, no notice; red before (first version at the red commit: 'poked [hug: abc123 is still doing and its wait is over ... names nothing hug can see pending']); go test ./huginn/internal/team whole ok 47 s
+check 2: TestRunStillPokesAFreeTextWaitThatNamesNothing: a waiting row on 'a better mood' is poked with 'names nothing hug can see pending', as today; green before and after
 ## History
 - 2027-01-01T19:49 todo -> doing/active (take)
+- 2027-01-01T19:51 doing/active -> doing/review (review: sheep ticked the last own check)
