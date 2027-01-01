@@ -250,7 +250,7 @@ func (f *Fixture) CheckStats(t *testing.T, binding, out string) {
 
 // HiddenRefs includes independent expected boundary cases and stable aliases.
 func (f *Fixture) HiddenRefs(binding string) []string {
-	refs := []string{f.Units["Beta"].SID, f.Units["Beta"].SID[:4], f.Units["Beta"].Key, f.Units["OtherClient"].SID}
+	refs := []string{f.Units["Beta"].SID, f.Prefix(f.Units["Beta"].SID), f.Units["Beta"].Key, f.Units["OtherClient"].SID}
 	names := []string{"OtherClientNote"}
 	if binding == "client" {
 		names = append(names, "OutsideNote")
@@ -259,9 +259,32 @@ func (f *Fixture) HiddenRefs(binding string) []string {
 	}
 	for _, name := range names {
 		u := f.Units[name]
-		refs = append(refs, u.SID, u.SID[:4], fmt.Sprintf("#%d", u.ID))
+		refs = append(refs, u.SID, f.Prefix(u.SID), fmt.Sprintf("#%d", u.ID))
 	}
 	return refs
+}
+
+// Prefix is the shortest prefix of sid, four characters or more, that no other
+// memory of the store begins with. The short ids are random: two of them began
+// with "y8z3" in CI run 53176972239, and a prefix of fixed length was then
+// ambiguous.
+func (f *Fixture) Prefix(sid string) string {
+	rows, err := f.App.DB.Query(`SELECT DISTINCT sid FROM units WHERE sid<>?`, sid)
+	if err != nil {
+		panic(err)
+	}
+	defer rows.Close()
+	n := 4
+	for rows.Next() {
+		var other string
+		if err := rows.Scan(&other); err != nil {
+			panic(err)
+		}
+		for n < len(sid) && strings.HasPrefix(other, sid[:n]) {
+			n++
+		}
+	}
+	return sid[:n]
 }
 
 func (f *Fixture) Invalidate(t *testing.T) {
