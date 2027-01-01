@@ -174,3 +174,4 @@ file:screen-0203.ans (10364 bytes, sha256:f06924e6) screen capture from hug tui
   > Tick the check if it is right, or say what is not.
   answered by ticking check 4
 - 2027-01-01T20:36 doing/active -> done (done after jhf ticked check 4 (release v2612.0.47)); was doing_since: 2026-12-25T03:17
+- 2027-01-01T20:36 answer 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
