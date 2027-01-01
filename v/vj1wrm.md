@@ -84,6 +84,7 @@ CI run 53095006772 (main + d45avf + vj1wrm with tyc8f8): everything green but tw
 1. cmd/hug TestEditorGetsTheTerminalAndItsKeys, ubuntu: 'never saw vi's screen'. Linux's vi is vim with colours, so '## Goal' has colour codes inside it in the raw output. Likely, not proven: look at the raw text. Wait on the text without codes (ansi.Strip, already imported), here and wherever that file looks for text an editor drew.
 2. cli TestAnOpenBranchTheCloneHasIsReadNotUnknown, ubuntu: the cause is a bug in hug, now on v7yz67: the state waits are read against is one variable for the process, and another parallel test sets it to its own folder. Until v7yz67 is fixed: the tests that need a branch read (this one, and the 'an open branch' case in TestTakeHeldByAReadConditionKeepsShowAsItsFix) run without t.Parallel, with a comment that names v7yz67.
 
+sheep: both CI points (run 53095006772), tests only, at c70dfd1da615292989b3bece7b7a44e8f81dab23 on 34cdfe2f6. (1) cmd/hug tui_editor_vj1wrm_test.go TestEditorGetsTheTerminalAndItsKeys: every waitFor that looks for text (board, 'in vi', '## Goal', 'editor closed'/'re-linted') now reads ansi.Strip(o); comment names the vim colours. (2) cli take_tyc8f8_test.go: TestAnOpenBranchTheCloneHasIsReadNotUnknown and TestTakeHeldByAReadConditionKeepsShowAsItsFix (holds the 'an open branch' case) lose t.Parallel, with a comment naming v7yz67. Ran: both tests ok (cmd/hug 4.0 s, cli 1.9 s), repocheck ok. NOT reproduced: the colour codes themselves (macOS vi is not vim-with-colours here), so point 1 is judged from the CI text, not seen red locally. Pushed vj1wrm.
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
 - 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)
@@ -137,3 +138,4 @@ CI run 53095006772 (main + d45avf + vj1wrm with tyc8f8): everything green but tw
   > review by crab
   AMEND, tests only, two points: see the newest note (CI run 53095006772).
 - 2027-01-01T01:43 answer 5 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
+- 2027-01-01T01:44 sheep read the answer: hug task note vj1wrm "sheep: both CI points (run 53095006772), tests only, at c70dfd1da615292989b3bece7b7a44e8f81dab23 on 34cdfe2f6. (1) cmd/…"
