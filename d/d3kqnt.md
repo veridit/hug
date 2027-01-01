@@ -73,8 +73,8 @@ landed f152339 on main 2026-12-26: d3kqnt: detach and (lost) know the whole name
 landed 4a57379 on main 2026-12-26: d3kqnt: the viewer links file:NAME for a name with spaces
 landed e5e52ea on main 2026-12-26: Land d3kqnt on main (d3kqnt)
 hug land (crab): on main e5e52ead441954b28fda895257b79e1e8447fdf0 (CI RUN 51940388559, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
-Reflection (unanswered, 2026-12-31, sheep)
 shipped in v2701.0.0 (ef7c33c)
+Reflection (open, 2026-12-31, sheep): Gap: the done poke said 'a review by another session covers the last commit' while crab's message said crab closes it; I could not tell who runs done. Otherwise nothing.
 ## History
 - 2026-12-26T06:32 todo -> doing/active (take)
 - 2026-12-26T06:48 doing/active -> doing/review (review: sheep ticked the last own check)
