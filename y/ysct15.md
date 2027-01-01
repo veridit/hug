@@ -76,6 +76,8 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
     My mistake: hd74ct is done, and the list only offers open tasks, so it could not show up. I ask again with an open one (h4e7f1), tried in hug tui first. The palette will also say why nothing matches: check 4 on 2vjb3c.
 - 2026-12-31T21:51 request 2 by jhf:
   Still no / support for free text search
+  resolved 2026-12-31T21:51 by crab:
+    Free-text search with / in the link step is task 2vjb3c: type words from the title, or press / for the same search as on the board. It was waiting for your tick here for no good reason; now it is free, has high priority and goes first of the hug tui tasks.
 
 ## Notes
 
@@ -132,3 +134,4 @@ file:paste-2151.png (255073 bytes, sha256:ff77a36a) pasted from the clipboard in
 - 2026-12-31T21:47 doing/active -> doing/asked (ask)
 - 2026-12-31T21:51 request 2 by jhf
 - 2026-12-31T21:51 request 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-31T21:51 resolved request 2 by crab
