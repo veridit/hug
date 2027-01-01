@@ -10,13 +10,15 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
-stage: "active"
+stage: "review"
 doing_since: "2027-01-01T20:11"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-01T22:25"
 ---
 
 ## Goal
@@ -155,3 +157,4 @@ fix: fix the defect on the branch of ayvw9p srnb1s, push it, then hug land ayvw9
   > review by crab
   APPROVE 22a9994f579efcefbb2d28d85c6515715ca61e18. All six and S1 tried by me in a terminal and in a real hug tui in tmux (saved, nothing changed, not saved with the board's word, settled and saved; a note written meanwhile kept; git status clean). vet ok, also for Windows. Piece 1 lands now; checks 5 to 8 become tasks of their own.
 - 2027-01-01T22:09 answer 3 delivered to badger (01a2d2f4-4e5d-76bf-afca-ec20e981fc96): hug's PiG extension, pid 27489
+- 2027-01-01T22:25 doing/landing -> doing/review (review)
