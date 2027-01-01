@@ -92,7 +92,8 @@ func newStopRig(t *testing.T) *stopRig {
 	if err := os.WriteFile(tmux, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	r.c = Config{DataDir: filepath.Join(dir, "data"), Cwd: dir, Out: r.out, Tmux: tmux}
+	// 8ppt3y: stop ends the members of one repository; outside every repository it ends none.
+	r.c = Config{DataDir: filepath.Join(dir, "data"), Cwd: dir, Out: r.out, Tmux: tmux, Board: filepath.Join(dir, "repo", ".git")}
 	return r
 }
 
@@ -100,7 +101,7 @@ func (r *stopRig) live(name string, pid int, pane string) {
 	if err := os.MkdirAll(r.c.liveDir(), 0o755); err != nil {
 		r.t.Fatal(err)
 	}
-	b, _ := json.Marshal(Live{Pid: pid, Role: "engineer", Pane: pane, Socket: "/tmp/sock"})
+	b, _ := json.Marshal(Live{Pid: pid, Role: "engineer", Board: r.c.Board, Pane: pane, Socket: "/tmp/sock"})
 	if err := os.WriteFile(filepath.Join(r.c.liveDir(), name+".json"), b, 0o644); err != nil {
 		r.t.Fatal(err)
 	}

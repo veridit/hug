@@ -103,6 +103,16 @@ var InstallPigExt func() (bool, error)
 // on the developer's PATH.
 var selfExec = execSelf
 
+// boardOf is the repository around cwd (its git common dir, the same from a
+// linked worktree), "" outside every repository (8ppt3y). ls, stop and run
+// all take their project from it.
+func boardOf(cwd string) string {
+	if loc, err := gitbranch.Locate(cwd); err == nil {
+		return loc.Common
+	}
+	return ""
+}
+
 // Main is hug team's entry: args are those after "team".
 func Main(args []string, version string, out, errOut io.Writer) int {
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
@@ -111,7 +121,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 	}
 	if args[0] == "stop" {
 		cwd, _ := os.Getwd()
-		c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Out: out}
+		c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Out: out, Board: boardOf(cwd)}
 		if len(args) > 2 || (len(args) == 2 && strings.HasPrefix(args[1], "-")) {
 			fmt.Fprintf(errOut, "hug team stop: unexpected %q\nfix: hug team stop NAME\n", args[len(args)-1])
 			return 2
@@ -128,7 +138,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 	}
 	if args[0] == "ls" {
 		cwd, _ := os.Getwd()
-		c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Out: out}
+		c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Out: out, Board: boardOf(cwd)}
 		if len(args) > 1 {
 			fmt.Fprintf(errOut, "hug team ls: unexpected %q\nfix: hug team ls\n", args[1])
 			return 2
@@ -199,9 +209,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 	if args[0] == "run" {
 		// The board this run serves: a done on any other board leaves no
 		// restart marker (finch, snn616 re-review M1).
-		if loc, err := gitbranch.Locate(c.Cwd); err == nil {
-			c.Board = loc.Common
-		}
+		c.Board = boardOf(c.Cwd)
 		c.TellAs = Tell
 		c.WhoNames = WhoNames
 	}
