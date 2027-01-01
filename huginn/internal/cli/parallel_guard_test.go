@@ -17,13 +17,10 @@ import (
 // does not grow back.
 //
 // A seam is a process-wide variable or setting a test changes and puts back:
-// t.Setenv, t.Chdir, os.Setenv, os.Unsetenv, os.Chdir, a call of task.SetWorld, an assignment to a
+// t.Setenv, t.Chdir, os.Setenv, os.Unsetenv, os.Chdir, an assignment to a
 // variable of an imported package (task.Now, gitbranch.BeforeRebase, whatever
 // the name), and an assignment to a package-level variable of cli itself that
 // no local variable shadows. The guard finds them itself; nobody keeps a list.
-// A call of task.SetWorld is a seam too: what waits are read against is one
-// variable for the process until v7yz67 is fixed, so a test that reads a
-// branch or a run sets it and puts it back (t.Cleanup(func() { task.SetWorld(nil) })).
 // A serial test runs while no parallel one does, so changing a seam is safe
 // there and nowhere else. A helper that writes shared state under its own lock
 // (landTreeFor, boardWithTasks) has "not a seam" in its doc comment.
@@ -136,7 +133,7 @@ func TestEveryTestIsParallelOrUsesASeam(t *testing.T) {
 						switch c.Sel.Name {
 						case "Parallel":
 							x.parallel = true
-						case "Setenv", "Unsetenv", "Chdir", "SetWorld":
+						case "Setenv", "Unsetenv", "Chdir":
 							x.seam = true
 						}
 					}

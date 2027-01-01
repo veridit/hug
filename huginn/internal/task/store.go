@@ -133,7 +133,11 @@ type MoveOptions struct {
 // Store exposes filesystem operations. Cache integration is supplied via Refresh,
 // which must sync and return the current tree, before and after each operation.
 type Store struct {
-	Root           string
+	Root string
+	// World is what waits are checked against for this board: the checkout's
+	// branches and tags and the machine's load (v7yz67). Each task this
+	// Store returns carries it; nil: the date and the load only.
+	World          func() cond.State
 	DepsMode       string
 	AcceptanceMode string
 	Refresh        func() ([]Task, error)
@@ -203,6 +207,16 @@ func (s *Store) refreshWritten(paths ...string) error {
 	return nil
 }
 func (s *Store) Tasks() ([]Task, error) {
+	ts, e := s.tasks()
+	if s.World != nil {
+		for i := range ts {
+			ts[i].world = s.World
+		}
+	}
+	return ts, e
+}
+
+func (s *Store) tasks() ([]Task, error) {
 	if s.Refresh != nil {
 		if s.Snapshot && s.held {
 			return cloneTasks(s.board), nil
