@@ -1,7 +1,7 @@
 ---
 id: ygjs8g
 title: "hug team run without a role: pick one, and see who already runs"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzzf"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
-doing_since: "2026-12-25T19:24"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "5.00"
 held_by: ["sheep"]
+done_at: "2026-12-31T21:36"
 ---
 
 ## Goal
@@ -135,6 +134,7 @@ landed 4078ce6 on main 2026-12-25: Land ygjs8g on main (ygjs8g)
 hug land (crab): on main 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b (CI RUN 51872126598, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.1.1 (d34ceea)
 check 6: Jorgen's answer, 31 December: 'It looks pretty good, but how do I adjust the default model?', with his screen: crab and sheep running, the foreman not offered. The model is task :false,.
+Reflection (unanswered, 2026-12-31, crab)
 ## History
 - 2026-12-25T19:24 todo -> doing/active (take)
 - 2026-12-25T19:26 handover by sheep
@@ -202,3 +202,4 @@ check 6: Jorgen's answer, 31 December: 'It looks pretty good, but how do I adjus
                                %                                                       ➜  hug git:(main) ✗
 - 2026-12-31T21:35 answer 4 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-31T21:36 crab read the answer: hug task check ygjs8g 6 "Jorgen's answer, 31 December: 'It looks pretty good, but how do I adjust the default model?', with his screen: crab and…"
+- 2026-12-31T21:36 doing/active -> done (done); was doing_since: 2026-12-25T19:24
