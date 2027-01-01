@@ -201,3 +201,4 @@ hug land (crab): on main cee10b3d5d2803cc316290f7a19268e413d54445 (CI RUN 531738
 - 2027-01-01T02:04 answer 9 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
 - 2027-01-01T19:02 doing/active -> doing/waiting (wait)
 - 2027-01-01T19:02 sheep read the answer: hug task wait vj1wrm "branch vj1wrm merged"
+- 2027-01-01T19:02 outcome 9 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
