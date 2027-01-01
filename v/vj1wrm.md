@@ -166,3 +166,4 @@ sheep: Windows AMEND at a1549df5212b14b3a58a2ca698fbef51cd2084bc on c70dfd1da, t
 - 2027-01-01T02:01 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   AMEND, tests only: run 53096629799 is red on TestEveryTestIsParallelOrUsesASeam (parallel_guard_test.go:197) for the two tests I asked to make serial; my mistake. Let the guard count a call of task.SetWorld as a seam, and both tests begin with t.Cleanup(func() { task.SetWorld(nil) }).
+- 2027-01-01T02:01 answer 8 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
