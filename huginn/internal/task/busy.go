@@ -1,6 +1,7 @@
 package task
 
 import (
+	"sort"
 	"strings"
 
 	"github.com/veridit/hug/internal/sharefile"
@@ -64,6 +65,37 @@ func activeSkipping(name, except string, ts []Task, handed func(Task) bool) (Tas
 // active tasks whose newest answer is an approval, never for the board.
 func (s *Store) Active(name, except string, ts []Task) (Task, bool) {
 	return activeSkipping(name, except, ts, s.handedOff(name))
+}
+
+// ActiveAll is every task other than except that name holds in doing with
+// the stage active, the ones held with another included (they are active
+// again when that other is done or parked): all that stand in the way of a
+// new take (d2vn0m). Tasks with the coordinator for landing, waiting, asked
+// or in review do not. Oldest first.
+func (s *Store) ActiveAll(name, except string, ts []Task) []Task {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return nil
+	}
+	handed := s.handedOff(name)
+	var out []Task
+	for _, t := range ts {
+		if t.ID == except || t.State != "doing" || !contains(t.Assignee, name) || Stage(t, ts) != "active" || handed(t) {
+			continue
+		}
+		out = append(out, t)
+	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].TakenAt < out[j].TakenAt })
+	return out
+}
+
+// ParkFix is the one command that leaves t in hand of nobody's take: every
+// check holding, wait on its branch landing, else wait on whatever it needs.
+func ParkFix(t Task) string {
+	if AllSettled(t) {
+		return MergedFixes(t.ID)[0]
+	}
+	return BusyFixes(t.ID)[1]
 }
 
 // handedOff says whether a task is with the coordinator for landing, for name.

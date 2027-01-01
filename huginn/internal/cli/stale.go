@@ -106,14 +106,95 @@ func (a *App) staleGate(ctx context.Context, s *session, ref string, who taker) 
 		warning, fix = staleSkipped(name, skipped)
 		return warning, fix, nil
 	}
-	if len(st) == 0 {
-		return "", "", nil
-	}
 	id := ref
-	if d, err := s.s.Get(ref); err == nil {
+	var ts []task.Task
+	d, derr := s.s.Get(ref)
+	if derr == nil {
 		id = d.Task.ID
 	}
-	return "", "", staleError(id, name, st)
+	if ts, e = s.s.Tasks(); e != nil {
+		return "", "", e
+	}
+	// d2vn0m: every doing task that stands in the way is named at once,
+	// stale or in hand, one row and one command each, so one refusal is
+	// all there is to settle. A lone active task keeps take's busy refusal
+	// (its detour and --with ways), as before.
+	actives := s.s.ActiveAll(name, id, ts)
+	if len(st) == 0 {
+		if who.With != "" || derr != nil || d.Task.State == "doing" || d.Task.Stage == "review" || len(actives) < 2 {
+			return "", "", nil
+		}
+	}
+	return "", "", blockedError(id, name, st, actives)
+}
+
+// rowMax is the longest row or fix: line a refusal prints (d2vn0m).
+const rowMax = 160
+
+func clipRow(s string) string {
+	if r := []rune(s); len(r) > rowMax {
+		return string(r[:rowMax-3]) + "..."
+	}
+	return s
+}
+
+// blockedError is take's refusal naming everything that stands in the way
+// (d2vn0m): the taker's stale tasks and their active ones, each one row and
+// one command that leaves it blocking nothing. A stale task in hand gets
+// the park command in place of a note, which frees nothing.
+func blockedError(ref, who string, st []task.Stale, actives []task.Task) *task.Error {
+	now := task.Now()
+	hand := map[string]task.Task{}
+	for _, t := range actives {
+		hand[t.ID] = t
+	}
+	var lines, fixes []string
+	seen := map[string]bool{}
+	add := func(line, fix string) {
+		lines = append(lines, clipRow(line))
+		if !seen[fix] {
+			seen[fix] = true
+			fixes = append(fixes, clipRow(fix))
+		}
+	}
+	listed := map[string]bool{}
+	for _, x := range st {
+		listed[x.Task.ID] = true
+		fix := x.Fix
+		if t, ok := hand[x.Task.ID]; ok && (strings.HasPrefix(fix, "hug task note ") || strings.HasPrefix(fix, "hug task check ")) {
+			fix = task.ParkFix(t)
+		}
+		add(x.Line(now), fix)
+	}
+	for _, t := range actives {
+		if listed[t.ID] {
+			continue
+		}
+		line := t.ID + " (" + task.OneLineShort(t.Title, 60) + ") is in hand"
+		if w := task.TakenWith(t); w != "" {
+			line += ", taken with " + w
+		}
+		add(line, task.ParkFix(t))
+	}
+	rows := len(lines)
+	lines = append(lines, clipRow("or, for any row: give it back, hug task set ID --state todo; or take "+ref+" with the one you keep, hug task take "+ref+" --with ID"))
+	kind, header := "stale", task.StaleHeader(who, len(st))
+	if rows > len(st) {
+		header = blockedHeader(who, len(st), rows)
+		if len(st) == 0 {
+			kind = "busy"
+		}
+	}
+	return &task.Error{Kind: kind, ID: ref, Value: header, Fix: fixes[0], Fixes: fixes, Waiting: lines}
+}
+
+// blockedHeader opens a refusal that lists more than stale tasks.
+func blockedHeader(who string, stale, rows int) string {
+	h := who + " holds " + strconv.Itoa(rows) + " doing tasks in the way of a new one"
+	if stale > 0 {
+		h += " (" + strconv.Itoa(stale) + " untouched for " + task.StaleAgo() + " or more)"
+	}
+	return h + "; decide on each first, hug moves none of them"
 }
 
 // goneOwners is the coordinator's next when doing tasks have owners with

@@ -64,6 +64,10 @@ func TestStaleTakeOverMCPIsRefused(t *testing.T) {
 		if e := json.Unmarshal([]byte(out.Content[0].(*sdk.TextContent).Text), &m); e != nil {
 			t.Fatal(e)
 		}
+		// d2vn0m: what ends a refusal is its reply with the fix, not a header.
+		if last := out.Content[len(out.Content)-1].(*sdk.TextContent).Text; out.IsError && (!strings.HasPrefix(last, "{") || !strings.Contains(last, `"fix":"hug task `)) {
+			t.Fatalf("a refusal ends with %q, not its fix", last)
+		}
 		return m, out.IsError
 	}
 	ids := []string{}
@@ -96,9 +100,12 @@ func TestStaleTakeOverMCPIsRefused(t *testing.T) {
 		if p, _ := m["error"].(string); !strings.Contains(p, "kestrel holds 1 doing task untouched for 24 hours or more") || !strings.Contains(p, "hug moves none of them") {
 			t.Fatalf("error %q", p)
 		}
+		if m["next"] != m["fix"] || !strings.HasPrefix(m["fix"].(string), "hug task ") {
+			t.Fatalf("next %v, fix %v: the last word of a refusal is a command", m["next"], m["fix"])
+		}
 		waiting, _ := m["waiting"].([]any)
-		want := "hug task note " + ids[0] + ` "where it stands"`
-		if len(waiting) != 1 || !strings.HasPrefix(waiting[0].(string), ids[0]+" (Old) untouched") || m["fix"] != want {
+		want := "hug task wait " + ids[0] + ` "on what"` // in hand and stale: a note frees nothing (d2vn0m)
+		if len(waiting) != 2 || !strings.HasPrefix(waiting[0].(string), ids[0]+" (Old) untouched") || m["fix"] != want {
 			t.Fatalf("waiting %v fix %v, want %s and %s", m["waiting"], m["fix"], ids[0], want)
 		}
 	}
