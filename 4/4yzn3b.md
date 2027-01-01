@@ -53,3 +53,4 @@ check 3: Measured (scratch board, crab asks jhf, question open): resume -> exit 
 ## History
 - 2027-01-02T00:52 todo -> doing/active (take)
 - 2027-01-02T00:57 doing/active -> doing/review (review: badger ticked the last own check)
+- 2027-01-02T00:57 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
