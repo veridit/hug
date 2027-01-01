@@ -46,6 +46,7 @@ Seen on a scratch board with v2612.1.3: e, Enter on a task with EDITOR='subl --w
 ## Reviews
 - 2026-12-26T06:53 review 1 by crab: amend 27e34544aaea228bc9e4784bc70a8d360a4b9376, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2026-12-31T22:06 review 2 by crab: approve 5be9a9582100b6146b30ffa5a00ac44a5bc3f419, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T01:25 review 3 by crab: amend none, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -110,3 +111,7 @@ AMEND, one point, for this or the next holder: judge it without a clock. The lef
   > review by crab
   APPROVE 5be9a9582100b6146b30ffa5a00ac44a5bc3f419. Read whole by crab: the five points at 57f99f8d9 and the sweep after the deadline, with its red test and both mutants. Not run yet, and run by crab before the land, on mains power: tui whole with -race, cmd/hug, cli whole, GOOS=windows vet, and e with a failing editor on a copy of the Seid board (3,750 open files, where it crashed). Lands with tyc8f8.
 - 2026-12-31T22:06 answer 2 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
+- 2027-01-01T01:25 doing/landing -> doing/review (review)
+- 2027-01-01T01:25 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND one test, see the newest note: TestFailedEditorWithALeftBehindChildDoesNotWait compares a time with 5 s, which repocheck refuses; ask instead whether the left-behind child is still alive after finishEdit.
