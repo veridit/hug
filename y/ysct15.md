@@ -57,6 +57,10 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
   
   Tick the check if it feels right, or say what does not.
 
+## Requests
+- 2026-12-31T21:46 request 1 by jhf:
+  Look, I couldn't find the task you specified?
+
 ## Notes
 
 
@@ -104,3 +108,4 @@ file:paste-2145.png (345302 bytes, sha256:397f7996) pasted from the clipboard in
 - 2026-12-25T19:27 handed to crab: panda's session went silent (last seen 2026-12-18 02:46)
 - 2026-12-26T01:28 withdrew question 1 of jhf (doing/asked -> doing/active)
 - 2026-12-26T01:28 doing/active -> doing/asked (ask)
+- 2026-12-31T21:46 request 1 by jhf
