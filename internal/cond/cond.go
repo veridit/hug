@@ -104,8 +104,9 @@ type State struct {
 	// Branch reports whether a branch is merged into the main branch; at is
 	// the tip recorded with the condition, if any. why says what was seen.
 	Branch func(name, at string) (merged bool, why string, known bool)
-	// Tag reports whether a tag exists.
-	Tag func(name string) (exists, known bool)
+	// Tag reports whether a tag exists; why says what was seen when known is
+	// false (git failed).
+	Tag func(name string) (exists bool, why string, known bool)
 	// TaskOpen reports a task: known false when it is done or dropped.
 	TaskOpen func(id string) (open, known bool)
 	// GroupOpen counts the open tasks in a group; known false when the
@@ -152,10 +153,13 @@ func (c Cond) Met(st State) (met bool, seen string) {
 		if st.Tag == nil {
 			return unknown("not in a git checkout")
 		}
-		ok, known := st.Tag(c.Ref)
+		ok, why, known := st.Tag(c.Ref)
 		switch {
 		case !known:
-			return unknown("not in a git checkout")
+			if why == "" {
+				why = "not in a git checkout"
+			}
+			return unknown(why)
 		case ok:
 			return true, "tag " + c.Ref + " exists"
 		}

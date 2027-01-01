@@ -12,6 +12,7 @@ import (
 	"unicode"
 
 	"github.com/veridit/hug/huginn/internal/id"
+	"github.com/veridit/hug/internal/cond"
 	"github.com/veridit/hug/internal/sharefile"
 
 	"gopkg.in/yaml.v3"
@@ -225,8 +226,11 @@ func isDay(s string) bool {
 }
 
 type Task struct {
-	ID   string `json:"id"`
-	Path string `json:"path"`
+	// world is what this task's waits are checked against: the checkout of the
+	// board it was read from (v7yz67). Set by Store.Tasks; nil: the default.
+	world func() cond.State
+	ID    string `json:"id"`
+	Path  string `json:"path"`
 	// Group is an old board's group (0r39a5: groups are tags now): the
 	// group: line, or on a layout-2 board the folder. Read only so lint
 	// flags it and hug upgrade makes it a tag; nothing else uses it.

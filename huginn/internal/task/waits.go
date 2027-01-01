@@ -74,25 +74,16 @@ func parseWaitLine(line string) (w Wait, err error, ok bool) {
 }
 
 // The world is what hug knows outside the board when it checks a wait: the
-// machine's load and the git checkout's branches and tags. The command
-// sets it for its checkout (SetWorld, cli: cond.Local); the default knows the date
-// and the load only, so branch and tag waits are unknown.
-var world struct {
-	sync.RWMutex
-	f func() cond.State
-}
-
-// SetWorld sets what waits are checked against; nil restores the default.
-func SetWorld(f func() cond.State) {
-	world.Lock()
-	world.f = f
-	world.Unlock()
-}
-
-func worldState() cond.State {
-	world.RLock()
-	f := world.f
-	world.RUnlock()
+// machine's load and the git checkout's branches and tags. It belongs to the
+// board the task was read from (Store.World, set by the command for its
+// checkout; v7yz67), never to the process: one hug mcp serves several
+// repositories. A task with none knows the date and the load only, so branch
+// and tag waits are unknown.
+func worldOf(t Task, tasks []Task) cond.State {
+	f := t.world
+	for i := 0; f == nil && i < len(tasks); i++ {
+		f = tasks[i].world
+	}
 	if f == nil {
 		return cond.State{Load: func() (float64, bool) { return cond.LoadAverage() }}
 	}
@@ -236,7 +227,7 @@ func Waits(t Task, tasks []Task) []WaitDetail {
 	if len(t.Waits) == 0 {
 		return nil
 	}
-	st := boardState(worldState(), tasks)
+	st := boardState(worldOf(t, tasks), tasks)
 	// A task in the group it waits on does not wait on itself.
 	if inner := st.GroupOpen; inner != nil {
 		st.GroupOpen = func(name string) (int, bool) {
