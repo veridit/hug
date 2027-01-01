@@ -11,12 +11,14 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
 doing_since: "2027-01-01T22:14"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-01T22:16"
 ---
 
 ## Goal
@@ -71,3 +73,4 @@ ORDER OF WORK: 2-3 ParseStamp + old forms (tests first), then stamp() switch + Z
 - 2027-01-01T22:14 todo -> doing/active (take)
 - 2027-01-01T22:16 siblings asked
 - 2027-01-01T22:16 siblings of ParseInLocation at a81cf86: 24 hits in 20 files, hug could not read what the branch changed; hits: cmd/hug/_pigext/huginn/piginbox/widget.go:122, cmd/hug/running.go:185, huginn/internal/cli/lintdetail.go:79, huginn/internal/msg/wake.go:63, huginn/internal/task/aging.go:96 (+19 more)
+- 2027-01-01T22:16 doing/active -> doing/review (review)
