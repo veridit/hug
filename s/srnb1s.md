@@ -1,17 +1,16 @@
 ---
 id: srnb1s
 title: "hug team run sleeps when nothing happens"
-state: "doing"
+state: "todo"
 type: bug
 priority: "high"
-assignee: ["crab"]
+assignee: []
 labels: []
 rank: "zzzzzzzzzzzo"
 created: 2027-01-01
 updated: 2027-01-01
 budget: "7.00"
-doing_since: "2027-01-01T19:52"
-stage: "active"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -146,3 +145,4 @@ crab, first live numbers on v2701.1.0, ps -o time=: sheep's run (pid 94047) 0.47
 - 2027-01-01T23:10 doing/active -> doing/waiting (wait until 2027-01-02)
 - 2027-01-02T00:00 doing/waiting -> doing/active (woke: the date 2027-01-02 has come); was waiting_asked_by: crab; waiting_on: sheep's restart on v2701.1.0, after kmrp2g; then measure check 5; waiting_since: 2027-01-01T23:10; waiting_until: 2027-01-02
 - 2027-01-02T00:25 crab back on it after the wait
+- 2027-01-02T00:52 doing/active -> todo/ready (give back; was assignee: crab); was doing_since: 2027-01-01T19:52
