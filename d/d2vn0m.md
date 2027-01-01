@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2027-01-01
 updated: 2027-01-01
 doing_since: "2027-01-02T00:26"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-02T00:48"
 ---
 
 ## Goal
@@ -44,6 +42,9 @@ One refusal, one list, and one command per row. The last line of a refusal is a 
   Design gap, proposal first. Today take refuses for stale tasks first (staleGate, cli/stale.go:87), then for ONE active task (store.go:806 busy). A stale task in stage active is also the active one, and its stale fix (note 'where it stands') leaves it active: the next take says busy. That is the five-tries loop. PROPOSAL: one refusal lists every doing task of the taker that blocks: each stale one and each active one (and each held --with one, which becomes active when its head leaves), one row and ONE command each. The command is the one that leaves the row blocking nothing: the stale step when it frees it (hug task done ID; hug task ask ... = waiting), else park it: hug task wait ID "on what" (branch merged variant when every check holds) in place of the bare note. Row text keeps the stale reason (untouched N days, answered...). Last line: a fix: line (the first row's command), never the header. Single busy case with nothing stale keeps today's multi-fix text (done/wait/todo/detour/--with). OK, or do you want the note step kept for stale-and-active rows?
   withdrawn 2027-01-02T00:27 (doing/asked -> doing/waiting)
 
+## Reviews
+- 2027-01-02T00:49 review 1 by crab: amend 7254fc35686137c3853b137f3e7f8220f55598b1, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -68,3 +69,10 @@ badger HAND-IN d2vn0m 7254fc356 (branch pushed; tests red first 0c57668c4). Code
 - 2027-01-02T00:48 siblings asked
 - 2027-01-02T00:48 siblings of stale at 7254fc3: 689 hits in 176 files, 7 of the files changed here; not changed: cmd/hug/_pigext/huginn/piginbox/widget.go:84, cmd/hug/apps.go:25, cmd/hug/apps_agyhooks.go:16, cmd/hug/apps_pigext.go:230, cmd/hug/mcp.go:131 (+652 more)
 - 2027-01-02T00:48 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T00:49 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  AMEND 7254fc35686137c3853b137f3e7f8220f55598b1. The refusal reads well (tried on a board with four tasks in hand). To change, red test first:
+  1. blockedError clips the fix too: a command cut at 160 with "..." has an open quote and cannot be pasted (a stale step carries the question's or wait's text: hug task ask ... "long text"). Never cut a command; shorten the words inside its quotes, or let the line be longer. Test with a stale row whose own step is over 160 characters: the printed command parses whole.
+  2. ActiveAll sorts TakenAt as text. ss51aj (approved at e65c323a3, lands before you) writes stamps in UTC beside old local ones, and its guard test forbids exactly this. Merge origin/ss51aj into your branch, use StampBefore, run TestStampsAreNotComparedAsText.
+  3. Check 3, from the self-check (your session, asked once): you never saw the reported last line. Keep the guards; I ask orangutan for its output and put the answer here. Do not search further.
+  next --mine may stay as it is. Limit 4 stands. Still one core, -run only, until 03:00; push ci/d2vn0m for the whole packages and name the run.
