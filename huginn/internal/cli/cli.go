@@ -151,9 +151,12 @@ type App struct {
 	// agentName is the name of the verified agent running this command, set
 	// by agentCheck (je6dqa R8).
 	agentName string
-	Cwd       string
-	In        io.Reader
-	Out, Err  io.Writer
+	// spendScans counts the reads of the PiG logs for spending (srnb1s: a test
+	// proves a read-only command reads none).
+	spendScans int
+	Cwd        string
+	In         io.Reader
+	Out, Err   io.Writer
 	// Version is what hug version prints; hug tui shows it in the key bar.
 	Version string
 	// Env overrides the process environment for this App's commands (who
