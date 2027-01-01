@@ -10,7 +10,7 @@ rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
 doing_since: "2027-01-02T00:52"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,6 +18,8 @@ estimate: "1.50"
 held_by: ["badger"]
 revised_budget: true
 budget: "3.00"
+review_by: "crab"
+review_since: "2027-01-02T00:57"
 ---
 
 ## Goal
@@ -37,7 +39,7 @@ The task is already waiting: its stage is asked. So the wait is refused: 'd2vn0m
 ## Acceptance
 - [x] Test: hug task wait on a task with an open question is refused, names the question and who it is for, and the question stays open
 - [x] Test: the answer given afterwards arrives
-- [ ] A note says what resume, set --state and give back do with an open question, and why that is right
+- [x] A note says what resume, set --state and give back do with an open question, and why that is right
 
 ## Sessions
 - 2027-01-02T00:52 session pig:01a2d392-f642-75ca-857b-83f2be175617 by badger from pig:hug-base-engineer-a0e09786
@@ -47,5 +49,7 @@ The task is already waiting: its stage is asked. So the wait is refused: 'd2vn0m
 
 check 1: TestWaitWithAnOpenQuestionIsRefusedAndTheAnswerArrives green on 4e8210c32 (red at dbf5c41f2: 'wait "CI run 1" went through over an open question'); refusal: '<id> already waits: question 1 is open to jhf; ...', fix: hug task show ID / fix: hug task ask ID --withdraw 1 --reason "why"; same with a person's name in the wait text; stage stays asked. Guard removed = that red run
 check 2: same test: answer jhf 'yes' after the refused waits arrives (Questions[0].Answer != nil); TestWaitWithNoQuestionStillWaits guards the plain wait
+check 3: Measured (scratch board, crab asks jhf, question open): resume -> exit 0, stage active, question 1 marked 'withdrawn (doing/asked -> doing/active)', reply 'resumed: the wait or the question no longer holds it'; set --state todo -> exit 0, todo/ready, withdrawn '(doing/asked -> todo/ready)', reply names state and assignee only; drop -> dropped, withdrawn '(doing/asked -> dropped)'; done -> exit 3 'done waits for the answer; to close it without one, withdraw the question first', fix hug task resume; note --handover -> question stays open, stage asked; set --state review is not a state. Right because resume, set --state and drop are explicit moves OUT of asked and leave a withdrawn line in the question's own record; wait was not such a move, it was a stay-in-doing that changed the stage by accident. Gap left as is (not in scope): set --state todo and drop replies do not mention the withdrawn question
 ## History
 - 2027-01-02T00:52 todo -> doing/active (take)
+- 2027-01-02T00:57 doing/active -> doing/review (review: badger ticked the last own check)
