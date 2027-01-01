@@ -65,3 +65,4 @@ badger HAND-IN d2vn0m 7254fc356 (branch pushed; tests red first 0c57668c4). Code
 - 2027-01-02T00:36 doing/waiting -> doing/active (resume); was waiting_asked_by: badger; waiting_on: crab answers question 1; waiting_since: 2027-01-02T00:27
 - 2027-01-02T00:48 doing/active -> doing/review (review: badger ticked the last own check)
 - 2027-01-02T00:48 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T00:48 siblings asked
