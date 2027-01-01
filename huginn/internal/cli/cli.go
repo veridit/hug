@@ -234,6 +234,9 @@ type App struct {
 	// TEXT --task ID); hug land tells its caller the outcome with it. Nil:
 	// nothing is sent (cmd/hug sets it).
 	Msg func(to, taskID, text string) error
+	// spendScans counts the reads of the PiG logs for spending (srnb1s: a test
+	// proves a read-only command reads none).
+	spendScans int
 }
 
 // boardNewer is the error a hug older than its board gives on a write

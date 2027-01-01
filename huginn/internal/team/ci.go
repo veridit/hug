@@ -76,7 +76,7 @@ func (w *watcher) ciStep() {
 	if CIWaits == nil {
 		return
 	}
-	waits, err := CIWaits(c.Name, c.Cwd)
+	waits, err := w.ciWaits()
 	if err != nil {
 		return
 	}

@@ -5,12 +5,18 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
+	"io/fs"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/veridit/hug/internal/gitbin"
 
+	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/cli"
 	"github.com/veridit/hug/huginn/internal/team"
 	"github.com/veridit/hug/huginn/piginbox"
@@ -357,4 +363,50 @@ func busyOn(refusal string) string {
 	}
 	id, _, _ := strings.Cut(rest, " ")
 	return id
+}
+
+func init() {
+	team.BoardStamp = func(name, dir string) (string, error) { return boardStamp(dir) }
+}
+
+// boardRoots remembers where each folder's board is: found with git once,
+// then never again (a team run's folder does not move).
+var boardRoots sync.Map // folder -> the board's directory
+
+// boardStamp is a short string that changes when a file of the board of the
+// repository around dir is written, added or removed (srnb1s): every file's
+// path, size and modification time, hashed. It starts no git and reads no
+// task, after the first call that finds the board's directory.
+func boardStamp(dir string) (string, error) {
+	root, ok := boardRoots.Load(dir)
+	if !ok {
+		main, err := gitbranch.MainRoot(dir)
+		if err != nil {
+			return "", err
+		}
+		root, _ = boardRoots.LoadOrStore(dir, filepath.Join(main, cli.TaskDir))
+	}
+	h, n := fnv.New64a(), 0
+	err := filepath.WalkDir(root.(string), func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() && d.Name() == ".git" {
+			return filepath.SkipDir
+		}
+		if d.IsDir() {
+			return nil
+		}
+		fi, err := d.Info()
+		if err != nil {
+			return err
+		}
+		n++
+		fmt.Fprintf(h, "%s|%d|%d\n", p, fi.Size(), fi.ModTime().UnixNano())
+		return nil
+	})
+	if err != nil {
+		return "", err
+	}
+	return strconv.Itoa(n) + "-" + strconv.FormatUint(h.Sum64(), 36), nil
 }
