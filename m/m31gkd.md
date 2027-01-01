@@ -9,6 +9,7 @@ labels: []
 rank: "000000000001"
 created: 2026-12-31
 updated: 2026-12-31
+budget: "6.00"
 ---
 
 ## Goal
