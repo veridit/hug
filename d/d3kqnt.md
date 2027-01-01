@@ -66,6 +66,7 @@ hug land (crab): step: local green 7b9fc4b267fc8d527d8bf15e6b54a2c40d6f6a6d maco
 hug land (crab): not landed: batch ycsy7f, d3kqnt, kxyjeh: gh run view 51940388559 kept failing on network errors for 30m (60 retries): error connecting to api.github.com
 check your internet connection or https://githubstatus.com
 fix: hug land ycsy7f d3kqnt kxyjeh   (when the network is back: it re-reads CI run 51940388559)
+hug land (crab): step: local green 7b9fc4b267fc8d527d8bf15e6b54a2c40d6f6a6d macos3
 ## History
 - 2026-12-26T06:32 todo -> doing/active (take)
 - 2026-12-26T06:48 doing/active -> doing/review (review: sheep ticked the last own check)
