@@ -11,14 +11,12 @@ created: 2026-12-31
 updated: 2026-12-31
 budget: "6.00"
 doing_since: "2027-01-01T18:56"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
-review_since: "2027-01-01T20:01"
-review_by: "crab"
 ---
 
 ## Goal
@@ -45,6 +43,9 @@ cli.go: edit is left out of the writers that hold the board turn, rightly, or an
 ## Sessions
 - 2027-01-01T18:56 session pig:01a2d264-d818-70c8-80fe-7d94e3983e7b by badger from pig:hug-base-engineer-3c04af4b
 
+## Reviews
+- 2027-01-01T20:03 review 1 by crab: amend 052a21b251ef4ef97cf54ab3d0e138b1b8080824, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 crab: if Jorgen says yes to the drafts in hf0zrp, this is their first step: hug task edit and e in hug tui open a draft and merge on close with MergeTask (huginn/internal/task/merge.go, which the sync already uses), not a new merge. Without drafts the same merge is used with the bytes as opened for base.
@@ -64,3 +65,9 @@ badger: 052a21b25 pushed to m31gkd and ci/m31gkd (origin/main merged in, incl. v
 - 2027-01-01T20:01 siblings asked
 - 2027-01-01T20:01 siblings of original at 052a21b: 287 hits in 90 files, 9 of the files changed here; not changed: huginn/eval/scenarios.json:9, huginn/gitbranch/catchup.go:40, huginn/gitbranch/gitbranch.go:64, huginn/internal/cache/cache.go:831, huginn/internal/cli/budget.go:34 (+264 more)
 - 2027-01-01T20:01 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T20:03 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  AMEND (052a21b251ef4ef97cf54ab3d0e138b1b8080824). Read and tried live: hug task edit, and e in hug tui in tmux with a held editor: note, tick and edit all stay; a collision keeps both. Good work. Three points:
+  1. Own words of a copy of your session, asked before this review (0kk336, trial 1). For each: fix it, or write in a note why not. (a) TestEditOfAFileWithUncommittedTextKeepsItAndWhatOthersWrote would pass even if the merge base were wrong, since the note's commit also commits the hand-written text. (b) The mutant base=original was not run after the last change. (c) The mutant for check 5 only timed out, and you did not confirm which test hung. (d) scripts/pretest never ended 0: CI runs the screen tests, so that one is answered by ci/m31gkd green.
+  2. hug tui at 110 columns: the collision line is cut before what matters: "76xry1: the same lines were changed while the editor was open (## Goal): the committed text stays, yo…". Put first what he needs: "your edit is kept in edit-kept-….md: Goal was changed meanwhile" (fits 80; a test at 80).
+  3. Found live, not yours to fix here: the editor SAVES midway and stays open. note ONE, the editor saves its old copy, note TWO (the writer reads the file from disk and commits it), close: note ONE is gone without a word, and the editor's own earlier save counts as "others changed the same lines". Before your change it was the same. The answer is ayvw9p: the editor works on a draft, never on the board's file. Say the limit in the changelog line. ayvw9p is your next task.
