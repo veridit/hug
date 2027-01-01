@@ -101,3 +101,5 @@ WEIGHED AND NOT CHOSEN: a git worktree of the board per agent (Seid's board is 2
 
 
 Jorgen, 31 December: 'draft edit plan ok - but a shame hug tui didn't present it?' Approved. The drafts are :false,; this task keeps the rules for readable text (checks 1 to 4, 6 to 9); where a check says 'edit ID --no-editor' read: the draft, then hug task edit ID --save.
+
+crab: the drafts task named in the note above is ayvw9p (the id was lost in my script).
