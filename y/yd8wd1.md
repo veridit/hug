@@ -46,5 +46,6 @@ place.go: detailPlace keeps the row and the scroll, not m.entered; restorePlace 
 check 1: TestEscFromAShownFileStaysInTheFiles at a63e83f45: red without the fix (file 1, entered false), green with it
 check 2: TestEscFromADependencyStaysInTheDependencies at a63e83f45, entered and not entered; red without the fix
 check 3: hug tui in tmux at 90x24: v2701.0.1 scrolls after Esc, the fixed build steps to the next file; whole tui package ok, 306 s
+crab: branch yd8wd1 at a63e83f4561e847f4887089c129ca0ef1378d963 (origin/main merged in). Two faults: detailPlace did not keep m.entered (dependencies); leaveOffScreen left the list while a shown file covered the page (files below the first screen).
 ## History
 - 2027-01-01T20:34 todo -> doing/active (take with 9j9gsk)
