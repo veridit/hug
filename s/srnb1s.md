@@ -81,6 +81,17 @@ hug land (crab): step: CI run 53202324816 on 94abca3d88184d6ab229b8358f44fd8c538
 hug land (crab): step: local green 94abca3d88184d6ab229b8358f44fd8c538c9dc6 extras
 hug land (crab): step: local green 94abca3d88184d6ab229b8358f44fd8c538c9dc6 macos1
 hug land (crab): step: local green 94abca3d88184d6ab229b8358f44fd8c538c9dc6 macos2
+landed 40c77da on main 2027-01-01: srnb1s: red tests: an unchanged board is not read again by the watcher's passes…
+landed 018ba69 on main 2027-01-01: srnb1s: the watcher reads the board only when its stamp changed…
+landed 7b3d595 on main 2027-01-01: srnb1s: HUG_TEAM_PROFILE on the Known list
+landed 38dffbe on main 2027-01-01: srnb1s: changelog fragment
+landed b4cc5ea on main 2027-01-01: srnb1s: red test: ls reads every PiG log for a gate that never refuses a read
+landed 40d007b on main 2027-01-01: srnb1s: a read-only command does not read the PiG logs for the budget gate
+landed b0d3fc4 on main 2027-01-01: srnb1s: red test: the stalled poke is built from rows read past the memo
+landed 8ee0a8a on main 2027-01-01: srnb1s: read the rows fresh once a stall is due; worldWaits comment says what…
+landed 2e4f0da on main 2027-01-01: srnb1s: spendScans at the end of the App struct (no clash with ayvw9p)
+landed 6aee4d8 on main 2027-01-01: srnb1s: the stamp test keeps the PATH it started with (Windows finds git in it)
+landed 94abca3 on main 2027-01-01: Land srnb1s on main (srnb1s)
 ## History
 - 2027-01-01T19:52 todo -> doing/active (take)
 - 2027-01-01T20:09 doing/active -> doing/waiting (wait)
