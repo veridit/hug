@@ -166,7 +166,7 @@ func (m model) taskHelp() helpSection {
 			row("Space", "tick the check marked >", " "), row("-", "strike it out as not relevant, with a reason", "-"), row("+", "add a check, from anywhere on the page", "+"),
 			row("m", "grab the check to move it: j/k move it, Enter places it, Esc cancels", "m"))
 	case focusDeps:
-		rows = append(rows, m.stepRows("dependencies")[0], row("Enter", "open the dependency marked >", "enter"))
+		rows = append(rows, m.stepRows("tasks it needs")[0], row("Enter", "open the task marked >", "enter"))
 	case focusLinks:
 		rows = append(rows, m.stepRows("links")[0], row("Enter", "open the link marked >", "enter"))
 	case focusFiles:
@@ -215,7 +215,7 @@ func (m model) taskHelp() helpSection {
 		row("w", "wait: park the doing task on what it waits on", "w"),
 		row("y", "yank: P in the list pastes it", "y"),
 		row("T", "type palette", "T"),
-		row(": link / unlink", "as child of, its dependency, depending on it; unlink removes one"),
+		row(": link / unlink", "as child of, needing it, needed by it; unlink removes one"),
 	)
 	if len(m.filesOf(t)) > 0 {
 		rows = append(rows, row("E", "its files folder in the editor", "E"))

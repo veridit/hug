@@ -185,7 +185,7 @@ func (m model) note(t task.Task) (head, text, stamp string) {
 		}
 		return "deferred:", text, ""
 	case "depends":
-		return "depends on", m.dependsNote(t), ""
+		return "needs", m.dependsNote(t), ""
 	}
 	return "", "", ""
 }

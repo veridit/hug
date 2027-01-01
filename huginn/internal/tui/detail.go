@@ -1367,7 +1367,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 		}
 		dependencies = append(dependencies, line)
 	}
-	section("dependencies", m.sectionHeading("Dependencies", m.stepHeading()+" · Enter follows", m.detailPane == focusDeps), strings.Join(dependencies, "\n"), "no dependencies or dependents")
+	section("dependencies", m.sectionHeading("Needs", m.stepHeading()+" · Enter follows", m.detailPane == focusDeps), strings.Join(dependencies, "\n"), "needs no task and is needed by none")
 	// Children: an epic's tasks, each one Tab away (4bwcgp).
 	var children []string
 	kids := m.children(t)
@@ -1840,12 +1840,12 @@ func (m *model) followDependency() {
 	}
 	deps := task.DependencyDetails(t, m.all)
 	if len(deps) == 0 {
-		m.message = "no dependency to follow"
+		m.message = "no task it needs to follow"
 		return
 	}
 	d := deps[min(m.dependency, len(deps)-1)]
 	if d.Missing {
-		m.message = "dependency not found: " + d.ID
+		m.message = "task not found: " + d.ID
 		return
 	}
 	target, err := task.Resolve(m.all, d.ID)

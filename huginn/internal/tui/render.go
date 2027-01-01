@@ -1396,7 +1396,7 @@ func (m model) footLines() (footerLine, inputLine string) {
 			// line); the list's last row did, and is its end rule now
 			// (v68n82), so it says them here too.
 			footer += " · ! lint finding"
-			if tail := " · depends = a dependency is not done"; (m.view == "list" || m.view == "lint") && ansi.StringWidth(footer+tail) <= m.width {
+			if tail := " · depends = a task it needs is not done"; (m.view == "list" || m.view == "lint") && ansi.StringWidth(footer+tail) <= m.width {
 				footer += tail // the rest of the list's old last row, where it fits
 			}
 		}
@@ -1787,13 +1787,13 @@ func (m model) brokenCount() int {
 // epicPrompt is head, the epic's id and short title, then tail. The title is
 // cut with an ellipsis so the prompt leaves 20 columns to type in, and left
 // out when it has no room (2hbc5g).
-func (m *model) epicPrompt(head, epic, tail string) string {
-	label := epic
-	if e, ok := m.taskByID(epic); ok && oneLine(e.Title) != "" {
-		room := m.width - 20 - lipgloss.Width(head+epic+" "+tail)
-		if room > 1 {
-			label += " " + ansi.Truncate(oneLine(e.Title), room, "…")
-		}
+// inEpic is the words that say which epic a new task goes in: its title, cut
+// to leave the rest of the small line its room (kmrp2g).
+func (m model) inEpic() string {
+	title := m.newParent
+	if e, ok := m.taskByID(m.newParent); ok && oneLine(e.Title) != "" {
+		title = oneLine(e.Title)
 	}
-	return head + label + tail
+	room := max(m.width-60, 12)
+	return "in the epic \"" + ansi.Truncate(title, room, "…") + "\""
 }
