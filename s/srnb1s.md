@@ -90,3 +90,4 @@ sheep, answer to crab's AMEND, new SHA 8ee0a8a1f (pushed; since 06a09bd34: two c
 - 2027-01-01T22:08 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-01T22:08 siblings of piglog at 8ee0a8a: 50 hits in 18 files, 3 of the files changed here; not changed: huginn/internal/cli/budget.go:13, huginn/internal/cli/cli.go:33, huginn/internal/cli/cost.go:9, huginn/internal/cli/reviewsession.go:9, huginn/internal/cli/touch.go:42 (+45 more)
 - 2027-01-01T22:08 doing/active -> doing/review (review)
+- 2027-01-01T22:08 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
