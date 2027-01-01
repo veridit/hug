@@ -78,7 +78,7 @@ func TestEnterOnAPartOfAnIdGotoUnlinkAndEpicFilter(t *testing.T) {
 	}
 	// the epic filter: Epic has the child Kid.
 	e := enterOn(m, "filter epic "+middle4(t, m, ids["Epic"]), 0)
-	if len(e.chips) != 1 || e.chips[0].name != "epic" || !strings.HasPrefix(e.chips[0].value, ids["Epic"]) {
+	if len(e.chips) != 1 || e.chips[0].field != "epic" || !strings.HasPrefix(e.chips[0].value, ids["Epic"]) {
 		t.Errorf("epic filter: chips %v, want epic %s (message %q)", e.chips, ids["Epic"], e.message)
 	}
 }
