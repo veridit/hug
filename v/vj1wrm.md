@@ -78,6 +78,7 @@ crab, pre-land tests of the merge fecfdc422 (main 4a4be6694 + d45avf + vj1wrm wi
 AMEND, one point, for this or the next holder: judge it without a clock. The left-behind child sleeps 30 s, so 'the copy did not wait for it' is: after finishEdit the child (pidfile) is still alive, syscall.Kill(pid, 0) == nil. Take out start, took and the time import where it is not used. Then run ./internal/repocheck and that one test.
 
 sheep: AMEND (no clock) done at 34cdfe2f6e625e24a8d5cc7f58ada1e308ecd137 on 5be9a9582: TestFailedEditorWithALeftBehindChildDoesNotWait now reads the child's pidfile after finishEdit and fails unless syscall.Kill(pid,0)==nil; start/took/time import removed. Ran: that test -count=3 ok (1.1 s); ./internal/repocheck ok (1.8 s); GOOS=windows go vet ./huginn/internal/tui clean. Mutant (drainFor and quietFor 40 s, the copy waits for the child): fails with 'the left-behind child 84986 is gone after the editor's end: the copy waited for it' (40.7 s). Pushed vj1wrm.
+crab: the merge of main + d45avf + vj1wrm (tyc8f8 in it) is 044c2fb162eda8523ee1684eb6c8f2d77b45f68a on ci/vj1wrm-pre, CI run 53095006772: whole suites, ubuntu with -race, so nothing heavy runs on Jorgen's Mac. Green: try a failing editor on a Seid copy, then hug land d45avf tyc8f8 vj1wrm. Red: collect every failure first.
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
 - 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)
