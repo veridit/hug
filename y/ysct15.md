@@ -123,6 +123,7 @@ shipped in v2612.0.47 (9b8eff7)
 file:paste-2145.png (345302 bytes, sha256:397f7996) pasted from the clipboard in hug tui
 file:paste-2151.png (255073 bytes, sha256:ff77a36a) pasted from the clipboard in hug tui
 file:screen-0203.ans (10364 bytes, sha256:f06924e6) screen capture from hug tui
+Reflection (unanswered, 2027-01-01, crab)
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:39 doing/active -> doing/review (review: panda ticked the last own check)
@@ -175,3 +176,4 @@ file:screen-0203.ans (10364 bytes, sha256:f06924e6) screen capture from hug tui
   answered by ticking check 4
 - 2027-01-01T20:36 doing/active -> done (done after jhf ticked check 4 (release v2612.0.47)); was doing_since: 2026-12-25T03:17
 - 2027-01-01T20:36 answer 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T20:37 crab read the answer: hug task done ysct15
