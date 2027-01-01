@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2701.0.0 - 2027-01-01
+
+- Fix lines that join commands now work in Windows PowerShell 5.1, which has no `&&`: each next command waits in an `if ($?)`, so a failed first command still stops the second (POSIX shells and Git Bash see the same lines as before).
+- Fix: `hug task lint` no longer reports an attached file as missing when its name holds spaces, and renaming a file, the waiting-row mark and the question picture follow such a name (read from the attach note's "(N bytes, sha256:" or from the files the task holds).
+
 ## v2612.1.7 - 2026-12-26
 
 - hug tui draws a request, its account, and a question and its answer in the Questions record as formatted Markdown (bold, code, lists, code blocks), as the Goal is; the stored text is as typed.
