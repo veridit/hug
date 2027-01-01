@@ -101,6 +101,7 @@ hug land (crab): not landed: CI run 53178515069 is red: test (macos 2/3)=failure
 fix: fix the defect on the branch of r6ksdf, push it, then hug land r6ksdf   (a red job is never rerun)
 crab: land run 53178515069 red on macos 2/3, TestLastLineIsNeverLostWhenRunsGoSideBySide (vj1wrm's, on main): a real defect, reproduced here (9 lost lines = 9 times 'open /dev/ptmx: errno -6', xnu EREDRIVEOPEN, 'redrive open'). Not the copying: openPty failed, so nothing was captured. Fixed at 2517c08fb5d58c2e5ae73f453a99ba95b8e5047c: openPtmx opens again on that error only, at most 100 times with 1 ms between. Red first: TestOpenPtySideBySideNeverFails 3-4 of 4,800 failed, 3 runs of 3; green: 10 runs of it, 50 of the old test (before: red about 1 in 4). origin/main merged in. My commit: sheep reviews it.
 hug land (crab): step: replayed 2517c08fb5d58c2e5ae73f453a99ba95b8e5047c as bbe64fb7b355d54f614165e542e555c5da45ac99 onto origin/main 8b00f182f22aec1d2341cdc39587360304d8aa99
+hug land (crab): step: pushed 43c3240d1a37d7227faf6f517db6162db3b71051 to ci/r6ksdf-e3x9kp-land
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
