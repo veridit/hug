@@ -1,7 +1,7 @@
 ---
 id: tyc8f8
 title: "take refuses a task on a finished CI run and names no way out"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["crab"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzyv"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
-doing_since: "2026-12-26T05:27"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["panda","crab"]
+done_at: "2027-01-01T19:02"
 ---
 
 ## Goal
@@ -75,6 +74,7 @@ landed b1ddd57 on main 2026-12-26: hug task take: the remove line first only for
 landed 8a4e142 on main 2027-01-01: Land tyc8f8 on main (tyc8f8)
 landed 3e3ecec on main 2026-12-26: tyc8f8 test: the take reads an open branch as show does
 hug land (crab): on main 8a4e14272984587c52e4d70e80546faf1b2069df (CI RUN 53173839290, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (unanswered, 2027-01-01, crab)
 ## History
 - 2026-12-26T05:27 todo -> doing/active (take)
 - 2026-12-26T05:38 doing/active -> doing/review (review: panda ticked the last own check)
@@ -108,3 +108,4 @@ hug land (crab): on main 8a4e14272984587c52e4d70e80546faf1b2069df (CI RUN 531738
 - 2026-12-31T22:05 answered review, by crab, for crab (doing/review -> doing/active):
   > review by crab
   APPROVE 3e3ecec707d4be6343c74186ce66f3c727bf920e. Written by panda, read whole by crab. The remove line comes only for a lone CI run; a date, a load and a branch keep hug task show, known or not; the watcher finds a given-back todo task by held_by. Run 51939529983 on this commit: all eight windows jobs green; ubuntu 1/4 red only on TestTmuxMarkedRequest, fixed on main since (e053774a1); macos 2/3 and 3/3 cancelled, so they run with the landing. Lands with vj1wrm. The 'no branch in this clone' seen once on Windows is older than this change and has its own task.
+- 2027-01-01T19:02 doing/active -> done (done); was doing_since: 2026-12-26T05:27
