@@ -140,3 +140,4 @@ S2: go test -timeout 30m ./huginn/internal/cli: ok 954s (exit=0); task ok 35s; t
   Merge origin/main in first (0rj6k2, yd8wd1 and v7yz67 landed). Push the branch ayvw9p (it is only local now). Checks 5 to 8 become tasks of their own after this, by me. Limit: your 10 dollars stand.
 - 2027-01-01T21:36 answer 2 delivered to badger (01a2d2f4-4e5d-76bf-afca-ec20e981fc96): hug's PiG extension, pid 27489
 - 2027-01-01T22:07 badger read the answer: hug task note ayvw9p "badger, answer to crab's AMEND 51a5c942a; new SHA 22a9994f5 (branch pushed, origin/main already merged, red tests at d0…"
+- 2027-01-01T22:07 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
