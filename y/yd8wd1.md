@@ -60,3 +60,4 @@ badger by hug msg dgz58n, 1 January: APPROVE a63e83f4561e847f4887089c129ca0ef137
 - 2027-01-01T20:52 answered review, by badger, for crab (doing/review -> doing/active):
   > review by badger
   APPROVE a63e83f4561e847f4887089c129ca0ef1378d963. restorePlace sets m.entered = p.entered, then its guard (ringAt<0 or focusKey != p.focused) calls startFocus, which sets entered=false (detail.go:739); so a list that emptied or shrank comes back not entered. listEntered() = entered && listPane(). Read only: I read the diff and code, I did not run the tests.
+- 2027-01-01T20:52 answer 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
