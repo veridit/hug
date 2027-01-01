@@ -2431,14 +2431,19 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		if e = c.Run(); e != nil {
 			return nil, e
 		}
-		if e = a.afterEdit(ctx, s, d.Task, original); e != nil {
-			return nil, e
-		}
-		// The turn covers the commit, not the editor: a background rebase
-		// meanwhile refuses to start over the edited file (uncommitted).
-		release := s.turn()
-		e = s.commit("hug task edit " + d.Task.ID)
-		release()
+		// The turn covers what follows the editor, not the editor: the merge
+		// with what others committed meanwhile, the guard and the commit. A
+		// background rebase meanwhile refuses to start over the edited file
+		// (uncommitted).
+		var kept *editKept
+		e = func() error {
+			release := s.turn()
+			defer release()
+			if e := a.afterEdit(ctx, s, d.Task, original); e != nil && !errors.As(e, &kept) {
+				return e
+			}
+			return s.commit("hug task edit " + d.Task.ID)
+		}()
 		if e != nil {
 			return nil, e
 		}
@@ -2459,6 +2464,14 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 				reply["next"] = x.FixLine()
 				break
 			}
+		}
+		if kept != nil {
+			// What the edit could not put back is named in the reply and
+			// before it, and its fix comes first (m31gkd).
+			reply["edit_kept"] = Reply{"file": kept.File, "message": kept.Problem, "fix": kept.Fix}
+			reply["next"] = kept.Fix
+			fmt.Fprintln(a.Err, "warning: "+kept.Problem)
+			fmt.Fprintln(a.Err, "fix: "+kept.Fix)
 		}
 		return reply, err
 	case "import":

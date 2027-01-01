@@ -231,4 +231,51 @@ func TestOtherWritesDoNotWaitForAnOpenEditor(t *testing.T) {
 	}
 }
 
-var _ = bytes.MinRead
+
+// m31gkd check 2 (this side): hug tui's e calls afterEdit inside the board
+// turn with the file as the editor opened it, then commits: the same steps
+// here, the editor's save being a write of the opened bytes with the change.
+func TestTUIEditorCloseKeepsWhatOthersWroteMeanwhile(t *testing.T) {
+	t.Parallel()
+	a, id := editBoard(t)
+	ctx := context.Background()
+	s, err := a.openBoard(ctx, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.c.Close()
+	d, err := s.s.Get(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(s.r.Dir, d.Task.Path)
+	original, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	execute(t, a, "note", id, "note written while the editor was open")
+	execute(t, a, "check", id, "1", "tick written while the editor was open")
+	execute(t, a, "answer", id, "the IN PROGRESS rows", "--as", "jhf")
+	edited := strings.Replace(string(original), "Goal as written.", "Goal as edited.", 1)
+	if edited == string(original) {
+		t.Fatal("the edit changed nothing")
+	}
+	if err := os.WriteFile(path, []byte(edited), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	release := s.turn()
+	e := a.afterEdit(ctx, s, d.Task, original)
+	if e == nil {
+		e = s.commit("hug task edit " + id)
+	}
+	release()
+	if e != nil {
+		t.Fatalf("afterEdit: %v", e)
+	}
+	out := shownTask(t, a, id)
+	for _, want := range []string{"Goal as edited.", "note written while the editor was open", "tick written while the editor was open", "the IN PROGRESS rows"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("%q is gone after the editor saved:\n%s", want, out)
+		}
+	}
+}
