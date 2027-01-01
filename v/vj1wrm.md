@@ -115,3 +115,4 @@ AMEND, one point, for this or the next holder: judge it without a clock. The lef
 - 2027-01-01T01:25 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   AMEND one test, see the newest note: TestFailedEditorWithALeftBehindChildDoesNotWait compares a time with 5 s, which repocheck refuses; ask instead whether the left-behind child is still alive after finishEdit.
+- 2027-01-01T01:25 answer 3 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
