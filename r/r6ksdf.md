@@ -15,11 +15,12 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
-budget: "3.00"
+budget: "4.00"
 held_by: ["sheep"]
 waiting_on: "CI run 53122484583"
 waiting_since: "2027-01-01T10:58"
 waiting_asked_by: "sheep"
+revised_budget: true
 ---
 
 ## Goal
