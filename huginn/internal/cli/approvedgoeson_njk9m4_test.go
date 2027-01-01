@@ -53,7 +53,7 @@ func TestApprovedMemberNextOffersNewTask(t *testing.T) {
 // one) comes first in next --mine and in the refusal of a third; neither is
 // refused its own.
 func TestAmendBringsApprovedTaskBackAndNamesItFirst(t *testing.T) {
-	at := time.Date(2026, 12, 23, 9, 0, 0, 0, time.Local)
+	at := time.Date(2026, 12, 23, 9, 0, 0, 0, time.UTC)
 	old := task.Now
 	task.Now = func() time.Time { return at }
 	t.Cleanup(func() { task.Now = old })

@@ -76,7 +76,7 @@ func TestAskOrderPutsQuestionsInTheAgentsOrder(t *testing.T) {
 func TestAskTopPlacesTheNewQuestionFirst(t *testing.T) {
 	a, ids := askedFixture(t)
 	A, B := ids["A"], ids["B"]
-	pinClock(t, time.Date(2026, 1, 5, 9, 30, 0, 0, time.Local))
+	pinClock(t, time.Date(2026, 1, 5, 9, 30, 0, 0, time.UTC))
 	execute(t, a, "ask", B, "--to", "jhf", "--top", "Quick: may B skip the lint?", "--as", "piglet")
 	got, _ := askedIDs(t, a)
 	if want := []string{B + "#2", B + "#1", A + "#1", A + "#2"}; strings.Join(got, " ") != strings.Join(want, " ") {
@@ -107,7 +107,7 @@ func TestAskOrderMovesOnlyTheNamedQuestions(t *testing.T) {
 	if want := []string{A + "#2", A + "#1", B + "#1"}; strings.Join(got, " ") != strings.Join(want, " ") {
 		t.Fatalf("after naming A#2 B#1: %v, want %v", got, want)
 	}
-	pinClock(t, time.Date(2026, 1, 5, 9, 30, 0, 0, time.Local))
+	pinClock(t, time.Date(2026, 1, 5, 9, 30, 0, 0, time.UTC))
 	execute(t, a, "ask", ids["D"], "--to", "jhf", "A newer one, from piglet?", "--as", "piglet")
 	got, _ = askedIDs(t, a)
 	if want := []string{A + "#2", A + "#1", B + "#1", ids["D"] + "#2"}; strings.Join(got, " ") != strings.Join(want, " ") {
@@ -145,7 +145,7 @@ func TestAskOrderHoldsWithinOneMinute(t *testing.T) {
 	for _, n := range []string{"X", "Y", "Z"} {
 		ids = append(ids, execute(t, a, "new", "Task "+n, "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "c")["task"].(Reply)["id"].(string))
 	}
-	pinClock(t, time.Date(2026, 1, 5, 9, 30, 0, 0, time.Local))
+	pinClock(t, time.Date(2026, 1, 5, 9, 30, 0, 0, time.UTC))
 	for _, id := range []string{ids[2], ids[0], ids[1]} {
 		execute(t, a, "ask", id, "--to", "jhf", "Same minute?", "--as", "piglet")
 	}

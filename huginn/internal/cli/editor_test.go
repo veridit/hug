@@ -29,6 +29,7 @@ const (
 )
 
 func TestMain(m *testing.M) {
+	os.Setenv("TZ", "UTC") // stamps on the board are UTC; a test that needs a zone sets its own (ss51aj)
 	if len(os.Args) == 4 && os.Args[3] == SyncChildArg {
 		runSyncChild() // a background pass spawned by sync_test.go
 	}

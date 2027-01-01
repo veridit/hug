@@ -17,7 +17,7 @@ func TestReleaseCloseTwoClonesInTwoMinutes(t *testing.T) {
 	settled(t, a)
 	settled(t, b)
 	a.Sync.Spawn, b.Sync.Spawn = nil, nil
-	minute := time.Date(2026, 1, 31, 12, 0, 0, 0, time.Local)
+	minute := time.Date(2026, 1, 31, 12, 0, 0, 0, time.UTC)
 	pinClock(t, minute)
 	x := newTicket(t, a, "Shared")
 	execute(t, a, "take", x, "--as", "worker", "--model", "m")

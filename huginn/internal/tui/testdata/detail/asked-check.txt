@@ -25,7 +25,7 @@ no dependencies or dependents
                                                                                 
 ⌄ HISTORY (1)                                                                   
                                                                                 
-• 2026-11-17T09:50 doing/active -> doing/asked (ask)                            
+• 2026-11-17T09:50Z doing/active -> doing/asked (ask)                           
                                                                                 
 ─── Task 1 of 3 · 100% · next · previous · Esc back ────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                  
@@ -56,7 +56,7 @@ no dependencies or dependents
                                                                                                                                             
 ⌄ HISTORY (1)                                                                                                                               
                                                                                                                                             
-• 2026-11-17T09:50 doing/active -> doing/asked (ask)                                                                                        
+• 2026-11-17T09:50Z doing/active -> doing/asked (ask)                                                                                       
                                                                                                                                             
 ─── Task 1 of 3 · 100% · next · previous · Esc back ────────────────────────────────────────────────────────────────────────────────────────
 j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help                                                                              

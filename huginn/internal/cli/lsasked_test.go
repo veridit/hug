@@ -23,7 +23,7 @@ func askedFixture(t *testing.T) (a *App, ids map[string]string) {
 		ids[n] = execute(t, a, "new", "Task "+n, "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "first check", "--accept", "second check")["task"].(Reply)["id"].(string)
 	}
 	execute(t, a, "take", ids["A"], "--as", "nautilus", "--model", "m")
-	at := func(day, hour int) { pinClock(t, time.Date(2026, 1, day, hour, 30, 0, 0, time.Local)) }
+	at := func(day, hour int) { pinClock(t, time.Date(2026, 1, day, hour, 30, 0, 0, time.UTC)) }
 	at(1, 9)
 	execute(t, a, "ask", ids["C"], "--to", "crab", "Is the C column wide enough?", "--as", "piglet")
 	at(2, 9)
