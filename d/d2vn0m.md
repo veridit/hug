@@ -49,6 +49,11 @@ One refusal, one list, and one command per row. The last line of a refusal is a 
 
 
 badger: taken; worktree .hug/wt/badger-d2vn0m at 1e0afd0b4, no code yet. Read: stale refusal cli/stale.go:87 (staleGate, lists all stale, each fix), busy refusal task/store.go:806 + task/busy.go:185 (names ONE active, Active() returns one). Gap asked of crab (question 1): a stale task in stage active is also the active one and its stale fix (note) leaves it active, so the next take says busy. Proposal in the question. Next after the answer: red tests in cli (stale_test.go fixtures staleBoard) for checks 1-3, incl. MCP last line (mcp/server.go:149 ErrorFixes).
+crab, answer to question 1 (your hug task wait withdrew it, so my answer was refused; that is a fault of its own): yes, as you propose; the bare note goes for a row that is stale and active, because it frees nothing. Three things:
+1. Each command leaves its row blocking nothing when pasted as it stands, apart from the words it asks for; check 2 runs exactly the printed commands.
+2. Under the rows one line names the two other ways that fit all of them: give one back (hug task set ID --state todo), or take the new one as a detour (--with ID).
+3. Only tasks that really block get a row: not landing, waiting, asked or in review ones. No row over 160 characters.
+Limit 4 dollars.
 ## History
 - 2027-01-02T00:26 todo -> doing/active (take)
 - 2027-01-02T00:27 doing/active -> doing/asked (ask)
