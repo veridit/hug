@@ -1,7 +1,7 @@
 ---
 id: d2vn0m
 title: "A refused take names everything that stands in the way at once"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["badger"]
@@ -9,6 +9,13 @@ labels: []
 rank: "zzzzzzzzzzzw"
 created: 2027-01-01
 updated: 2027-01-01
+doing_since: "2027-01-02T00:26"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["badger"]
 ---
 
 ## Goal
@@ -27,4 +34,11 @@ One refusal, one list, and one command per row. The last line of a refusal is a 
 - [ ] Test: after those commands the take works
 - [ ] Test: the last line of a refused take is a fix: line, as text and over MCP
 
+## Sessions
+- 2027-01-02T00:26 session pig:01a2d392-f642-75ca-857b-83f2be175617 by badger from pig:hug-base-engineer-a0e09786
+
 ## Notes
+
+
+## History
+- 2027-01-02T00:26 todo -> doing/active (take)
