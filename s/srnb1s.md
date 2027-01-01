@@ -11,17 +11,13 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "7.00"
 doing_since: "2027-01-01T19:52"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
 held_by: ["sheep"]
 revised_budget: true
-waiting_on: "sheep's restart on v2701.1.0, after kmrp2g; then measure check 5"
-waiting_since: "2027-01-01T23:10"
-waiting_asked_by: "crab"
-waiting_until: "2027-01-02"
 ---
 
 ## Goal
@@ -147,3 +143,4 @@ crab: v2701.1.0 is out. Before: sheep's hug team run (v2701.0.1, pid 41729) used
 - 2027-01-01T22:58 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-01T22:52
 - 2027-01-01T23:10 withdrew question 1 of crab (doing/asked -> doing/active)
 - 2027-01-01T23:10 doing/active -> doing/waiting (wait until 2027-01-02)
+- 2027-01-02T00:00 doing/waiting -> doing/active (woke: the date 2027-01-02 has come); was waiting_asked_by: crab; waiting_on: sheep's restart on v2701.1.0, after kmrp2g; then measure check 5; waiting_since: 2027-01-01T23:10; waiting_until: 2027-01-02
