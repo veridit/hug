@@ -57,3 +57,4 @@ check 4: TestLsInOneProjectNamesOnlyItsOwnMembers / TestStopOfAMemberOfAnotherPr
 - 2027-01-01T22:33 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2027-01-01T22:33 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-01T22:33 siblings asked
+- 2027-01-01T22:33 siblings of liveMembers at 8805196: 25 hits in 6 files, 2 of the files changed here; not changed: huginn/internal/msg/multisend.go:41, huginn/internal/team/live.go:130, huginn/internal/team/picker.go:78, huginn/internal/team/stop.go:36, huginn/internal/team/a4zj2d_test.go:44 (+18 more)
