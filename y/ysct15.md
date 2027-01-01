@@ -39,6 +39,7 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
 ## Depends on
 
 - r6ksdf
+- h4e7f1
 ## Acceptance
 - [x] footer reads like 'a row with › has more choices: Enter shows them' and the no-choices line names ? (golden)
 - [x] ? in the palette opens help; F1 still works (test)
