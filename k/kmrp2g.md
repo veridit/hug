@@ -4,7 +4,7 @@ title: "One pair of plain words for what a task needs, everywhere"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: []
 rank: "000000000005"
 created: 2027-01-01
