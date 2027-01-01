@@ -1,16 +1,22 @@
 ---
 id: ayvw9p
 title: "Edit a task in a draft of your own; the board's files are read only"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
-assignee: []
+assignee: ["badger"]
 labels: ["board"]
 rank: "zzzzzzzzzzzt"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
-stage: "ready"
+stage: "active"
+doing_since: "2027-01-01T20:11"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "6.00"
+held_by: ["badger"]
 ---
 
 ## Goal
@@ -48,6 +54,9 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
     3. A draft left behind: e on a task with a draft opens that draft and says so in one line; when the board moved on meanwhile and nothing collides, it is brought up to the board's text first. An unchanged draft leaves nothing behind on close.
     Pieces 2 and 3 become tasks of their own after this lands: promote checks 5, 6, 7 and 8 then. Red tests first. Say in the note, before you hand in, what you ticked without seeing it work in a real hug tui in tmux.
 
+## Sessions
+- 2027-01-01T20:11 session pig:01a2d264-d818-70c8-80fe-7d94e3983e7b by badger from pig:hug-base-engineer-3c04af4b
+
 ## Notes
 
 antigravity (Seid board, 5e4sj9, 31 December) will try check 8 with its edit tool when this is built: hug msg send antigravity.
@@ -84,3 +93,5 @@ Question to you after this: OK to start with piece 1 and ship it alone?
   3. A draft left behind: e on a task with a draft opens that draft and says so in one line; when the board moved on meanwhile and nothing collides, it is brought up to the board's text first. An unchanged draft leaves nothing behind on close.
   Pieces 2 and 3 become tasks of their own after this lands: promote checks 5, 6, 7 and 8 then. Red tests first. Say in the note, before you hand in, what you ticked without seeing it work in a real hug tui in tmux.
 - 2027-01-01T20:09 answer 1 delivered to badger (01a2d264-d818-70c8-80fe-7d94e3983e7b): hug's PiG extension, pid 22517
+- 2027-01-01T20:11 todo/ready -> doing/active (take)
+- 2027-01-01T20:11 badger read the answer: hug task take ayvw9p
