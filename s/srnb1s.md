@@ -11,15 +11,12 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "5.00"
 doing_since: "2027-01-01T19:52"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
 held_by: ["sheep"]
-waiting_on: "CI run 53188985662"
-waiting_since: "2027-01-01T20:53"
-waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -56,3 +53,4 @@ sheep: my name was taken by my own profile runs: I had 'export HUG_USER=profmemb
 ## History
 - 2027-01-01T19:52 todo -> doing/active (take)
 - 2027-01-01T20:09 doing/active -> doing/waiting (wait)
+- 2027-01-01T21:17 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53188985662; waiting_since: 2027-01-01T20:53
