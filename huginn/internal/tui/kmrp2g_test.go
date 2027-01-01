@@ -30,7 +30,7 @@ func TestThePageCallsLinksNeedsAndNeededBy(t *testing.T) {
 	m.height = 70
 	m.resize()
 	scr := screenOf(m)
-	for _, want := range []string{"Needs", "needed by", ids["Base"], ids["Needs"]} {
+	for _, want := range []string{"NEEDS", "NEEDED BY", ids["Base"], ids["Needs"]} {
 		if !strings.Contains(scr, want) {
 			t.Errorf("the page lacks %q:\n%s", want, scr)
 		}

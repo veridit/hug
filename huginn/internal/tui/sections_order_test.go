@@ -27,14 +27,14 @@ func TestDetailSectionOrderGolden(t *testing.T) {
 	text := ansi.Strip(m.detailText(sel))
 	var heads []string
 	for _, line := range strings.Split(text, "\n") {
-		for _, h := range []string{"DESCRIPTION", "PURPOSE", "PRINCIPLE", "GOAL", "RELEVANT DETAILS", "DETAILS", "ACCEPTANCE", "NEEDS", "FILES", "NOTES", "HISTORY"} {
+		for _, h := range []string{"DESCRIPTION", "PURPOSE", "PRINCIPLE", "GOAL", "RELEVANT DETAILS", "DETAILS", "ACCEPTANCE", "NEEDS", "NEEDED BY", "FILES", "NOTES", "HISTORY"} {
 			if strings.HasPrefix(strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(line, "▸ "), "› "), "⌄ "), h) {
 				heads = append(heads, h)
 			}
 		}
 	}
 	// Other tasks depend on 000001 (manyModel), so its page lists them (f8gk0k).
-	want := "GOAL|PURPOSE|PRINCIPLE|DETAILS|ACCEPTANCE|NEEDS|FILES|NOTES|HISTORY"
+	want := "GOAL|PURPOSE|PRINCIPLE|DETAILS|ACCEPTANCE|NEEDED BY|FILES|NOTES|HISTORY"
 	if got := strings.Join(heads, "|"); got != want {
 		t.Fatalf("sections %s, want %s\n%s", got, want, text)
 	}

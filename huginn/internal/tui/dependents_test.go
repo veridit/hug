@@ -51,7 +51,7 @@ func TestPageListsDependents(t *testing.T) {
 	m := open(blocker.ID)
 	tk, _ := m.selected()
 	text := ansi.Strip(m.detailText(tk))
-	if !strings.Contains(text, "needed by "+waiting.ID+" Waiting [todo]") || strings.Contains(text, "no dependencies") {
+	if !strings.Contains(text, "Waiting [todo] "+waiting.ID) || strings.Contains(text, "no dependencies") {
 		t.Fatalf("blocker page:\n%s", text)
 	}
 	golden(t, filepath.Join("testdata", "f8gk0k", "blocker-100x30.txt"), "TestPageListsDependents", shot(m))

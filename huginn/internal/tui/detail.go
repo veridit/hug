@@ -1333,7 +1333,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 		if d.WaitsOn != "" { // met but open (p40av1): never hidden
 			shown += ", waits on " + d.WaitsOn
 		}
-		line := m.hangRow(pointer+" "+treeMark(i, len(deps))+" ", fmt.Sprintf("%s %s [%s]%s %s", m.styles.status[state].Render(oneLine(d.ID)), oneLine(d.Title), oneLine(shown), flag, m.markStyled(oneLine(d.Note), markAt(stopDepNote, i), false)))
+		line := m.hangRow(pointer+" "+treeMark(i, len(deps))+" ", fmt.Sprintf("%s [%s] %s%s %s", oneLine(d.Title), oneLine(shown), m.styles.status[state].Render(oneLine(d.ID)), flag, m.markStyled(oneLine(d.Note), markAt(stopDepNote, i), false)))
 		if pointer == ">" {
 			line = m.focusRow(ansi.Strip(line))
 		}
@@ -1355,19 +1355,31 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 	}
 	// Dependents (f8gk0k): the tasks waiting on this one, each an id stop
 	// (h/l, Enter), so the edge is visible from both ends.
+	var neededBy []string
 	needers := task.Dependents(t, m.all)
 	for i, d := range needers {
 		pointer := gutterHold
 		if marked, ok := m.markedStop(t); ok && marked.where == stopDependents && marked.index == i {
 			pointer = ">"
 		}
-		line := m.hangRow(pointer+" "+treeMark(i, len(needers))+" needed by ", fmt.Sprintf("%s %s [%s]", m.styles.status[d.State].Render(oneLine(d.ID)), oneLine(d.Title), oneLine(d.State)))
+		line := m.hangRow(pointer+" "+treeMark(i, len(needers))+" ", fmt.Sprintf("%s [%s] %s", oneLine(d.Title), oneLine(d.State), m.styles.status[d.State].Render(oneLine(d.ID))))
 		if pointer == ">" {
 			line = m.focusRow(ansi.Strip(line))
 		}
-		dependencies = append(dependencies, line)
+		neededBy = append(neededBy, line)
 	}
-	section("dependencies", m.sectionHeading("Needs", m.stepHeading()+" · Enter follows", m.detailPane == focusDeps), strings.Join(dependencies, "\n"), "needs no task and is needed by none")
+	// Two headings (kmrp2g): NEEDS and NEEDED BY, each left out when it has
+	// no task; both are one stop list, so the first one shown takes the
+	// focus mark and the keys.
+	depHead, depBody := m.sectionHeading("Needs", m.stepHeading()+" · Enter follows", m.detailPane == focusDeps), strings.Join(dependencies, "\n")
+	switch {
+	case len(dependencies) == 0 && len(neededBy) > 0:
+		depHead = m.sectionHeading("Needed by", m.stepHeading()+" · Enter follows", m.detailPane == focusDeps)
+		depBody = strings.Join(neededBy, "\n")
+	case len(neededBy) > 0:
+		depBody += "\n\n" + m.sectionHeading("Needed by", "", false) + "\n" + strings.Join(neededBy, "\n")
+	}
+	section("dependencies", depHead, depBody, "needs no task and is needed by none")
 	// Children: an epic's tasks, each one Tab away (4bwcgp).
 	var children []string
 	kids := m.children(t)
