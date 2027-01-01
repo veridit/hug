@@ -3,12 +3,15 @@ package tui
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/charmbracelet/x/term"
 	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/internal/gitquiet"
 	"github.com/veridit/hug/internal/tmuxtest"
@@ -41,6 +44,28 @@ func TestMain(m *testing.M) {
 		return a, err
 	}
 	openerOS = "darwin"
+	// vj1wrm: TUI_TEST_FAIL makes the editor print that on stderr and
+	// exit 1, after the edit (HUG_TEST_TUI_EDIT) when one is set; with
+	// TUI_TEST_LEAVE=PIDFILE a child that holds stderr is left behind.
+	// TUI_TEST_PROBE=FILE: the editor writes whether its stderr is a terminal.
+	if probe, ok := os.LookupEnv("TUI_TEST_PROBE"); ok && len(os.Args) > 1 {
+		os.WriteFile(probe, []byte(strconv.FormatBool(term.IsTerminal(os.Stderr.Fd()))), 0o644)
+		os.Exit(0)
+	}
+	if msg, ok := os.LookupEnv("TUI_TEST_FAIL"); ok && len(os.Args) > 1 {
+		if text, ok := os.LookupEnv(tuiEdit); ok {
+			fakeAppend(os.Args[len(os.Args)-1], text)
+		}
+		if pidfile := os.Getenv("TUI_TEST_LEAVE"); pidfile != "" {
+			c := exec.Command("sleep", "30")
+			c.Stderr = os.Stderr
+			if c.Start() == nil {
+				os.WriteFile(pidfile, []byte(strconv.Itoa(c.Process.Pid)), 0o644)
+			}
+		}
+		fmt.Fprintln(os.Stderr, msg)
+		os.Exit(1)
+	}
 	if text, ok := os.LookupEnv(tuiEdit); ok && len(os.Args) > 1 {
 		os.Exit(fakeAppend(os.Args[len(os.Args)-1], text))
 	}
