@@ -1,7 +1,7 @@
 ---
 id: m31gkd
 title: "An open editor does not wipe what others wrote to the task meanwhile"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
 assignee: ["badger"]
@@ -10,6 +10,13 @@ rank: "000000000001"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "6.00"
+doing_since: "2027-01-01T18:56"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["badger"]
 ---
 
 ## Goal
@@ -33,6 +40,13 @@ cli.go: edit is left out of the writers that hold the board turn, rightly, or an
 - [ ] Test: a refused edit puts back the task as it is committed now, not as it was opened
 - [ ] Test: while an editor is open no other write on the board waits for it
 
+## Sessions
+- 2027-01-01T18:56 session pig:01a2d264-d818-70c8-80fe-7d94e3983e7b by badger from pig:hug-base-engineer-3c04af4b
+
 ## Notes
 
 crab: if Jorgen says yes to the drafts in hf0zrp, this is their first step: hug task edit and e in hug tui open a draft and merge on close with MergeTask (huginn/internal/task/merge.go, which the sync already uses), not a new merge. Without drafts the same merge is used with the bytes as opened for base.
+
+
+## History
+- 2027-01-01T18:56 todo -> doing/active (take)
