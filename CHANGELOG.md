@@ -4,6 +4,14 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2701.0.2 - 2027-01-01
+
+- A landed task that waits on "the next release" is no longer called forgotten: hug team run neither pokes its member nor tells the foreman while the release has not come.
+- An editor left open (`hug task edit`, `e` in `hug tui`) no longer wipes what others wrote to the task meanwhile: on close the file as it was opened, the committed file and the editor's are merged by section (a note, a tick and an answer stay beside your edited Goal); if both changed the same lines the committed text stays, your edit is saved as `edit-kept-*.md` in the task's folder and the reply names both with a fix; a refused edit puts back the task as committed now. Limit: an editor that saves midway and stays open still makes its own earlier save look like another writer's change, and a note written before that save can be lost; editing in a draft (ayvw9p) is the answer.
+- A wait (`when branch X merged`, a tag, a release) is now checked against the repository of the board it was read from, not the last one the process opened, so one hug mcp serving several repositories no longer answers a wait from another repository's branches.
+- The team panel in pig shows one row per member with the task's slug and tags, and a rule under it, instead of one line for all (the coordinator's). F2 folds the rows to one line and opens them again; /team-panel shows the long list. A member's own line and the list show the slug and tags too. A landing task ranks last in a member's row.
+- `hug tui`: Esc from a file shown with Space, or from a dependency opened with Enter, comes back inside the list: j and k step through the rows again instead of scrolling the page.
+
 ## v2701.0.1 - 2027-01-01
 
 - F1 in the answer and request box lists the editing keys: alt-left/right (a word), ctrl-a/ctrl-e, ctrl-w, alt-backspace, alt-d, ctrl-u, ctrl-k (they all worked; none was named).

@@ -1,1 +1,0 @@
-- A landed task that waits on "the next release" is no longer called forgotten: hug team run neither pokes its member nor tells the foreman while the release has not come.
