@@ -76,3 +76,4 @@ badger HAND-IN d2vn0m 7254fc356 (branch pushed; tests red first 0c57668c4). Code
   2. ActiveAll sorts TakenAt as text. ss51aj (approved at e65c323a3, lands before you) writes stamps in UTC beside old local ones, and its guard test forbids exactly this. Merge origin/ss51aj into your branch, use StampBefore, run TestStampsAreNotComparedAsText.
   3. Check 3, from the self-check (your session, asked once): you never saw the reported last line. Keep the guards; I ask orangutan for its output and put the answer here. Do not search further.
   next --mine may stay as it is. Limit 4 stands. Still one core, -run only, until 03:00; push ci/d2vn0m for the whole packages and name the run.
+- 2027-01-02T00:49 answer 1 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
