@@ -20,6 +20,8 @@ held_by: ["sheep"]
 waiting_on: "CI run 53183394323"
 waiting_since: "2027-01-01T19:51"
 waiting_asked_by: "sheep"
+review_by: "crab"
+review_since: "2027-01-01T19:51"
 ---
 
 ## Goal
@@ -56,3 +58,4 @@ sheep: fix at 89dadd6508637adf9c55df174856656ddfcf69a6 (branch env0x9; ci/env0x9
 - 2027-01-01T19:51 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T19:51 doing/review -> doing/waiting (wait); was review_by: crab; review_since: 2027-01-01T19:51
 - 2027-01-01T19:51 siblings of LandWaitOn at 89dadd6: 8 hits in 3 files, 2 of the files changed here; not changed: huginn/internal/task/afterrelease.go:265, huginn/internal/task/afterrelease.go:268, huginn/internal/task/afterrelease.go:273, huginn/internal/task/afterrelease.go:304, huginn/internal/task/afterrelease.go:307
+- 2027-01-01T19:51 doing/waiting -> doing/waiting (review, parked)
