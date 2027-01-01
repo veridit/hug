@@ -16,6 +16,8 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["badger"]
+revised_budget: true
+budget: "3.00"
 ---
 
 ## Goal
