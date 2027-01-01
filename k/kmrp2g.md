@@ -27,7 +27,7 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
 ## Depends on
 
 ## Acceptance
-- [ ] @jhf: chooses the words
+- [x] @jhf: chooses the words
 - [ ] Test: the page, the stage, link, unlink, dep's menu, the prompts and hug task show use only the chosen words
 - [ ] Test: the new-task prompt names no id and fits on one line at 80 columns, with the longest epic title of this board
 - [ ] Test: the old words typed after link, unlink and dep still work
@@ -72,6 +72,7 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
 
 
 crab, for the builder: Tab keeps today's two steps (tui.go:2413): first it drops the link, then the epic; so the small line reads 'in the epic "NAME" · Tab: without the link', not 'no epic, no link' as in the question.
+check 1: Jørgen, 1 January: a (needs / needed by)
 ## History
 - 2027-01-01T20:05 todo -> todo/design (ask)
 - 2027-01-01T15:30 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -107,3 +108,4 @@ crab, for the builder: Tab keeps today's two steps (tui.go:2413): first it drops
   > I suggest (a): short, and easy to read from both sides.
   a
 - 2027-01-01T15:30 answer 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T20:32 crab read the answer: hug task check kmrp2g 1 "Jørgen, 1 January: a (needs / needed by)"
