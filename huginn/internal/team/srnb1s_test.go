@@ -1,6 +1,10 @@
 package team
 
-import "testing"
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
 
 // srnb1s: a board that did not change is not read again. The rig counts what
 // each pass reads; the stamp is the test's.
@@ -105,5 +109,38 @@ func TestWatcherRereadsWhatTheClockOrTheWorldCanChange(t *testing.T) {
 	}
 	if err := r.c.Run("mechanic"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// crab's AMEND 1: review_cover and review_tip come from git, not from a file
+// of the board. A member that commits after its approval writes nothing, so
+// the stamp stays; the poke that says "a commit is newer than the last
+// review" must come from rows read fresh, not from the memo.
+func TestStalledPokeReadsTheRowsFreshPastTheMemo(t *testing.T) {
+	r := newLiveRig(t)
+	r.waits = nil
+	const row = `{"id":"abc123","state":"doing","stage":"active","notes":"check 1: SHA abc","review_cover":%q,"review_tip":"0123456789abcdef","acceptance":[{"text":"one","state":"ticked","checked":true}]}` + "\n"
+	r.rows = fmt.Sprintf(row, "covered")
+	oldS, oldR := BoardStamp, DoingRows
+	BoardStamp = func(name, dir string) (string, error) { return "same", nil }
+	reads := 0
+	DoingRows = func(name, dir string) ([]byte, error) { reads++; return []byte(r.rows), nil }
+	t.Cleanup(func() { BoardStamp, DoingRows = oldS, oldR })
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		r.writeLog(activeRow, r.now) // working: the rows are read and memoised
+		r.step()
+		if len(r.pokes) != 0 || reads != 1 {
+			t.Errorf("a working member: pokes %q, reads %d; want none, 1", r.pokes, reads)
+		}
+		r.rows = fmt.Sprintf(row, "older") // a commit after the approval: git says so, no board file changed
+		r.now = r.now.Add(StallGrace + LivePoll)
+		r.step()
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.pokes) != 1 || !strings.Contains(r.pokes[0], "newer than the last review") {
+		t.Fatalf("pokes %q; want one naming the commit newer than the last review (the memo said covered)", r.pokes)
 	}
 }
