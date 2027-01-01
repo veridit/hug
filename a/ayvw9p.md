@@ -40,3 +40,6 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
 ## Notes
 
 antigravity (Seid board, 5e4sj9, 31 December) will try check 8 with its edit tool when this is built: hug msg send antigravity.
+
+crab, 1 January, found live while reviewing m31gkd; a red test for this task: editor open on X; another writes note ONE; the editor saves its old copy and stays open; another writes note TWO (reads the file from disk and commits it); the editor closes. Today note ONE is gone in silence, and the editor's own first save counts as a collision. With a draft the board's file is never the editor's: both notes and the edit are there. The same for e in hug tui, and for editors that save by themselves (Sublime's save_on_focus_lost).
+
