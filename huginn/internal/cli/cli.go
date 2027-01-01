@@ -3464,7 +3464,7 @@ func stageLine(t Reply) string {
 		}
 		return line
 	}
-	return stage
+	return task.StageLabel(stage)
 }
 
 // tagsOf is a task row's tags (its labels) as text, without the plan's own

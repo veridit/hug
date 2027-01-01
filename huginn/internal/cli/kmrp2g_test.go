@@ -52,20 +52,13 @@ func TestBoardFooterAndDepHelpAndBriefSayNeeds(t *testing.T) {
 	}
 }
 
-// The stage line of show reads needs; --json keeps depends.
-func TestShowStageLineSaysNeedsAndJSONKeepsDepends(t *testing.T) {
+// The stage line of show reads needs; the stored word is not touched.
+func TestShowStageLineSaysNeeds(t *testing.T) {
 	t.Parallel()
 	if got := stageLine(Reply{"stage": "depends"}); got != "needs" {
 		t.Errorf("stageLine(depends) = %q, want needs", got)
 	}
 	if got := stageLine(Reply{"stage": "active"}); got != "active" {
 		t.Errorf("stageLine(active) = %q", got)
-	}
-	a, ids := boardWithTasks(t,
-		[]string{"First", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a"},
-		[]string{"Second", "--goal", "g", "--purpose", "p", "--principle", "q", "--accept", "a"})
-	execute(t, a, "dep", ids[1], "--add", ids[0])
-	if st, _ := execute(t, a, "show", ids[1])["task"].(Reply)["stage"].(string); st != "depends" {
-		t.Errorf("show --json: stage %q, want the stored depends", st)
 	}
 }

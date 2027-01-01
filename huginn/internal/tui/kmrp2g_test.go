@@ -182,3 +182,48 @@ func TestThePageHasNeedsAndNeededByHeadingsWithTitleStateId(t *testing.T) {
 		t.Errorf("Free has no links: want the one line only:\n%s", none)
 	}
 }
+
+// amend 2: the stage "depends" is read as "needs" wherever a person reads a
+// stage; typed, either word filters the same; stored forms are not touched.
+func TestTheStageDependsIsShownAsNeeds(t *testing.T) {
+	t.Parallel()
+	m, ids := linkBoard(t) // Alpha and Needs are blocked
+	m.width, m.height = 140, 40
+	m.resize()
+	for _, c := range []struct {
+		name string
+		m    model
+	}{
+		{"the page", openID(t, m, ids["Alpha"])},
+		{"the list", func() model { x := m; x.setView("list"); return x }()},
+		{"the board", func() model { x := m; x.setView("board"); return x }()},
+		{"the overview", func() model { x := m; x.setView("overview"); return x }()},
+		{"help", press(m, "?")},
+		{"the state picker", press(m, "f")},
+		{"the sort picker", press(m, "s")},
+		{"a command list", press(m, ":", "d")},
+	} {
+		scr := screenOf(c.m)
+		if strings.Contains(strings.ToLower(scr), "depends") {
+			t.Errorf("%s still says depends:\n%s", c.name, scr)
+		}
+	}
+	if scr := screenOf(openID(t, m, ids["Alpha"])); !strings.Contains(scr, "[needs]") {
+		t.Errorf("the page's chip is not [needs]:\n%s", scr)
+	}
+	if scr := screenOf(func() model { x := m; x.setView("board"); return x }()); !strings.Contains(scr, "needs") {
+		t.Errorf("the board has no needs column:\n%s", scr)
+	}
+	rows := func(word string) []string {
+		x := press(m, ":", word, "enter")
+		var ids []string
+		for _, t := range x.visible {
+			ids = append(ids, t.ID)
+		}
+		return ids
+	}
+	n, d := rows("needs"), rows("depends")
+	if len(n) != 2 || strings.Join(n, ",") != strings.Join(d, ",") {
+		t.Errorf(":needs shows %v, :depends shows %v; want the same two blocked tasks", n, d)
+	}
+}
