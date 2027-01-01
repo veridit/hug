@@ -183,3 +183,70 @@ func TestTeamCIHooksEndTheWaitOfAGivenBackTodoTask(t *testing.T) {
 		t.Fatalf("the wait is still found after the wake: %v", w)
 	}
 }
+
+// sent replaces ciSend for the test and gives what the member was told.
+func sent(t *testing.T) *[]string {
+	t.Helper()
+	var got []string
+	old := ciSend
+	ciSend = func(dir, name, text string) error { got = append(got, name+"|"+text); return nil }
+	t.Cleanup(func() { ciSend = old })
+	return &got
+}
+
+// e3x9kp check 1: A is parked on a CI run and B is active (the member took it
+// as it should). The run ends: the wake does not fail, the member gets one
+// message that names the task, the run and the result and says what to do,
+// B stays active, and A's wait is over.
+func TestTeamCIWakeOfAParkedTaskWhileTheMemberIsOnAnotherTask(t *testing.T) {
+	dir, do := ciBoard(t)
+	a := ciTask(t, do)
+	do("wait", a, "--ci", "555", "--as", "wren")
+	b := ciTask(t, do)
+	told := sent(t)
+	w, _ := team.CIWaits("wren", dir)
+	if len(w) != 1 || w[0].Task != a {
+		t.Fatalf("CIWaits = %v, want %s on run 555", w, a)
+	}
+	text := "hug: CI run 555 finished (completed: failure on 1a2b3c4d5); your wait on it is over. Task " + a + ": hug task show " + a
+	if err := team.CIWake("wren", dir, w[0], text); err != nil {
+		t.Fatalf("the wake failed though the member is on %s: %v", b, err)
+	}
+	if len(*told) != 1 {
+		t.Fatalf("the member was told %d times: %q; want once", len(*told), *told)
+	}
+	for _, want := range []string{"wren|", "CI run 555", "completed: failure", a, "finish or park " + b, "hug task resume " + a} {
+		if !strings.Contains((*told)[0], want) {
+			t.Errorf("the message lacks %q:\n%s", want, (*told)[0])
+		}
+	}
+	if got := do("show", b); !strings.Contains(got, "stage: active") {
+		t.Errorf("%s is not active after the wake:\n%s", b, got)
+	}
+	if got := ciRuns(dir); got != "" {
+		t.Errorf("the wait on run 555 is still found: %q", got)
+	}
+	if got := do("show", a); strings.Contains(got, "ci run 555 finished") {
+		t.Errorf("%s still carries the condition of run 555:\n%s", a, got)
+	}
+}
+
+// e3x9kp check 3: with nothing else active the parked task is resumed as
+// before, and the member is told as before (no advice to finish or park).
+func TestTeamCIWakeWithNothingElseActiveResumesAndTellsAsBefore(t *testing.T) {
+	dir, do := ciBoard(t)
+	a := ciTask(t, do)
+	do("wait", a, "--ci", "556", "--as", "wren")
+	told := sent(t)
+	w, _ := team.CIWaits("wren", dir)
+	text := "hug: CI run 556 finished (completed: success on 1a2b3c4d5); your wait on it is over."
+	if err := team.CIWake("wren", dir, w[0], text); err != nil {
+		t.Fatal(err)
+	}
+	if got := do("show", a); !strings.Contains(got, "stage: active") {
+		t.Errorf("the task was not resumed:\n%s", got)
+	}
+	if len(*told) != 1 || !strings.Contains((*told)[0], "CI run 556") || strings.Contains((*told)[0], "finish or park") {
+		t.Errorf("told %q, want the wake text once and no advice", *told)
+	}
+}

@@ -174,9 +174,15 @@ func init() {
 				return err
 			}
 		}
-		_, err = msgEnv().SendAsMemberSession("ci", dir, name, pigSession(), text)
-		return err
+		return ciSend(dir, name, text)
 	}
+}
+
+// ciSend tells the member's session text, from "ci" (harness team). A test
+// replaces it to read what the member is told.
+var ciSend = func(dir, name, text string) error {
+	_, err := msgEnv().SendAsMemberSession("ci", dir, name, pigSession(), text)
+	return err
 }
 
 func init() {
