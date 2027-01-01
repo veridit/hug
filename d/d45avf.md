@@ -9,15 +9,13 @@ labels: ["tui"]
 rank: "00000i"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "review"
+stage: "active"
 budget: "3.00"
 doing_since: "2026-12-26T07:22"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2026-12-31T21:06"
 ---
 
 ## Goal
@@ -55,6 +53,9 @@ Which key failed for Jørgen is asked in question 1.
 ## Sessions
 - 2026-12-26T07:22 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
 
+## Reviews
+- 2026-12-31T21:06 review 1 by crab: approve f412a9889ce108f3dfb4416883499f4b2e624805, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -74,3 +75,6 @@ check 5: at f412a9889: TestEditingKeysInTheBoxInEachForm alt-left/right in ESC b
 - 2026-12-26T07:22 todo/ready -> doing/active (take)
 - 2026-12-31T21:06 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2026-12-31T21:06 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-31T21:06 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE f412a9889ce108f3dfb4416883499f4b2e624805. Every editing key is tested in each form it can arrive in, and F1 has one list.
