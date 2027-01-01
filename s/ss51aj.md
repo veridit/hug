@@ -4,7 +4,7 @@ title: "Times on the board mean the same moment in every time zone"
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["badger"]
 labels: []
 rank: "zzzzzzzzzzzx"
 created: 2027-01-01
