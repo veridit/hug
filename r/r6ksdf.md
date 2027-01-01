@@ -107,6 +107,7 @@ hug land (crab): step: local green 43c3240d1a37d7227faf6f517db6162db3b71051 extr
 hug land (crab): step: local green 43c3240d1a37d7227faf6f517db6162db3b71051 macos1
 hug land (crab): step: local green 43c3240d1a37d7227faf6f517db6162db3b71051 macos2
 hug land (crab): step: local green 43c3240d1a37d7227faf6f517db6162db3b71051 macos3
+hug land (crab): on main bbe64fb7b355d54f614165e542e555c5da45ac99 (CI RUN 53182466157, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 11 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
