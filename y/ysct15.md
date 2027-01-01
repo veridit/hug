@@ -105,6 +105,7 @@ landed 3e3cc7c on main 2026-12-25: Land ysct15 on main (ysct15)
 shipped in v2612.0.47 (9b8eff7)
 file:paste-2145.png (345302 bytes, sha256:397f7996) pasted from the clipboard in hug tui
 file:paste-2151.png (255073 bytes, sha256:ff77a36a) pasted from the clipboard in hug tui
+file:screen-0203.ans (10364 bytes, sha256:f06924e6) screen capture from hug tui
 ## History
 - 2026-12-25T03:17 todo -> doing/active (take)
 - 2026-12-25T03:39 doing/active -> doing/review (review: panda ticked the last own check)
