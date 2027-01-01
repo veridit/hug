@@ -41,7 +41,7 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
 - [ ] ~~Test: a board file changed by hand all the same (sed -i) is not committed by another task's write: the change is moved to a draft and the reply says so~~ (not relevant: moved to r35c8q, piece 2, crab, 2027-01-01)
 - [ ] ~~Test: sync, catch-up and hug upgrade work on a board of 0444 files, on macOS, Linux and Windows; an older hug on that board stops with a fix: line or works~~ (not relevant: moved to r35c8q, piece 2, crab, 2027-01-01)
 - [ ] ~~Test: hug task show and hug tui say who has a draft and since when; e in hug tui opens the draft and saves when the editor closes~~ (not relevant: moved to r35c8q, piece 2, crab, 2027-01-01)
-- [ ] Tried: the edit tools of pig, jcode, Claude Code and Antigravity on a board file (refused) and on a draft (works)
+- [ ] ~~Tried: the edit tools of pig, jcode, Claude Code and Antigravity on a board file (refused) and on a draft (works)~~ (not relevant: moved to r35c8q, piece 2, crab, 2027-01-01)
 - [ ] @jhf: he edits a task with e and it is as easy as before
 
 ## Questions
