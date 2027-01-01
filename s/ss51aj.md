@@ -11,12 +11,14 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
 doing_since: "2027-01-01T22:14"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-01T23:24"
 ---
 
 ## Goal
@@ -45,7 +47,7 @@ Direction, to be argued with in a note first: write stamps with their zone (2026
 - [x] Test: an old stamp without a zone reads as it does today
 - [x] Test: a process started in one zone shows and writes right times after the Mac's zone changes
 - [x] Test: a time still to come is never shown as waiting since, nor a negative age
-- [ ] Test: merging a side from a UTC machine with one from here keeps the right order
+- [x] Test: merging a side from a UTC machine with one from here keeps the right order
 
 ## Sessions
 - 2027-01-01T22:14 session pig:01a2d2f4-4e5d-76bf-afca-ec20e981fc96 by badger from pig:hug-base-engineer-a12621de
@@ -84,6 +86,7 @@ check 2: TestStampsWrittenAtOneZoneAreTheSameMomentInEvery (task/stampzone_test.
 check 3: TestOldZonelessStampReadsAsToday (Oslo 20:34 = 19:34Z; New York 01:34Z next day). Mutant zoneless read in UTC: fails.
 check 4: TestZoneFollowsTheMachineWhileTheProcessRuns: symlink moved New York -> Oslo in one process, Zone(), StampLocal and stamp() follow; TZ wins. Mutant Zone()=time.Local: fails.
 check 5: TestWaitingSinceLeavesOutATimeToCome (team) and TestReviewWaitingNeverNegative (task). Mutants: drop the since.After(now) guard, drop ageText's d<0 clamp: each fails.
+check 6: TestMergeOrdersByMomentNotByText (zoneless 14:30 New York vs 18:30Z: order by moment) + TestTakenAtOrdersByMomentWithOldAndNewStamps. Mutants: merge zoneless read in UTC; drop NormStamp in readWaiting: each fails.
 ## History
 - 2027-01-01T22:14 todo -> doing/active (take)
 - 2027-01-01T22:16 siblings asked
@@ -103,3 +106,4 @@ check 5: TestWaitingSinceLeavesOutATimeToCome (team) and TestReviewWaitingNeverN
 - 2027-01-01T22:16 badger read the answer: hug task check ss51aj 1 "note on ss51aj (CHECK 1) approved by crab's answer d0971243, rulings 1-5"
 - 2027-01-01T22:16 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-01T22:18 handover by badger
+- 2027-01-01T23:24 doing/active -> doing/review (review: badger ticked the last own check)
