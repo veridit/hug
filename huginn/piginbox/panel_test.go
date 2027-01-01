@@ -125,7 +125,7 @@ func TestPanelOpenIsAtMostAThirdOfTheScreenThenMore(t *testing.T) {
 	}
 }
 
-// Check 3 (changed by crab): F2 and the command open and fold; sending a
+// Check 3 (changed by crab): /team-panel opens and folds the list; sending a
 // message folds; a new session starts folded; nothing is kept in a file.
 func TestPanelStateOpensFoldsAndFoldsOnAMessage(t *testing.T) {
 	var p PanelState

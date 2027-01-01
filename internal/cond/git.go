@@ -1,7 +1,9 @@
 package cond
 
 import (
+	"errors"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -19,6 +21,7 @@ var MemoFor = 10 * time.Second
 
 type answer struct {
 	ok, known bool
+	failed    bool // git itself failed: not an answer, so not kept (v7yz67)
 	why       string
 	at        time.Time
 }
@@ -43,21 +46,44 @@ func Local(dir string, mainBranch func() string) State {
 		}
 		a := f()
 		a.at = time.Now()
-		memo[key] = a
+		if !a.failed {
+			memo[key] = a
+		}
 		return a
 	}
-	git := func(args ...string) (string, bool) {
+	// git runs git at dir. Its exit 1 is an answer (no: rev-parse --verify
+	// --quiet found nothing, merge-base --is-ancestor said not an ancestor);
+	// any other failure is not one and comes back as fail (v7yz67).
+	git := func(args ...string) (out string, yes bool, fail string) {
 		c := exec.Command(gitbin.Path(), append([]string{"-C", dir}, args...)...)
 		c.Env = append(c.Environ(), "GIT_OPTIONAL_LOCKS=0", "GIT_TERMINAL_PROMPT=0")
-		out, err := c.Output()
-		return strings.TrimSpace(string(out)), err == nil
-	}
-	tip := func(ref string) string {
-		out, ok := git("rev-parse", "--verify", "--quiet", ref+"^{commit}")
-		if !ok {
-			return ""
+		var stderr strings.Builder
+		c.Stderr = &stderr
+		o, err := c.Output()
+		out = strings.TrimSpace(string(o))
+		if err == nil {
+			return out, true, ""
 		}
-		return out
+		var ee *exec.ExitError
+		if errors.As(err, &ee) && ee.ExitCode() == 1 {
+			return out, false, ""
+		}
+		msg, _, _ := strings.Cut(strings.TrimSpace(stderr.String()), "\n")
+		if msg == "" {
+			msg = err.Error()
+		}
+		code := "could not run"
+		if ee != nil {
+			code = "exit " + strconv.Itoa(ee.ExitCode())
+		}
+		return "", false, "git failed: " + code + ": " + msg
+	}
+	tip := func(ref string) (commit, fail string) {
+		out, ok, fail := git("rev-parse", "--verify", "--quiet", ref+"^{commit}")
+		if !ok {
+			return "", fail
+		}
+		return out, ""
 	}
 	return State{
 		Load: LoadAverage,
@@ -77,13 +103,20 @@ func Local(dir string, mainBranch func() string) State {
 				// The recorded tip, when this clone has it (a wait written in
 				// another clone may name a commit not fetched here), else
 				// the branch as it is now.
-				commit := ""
+				commit, fail := "", ""
 				if at != "" {
-					commit = tip(at)
+					if commit, fail = tip(at); fail != "" {
+						return answer{failed: true, why: fail}
+					}
 				}
 				if commit == "" {
-					if commit = tip("refs/heads/" + name); commit == "" {
-						commit = tip("refs/remotes/origin/" + name)
+					if commit, fail = tip("refs/heads/" + name); fail != "" {
+						return answer{failed: true, why: fail}
+					}
+					if commit == "" {
+						if commit, fail = tip("refs/remotes/origin/" + name); fail != "" {
+							return answer{failed: true, why: fail}
+						}
 					}
 				}
 				if commit == "" {
@@ -91,7 +124,11 @@ func Local(dir string, mainBranch func() string) State {
 				}
 				var mains []string
 				for _, ref := range []string{"refs/heads/" + main, "refs/remotes/origin/" + main} {
-					if tip(ref) != "" {
+					c, fail := tip(ref)
+					if fail != "" {
+						return answer{failed: true, why: fail}
+					}
+					if c != "" {
 						mains = append(mains, ref)
 					}
 				}
@@ -99,7 +136,11 @@ func Local(dir string, mainBranch func() string) State {
 					return answer{why: "no branch " + main + " in this clone"}
 				}
 				for _, m := range mains {
-					if _, ok := git("merge-base", "--is-ancestor", commit, m); ok {
+					_, ok, fail := git("merge-base", "--is-ancestor", commit, m)
+					if fail != "" {
+						return answer{failed: true, why: fail}
+					}
+					if ok {
 						return answer{ok: true, known: true, why: "branch " + name + " is merged into " + main}
 					}
 				}
@@ -107,14 +148,21 @@ func Local(dir string, mainBranch func() string) State {
 			})
 			return a.ok, a.why, a.known
 		},
-		Tag: func(name string) (bool, bool) {
+		Tag: func(name string) (bool, string, bool) {
 			a := ask("tag\x00"+name, func() answer {
-				if _, ok := git("rev-parse", "--git-dir"); !ok {
-					return answer{}
+				if _, ok, fail := git("rev-parse", "--git-dir"); !ok {
+					if fail == "" {
+						fail = "not in a git checkout"
+					}
+					return answer{failed: true, why: fail}
 				}
-				return answer{ok: tip("refs/tags/"+name) != "", known: true}
+				c, fail := tip("refs/tags/" + name)
+				if fail != "" {
+					return answer{failed: true, why: fail}
+				}
+				return answer{ok: c != "", known: true}
 			})
-			return a.ok, a.known
+			return a.ok, a.why, a.known
 		},
 	}
 }

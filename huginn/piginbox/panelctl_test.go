@@ -128,8 +128,8 @@ func TestPanelCtlReadsAgainOnOpenAndEvery60Seconds(t *testing.T) {
 }
 
 // Custom that returns at once every time (no UI) is not tried in a loop: after
-// three quick ends nothing is mounted until F2.
-func TestPanelCtlGivesUpAfterThreeQuickEndsUntilF2(t *testing.T) {
+// three quick ends nothing is mounted until /team-panel.
+func TestPanelCtlGivesUpAfterThreeQuickEndsUntilTheCommand(t *testing.T) {
 	var c PanelCtl
 	now := t0
 	for i := 0; i < 3; i++ {
@@ -148,7 +148,7 @@ func TestPanelCtlGivesUpAfterThreeQuickEndsUntilF2(t *testing.T) {
 	}
 	c.Opened(now)
 	if d := c.Apply(now, coordRead(Row{Name: "panda"})); !d.Mount {
-		t.Fatal("F2 must try to mount again")
+		t.Fatal("/team-panel must try to mount again")
 	}
 }
 

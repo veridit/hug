@@ -27,7 +27,7 @@ type PanelCtl struct {
 	lastTry  time.Time
 	retryAt  time.Time
 	tries    int
-	inflight time.Time // a read began (F2's own, or TakeDue's); zero when none runs
+	inflight time.Time // a read began (the /team-panel command's own, or TakeDue's); zero when none runs
 	quick    int       // overlays in a row that ended within panelQuick of mounting
 }
 
@@ -36,7 +36,7 @@ const (
 	panelRefresh  = 60 * time.Second
 	panelMaxTries = 12
 	panelQuick    = 5 * time.Second // an overlay that ends sooner did not really mount
-	panelGiveUp   = 3               // quick ends in a row: stop mounting until F2
+	panelGiveUp   = 3               // quick ends in a row: stop mounting until /team-panel
 )
 
 // fail is a read that did not answer: nothing shown changes; read again soon.
@@ -82,7 +82,7 @@ func (c *PanelCtl) Apply(now time.Time, r PanelRead) PanelDecision {
 // Ended is Custom returning (no UI yet, an error, the overlay hidden) after
 // ran: the overlay is gone, the widgets come back, and the next draw mounts it
 // again. gaveUp is true when this was the last try: three overlays in a row
-// ended within 5 s of mounting, so no more are mounted until F2.
+// ended within 5 s of mounting, so no more are mounted until /team-panel.
 func (c *PanelCtl) Ended(now time.Time, ran time.Duration) (gaveUp bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -109,13 +109,13 @@ func (c *PanelCtl) Rendered() {
 	c.mu.Unlock()
 }
 
-// Opened is F2: it reads hug itself, at once, so that read counts as under
+// Opened is /team-panel opening the list: it reads hug itself, at once, so that read counts as under
 // way and the loop does not ask for a second one.
 func (c *PanelCtl) Opened(now time.Time) {
 	c.mu.Lock()
 	if c.isCoord {
 		c.inflight = now
-		c.quick = 0 // F2 tries to mount again after a give-up
+		c.quick = 0 // /team-panel tries to mount again after a give-up
 	}
 	c.mu.Unlock()
 }
