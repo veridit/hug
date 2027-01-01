@@ -1329,7 +1329,7 @@ func (m model) detailPage(t task.Task) (string, []pageHeading) {
 		if d.OpenChildren > 0 {
 			flag += fmt.Sprintf(" (epic: %d open)", d.OpenChildren)
 		}
-		shown := state
+		shown := task.StageLabel(state)
 		if d.WaitsOn != "" { // met but open (p40av1): never hidden
 			shown += ", waits on " + d.WaitsOn
 		}
@@ -1852,7 +1852,7 @@ func (m *model) followDependency() {
 	}
 	deps := task.DependencyDetails(t, m.all)
 	if len(deps) == 0 {
-		m.message = "no task it needs to follow"
+		m.message = "it needs no task"
 		return
 	}
 	d := deps[min(m.dependency, len(deps)-1)]

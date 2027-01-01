@@ -11,7 +11,7 @@ created 2026-11-01 · updated 2026-11-01 · t
 bbbbbb   Release, then hug setup in seid-lang                                                       
          └ in review by Jørgen                                                           since 09:48
 == dddddd at 100
-[depends]  [feature]  [high]  assigned:nautilus
+[needs]  [feature]  [high]  assigned:nautilus
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 dddddd   One set of variable names                                                                  

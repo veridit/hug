@@ -23,7 +23,7 @@ v b            view: board
 v !            view: lint                                                       
 /              find: Enter shows results, Tab keeps it as a filter              
 :              palette: commands with completion                                
-: commands     overview, list, board, todo, doing, done, depends, dropped, state
+: commands     overview, list, board, todo, doing, done, needs, dropped, state  
                <s>, type <t>, priority <p>, tag <t>, assignee <a>, epic <id>,   
                goto <id>, sort, lint, clear, help                               
 #              jump by id prefix or TASK-number alias                           
@@ -74,7 +74,7 @@ v b            view: board
 v !            view: lint                                                       
 /              find: Enter shows results, Tab keeps it as a filter              
 :              palette: commands with completion                                
-: commands     overview, list, board, todo, doing, done, depends, dropped, state
+: commands     overview, list, board, todo, doing, done, needs, dropped, state  
                <s>, type <t>, priority <p>, tag <t>, assignee <a>, epic <id>,   
                goto <id>, sort, lint, clear, help                               
 #              jump by id prefix or TASK-number alias                           
@@ -119,7 +119,7 @@ v b            view: board
 v !            view: lint                                                       
 /              find: Enter shows results, Tab keeps it as a filter              
 :              palette: commands with completion                                
-: commands     overview, list, board, todo, doing, done, depends, dropped, state
+: commands     overview, list, board, todo, doing, done, needs, dropped, state  
                <s>, type <t>, priority <p>, tag <t>, assignee <a>, epic <id>,   
                goto <id>, sort, lint, clear, help                               
 #              jump by id prefix or TASK-number alias                           
@@ -163,7 +163,7 @@ ctrl-d/u      half page down / up                                      v b      
 PgDn / PgUp   page down / up                                           v !            view: lint                                            
 Enter         open the task                                            /              find: Enter shows results, Tab keeps it as a filter   
 N             new task                                                 :              palette: commands with completion                     
-Space         mark the task, then the next row; the footer acts on     : commands     overview, list, board, todo, doing, done, depends,    
+Space         mark the task, then the next row; the footer acts on     : commands     overview, list, board, todo, doing, done, needs,      
               the marked                                                              dropped, state <s>, type <t>, priority <p>, tag <t>,  
 J / K         page down / up                                                          assignee <a>, epic <id>, goto <id>, sort, lint, clear,
 H / L         mark the previous / next column, none past either end                   help                                                  
@@ -190,7 +190,7 @@ j/k              scroll the page; l, h or Enter steps through the      v o      
 Space            tick the check marked >                               v !            view: lint                                            
 -                strike it out as not relevant, with a reason          /              find: Enter shows results, Tab keeps it as a filter   
 +                add a check, from anywhere on the page                :              palette: commands with completion                     
-m                grab the check to move it: j/k move it, Enter places  : commands     overview, list, board, todo, doing, done, depends,    
+m                grab the check to move it: j/k move it, Enter places  : commands     overview, list, board, todo, doing, done, needs,      
                  it, Esc cancels                                                      dropped, state <s>, type <t>, priority <p>, tag <t>,  
 h / l  Tab       previous / next stop: each task id, the page,                        assignee <a>, epic <id>, goto <id>, sort, lint, clear,
                  checks, links, files                                                 help                                                  
@@ -217,7 +217,7 @@ h / l  Tab       previous / next stop: each task id, the page,         v b      
                  checks, links, files                                  v !            view: lint                                            
 J / K            half a page down / up                                 /              find: Enter shows results, Tab keeps it as a filter   
 H / L            previous / next heading; a section taller than the    :              palette: commands with completion                     
-                 page opens as you land on it                          : commands     overview, list, board, todo, doing, done, depends,    
+                 page opens as you land on it                          : commands     overview, list, board, todo, doing, done, needs,      
 n / p            next / previous task of the list                                     dropped, state <s>, type <t>, priority <p>, tag <t>,  
 u / Esc          up: back from a followed id, else to the view                        assignee <a>, epic <id>, goto <id>, sort, lint, clear,
 /                find in this task; n / N step the matches                            help                                                  

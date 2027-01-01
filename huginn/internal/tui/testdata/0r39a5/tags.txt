@@ -1,6 +1,6 @@
 == overview · 80x30
 HUG · overview   10/10 tasks · ! 0 broken · 20 advice                           
-view: overview  list  board  !lint      │ todo 10 · doing 0 · depends 0 · done 0
+view: overview  list  board  !lint        │ todo 10 · doing 0 · needs 0 · done 0
 filter: none · sort: rank                                                       
 ═══ ASKED · for you  [0] · None                                                 
 ═══ IN PROGRESS · assigned to  [0] · None                                       
@@ -31,7 +31,7 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == list · 80x30
 HUG · list   10/10 tasks · ! 0 broken · 20 advice                               
-view: overview  list  board  !lint      │ todo 10 · doing 0 · depends 0 · done 0
+view: overview  list  board  !lint        │ todo 10 · doing 0 · needs 0 · done 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                           
 ─── TASKS  [10] · all ready · all feature ──────────────────────────────────────
    ID       TITLE                                                 ✓    PRIORITY 
@@ -58,11 +58,11 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                 
                                                                                 
                                                                                 
-state=!done · F clears · ! lint finding · depends = a task it needs is not done 
+state=!done · F clears · ! lint finding                                         
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == overview · 140x30
 HUG · overview   10/10 tasks · ! 0 broken · 20 advice                                                                                       
-view: overview  list  board  !lint                                                      │ todo 10 · doing 0 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                                        │ todo 10 · doing 0 · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                                                                   
 ═══ ASKED · for you  [0] · None                                                                                                             
 ═══ IN PROGRESS · assigned to  [0] · None                                                                                                   
@@ -93,7 +93,7 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                
 == list · 140x30
 HUG · list   10/10 tasks · ! 0 broken · 20 advice                                                                                           
-view: overview  list  board  !lint                                                      │ todo 10 · doing 0 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                                        │ todo 10 · doing 0 · needs 0 · done 0 · dropped 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                                       
 ─── TASKS  [10] · all ready · all feature ──────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                                             ✓    PRIORITY 
@@ -120,5 +120,5 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             
-state=!done · F clears · ! lint finding · depends = a task it needs is not done                                                             
+state=!done · F clears · ! lint finding · needs = another task must be done first                                                           
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                

@@ -1,6 +1,6 @@
 == list · 80x24
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                 
-view: overview  list  board  !lint       │ todo 6 · doing 0 · depends 0 · done 0
+view: overview  list  board  !lint         │ todo 6 · doing 0 · needs 0 · done 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                           
 ─── TASKS  [6] · all ready · all feature ───────────────────────────────────────
    ID       TITLE                                                 ✓    PRIORITY 
@@ -21,11 +21,11 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                 
                                                                                 
                                                                                 
-state=!done · F clears · ! lint finding · depends = a task it needs is not done 
+state=!done · F clears · ! lint finding                                         
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == list · 140x24
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                                                             
-view: overview  list  board  !lint                                                       │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                                         │ todo 6 · doing 0 · needs 0 · done 0 · dropped 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                                       
 ─── TASKS  [6] · all ready · all feature ───────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                                             ✓    PRIORITY 
@@ -46,11 +46,11 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             
-state=!done · F clears · ! lint finding · depends = a task it needs is not done                                                             
+state=!done · F clears · ! lint finding · needs = another task must be done first                                                           
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                
 == overview · 80x24
 HUG · overview   6/6 tasks · ! 0 broken · 12 advice                             
-view: overview  list  board  !lint       │ todo 6 · doing 0 · depends 0 · done 0
+view: overview  list  board  !lint         │ todo 6 · doing 0 · needs 0 · done 0
 filter: none · sort: rank                                                       
 ═══ ASKED · for you  [0] · None                                                 
 ═══ IN PROGRESS · assigned to  [0] · None                                       
@@ -75,7 +75,7 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == overview · 140x24
 HUG · overview   6/6 tasks · ! 0 broken · 12 advice                                                                                         
-view: overview  list  board  !lint                                                       │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                                         │ todo 6 · doing 0 · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                                                                   
 ═══ ASKED · for you  [0] · None                                                                                                             
 ═══ IN PROGRESS · assigned to  [0] · None                                                                                                   
@@ -100,7 +100,7 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                
 == board · 80x24
 HUG · board   6/6 tasks · ! 0 broken · 12 advice                                
-view: overview  list  board  !lint       │ todo 6 · doing 0 · depends 0 · done 0
+view: overview  list  board  !lint         │ todo 6 · doing 0 · needs 0 · done 0
 filter: none · sort: rank                                                       
 ─── TODO [6] ──────────────────────────  ─── DOING [0] · None ──────────────────
    ID       TITLE             ✓    T P                                          
@@ -125,9 +125,9 @@ All tasks · : filters and commands
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == board · 140x24
 HUG · board   6/6 tasks · ! 0 broken · 12 advice                                                                                            
-view: overview  list  board  !lint                                                       │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                                         │ todo 6 · doing 0 · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                                                                   
-─── TODO [6] ────────────────────────────────  ─── DOING [0] · None ────────────────────────  ─── DEPENDS [0] · None ────────────────────── 
+─── TODO [6] ────────────────────────────────  ─── DOING [0] · None ────────────────────────  ─── NEEDS [0] · None ──────────────────────── 
    ID       TITLE                   ✓    T P                                                                                                
 > ·LAUNCH   Launch                  ○1   F                                                                                                  
             └ #later  [2]                                                                                                                   

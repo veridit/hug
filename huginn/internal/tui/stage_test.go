@@ -117,7 +117,7 @@ func TestRowsShowStage(t *testing.T) {
 		`aaaaaa   Status colors: rows and sections share one subtle scheme +active    ◑1/2 feature high`,
 		`bbbbbb   Release, then hug setup in seid-lang +review `,
 		`cccccc   Warm cache under 50 ms +waiting `,
-		`dddddd   One set of variable names +depends `,
+		`dddddd   One set of variable names +needs `,
 		`eeeeee   Tags listed per board +design `,
 		`ffffff   Depend on a group or epic +ready `,
 		`gggggg   Answer a question in place +deferred `,

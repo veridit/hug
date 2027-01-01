@@ -101,16 +101,16 @@ func TestOverviewOneSectionPerTask(t *testing.T) {
 	// row under the cursor says on what (tje4sx).
 	view := ansi.Strip(m.overviewText())
 	waits := view[strings.Index(view, "WAITING"):strings.Index(view, "NEXT UP")]
-	if !regexp.MustCompile(bravo + `\s+Bravo\s+depends`).MatchString(waits) { // 911j70: ID TITLE STAGE
+	if !regexp.MustCompile(bravo + `\s+Bravo\s+needs`).MatchString(waits) { // 911j70: ID TITLE STAGE
 		t.Fatalf("Bravo not drawn depends in WAITING:\n%s", waits)
 	}
 	nextUp := view[strings.Index(view, "NEXT UP"):strings.Index(view, "RECENTLY CLOSED")]
-	if !regexp.MustCompile(charlie + `\s+Charlie\s+depends`).MatchString(nextUp) {
+	if !regexp.MustCompile(charlie + `\s+Charlie\s+needs`).MatchString(nextUp) {
 		t.Fatalf("Charlie not drawn depends in NEXT UP:\n%s", nextUp)
 	}
 	m.pane = sectionNext
 	m = selectRow(t, m, charlie)
-	if focused := ansi.Strip(m.overviewText()); !regexp.MustCompile(charlie + `\s+Charlie\s+depends.*\n\s+└ needs \w+  ▱ 0/1`).MatchString(focused) {
+	if focused := ansi.Strip(m.overviewText()); !regexp.MustCompile(charlie + `\s+Charlie\s+needs.*\n\s+└ needs \w+  ▱ 0/1`).MatchString(focused) {
 		t.Fatalf("Charlie, focused, does not say what it depends on:\n%s", focused)
 	}
 	if strings.Count(view, bravo) != 1 {
@@ -130,7 +130,7 @@ func TestHeaderCountsAddUp(t *testing.T) {
 		t.Fatalf("view line %q has no │ before the counts", line)
 	}
 	header := line[at+len("│ "):]
-	want := "todo 2 · doing 2 (1 depends) · depends 1 · done 1 · dropped 1"
+	want := "todo 2 · doing 2 (1 needs) · needs 1 · done 1 · dropped 1"
 	if strings.TrimSpace(header) != want {
 		t.Fatalf("header %q, want %q", strings.TrimSpace(header), want)
 	}

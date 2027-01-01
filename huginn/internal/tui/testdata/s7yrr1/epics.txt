@@ -1,6 +1,6 @@
 == overview · 80x30
 HUG · overview   8/8 tasks · ! 0 broken · 16 advice                             
-view: overview  list  board  !lint       │ todo 6 · doing 2 · depends 0 · done 0
+view: overview  list  board  !lint         │ todo 6 · doing 2 · needs 0 · done 0
 filter: none · sort: rank                                                       
 ═══ ASKED · for you  [0] · None                                                 
 ═══ IN PROGRESS · assigned to  [2] · all active · all feature                   
@@ -31,7 +31,7 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == list · 80x30
 HUG · list   8/8 tasks · ! 0 broken · 16 advice                                 
-view: overview  list  board  !lint       │ todo 6 · doing 2 · depends 0 · done 0
+view: overview  list  board  !lint         │ todo 6 · doing 2 · needs 0 · done 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                           
 ─── TASKS  [8] · all feature ───────────────────────────────────────────────────
    ID       TITLE                                       STAGE     ✓    PRIORITY 
@@ -58,11 +58,11 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                 
                                                                                 
                                                                                 
-state=!done · F clears · ! lint finding · depends = a task it needs is not done 
+state=!done · F clears · ! lint finding                                         
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == overview / Launch m · 80x30
 HUG · overview   1/8 tasks · ! 0 broken · 16 advice                             
-view: overview  list  board  !lint       │ todo 1 · doing 0 · depends 0 · done 0
+view: overview  list  board  !lint         │ todo 1 · doing 0 · needs 0 · done 0
 found: / Launch m · 1 match · Esc all tasks                                     
 ═══ ASKED · for you  [0] · None with /Launch m                                  
 ═══ IN PROGRESS · assigned to  [0] · None with /Launch m                        
@@ -93,7 +93,7 @@ match 1 of 2 in NEXT UP · ! lint finding
 j/k match · Enter open · Esc all tasks · move · / refine · ? help · quit        
 == overview · 140x30
 HUG · overview   8/8 tasks · ! 0 broken · 16 advice                                                                                         
-view: overview  list  board  !lint                                                       │ todo 6 · doing 2 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                                         │ todo 6 · doing 2 · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                                                                   
 ═══ ASKED · for you  [0] · None                                                                                                             
 ═══ IN PROGRESS · assigned to  [2] · all active · all feature                                                                               
@@ -124,7 +124,7 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                
 == list · 140x30
 HUG · list   8/8 tasks · ! 0 broken · 16 advice                                                                                             
-view: overview  list  board  !lint                                                       │ todo 6 · doing 2 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                                         │ todo 6 · doing 2 · needs 0 · done 0 · dropped 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                                       
 ─── TASKS  [8] · all feature ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                                   STAGE     ✓    PRIORITY 
@@ -151,11 +151,11 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             
-state=!done · F clears · ! lint finding · depends = a task it needs is not done                                                             
+state=!done · F clears · ! lint finding · needs = another task must be done first                                                           
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                
 == overview / Launch m · 140x30
 HUG · overview   1/8 tasks · ! 0 broken · 16 advice                                                                                         
-view: overview  list  board  !lint                                                       │ todo 1 · doing 0 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                                         │ todo 1 · doing 0 · needs 0 · done 0 · dropped 0
 found: / Launch m · 1 match · Esc all tasks                                                                                                 
 ═══ ASKED · for you  [0] · None with /Launch m                                                                                              
 ═══ IN PROGRESS · assigned to  [0] · None with /Launch m                                                                                    
