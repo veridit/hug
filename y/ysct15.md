@@ -11,12 +11,17 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T03:17"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab"]
+asked_what: "Does linking a task by a part of its id work for you now?\n\nMy last example could not work: it named a task that is done, and the list only offers open ones. Here is one I have tried:\n\n1. Open any task in `hug tui` and type `:link dependency 4e7f`\n2. It should offer `h4e7f1`, \"task show: a long task is a summary…\"\n3. Press `?`: help should open\n4. Press Esc until the line is gone. Nothing is changed.\n\nTick the check if it is right, or say what is not."
+asked_for: "jhf"
+asked_since: "2026-12-31T21:47"
+asked_by: "crab"
+asked_check: "4"
 ---
 
 ## Goal
@@ -52,6 +57,17 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
   
   Tick the check if it feels right, or say what does not.
   withdrawn 2026-12-31T21:47 (withdrawn by crab: named a closed task, which the list never offers)
+- 2026-12-31T21:47 question 3 by crab to jhf (check 4):
+  Does linking a task by a part of its id work for you now?
+  
+  My last example could not work: it named a task that is done, and the list only offers open ones. Here is one I have tried:
+  
+  1. Open any task in `hug tui` and type `:link dependency 4e7f`
+  2. It should offer `h4e7f1`, "task show: a long task is a summary…"
+  3. Press `?`: help should open
+  4. Press Esc until the line is gone. Nothing is changed.
+  
+  Tick the check if it is right, or say what is not.
 
 ## Requests
 - 2026-12-31T21:46 request 1 by jhf:
@@ -110,3 +126,4 @@ file:paste-2145.png (345302 bytes, sha256:397f7996) pasted from the clipboard in
 - 2026-12-31T21:46 request 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-31T21:47 resolved request 1 by crab
 - 2026-12-31T21:47 withdrew question 2 of jhf (doing/asked -> doing/active)
+- 2026-12-31T21:47 doing/active -> doing/asked (ask)
