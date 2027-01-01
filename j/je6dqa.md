@@ -161,6 +161,7 @@ landed c568659 on main 2026-12-24: je6dqa: the PiG recall test counts recalls, n
 landed 39ba40f on main 2026-12-24: Land je6dqa on main (je6dqa)
 shipped in v2612.0.39 (325aa63)
 handed on after v2612.0.39: check 4 open, crab's active work
+crab, 1 January: given back: needs two Antigravity conversations open in seid-lang at once; hug msg who shows two today (antigravity, frog).
 ## History
 - 2026-12-24T19:07 todo -> doing/active (take)
 - 2026-12-24T19:57 doing/active -> doing/review (review)
