@@ -4,7 +4,7 @@ title: "hug team run keeps its members when the window closes"
 state: todo
 type: feature
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["team"]
 rank: "000000000003"
 created: 2027-01-01
