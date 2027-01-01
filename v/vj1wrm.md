@@ -11,15 +11,13 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "6.00"
 doing_since: "2026-12-26T05:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab","sheep"]
 revised_budget: true
-review_since: "2027-01-01T01:46"
-review_by: "crab"
 ---
 
 ## Goal
@@ -52,6 +50,7 @@ Seen on a scratch board with v2612.1.3: e, Enter on a task with EDITOR='subl --w
 - 2027-01-01T01:32 review 4 by crab: approve 34cdfe2f6e625e24a8d5cc7f58ada1e308ecd137, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T01:43 review 5 by crab: amend 53095006772, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T01:45 review 6 by crab: amend none, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T01:46 review 7 by crab: approve a1549df5212b14b3a58a2ca698fbef51cd2084bc, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -158,3 +157,6 @@ sheep: Windows AMEND at a1549df5212b14b3a58a2ca698fbef51cd2084bc on c70dfd1da, t
 - 2027-01-01T01:46 outcome 6 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2027-01-01T01:46 doing/active -> doing/review (review)
 - 2027-01-01T01:46 review 7 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2027-01-01T01:46 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE a1549df5212b14b3a58a2ca698fbef51cd2084bc. Both rounds of test fixes read: text without colour codes, the two branch tests not parallel until v7yz67, subl.exe and the shorter line on Windows. The land's CI is the proof on Windows.
