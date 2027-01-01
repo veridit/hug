@@ -120,6 +120,17 @@ crab's direction for the design note (check 1), to be argued with:
 - What it needs: every hug team run has a screen others can open. Today only those crab starts do (tmux -L team); this foreman was started in a plain window and cannot be opened from elsewhere. tmux may be underneath, but he never meets it.
 - PiG Roam 0.3.0 (read 1 January): lists our pig sessions read only, and I found no way in it to talk to one already running in a terminal; its release notes say an agent may work in another project's folder. So not the base now; looked at again for the phone, when the server is up.
 
+crab, DESIGN NOTE for check 1, 1 January 2027. Replaces finch's round 2 as the first step (the Go host with its own emulator, 2 to 3 weeks, stays possible behind the same verbs; nothing here needs it).
+IDEA: hug tui opens an agent as it opens the editor: it steps aside, the agent's own screen has the whole terminal, one key comes back. No emulator, nothing drawn by hug. Underneath a hidden tmux server of hug's own (tmux -L hug, its own config, never the user's), which Jørgen never meets: no status line, no prefix, no tabs.
+TRIED by me (tmux 3.6b, a raw reader and then a real pig 1.10.0, attached from a stand-in for hug tui): arrives unchanged: 24-bit colour, Shift+Enter (CSI 13;2u), Option+arrows, bracketed paste, mouse wheel, Esc, Ctrl-C. Ctrl-] came back to the caller with exit 0 and the agent ran on. Two terminals at once see and type into the same agent; its size follows the one used last, the other one is cut. A peek without opening (capture-pane) took 36 ms.
+Config that did it: status off; prefix None; mouse off; escape-time 0; extended-keys always; extended-keys-format csi-u; terminal-features *:extkeys:RGB:focus:clipboard; window-size latest; bind -n C-] detach-client.
+NOT TRIED: jcode and agy in it; pasted images; the wheel in a pig that does not run fullscreen (the terminal's own scrollback is gone there); a phone's keyboard without Ctrl-].
+PIECES, each landing alone:
+1. hug team run starts every member in the hidden server and attaches this window to it. Closing the window stops nobody; hug team run NAME again opens it. hug team stop as today (it knows pane and socket).
+2. hug tui: TEAM view: who runs, on what task, working/waiting/idle since, what it has cost today; Enter opens the agent, Ctrl-] back, m sends a message, w wakes, s stops (asks first). Space: a peek of its last lines. Data: hug team ls and the live files.
+3. A member on the server (3da8n0): the same attach through ssh over Tailscale (ssh -t HOST hug team open NAME); the list merges both, a column says where.
+RULES: no tmux installed or Windows: hug team run works as today in its own window, and the view says 'cannot be opened from here'. A member started before piece 1 is shown, not openable. Never another tmux server than hug's own.
+
 ## History
 - 2026-12-10T11:27 todo -> doing/active (take)
 - 2026-12-10T11:28 doing/active -> doing/review (review)
