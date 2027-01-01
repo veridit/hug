@@ -70,3 +70,4 @@ ORDER OF WORK: 2-3 ParseStamp + old forms (tests first), then stamp() switch + Z
 ## History
 - 2027-01-01T22:14 todo -> doing/active (take)
 - 2027-01-01T22:16 siblings asked
+- 2027-01-01T22:16 siblings of ParseInLocation at a81cf86: 24 hits in 20 files, hug could not read what the branch changed; hits: cmd/hug/_pigext/huginn/piginbox/widget.go:122, cmd/hug/running.go:185, huginn/internal/cli/lintdetail.go:79, huginn/internal/msg/wake.go:63, huginn/internal/task/aging.go:96 (+19 more)
