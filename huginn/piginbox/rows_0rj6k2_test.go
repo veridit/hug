@@ -35,10 +35,10 @@ func TestPanelRowsFrameAt87WithOneAndTwoMembers(t *testing.T) {
 // 0rj6k2 check 6: narrow, the tags go first, then the slug; a name, an id and
 // a count never; no line is wider than the width, and a part is whole or gone.
 func TestPanelRowsTagsThenSlugGiveWayNamesIdsCountsNever(t *testing.T) {
-	got := PanelRows(frameRows(), "crab", "foreman", 70)
+	got := PanelRows(frameRows(), "crab", "foreman", 64)
 	all := strings.Join(got, "\n")
 	if !strings.Contains(all, "enter-palette-runs-marked") || strings.Contains(all, "#tui") {
-		t.Errorf("at 70 the tags go and the slug stays:\n%s", all)
+		t.Errorf("at 64 the tags go and the slug stays:\n%s", all)
 	}
 	for _, w := range []int{60, 45, 30, 20} {
 		got := PanelRows(frameRows(), "crab", "foreman", w)
@@ -173,5 +173,59 @@ func TestSessionStartResetsThePanelState(t *testing.T) {
 	handler, _, _ := strings.Cut(after, "\n\t})")
 	if !strings.Contains(handler, "p.state.Reset()") || strings.Contains(handler, "p.state.Fold()") {
 		t.Fatalf("session_start must call p.state.Reset() and not Fold():\n%s", handler)
+	}
+}
+
+func longWaitRows() []Row {
+	const wait = "waiting on two Antigravity conversations open in seid-lang at once, check 4"
+	return []Row{
+		{Name: "sheep", Task: "0rj6k2", Done: 6, Total: 7, Slug: "team-pig-one-line", Tags: []string{"team"}, Wait: wait},
+		{Name: "badger", Task: "ayvw9p", Done: 0, Total: 9, Slug: "edit-task-draft-your", Tags: []string{"board"}},
+	}
+}
+
+// crab's fault on 0rj6k2: one long wait took the slug, tags and wait from
+// every row. The wait gets the room left on its own row, cut with "…"; the
+// order of giving way is the wait, then the tags, then the slug, then the
+// word "waits".
+func TestALongWaitNeverPushesOutTheSlugOrTheTags(t *testing.T) {
+	got := PanelRows(longWaitRows(), "crab", "foreman", 87)
+	all := strings.Join(got, "\n")
+	for _, must := range []string{"team-pig-one-line", "#team", "edit-task-draft-your", "#board", "waits on two Antigravity", "…"} {
+		if !strings.Contains(all, must) {
+			t.Errorf("at 87 %q is gone:\n%s", must, all)
+		}
+	}
+	for _, l := range got {
+		if Cells(l) > 87 {
+			t.Errorf("a line is %d cells: %q", Cells(l), l)
+		}
+	}
+	// at 60 the wait has under 12 cells beside the tags: they go first; both slugs stay
+	got = PanelRows(longWaitRows(), "crab", "foreman", 60)
+	all = strings.Join(got, "\n")
+	for _, must := range []string{"team-pig-one-line", "edit-task-draft-your", "waits on", "…"} {
+		if !strings.Contains(all, must) {
+			t.Errorf("at 60 %q is gone:\n%s", must, all)
+		}
+	}
+	if strings.Contains(all, "#team") || strings.Contains(all, "#board") {
+		t.Errorf("at 60 the tags should have gone:\n%s", all)
+	}
+	for _, l := range got {
+		if Cells(l) > 60 {
+			t.Errorf("at 60 a line is %d cells: %q", Cells(l), l)
+		}
+	}
+	// at 40 the slugs go, and the wait is the word when under 12 cells are left
+	got = PanelRows(longWaitRows(), "crab", "foreman", 40)
+	all = strings.Join(got, "\n")
+	if strings.Contains(all, "team-pig") || !strings.Contains(all, "0rj6k2 6/7") || !strings.Contains(all, "ayvw9p 0/9") {
+		t.Errorf("at 40:\n%s", all)
+	}
+	for _, l := range got {
+		if Cells(l) > 40 {
+			t.Errorf("at 40 a line is %d cells: %q", Cells(l), l)
+		}
 	}
 }
