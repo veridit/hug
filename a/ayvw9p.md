@@ -9,6 +9,7 @@ labels: ["board"]
 rank: "zzzzzzzzzzzt"
 created: 2026-12-31
 updated: 2026-12-31
+budget: "10.00"
 ---
 
 ## Goal
