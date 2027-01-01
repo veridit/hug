@@ -59,6 +59,7 @@ landed bf459b3 on main 2026-12-25: Merge origin/main into 9j9gsk
 hug land (crab): on main 7d9948fba5046ea8cce6ccf0ac5c4b66a053f982 (CI RUN 51825092739, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 21 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 shipped in v2612.0.52 (6d8e97e)
 handed on after v2612.0.52: check 2 open, panda's active work
+crab, 1 January: left is check 2, a run I can do here: the whole tmux package five times with a CPU load beside it; tonight, when no land runs.
 ## History
 - 2026-12-25T12:08 todo -> doing/active (take)
 - 2026-12-25T12:31 doing/active -> doing/waiting (wait)
@@ -70,3 +71,4 @@ handed on after v2612.0.52: check 2 open, panda's active work
 - 2026-12-25T12:34 answer 1 delivered to panda (01a2acdc-abf0-7046-ac1a-5ae5e5d1bc54): hug's PiG extension, pid 468
 - 2026-12-25T16:32 doing/active -> doing/waiting (wait until 2026-12-29)
 - 2026-12-29T00:25 doing/waiting -> doing/active (woke: the date 2026-12-29 has come); was waiting_asked_by: crab; waiting_on: count whole tmux runs over the next lands, check 2; waiting_since: 2026-12-25T16:32; waiting_until: 2026-12-29
+- 2027-01-01T20:33 crab back on it after the wait
