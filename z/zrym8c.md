@@ -49,7 +49,7 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
 - 8ppt3y
 ## Acceptance
 - [x] Test (internal/tmuxtest, a stand-in pig): hug team run starts the member in hug's own server and attaches; killing the attached client leaves the member running
-- [ ] Test: hug team run NAME of a running member attaches to it and starts no second one
+- [x] Test: hug team run NAME of a running member attaches to it and starts no second one
 - [ ] Test: Ctrl+Q, as byte 0x11 and as CSI 113;5u, detaches with exit 0 and the member runs on; the setting moves it to another key
 - [ ] Test: a second member started from another environment gets its own HUG_*, PI_* and PATH
 - [ ] Test: no tmux, no terminal, Windows or inside another tmux: runs as today
@@ -84,5 +84,6 @@ NOT DOING: no kill-server anywhere; only the hug label's server; server left to 
 OPEN for crab: (1) the env file vs -e above; (2) detach key variable name HUG_TEAM_DETACH_KEY. I go on with the tests on the file route unless told otherwise.
 sheep: red tests committed 4e213d7cb on zrym8c (huginn/internal/team/host_zrym8c_test.go, host.go stub, TestMain runs the test binary as hug when argv[1]=team). Run: GOMAXPROCS=1 nice -n 19 go test -run 'TestStopEndsOne|TestRunHosts' ./huginn/internal/team -> FAIL: 'hug's server should have one live pane for maple, has []' and 'after stop maple, hug's server should have oak's pane only, has []' (no hug server is started today). TestHostableRule fails: 'terminal with tmux: hostable = false, want true'. Ctrl+Q, attach-to-running and the second-environment tests wait 30 s for the channel 'attached'/'up' and fail; the two as-today cases (no tmux, inside another tmux) PASS now: they guard the fall-through, and get their mutants. Stand-in pig = shell script; signals go over tmux wait-for on the outer (terminal) server: no sleeps, no polling. Next: host.go, the env file, Main wiring.
 check 1: 169d15f1a: TestRunHostsTheMemberAndClosingTheWindowLeavesItRunning: go test -count=5 -run '...TestRunHosts...' ./huginn/internal/team -> ok 26.5s. Red first at 4e213d7cb ('hug's server should have one live pane for maple, has []'). Mutant: TMUX guard removed -> TestRunWithNoTmuxOrInsideAnotherTmux.../inside_another_tmux fails (waiting for up-maple); closing the window = kill of the outer terminal session, hug ended (done-N trap), pig alive
+check 2: 169d15f1a: TestRunOfARunningMemberAttachesToIt ok. Mutant (attach-to-running condition made false) -> 'hug team run maple started a second run: panes ["run-89205 0" "run-89393 1"]'
 ## History
 - 2027-01-02T00:25 todo -> doing/active (take)
