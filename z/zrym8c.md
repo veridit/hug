@@ -5,8 +5,8 @@ state: todo
 type: feature
 priority: ""
 assignee: []
-labels: []
-rank: "zzzzzzzzzzzz"
+labels: ["team"]
+rank: "000000000001"
 created: 2027-01-01
 updated: 2027-01-01
 ---

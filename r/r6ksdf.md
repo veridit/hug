@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["sheep"]
 labels: []
-rank: "00000000000b"
+rank: "00000000000f"
 created: 2027-01-01
 updated: 2027-01-01
 model: "claude-sonnet-5-5"
