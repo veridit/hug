@@ -51,7 +51,7 @@ func activeSkipping(name, except string, ts []Task, handed func(Task) bool) (Tas
 		if st := Stage(t, ts); (st != "active" && st != "landing") || (handed != nil && handed(t)) {
 			continue
 		}
-		if !found || t.TakenAt < best.TakenAt {
+		if !found || StampBefore(t.TakenAt, best.TakenAt) {
 			best, found = t, true
 		}
 	}
@@ -85,7 +85,7 @@ func (s *Store) ActiveAll(name, except string, ts []Task) []Task {
 		}
 		out = append(out, t)
 	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].TakenAt < out[j].TakenAt })
+	sort.SliceStable(out, func(i, j int) bool { return StampBefore(out[i].TakenAt, out[j].TakenAt) })
 	return out
 }
 

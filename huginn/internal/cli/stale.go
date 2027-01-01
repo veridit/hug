@@ -128,7 +128,7 @@ func (a *App) staleGate(ctx context.Context, s *session, ref string, who taker) 
 	return "", "", blockedError(id, name, st, actives)
 }
 
-// rowMax is the longest row or fix: line a refusal prints (d2vn0m).
+// rowMax is the longest row a refusal prints (d2vn0m); a command is never cut.
 const rowMax = 160
 
 func clipRow(s string) string {
@@ -154,7 +154,7 @@ func blockedError(ref, who string, st []task.Stale, actives []task.Task) *task.E
 		lines = append(lines, clipRow(line))
 		if !seen[fix] {
 			seen[fix] = true
-			fixes = append(fixes, clipRow(fix))
+			fixes = append(fixes, fix) // never cut: a cut command has an open quote
 		}
 	}
 	listed := map[string]bool{}
