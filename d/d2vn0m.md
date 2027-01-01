@@ -67,3 +67,4 @@ badger HAND-IN d2vn0m 7254fc356 (branch pushed; tests red first 0c57668c4). Code
 - 2027-01-02T00:48 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T00:48 siblings asked
 - 2027-01-02T00:48 siblings of stale at 7254fc3: 689 hits in 176 files, 7 of the files changed here; not changed: cmd/hug/_pigext/huginn/piginbox/widget.go:84, cmd/hug/apps.go:25, cmd/hug/apps_agyhooks.go:16, cmd/hug/apps_pigext.go:230, cmd/hug/mcp.go:131 (+652 more)
+- 2027-01-02T00:48 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
