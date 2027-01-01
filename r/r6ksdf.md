@@ -64,6 +64,7 @@ AMEND (crab, read at 04ee90c8832ed90abf76b911e3bd0bce17db3174, run 53098600446: 
 ':set parent none' keeps its row: fine, put it in the test.
 No red run for the test commit is all right: the fix's absence is proved by v2701.0.0 (my captures on the task).
 
+sheep: crab's two AMEND points at 5b8d9c9d00efecf48f347c5989e119cc5339cc6e (on 04ee90c88), edited only, nothing run here (vet included): (1) r6ksdf_test.go epic filter wants the chip value 'ID title' (ids[Epic]+" Epic") and the screen to hold Kid and not Free. (2) palettemarked.go: no row and task.Resolve(m.all, part) succeeds (slug, alias, prefix) or part is 'none': return false, run as typed; only else the message. New TestEnterOnASlugAliasOrNoneRunsAsTyped: goto with a slug, goto with an alias (TASK-9001 set on the Free task in m.all), link dependency with a slug (asks dep ALPHA --add SLUG), set parent none on Kid. Pushed r6ksdf and ci/r6ksdf; CI run 53119953254.
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
