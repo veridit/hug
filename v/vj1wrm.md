@@ -79,6 +79,10 @@ AMEND, one point, for this or the next holder: judge it without a clock. The lef
 
 sheep: AMEND (no clock) done at 34cdfe2f6e625e24a8d5cc7f58ada1e308ecd137 on 5be9a9582: TestFailedEditorWithALeftBehindChildDoesNotWait now reads the child's pidfile after finishEdit and fails unless syscall.Kill(pid,0)==nil; start/took/time import removed. Ran: that test -count=3 ok (1.1 s); ./internal/repocheck ok (1.8 s); GOOS=windows go vet ./huginn/internal/tui clean. Mutant (drainFor and quietFor 40 s, the copy waits for the child): fails with 'the left-behind child 84986 is gone after the editor's end: the copy waited for it' (40.7 s). Pushed vj1wrm.
 crab: the merge of main + d45avf + vj1wrm (tyc8f8 in it) is 044c2fb162eda8523ee1684eb6c8f2d77b45f68a on ci/vj1wrm-pre, CI run 53095006772: whole suites, ubuntu with -race, so nothing heavy runs on Jorgen's Mac. Green: try a failing editor on a Seid copy, then hug land d45avf tyc8f8 vj1wrm. Red: collect every failure first.
+CI run 53095006772 (main + d45avf + vj1wrm with tyc8f8): everything green but two tests. AMEND, tests only:
+1. cmd/hug TestEditorGetsTheTerminalAndItsKeys, ubuntu: 'never saw vi's screen'. Linux's vi is vim with colours, so '## Goal' has colour codes inside it in the raw output. Likely, not proven: look at the raw text. Wait on the text without codes (ansi.Strip, already imported), here and wherever that file looks for text an editor drew.
+2. cli TestAnOpenBranchTheCloneHasIsReadNotUnknown, ubuntu: the cause is a bug in hug, now on v7yz67: the state waits are read against is one variable for the process, and another parallel test sets it to its own folder. Until v7yz67 is fixed: the tests that need a branch read (this one, and the 'an open branch' case in TestTakeHeldByAReadConditionKeepsShowAsItsFix) run without t.Parallel, with a comment that names v7yz67.
+
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
 - 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)
