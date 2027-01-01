@@ -114,25 +114,31 @@ func init() {
 	}
 	// h31csj: the member's tasks waiting on a CI run (hug task wait ID --ci RUN).
 	team.CIWaits = func(name, dir string) ([]team.CIWait, error) {
-		var out bytes.Buffer
-		if code := teamApp(name, dir, &out).Run(context.Background(), []string{"ls", "--state", "doing", "--mine", "--as", name, "--jsonl"}); code != 0 {
-			return nil, fmt.Errorf("hug task ls: exit %d: %s", code, strings.TrimSpace(out.String()))
-		}
+		// A doing task waits with stage waiting; a task given back while it
+		// waited is todo with the condition still in Depends on (tyc8f8): its
+		// wait ends the same way, the task stays todo.
 		var waits []team.CIWait
-		for _, line := range strings.Split(out.String(), "\n") {
-			var t struct {
-				ID    string `json:"id"`
-				Stage string `json:"stage"`
-				Waits []struct {
-					Text string `json:"text"`
-				} `json:"waits"`
+		for _, state := range []string{"doing", "todo"} {
+			var out bytes.Buffer
+			if code := teamApp(name, dir, &out).Run(context.Background(), ciLsArgs(state, name)); code != 0 {
+				return nil, fmt.Errorf("hug task ls: exit %d: %s", code, strings.TrimSpace(out.String()))
 			}
-			if json.Unmarshal([]byte(line), &t) != nil || t.ID == "" || t.Stage != "waiting" {
-				continue
-			}
-			for _, w := range t.Waits {
-				if c, err := cond.Parse(w.Text); err == nil && c.Kind == cond.CI {
-					waits = append(waits, team.CIWait{Task: t.ID, Run: c.Ref})
+			for _, line := range strings.Split(out.String(), "\n") {
+				var t struct {
+					ID    string   `json:"id"`
+					Stage string   `json:"stage"`
+					Held  []string `json:"held_by"`
+					Waits []struct {
+						Text string `json:"text"`
+					} `json:"waits"`
+				}
+				if json.Unmarshal([]byte(line), &t) != nil || t.ID == "" || (state == "doing" && t.Stage != "waiting") || (state == "todo" && !heldBy(t.Held, name)) {
+					continue
+				}
+				for _, w := range t.Waits {
+					if c, err := cond.Parse(w.Text); err == nil && c.Kind == cond.CI {
+						waits = append(waits, team.CIWait{Task: t.ID, Run: c.Ref})
+					}
 				}
 			}
 		}
@@ -146,31 +152,56 @@ func init() {
 	// the pig this run started, so a second live session of the name is no
 	// obstacle.
 	team.CIWake = func(name, dir string, w team.CIWait, text string) error {
-		app := func(args ...string) (string, error) {
-			var out bytes.Buffer
-			if code := teamApp(name, dir, &out).Run(context.Background(), args); code != 0 {
-				return "", fmt.Errorf("hug task %s: exit %d: %s", strings.Join(args, " "), code, strings.TrimSpace(out.String()))
-			}
-			return out.String(), nil
+		app := func(args ...string) (string, error) { return ciBoardApp(name, dir, args...) }
+		// The member is told the run ended whatever the board says to ending
+		// the wait (the spending guard, another task in doing, a read that
+		// failed): the wake is the message, and the board's refusal goes into
+		// it (e3x9kp). The watcher does not wake a wait twice.
+		refused := func(step string, err error) {
+			text += "\nhug could not " + step + " on task " + w.Task + ": " + err.Error() + "\nfix: hug task show " + w.Task
 		}
 		if _, err := app("dep", w.Task, "--remove", "when ci run "+w.Run+" finished"); err != nil {
-			return err
+			refused("end the wait", err)
+			return ciSend(dir, name, text)
 		}
 		stage, open, err := ciTaskState(name, dir, w.Task)
 		if err != nil {
-			return err
+			refused("read the task", err)
+			return ciSend(dir, name, text)
 		}
 		switch {
 		case len(open) > 0:
 			text += "\nTask " + w.Task + " still waits on CI run " + strings.Join(open, ", ") + ": hug wakes you again when it has finished."
 		case stage == "waiting":
 			if _, err := app("resume", w.Task); err != nil {
-				return err
+				// The member took another task meanwhile, as it should: the
+				// wait is over and it is told what to do.
+				if other := busyOn(err.Error()); other != "" {
+					text += "\nYou are on " + other + ": finish or park " + other + ", then hug task resume " + w.Task + "."
+				} else {
+					refused("resume it", err)
+				}
 			}
 		}
-		_, err = msgEnv().SendAsMemberSession("ci", dir, name, pigSession(), text)
-		return err
+		return ciSend(dir, name, text)
 	}
+}
+
+// ciBoardApp runs hug task args as the member. A test replaces it to make a
+// board step fail.
+var ciBoardApp = func(name, dir string, args ...string) (string, error) {
+	var out bytes.Buffer
+	if code := teamApp(name, dir, &out).Run(context.Background(), args); code != 0 {
+		return "", fmt.Errorf("hug task %s: exit %d: %s", strings.Join(args, " "), code, strings.TrimSpace(out.String()))
+	}
+	return out.String(), nil
+}
+
+// ciSend tells the member's session text, from "ci" (harness team). A test
+// replaces it to read what the member is told.
+var ciSend = func(dir, name, text string) error {
+	_, err := msgEnv().SendAsMemberSession("ci", dir, name, pigSession(), text)
+	return err
 }
 
 func init() {
@@ -292,4 +323,38 @@ func pigRun() (piginbox.Presence, string) {
 // TeamMain is hug team (2sc95z): args are those after "team".
 func TeamMain(args []string, version string) int {
 	return team.Main(args, version, os.Stdout, os.Stderr)
+}
+
+// ciLsArgs lists the tasks a CI watcher looks at: a doing one is the member's
+// (--mine); a task given back has no assignee, only held_by (the member who
+// held it), so the todo list is read whole and held_by picks (tyc8f8).
+func ciLsArgs(state, name string) []string {
+	if state == "todo" {
+		return []string{"ls", "--state", "todo", "--jsonl"}
+	}
+	return []string{"ls", "--state", state, "--mine", "--as", name, "--jsonl"}
+}
+
+func heldBy(held []string, name string) bool {
+	for _, h := range held {
+		if strings.EqualFold(h, name) {
+			return true
+		}
+	}
+	return false
+}
+
+// busyOn is the task a refused resume says the member is on ("not taking X:
+// NAME is on Y (title): one ticket in doing at a time"), "" for any other
+// refusal.
+func busyOn(refusal string) string {
+	if !strings.Contains(refusal, "one ticket in doing at a time") {
+		return ""
+	}
+	_, rest, ok := strings.Cut(refusal, " is on ")
+	if !ok {
+		return ""
+	}
+	id, _, _ := strings.Cut(rest, " ")
+	return id
 }

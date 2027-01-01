@@ -24,6 +24,7 @@ type watcher struct {
 	unknown      map[string]time.Time
 	unknownTold  map[string]bool
 	wakeTold     map[string]bool  // a wake that failed, told once (1qy8cq)
+	woken        map[string]bool  // a wake that told the member, not repeated (e3x9kp)
 	runs         map[string]ciRun // what gh last said of each run a wait names (pg9hn8 reads it)
 	live         liveState
 	lastReview   time.Time // when the waiting reviews were last looked at (review.go)
