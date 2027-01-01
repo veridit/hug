@@ -1,0 +1,1 @@
+- `hug task wait` on a task with a question open is refused, naming the question and who it is for, instead of withdrawing the question unseen; only `hug task ask ID --withdraw N` withdraws it.
