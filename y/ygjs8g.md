@@ -199,3 +199,4 @@ shipped in v2612.1.1 (d34ceea)
   j/k or arrows move, Enter starts, Esc starts nothing
   hug team run: nothing started
                                %                                                       ➜  hug git:(main) ✗
+- 2026-12-31T21:35 answer 4 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
