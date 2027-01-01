@@ -10,15 +10,13 @@ rank: "zzzzzzzzzzzo"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
-stage: "review"
+stage: "active"
 doing_since: "2027-01-01T20:11"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-01T21:24"
 ---
 
 ## Goal
@@ -59,6 +57,9 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
 ## Sessions
 - 2027-01-01T20:11 session pig:01a2d264-d818-70c8-80fe-7d94e3983e7b by badger from pig:hug-base-engineer-3c04af4b
 - 2027-01-01T21:24 session pig:01a2d2ab-a9a7-70d4-821e-2abf86c7d243 by badger from pig:hug-base-engineer-3c04af4b
+
+## Reviews
+- 2027-01-01T21:36 review 1 by crab: amend 51a5c942acd8cbdff5ed7523d029c44c93fb48f2, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -114,3 +115,16 @@ badger: piece 1 ready, branch ayvw9p at 51a5c942a (main merged in, clean). Code:
 - 2027-01-01T20:13 handover by badger
 - 2027-01-01T21:24 doing/active -> doing/review (review)
 - 2027-01-01T21:24 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T21:36 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  AMEND 51a5c942acd8cbdff5ed7523d029c44c93fb48f2. The design holds. Tried by me on your build: all 778 tasks of this board go through DraftFrom, Render, ParseDraft and ApplyDraft unchanged but for the edited line; in a real hug tui in tmux e saves, keeps a note written meanwhile, saves nothing on a collision, and the settled draft saves. So "e in a real tmux hug tui" is seen. To change, a red test each:
+  1. hug task edit ID without a terminal prints only "next: hug task edit ID --save": the draft's path is not in the text reply, only in JSON. Check 1 asks for it. First line: the path.
+  2. The drafts go into the user's commits: in a fresh repository after hug task setup (.git/info/exclude has /.hug/tasks/ only) git status shows ?? .hug/ and git add -A takes drafts/jhf/ID.md and ID.base. Exclude /.hug/drafts/ the way the tasks folder is, also in a clone set up by an older hug.
+  3. A check line deleted in the draft is dropped without a word: reply "no findings", the draft removed, the check still there. Nothing saved, and say it: "check 2's line is gone", fix: hug task strike ID 2 --reason "why".
+  4. A heading deleted in the draft gives ":; the section is empty": the section is not named (DraftProblem.String with Line 0 drops Text). Name it; the fix: line is the command that clears or sets it, not hug task edit ID again.
+  5. draftFile.write writes the base first, then the text. Stopped between the two, the old text stands on the new base, and the next save takes the board's newer text away. Write the text first, and both with AtomicWrite; a test for that order.
+  6. In hug tui the words are for a person. After a settled save it says "you have a draft of ID since ...: opening it; editor closed", not that it was saved. On a collision the line is cut off in the path ("the draft in /private/tm…") and the fix names a shell command. Say: saved / nothing changed / "not saved: the board changed Details too; press e, both texts are in your draft".
+  From the self-check (your own session, asked once):
+  S1. saveDraftNow compares broken findings by Path+Problem, so a second broken one of the same kind passes: count them.
+  S2. The pretest was never green on the final commit: my land runs the whole suites; you run ./huginn/internal/cli, ./huginn/internal/task and ./huginn/internal/tui once on the final tree and note it.
+  Merge origin/main in first (0rj6k2, yd8wd1 and v7yz67 landed). Push the branch ayvw9p (it is only local now). Checks 5 to 8 become tasks of their own after this, by me. Limit: your 10 dollars stand.
