@@ -171,7 +171,14 @@ func init() {
 			text += "\nTask " + w.Task + " still waits on CI run " + strings.Join(open, ", ") + ": hug wakes you again when it has finished."
 		case stage == "waiting":
 			if _, err := app("resume", w.Task); err != nil {
-				return err
+				// e3x9kp: the member took another task meanwhile, as it
+				// should. The wait is over; it is told what to do, and the
+				// message is the wake, not an error for the foreman.
+				other := busyOn(err.Error())
+				if other == "" {
+					return err
+				}
+				text += "\nYou are on " + other + ": finish or park " + other + ", then hug task resume " + w.Task + "."
 			}
 		}
 		return ciSend(dir, name, text)
@@ -323,4 +330,19 @@ func heldBy(held []string, name string) bool {
 		}
 	}
 	return false
+}
+
+// busyOn is the task a refused resume says the member is on ("not taking X:
+// NAME is on Y (title): one ticket in doing at a time"), "" for any other
+// refusal.
+func busyOn(refusal string) string {
+	if !strings.Contains(refusal, "one ticket in doing at a time") {
+		return ""
+	}
+	_, rest, ok := strings.Cut(refusal, " is on ")
+	if !ok {
+		return ""
+	}
+	id, _, _ := strings.Cut(rest, " ")
+	return id
 }
