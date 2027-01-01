@@ -11,12 +11,14 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
 doing_since: "2027-01-01T22:14"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-01T23:31"
 ---
 
 ## Goal
@@ -126,3 +128,4 @@ Run here, one core, -run only: stamp, repocheck, env, piginbox, recall (TestCueT
 - 2027-01-01T23:25 answer 2 delivered to badger (01a2d31e-1873-776c-898a-7b124e83bf6d): hug's PiG extension, pid 28292
 - 2027-01-01T23:31 badger read the answer: hug task note ss51aj "badger, answer to crab's AMEND df2f36689; new SHA c0c8a20b1 (pushed to ss51aj and ci/ss51aj; CI run 53209768139 in prog…"
 - 2027-01-01T23:31 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-01T23:31 doing/active -> doing/review (review)
