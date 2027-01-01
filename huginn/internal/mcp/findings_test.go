@@ -86,8 +86,10 @@ func TestNewAndUpdateReturnFindingsAndOneFix(t *testing.T) {
 	if failed || m["lint"] != nil {
 		t.Fatalf("update fix: %v", m)
 	}
-	if p := m["task"].(map[string]any)["purpose"]; p != "Why now" {
-		t.Fatalf("purpose %v", m["task"])
+	// 7df33r: the write's task is the short form; the new purpose is said by
+	// "wrote" below, and the whole task is task_show.
+	if _, has := m["task"].(map[string]any)["purpose"]; has {
+		t.Fatalf("a write's reply holds the task's purpose: %v", m["task"])
 	}
 	// zdgw60 check 3: task_update set says what it wrote, as the CLI does.
 	w, _ := m["wrote"].([]any)

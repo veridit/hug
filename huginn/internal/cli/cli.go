@@ -1406,6 +1406,8 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	var handoverNow bool // hug task note --handover wrote its note (tm86js)
 	var verdict bool     // hug task answer just answered a review (mmmpk9)
 	var noteText string  // what a note wrote
+	var wroteText string // the text a note, ask, answer, request or resolve stored (7df33r)
+	var wroteN int       // the question an answer answered, read before the write (7df33r)
 	// requested is the selection a request named (ec6z6j), for its commit.
 	var requested string
 	// setBefore is the task before a set, so the reply says what it wrote
@@ -1634,7 +1636,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		reply["attached"] = results
 		reply["next"] = "hug task show " + r.Task.ID
-		return reply.withLint(s, r.Task), nil
+		reply.withLint(s, r.Task)
+		briefWrite(reply, "attach", f, r, "", 0)
+		return reply, nil
 	case "detach":
 		if e = f.count(2); e != nil {
 			return nil, e
@@ -2000,6 +2004,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, err
 		}
 		q.What = text
+		wroteText = text
 		if e = s.denseQuestion("ask", f.args[0], "--to", q.For, text, keptFlags(f, "check", "show", "after", "top")); e != nil {
 			return nil, e
 		}
@@ -2065,6 +2070,16 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 				}
 			}
 		}
+		wroteText = text
+		// The number comes from what was answered, never from comparing texts:
+		// two answers may read alike ("yes").
+		if wroteN = qn; wroteN == 0 {
+			if d, ge := s.s.Get(f.args[0]); ge == nil {
+				if open := task.OpenQuestions(d.Task); len(open) == 1 {
+					wroteN = open[0].N
+				}
+			}
+		}
 		r, e = s.s.AnswerQuestion(f.args[0], qn, text, a.actor(f))
 		verdict = verdict && e == nil
 	case "design":
@@ -2122,6 +2137,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		if err != nil {
 			return nil, err
 		}
+		wroteText = text
 		r, e = s.s.RequestFor(refs, text, a.actor(f))
 		requested = list
 	case "resolve":
@@ -2139,6 +2155,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		if err != nil {
 			return nil, err
 		}
+		wroteText = text
 		r, e = s.s.Resolve(f.args[0], n, text, a.actor(f))
 	case "reflections":
 		return a.runReflections(s, f)
@@ -2231,6 +2248,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			if e == nil {
 				withGuide(reply, "promote", r.Task, s)
 				reply.withLint(s, r.Task)
+				briefWrite(reply, "promote", f, r, "", 0)
 			}
 			return reply, e
 		}
@@ -2286,7 +2304,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		default:
 			r, e = s.s.Note(f.args[0], text)
 		}
-		noteText = text
+		noteText, wroteText = text, text
 	case "set":
 		if len(f.args) > 1 && f.has("tag") {
 			// The many-task form takes --tag only (hthb2n); several ids
@@ -2680,6 +2698,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		g, _ := reply["guide"].([]string)
 		reply["guide"] = append(g, "reflect: "+task.ReflectQuestion+". Answer: hug task done "+r.Task.ID+" --reflect \"...\"")
 	}
+	if e == nil {
+		briefWrite(reply, cmd, f, r, wroteText, wroteN)
+	}
 	return reply, e
 }
 
@@ -3040,7 +3061,10 @@ func (a *App) Run(ctx context.Context, args []string) int {
 			}
 		}
 	}
-	if t, ok := reply["task"].(Reply); ok {
+	if t, ok := reply["task"].(Reply); ok && isBrief(t) {
+		// A write's reply (7df33r): who the task is; what changed follows.
+		fmt.Fprintf(a.Out, "%s  %s  %s  %s\n", t["slug"], t["title"], t["id"], t["state"])
+	} else if t, ok := reply["task"].(Reply); ok {
 		fmt.Fprintf(a.Out, "%s  %s  %s  %s\n", t["slug"], t["title"], t["id"], t["state"])
 		// The stage, worded as the TUI row's second line, so a wait or a
 		// review is seen in show too (456vyt: a wait printed nothing).
