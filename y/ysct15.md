@@ -74,6 +74,8 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
   Look, I couldn't find the task you specified?
   resolved 2026-12-31T21:47 by crab:
     My mistake: hd74ct is done, and the list only offers open tasks, so it could not show up. I ask again with an open one (h4e7f1), tried in hug tui first. The palette will also say why nothing matches: check 4 on 2vjb3c.
+- 2026-12-31T21:51 request 2 by jhf:
+  Still no / support for free text search
 
 ## Notes
 
@@ -128,3 +130,4 @@ file:paste-2151.png (255073 bytes, sha256:ff77a36a) pasted from the clipboard in
 - 2026-12-31T21:47 resolved request 1 by crab
 - 2026-12-31T21:47 withdrew question 2 of jhf (doing/asked -> doing/active)
 - 2026-12-31T21:47 doing/active -> doing/asked (ask)
+- 2026-12-31T21:51 request 2 by jhf
