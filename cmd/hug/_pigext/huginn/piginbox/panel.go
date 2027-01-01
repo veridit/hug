@@ -316,7 +316,8 @@ func memberLines(rows []Row, level, width int, last bool) ([]string, bool) {
 		if level == 0 && tagW > 0 {
 			l += "  " + pad(tagsText(r.Tags), tagW)
 		}
-		l = strings.TrimRight(l, " ")
+		// The columns are padded, and the row is trimmed only after the wait
+		// is added, so every wait starts in one column.
 		if w := waitWords(r.Wait); w != "" {
 			left := width - Cells(l) - 2
 			switch {
@@ -328,6 +329,7 @@ func memberLines(rows []Row, level, width int, last bool) ([]string, bool) {
 				l += "  waits"
 			}
 		}
+		l = strings.TrimRight(l, " ")
 		out[i] = l
 		if Cells(l) > width {
 			fits = false
