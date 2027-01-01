@@ -324,3 +324,34 @@ func TestEditHandsTheOpenedBytesToAfterEditNotTheFileNow(t *testing.T) {
 		t.Fatalf("AfterEdit got %d bytes, not the %d the editor opened:\n%s", len(got), len(opened), got)
 	}
 }
+
+// ayvw9p review 6: after e on a draft the footer says what happened to it:
+// saved, nothing changed, or why it was not saved, in words for a person.
+func TestEditDraftFooterSaysWhatHappened(t *testing.T) {
+	for _, c := range []struct {
+		name, result string
+		err          error
+		want         string
+	}{
+		{"saved", "saved", nil, "saved"},
+		{"unchanged", "nothing changed", nil, "nothing changed"},
+		{"collision", "", errors.New("not saved: the board changed Details too; press e, both texts are in your draft"), "not saved: the board changed Details too; press e, both texts are in your draft"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			m := fixture(t)
+			m.opts.OpenDraft = func(task.Task) (string, string, error) {
+				return filepath.Join(t.TempDir(), "d.md"), "you have a draft of X since earlier: opening it", nil
+			}
+			m.opts.AfterDraft = func(task.Task) (string, error) { return c.result, c.err }
+			m = editWith(t, m, func(s string) string { return s + "\nx\n" })
+			if !strings.Contains(m.message, c.want) {
+				t.Fatalf("message %q lacks %q", m.message, c.want)
+			}
+			for _, not := range []string{"editor closed", "you have a draft"} {
+				if strings.Contains(m.message, not) {
+					t.Fatalf("message %q says %q, not what happened to the draft", m.message, not)
+				}
+			}
+		})
+	}
+}

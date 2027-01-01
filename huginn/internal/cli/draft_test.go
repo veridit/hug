@@ -313,3 +313,95 @@ func TestEditorThatSavesMidwayKeepsBothNotes(t *testing.T) {
 		}
 	}
 }
+
+// ayvw9p review 1: without a terminal, the first line of the reply is the
+// draft's path, in the text as in JSON.
+func TestEditWithoutATerminalPrintsThePathFirst(t *testing.T) {
+	t.Parallel()
+	a, id := editBoard(t)
+	code, out := runText(a, "edit", id, "--as", "alice")
+	if code != 0 {
+		t.Fatalf("edit: %d\n%s", code, out)
+	}
+	want := filepath.Join(a.Cwd, ".hug", "drafts", "alice", id+".md")
+	if first := strings.SplitN(out, "\n", 2)[0]; first != want {
+		t.Fatalf("the first line of the reply is %q, want the path %q; reply:\n%s", first, want, out)
+	}
+}
+
+// ayvw9p review 3: a check line deleted in the draft saves nothing and says so.
+func TestDeletedCheckLineIsNotDroppedInSilence(t *testing.T) {
+	t.Parallel()
+	a, id := editBoard(t)
+	p := draftPath(t, a, id, "alice")
+	changeDraft(t, p, "2. Second\n", "")
+	code, out := runText(a, "edit", id, "--save", "--as", "alice")
+	if code == 0 {
+		t.Fatalf("a draft with check 2's line deleted was saved:\n%s", out)
+	}
+	for _, want := range []string{"check 2", "is gone", "fix: hug task strike " + id + " 2 --reason"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the reply lacks %q:\n%s", want, out)
+		}
+	}
+	if _, err := os.Stat(p); err != nil {
+		t.Errorf("the draft did not stay: %v", err)
+	}
+	if !strings.Contains(shownTask(t, a, id), "Second") {
+		t.Errorf("check 2 is gone from the board")
+	}
+}
+
+// ayvw9p review 4: a heading deleted in the draft names the section, and the
+// fix is the command that sets it, not hug task edit again.
+func TestDeletedHeadingIsNamedWithItsOwnFix(t *testing.T) {
+	t.Parallel()
+	a, id := editBoard(t)
+	p := draftPath(t, a, id, "alice")
+	changeDraft(t, p, "## Details\nD\n", "")
+	code, out := runText(a, "edit", id, "--save", "--as", "alice")
+	if code == 0 {
+		t.Fatalf("a draft without its Details heading was saved:\n%s", out)
+	}
+	if !strings.Contains(out, "Details: the section is empty") {
+		t.Errorf("the reply does not name the section:\n%s", out)
+	}
+	if !strings.Contains(out, "fix: hug task set "+id+" --details") {
+		t.Errorf("the fix is not the command that sets Details:\n%s", out)
+	}
+}
+
+// ayvw9p review 5: the text is written before the base, so a stop between
+// them leaves the new text on the old base, never the old text on a new one.
+func TestDraftWritesTheTextBeforeTheBase(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	df := draftFile{path: filepath.Join(dir, "x.md"), base: filepath.Join(dir, "x.base")}
+	if err := os.Mkdir(df.base, 0o755); err != nil { // the base cannot be written
+		t.Fatal(err)
+	}
+	if err := df.write("new text", []byte("new base")); err == nil {
+		t.Fatal("writing the base into a directory did not fail")
+	}
+	got, err := os.ReadFile(df.path)
+	if err != nil || string(got) != "new text" {
+		t.Fatalf("the text was not written before the base: %q, %v", got, err)
+	}
+}
+
+// ayvw9p review S1: a second broken finding of a kind the task already has
+// is a new finding: it is counted, not compared by its text.
+func TestSecondBrokenFindingOfTheSameKindIsRefused(t *testing.T) {
+	t.Parallel()
+	a, id := editBoard(t)
+	mustFileEdit(t, a, id, "\nD\n", "\nsee task:zzzzzz/run.log\n")
+	p := draftPath(t, a, id, "alice")
+	changeDraft(t, p, "## Purpose\nP", "## Purpose\nsee task:zzzzzz/run.log")
+	code, out := runText(a, "edit", id, "--save", "--as", "alice")
+	if code == 0 {
+		t.Fatalf("a second link to no task was saved:\n%s", out)
+	}
+	if _, err := os.Stat(p); err != nil {
+		t.Errorf("the draft did not stay: %v", err)
+	}
+}
