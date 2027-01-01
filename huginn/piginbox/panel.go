@@ -239,3 +239,13 @@ func (p *PanelState) Input(source string) {
 		p.Fold()
 	}
 }
+
+// PanelRows is the panel at rest (0rj6k2): this session's row, one row per
+// member other than self, a rule over the width. Stub: red tests first.
+func PanelRows(rows []Row, self, role string, width int, now time.Time) []string { return nil }
+
+// Folded reports whether F2 has folded the rows to the one line.
+func (p *PanelState) Folded() bool { return false }
+
+// ToggleFold is F2: rows to one line and back.
+func (p *PanelState) ToggleFold() bool { return false }
