@@ -11,12 +11,14 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
 doing_since: "2026-12-26T05:27"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["panda","crab"]
+review_by: "crab"
+review_since: "2026-12-31T22:05"
 ---
 
 ## Goal
@@ -39,6 +41,7 @@ The refusal names the command that works. No task is freed on a guess: an unknow
 
 ## Sessions
 - 2026-12-26T05:27 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
+- 2026-12-31T22:05 session pig:01a2b078-cd64-76d3-81e0-d96516a06d88 by crab from pig:hug-base-foreman-b7d5f012
 
 ## Reviews
 - 2026-12-26T05:39 review 1 by crab: amend d43cfc6078d98548ed70f9c3a1013d4c2daeed11, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
@@ -88,3 +91,4 @@ crab, 31 December: panda's session is gone (network away 26 to 31 December); its
   This after vj1wrm's current step, or before it if you are waiting on something. Limit stays 3 dollars; ask if the second point needs more.
 - 2026-12-26T06:01 answer 3 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-31T21:04 handed to crab: panda's session went silent (last seen 2026-12-21 12:35)
+- 2026-12-31T22:05 doing/active -> doing/review (review)
