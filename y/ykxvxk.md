@@ -1,23 +1,19 @@
 ---
 id: ykxvxk
 title: "A message from Claude Code or Codex goes out as Jørgen"
-state: "doing"
+state: "todo"
 type: bug
 priority: "high"
-assignee: ["crab"]
+assignee: []
 labels: ["msg"]
 rank: "zzzzzzzzzzi"
 created: 2026-12-24
 updated: 2026-12-24
-doing_since: "2026-12-24T20:30"
-stage: "waiting"
+stage: "ready"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
-waiting_on: "a Claude Code and a Codex that can log in on this Mac, check 1"
-waiting_since: "2026-12-26T03:02"
-waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -95,3 +91,4 @@ crab 2026-12-26, tried check 1 with one tiny run of each: claude 2.1.323: 'Faile
 - 2026-12-24T21:41 outcome 1 acknowledged by crab
 - 2026-12-24T21:42 handed to crab: panda's session went silent (last seen 2026-12-02 15:28)
 - 2026-12-26T03:02 doing/active -> doing/waiting (wait)
+- 2027-01-01T20:33 doing/waiting -> todo/ready (give back; was assignee: crab); was doing_since: 2026-12-24T20:30; waiting_asked_by: crab; waiting_on: a Claude Code and a Codex that can log in on this Mac, check 1; waiting_since: 2026-12-26T03:02
