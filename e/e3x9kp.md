@@ -21,6 +21,8 @@ waiting_on: "CI run 53178065619"
 waiting_since: "2027-01-01T19:07"
 waiting_asked_by: "sheep"
 revised_budget: true
+review_by: "crab"
+review_since: "2027-01-01T19:31"
 ---
 
 ## Goal
@@ -75,3 +77,4 @@ crab: went over its limit (3.62 of 3.00) by my second round; limit 4.50. Run 531
 - 2027-01-01T19:05 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53177689272; waiting_since: 2027-01-01T19:05
 - 2027-01-01T19:07 doing/active -> doing/waiting (wait)
 - 2027-01-01T19:31 siblings asked
+- 2027-01-01T19:31 doing/waiting -> doing/waiting (review, parked)
