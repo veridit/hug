@@ -470,3 +470,28 @@ func TestOpenDuringRebase(t *testing.T) {
 	}
 	command(t, r.Dir, "rebase", "--abort")
 }
+
+// ayvw9p review 2: the drafts folder beside the tasks stays out of the
+// user's commits, also in a clone an older hug set up (its exclude has the
+// tasks entry only).
+func TestDraftsFolderIsExcludedAlsoInAnOlderClone(t *testing.T) {
+	root := t.TempDir()
+	must(t, exec.Command("git", "-C", root, "init", "-q").Run())
+	exclude := filepath.Join(root, ".git", "info", "exclude")
+	must(t, os.MkdirAll(filepath.Dir(exclude), 0o755))
+	must(t, os.WriteFile(exclude, []byte("/.hug/tasks/\n"), 0o644))
+	t.Chdir(root)
+	openRepo(t, ".", "hug/tasks", ".hug/tasks")
+	b, e := os.ReadFile(exclude)
+	must(t, e)
+	if !strings.Contains("\n"+string(b), "\n/.hug/drafts/\n") {
+		t.Fatalf("info/exclude has no /.hug/drafts/ entry:\n%s", b)
+	}
+	must(t, os.MkdirAll(filepath.Join(root, ".hug", "drafts", "jhf"), 0o755))
+	must(t, os.WriteFile(filepath.Join(root, ".hug", "drafts", "jhf", "x.md"), []byte("d"), 0o644))
+	out, e := exec.Command("git", "-C", root, "status", "--porcelain", "-uall").CombinedOutput()
+	must(t, e)
+	if strings.Contains(string(out), ".hug") {
+		t.Fatalf("git status shows the drafts:\n%s", out)
+	}
+}

@@ -75,36 +75,22 @@ func tuiEdit(t *testing.T, a *App, id string, done func() bool) {
 	w.Close()
 }
 
-// zknz8h round 3 (finch): e in the TUI makes the reader a doing assignee and
-// back; held_by records it, in the edit's commit, as hug task edit does.
-func TestTUIEditRecordsHolderInTheEditsCommit(t *testing.T) {
+// ayvw9p: e in the TUI opens the reader's draft of the task, not the task
+// file; when the editor closes the draft is saved and committed as hug task
+// edit --save does, and nothing is left behind.
+func TestTUIEditOpensTheDraftSavesAndCommits(t *testing.T) {
 	a, one, _ := costBoard(t)
-	editAs(t, a, one, editDoingTester[:2]...) // doing, no assignee yet
 	a.Env["HUG_USER"] = "tester"
-	useEditor(t, a, "assignee: []", `assignee: ["tester"]`)
+	useEditor(t, a, "First", "First, edited")
 	board := filepath.Join(a.Cwd, TaskDir)
+	draft := filepath.Join(a.Cwd, ".hug", "drafts", "tester", one+".md")
 	tuiEdit(t, a, one, func() bool {
-		return len(heldByLines(heldByFile(t, a, one), "held_by")) > 0 && git(t, board, "--no-optional-locks", "status", "--porcelain") == ""
+		return strings.Contains(git(t, board, "log", "-1", "--format=%s"), "hug task edit") && git(t, board, "--no-optional-locks", "status", "--porcelain") == ""
 	})
-	if st := git(t, board, "status", "--porcelain"); st != "" {
-		t.Fatalf("the task checkout is not clean after e:\n%s", st)
+	if file := heldByFile(t, a, one); !strings.Contains(file, `title: "First, edited"`) {
+		t.Fatalf("the edit made in the draft is not in the task file:\n%s", file)
 	}
-	if log := git(t, board, "log", "-1", "-p", "--format=%s"); !strings.Contains(log, "held_by") {
-		t.Fatalf("held_by is not in the last commit:\n%s", log)
-	}
-}
-
-// e changing a budget line as a holder is refused and the file restored.
-func TestTUIEditRefusedForHolderRestoresFile(t *testing.T) {
-	a, one, _ := costBoard(t)
-	editAs(t, a, one, editDoingTester...)
-	before := heldByFile(t, a, one)
-	a.Env["HUG_USER"] = "tester"
-	useEditor(t, a, "state: doing", "state: doing\nbudget: 500")
-	// The file is back to what it was when the refusal has put it there (the
-	// editor's change is made before it is logged and done is asked).
-	tuiEdit(t, a, one, func() bool { return heldByFile(t, a, one) == before })
-	if st := git(t, filepath.Join(a.Cwd, TaskDir), "status", "--porcelain"); st != "" {
-		t.Fatalf("the task checkout is not clean after the refusal:\n%s", st)
+	if _, err := os.Stat(draft); err == nil {
+		t.Fatalf("the saved draft %s is left behind", draft)
 	}
 }
