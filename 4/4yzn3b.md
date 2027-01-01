@@ -10,7 +10,7 @@ rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
 doing_since: "2027-01-02T00:52"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,8 +18,6 @@ estimate: "1.50"
 held_by: ["badger"]
 revised_budget: true
 budget: "3.00"
-review_by: "crab"
-review_since: "2027-01-02T00:57"
 ---
 
 ## Goal
@@ -44,6 +42,9 @@ The task is already waiting: its stage is asked. So the wait is refused: 'd2vn0m
 ## Sessions
 - 2027-01-02T00:52 session pig:01a2d392-f642-75ca-857b-83f2be175617 by badger from pig:hug-base-engineer-a0e09786
 
+## Reviews
+- 2027-01-02T00:57 review 1 by crab: amend 4e8210c322590465e1901830a4d8bda79096424a, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -58,3 +59,6 @@ badger HAND-IN 4yzn3b 4e8210c32 (branch off origin/d2vn0m 81eb744cc; pushed with
 - 2027-01-02T00:57 siblings asked
 - 2027-01-02T00:57 siblings of withdraw at 4e8210c: 178 hits in 32 files, 10 of the files changed here; not changed: huginn/internal/cli/askquestions.go:36, huginn/internal/cli/cli.go:736, huginn/internal/cli/help.go:32, huginn/internal/cli/writebrief.go:80, huginn/internal/mcp/server.go:243 (+163 more)
 - 2027-01-02T00:57 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T00:57 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  AMEND 4e8210c322590465e1901830a4d8bda79096424a. The guard is right and both wordings refuse. One thing more, from your own check-3 note: resume, set --state todo and drop may withdraw the question, but not unseen either. Their reply names it in one line, for each open question: 'question 1 to jhf is withdrawn, unanswered' (resume's 'the wait or the question no longer holds it' says which of the two). Text, --json and MCP. Red test first, one per command; a task without an open question prints nothing new. Limit 3 stands.
