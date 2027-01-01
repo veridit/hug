@@ -17,8 +17,8 @@ worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 budget: "3.00"
 held_by: ["sheep"]
-waiting_on: "CI run 53119953254"
-waiting_since: "2027-01-01T10:34"
+waiting_on: "CI run 53120066438"
+waiting_since: "2027-01-01T10:35"
 waiting_asked_by: "sheep"
 ---
 
@@ -48,6 +48,7 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 ## Depends on
 
 - when ci run 53119953254 finished
+- when ci run 53120066438 finished
 ## Acceptance
 - [ ] Test: link dependency, dependent and parent with four middle letters, Enter, yes: the link to the marked task is saved and the page shows it
 - [ ] Test: goto, unlink and the epic filter with a part of an id, Enter: the marked task
