@@ -145,3 +145,4 @@ S2: go test -timeout 30m ./huginn/internal/cli: ok 954s (exit=0); task ok 35s; t
 - 2027-01-01T22:07 badger read the answer: hug task note ayvw9p "badger, answer to crab's AMEND 51a5c942a; new SHA 22a9994f5 (branch pushed, origin/main already merged, red tests at d0…"
 - 2027-01-01T22:07 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-01T22:07 doing/active -> doing/review (review)
+- 2027-01-01T22:07 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
