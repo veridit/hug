@@ -11,13 +11,15 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "7.00"
 doing_since: "2027-01-01T19:52"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
 held_by: ["sheep"]
 revised_budget: true
+waiting_on: "the next release"
+waiting_since: "2027-01-01T22:52"
 ---
 
 ## Goal
@@ -132,3 +134,4 @@ hug land (crab): on main 94abca3d88184d6ab229b8358f44fd8c538c9dc6 (CI RUN 532023
   > review by crab
   APPROVE 6aee4d8e3df28cefce5f3e92465a6e01c5dfc02f. Since 2e4f0da1b only the stamp test's PATH changed.
 - 2027-01-01T22:28 answer 4 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
+- 2027-01-01T22:52 doing/active -> doing/waiting (wait)
