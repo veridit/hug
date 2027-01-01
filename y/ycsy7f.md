@@ -103,6 +103,13 @@ check your internet connection or https://githubstatus.com
 fix: hug land ycsy7f d3kqnt kxyjeh   (when the network is back: it re-reads CI run 51940388559)
 hug land (crab): step: local green 7b9fc4b267fc8d527d8bf15e6b54a2c40d6f6a6d macos3
 hug land (crab): on main 14f3e965c4b97fa345f0e34ac9112f057e3a77c3 (CI RUN 51940388559, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed a758e85 on main 2026-12-26: ycsy7f: tests: Join text, joined lines stop at a failure in each shell…
+landed d8c01d3 on main 2026-12-26: ycsy7f: shellquote.Join: && for POSIX shells, 'a; if ($?) { b }' for PowerShell
+landed 8828527 on main 2026-12-26: ycsy7f: every printed command line joins through shellquote.Join; Remove and…
+landed 70f98e6 on main 2026-12-26: ycsy7f: run Remove, Move and the forbid_cite append in each shell
+landed bb9ecb5 on main 2026-12-26: ycsy7f: -ErrorAction Stop on Remove-Item, Move-Item and Add-Content (5.1 keeps…
+landed 8652405 on main 2026-12-26: ycsy7f: removing what is already gone may go on in every shell; move missing and…
+landed 14f3e96 on main 2026-12-26: Land ycsy7f on main (ycsy7f)
 ## History
 - 2026-12-26T01:18 todo -> doing/active (take)
 - 2026-12-26T01:26 doing/active -> doing/waiting (wait)

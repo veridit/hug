@@ -67,6 +67,11 @@ hug land (crab): not landed: batch ycsy7f, d3kqnt, kxyjeh: gh run view 519403885
 check your internet connection or https://githubstatus.com
 fix: hug land ycsy7f d3kqnt kxyjeh   (when the network is back: it re-reads CI run 51940388559)
 hug land (crab): step: local green 7b9fc4b267fc8d527d8bf15e6b54a2c40d6f6a6d macos3
+landed ef7c33c on main 2026-12-26: d3kqnt: red tests: a file: link to a name with spaces (three Seid lines…
+landed fca9589 on main 2026-12-26: d3kqnt: one reader for a file: link whose name holds spaces (lint, rename…
+landed f152339 on main 2026-12-26: d3kqnt: detach and (lost) know the whole name; a name holds no other file: and…
+landed 4a57379 on main 2026-12-26: d3kqnt: the viewer links file:NAME for a name with spaces
+landed e5e52ea on main 2026-12-26: Land d3kqnt on main (d3kqnt)
 ## History
 - 2026-12-26T06:32 todo -> doing/active (take)
 - 2026-12-26T06:48 doing/active -> doing/review (review: sheep ticked the last own check)
