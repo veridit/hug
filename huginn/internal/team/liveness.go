@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/huginn/piginbox"
 	"github.com/veridit/hug/internal/cond"
 )
@@ -100,6 +101,7 @@ type liveRow struct {
 	Title   string `json:"title"`
 	Stage   string `json:"stage"`
 	Waiting struct {
+		On    string `json:"on"`
 		Until string `json:"until"`
 	} `json:"waiting"`
 	Waits []struct {
@@ -367,6 +369,12 @@ func (w *watcher) waits(row liveRow, now time.Time) (live bool, resolved time.Ti
 				}
 			}
 		}
+	}
+	// "the next release" is the wait hug writes for a landed task and the
+	// release ends (task.LandWaitOn, afterrelease.go): live, not forgotten
+	// (env0x9).
+	if strings.EqualFold(strings.TrimSpace(row.Waiting.On), task.LandWaitOn) {
+		live = true
 	}
 	if live {
 		return true, resolved, ""

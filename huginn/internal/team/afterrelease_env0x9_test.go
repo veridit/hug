@@ -3,6 +3,7 @@ package team
 import (
 	"strings"
 	"testing"
+	"time"
 )
 
 func waitingOnRow(on string) string {
