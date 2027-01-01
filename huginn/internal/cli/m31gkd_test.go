@@ -27,31 +27,44 @@ func heldEdit(path, from, to string) int {
 		return 1
 	}
 	os.Stdout.WriteString("opened\n")
-	if _, err := bufio.NewReader(os.Stdin).ReadString('\n'); err != nil {
-		os.Stderr.WriteString(err.Error() + "\n")
-		return 1
+	in := bufio.NewReader(os.Stdin)
+	for {
+		line, err := in.ReadString('\n')
+		if err != nil {
+			os.Stderr.WriteString(err.Error() + "\n")
+			return 1
+		}
+		if err := os.WriteFile(path, []byte(strings.Replace(string(b), from, to, 1)), 0o644); err != nil {
+			os.Stderr.WriteString(err.Error() + "\n")
+			return 1
+		}
+		if strings.TrimSpace(line) != "midway" { // "midway": saved, still open
+			return 0
+		}
+		os.Stdout.WriteString("saved\n")
 	}
-	if err := os.WriteFile(path, []byte(strings.Replace(string(b), from, to, 1)), 0o644); err != nil {
-		os.Stderr.WriteString(err.Error() + "\n")
-		return 1
-	}
-	return 0
 }
 
 // openSignal closes opened at the first write: the editor said "opened".
 type openSignal struct {
 	once   sync.Once
 	opened chan struct{}
+	saved  chan struct{} // one per midway save
 }
 
 func (o *openSignal) Write(p []byte) (int, error) {
-	o.once.Do(func() { close(o.opened) })
+	first := false
+	o.once.Do(func() { first = true; close(o.opened) })
+	if !first {
+		o.saved <- struct{}{}
+	}
 	return len(p), nil
 }
 
 // heldEditor is one hug task edit whose editor stays open until save.
 type heldEditor struct {
 	save  *io.PipeWriter
+	saved chan struct{}
 	reply chan heldResult
 }
 
@@ -76,11 +89,11 @@ func openHeld(t *testing.T, a *App, id, from, to string) *heldEditor {
 	b.Agents = a.Agents
 	b.Env["VISUAL"], b.Env[editFrom], b.Env[editTo], b.Env[editHold] = exe, from, to, "1"
 	pr, pw := io.Pipe()
-	sig := &openSignal{opened: make(chan struct{})}
+	sig := &openSignal{opened: make(chan struct{}), saved: make(chan struct{}, 8)}
 	b.In, b.Out, b.Err = pr, sig, &bytes.Buffer{}
-	h := &heldEditor{save: pw, reply: make(chan heldResult, 1)}
+	h := &heldEditor{save: pw, saved: sig.saved, reply: make(chan heldResult, 1)}
 	go func() {
-		r, e := b.Execute(context.Background(), []string{"edit", id})
+		r, e := b.Execute(context.Background(), []string{"edit", id, "--open"})
 		h.reply <- heldResult{r, e}
 	}()
 	select {
@@ -90,6 +103,16 @@ func openHeld(t *testing.T, a *App, id, from, to string) *heldEditor {
 	}
 	t.Cleanup(func() { pw.Close() })
 	return h
+}
+
+// midway is the editor saving its copy and staying open: it returns when the
+// copy is written.
+func (h *heldEditor) midway(t *testing.T) {
+	t.Helper()
+	if _, err := io.WriteString(h.save, "midway\n"); err != nil {
+		t.Fatal(err)
+	}
+	<-h.saved
 }
 
 // close saves and closes the editor and returns hug task edit's answer.

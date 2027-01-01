@@ -154,6 +154,10 @@ type App struct {
 	Cwd       string
 	In        io.Reader
 	Out, Err  io.Writer
+	// Interactive says whether a person is at a terminal: plain hug task
+	// edit then opens the editor on the draft and saves when it closes
+	// (ayvw9p). Nil asks whether In and Out are terminals; tests set it.
+	Interactive func() bool
 	// Version is what hug version prints; hug tui shows it in the key bar.
 	Version string
 	// Env overrides the process environment for this App's commands (who
