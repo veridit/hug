@@ -1,0 +1,33 @@
+---
+id: 4yzn3b
+title: "hug task wait leaves an open question standing"
+state: todo
+type: bug
+priority: ""
+assignee: []
+labels: ["board"]
+rank: "zzzzzzzzzzzz"
+created: 2027-01-02
+updated: 2027-01-02
+---
+
+## Goal
+A wait written while a question is open never takes the question back unseen.
+
+## Purpose
+2 January: badger asked crab (d2vn0m question 1), then ran hug task wait 'crab answers question 1'. hug withdrew the question without a word; the answer was refused ('asks nobody') and badger sat idle.
+
+## Principle
+Refuse and say why; only ask --withdraw withdraws a question.
+
+## Details
+The task is already waiting: its stage is asked. So the wait is refused: 'd2vn0m already waits: question 1 is open to crab', fix: hug task show ID (nothing to do until the answer), or hug task ask ID --withdraw 1 --reason WHY first. Look whether resume, note --handover and set --state do the same, and say which.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: hug task wait on a task with an open question is refused, names the question and who it is for, and the question stays open
+- [ ] Test: the answer given afterwards arrives
+- [ ] A note says what resume, set --state and give back do with an open question, and why that is right
+
+## Notes
