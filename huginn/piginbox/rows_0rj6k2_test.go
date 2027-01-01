@@ -127,3 +127,16 @@ func TestPanelStateF2FoldsTheRows(t *testing.T) {
 		t.Fatal("F2 again opens the rows")
 	}
 }
+
+// A member named twice (hug team ls showed "badger, badger" in a live run)
+// is one row, in the rows and in the list.
+func TestAMemberNamedTwiceIsOneRow(t *testing.T) {
+	r := Row{Name: "badger", Task: "ayvw9p", Total: 2, Slug: "x"}
+	got := PanelRows([]Row{r, r}, "crab", "foreman", 87, time.Now())
+	if len(got) != 3 {
+		t.Errorf("rows: %q", got)
+	}
+	if got := PanelOpen([]Row{r, r}, "crab", "foreman", 87, 30, time.Now()); len(got) != 2 {
+		t.Errorf("list: %q", got)
+	}
+}

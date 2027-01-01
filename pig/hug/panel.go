@@ -11,9 +11,11 @@ import (
 
 // teamPanel is the coordinator's team panel (h89d0c): one floating overlay at
 // the top of pig's screen, never taking the keys (NonCapturing, so the input
-// box keeps the keyboard). At rest it is one row; F2 and /team-panel open the
-// list, and a message the user sends folds it. Why one row, with the measured
-// page numbers, is at the top of huginn/piginbox/panel.go: do not make it two.
+// box keeps the keyboard). At rest (0rj6k2, Jorgen's choice A) it is this
+// session's row, a row per member and a rule; F2 folds it to one row and
+// opens it again; /team-panel opens the list of every member, and a message
+// the user sends folds that. What the rows cover, measured, is at the top of
+// huginn/piginbox/panel.go.
 // What is mounted, which rows it shows and when hug is read again is decided
 // by piginbox.PanelCtl (tested without pig); this file only does what it says.
 // It lives apart from the footer line (yc7kgz).
@@ -62,10 +64,13 @@ func (p *teamPanel) Render(w int) []string {
 		}
 		return piginbox.PanelOpen(rows, self, role, w, h, time.Now())
 	}
-	if line := piginbox.PanelFolded(rows, self, role, w); line != "" {
-		return []string{line}
+	if p.state.Folded() { // F2: the one row
+		if line := piginbox.PanelFolded(rows, self, role, w); line != "" {
+			return []string{line}
+		}
+		return nil
 	}
-	return nil
+	return piginbox.PanelRows(rows, self, role, w, time.Now())
 }
 
 // HandleInput is never called: the overlay does not take the keys.
@@ -151,12 +156,23 @@ func (p *teamPanel) mount(ctx sdk.Context) {
 			if err != nil {
 				reason = err.Error()
 			}
-			ctx.Notify("hug: the team panel could not stay on screen ("+reason+"); F2 tries again", "warn")
+			ctx.Notify("hug: the team panel could not stay on screen ("+reason+"); /team-panel tries again", "warn")
 		}
 	}()
 }
 
-// toggle is F2 and /team-panel: opening it reads hug again at once.
+// fold is F2 (0rj6k2): the rows fold to the one line, and open again.
+func (p *teamPanel) fold(ctx sdk.Context) error {
+	if !p.ctl.Coordinator() {
+		ctx.Notify("hug: the team panel is the coordinator's; this session has none", "info")
+		return nil
+	}
+	p.state.ToggleFold()
+	p.redraw()
+	return nil
+}
+
+// toggle is /team-panel, the long list: opening it reads hug again at once.
 func (p *teamPanel) toggle(ctx sdk.Context) error {
 	if !p.ctl.Coordinator() {
 		ctx.Notify("hug: the team panel is the coordinator's; this session has none", "info")
@@ -188,8 +204,8 @@ func (p *teamPanel) refreshDue() {
 
 // install registers the key, the command and the events that fold the panel.
 func (p *teamPanel) install(e *sdk.Extension) {
-	e.Shortcut("f2", "Open or fold the team panel", p.toggle)
-	e.Command("team-panel", "Open or fold the team panel (the coordinator's)", func(ctx sdk.Context, _ string) error { return p.toggle(ctx) })
+	e.Shortcut("f2", "Fold the team rows to one line, or open them", p.fold)
+	e.Command("team-panel", "Show or fold the team list with every member (the coordinator's)", func(ctx sdk.Context, _ string) error { return p.toggle(ctx) })
 	// A message the user sends folds it; so does a new session.
 	e.OnEvent("input", func(_ sdk.Context, data map[string]any) (any, error) {
 		src, _ := data["source"].(string)

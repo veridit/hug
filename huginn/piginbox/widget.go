@@ -40,6 +40,8 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 	for _, line := range strings.Split(string(out), "\n") {
 		var r struct {
 			ID         string   `json:"id"`
+			Slug       string   `json:"slug"`
+			Labels     []string `json:"labels"`
 			Title      string   `json:"title"`
 			Assignee   []string `json:"assignee"`
 			Acceptance []struct {
@@ -66,7 +68,7 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 		if json.Unmarshal([]byte(line), &r) != nil || r.ID == "" {
 			continue
 		}
-		row, landing := Row{Task: r.ID, Title: Clean(r.Title)}, false
+		row, landing := Row{Task: r.ID, Title: Clean(r.Title), Slug: Clean(r.Slug), Tags: cleanTags(r.Labels)}, false
 		for _, a := range r.Acceptance {
 			if a.State == "struck" {
 				continue
@@ -380,6 +382,13 @@ func SelfLines(in SelfInfo, width int) []string {
 		return []string{Truncate(head+" · "+body, width)}
 	}
 	head += " · " + r.Task + " " + dots(r.Done, r.Total) + " "
+	// The slug, then the tags, while 12 cells are left for the text (0rj6k2).
+	if s := Clean(r.Slug); s != "" && Cells(head+s)+1+12 <= width {
+		head += s + " "
+		if t := tagsText(cleanTags(r.Tags)); t != "" && Cells(head+t)+1+12 <= width {
+			head += t + " "
+		}
+	}
 	room := max(width-Cells(head), 1)
 	switch {
 	case r.Wait != "":

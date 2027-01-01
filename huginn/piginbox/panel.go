@@ -11,26 +11,27 @@ import (
 // The coordinator's team panel (h89d0c): a floating panel at the top of pig's
 // screen, drawn by pig/hug/panel.go from these pure functions.
 //
-// THE PANEL AT REST IS ONE ROW, never two, and that is measured, not taste
-// (probe of 26 December, pig fullscreen, 100x30, a floating panel of N rows
-// at the top, NonCapturing): the panel covers the first N rows of every
-// viewport. PageUp/PageDown move 20 lines and show 23 without a panel, so a
-// panel of N rows leaves 23-N visible: up to 3 rows nothing is skipped, 5 rows
-// skip 2 lines per page that no default key reaches (the line-scroll actions
-// are unbound). Ctrl+Up (previous prompt) puts the prompt on row 1 of the
-// viewport (row 0 is blank): a panel of 2 or more rows hides the prompt it
-// jumped to, one row hides only the blank row. Ctrl+Home covers the first N
-// rows of the banner. So at rest the panel is one row; F2 opens the list, the
-// user asked to look, and it folds when he sends a message, so an open panel
-// never stays over the prompt Ctrl+Up jumps to.
+// WHAT THE ROWS COST, measured (probe of 26 December, pig fullscreen, 100x30,
+// a floating panel of N rows at the top, NonCapturing): the panel covers the
+// first N rows of every viewport. PageUp/PageDown move 20 lines and show 23
+// without a panel, so N rows leave 23-N visible: up to 3 rows nothing is
+// skipped. Ctrl+Up (previous prompt) puts the prompt on row 1: a panel of 2 or
+// more rows hides the prompt it jumped to; Ctrl+Home covers the first N rows
+// of the banner. Jorgen chose that on 1 January (0rj6k2: the rows at the top,
+// a rule below; F2 folds them to the one row that hides only the blank row).
+// pig does not tell an extension of PageUp, Ctrl+Up or the wheel, so the rows
+// cannot fold by themselves while he scrolls.
 
 // panelOthers are the members other than self, the ones that wait on self
 // first, then the other waiting ones, then the ones that work; a stable order.
 func panelOthers(rows []Row, self string) []Row {
 	var out []Row
+	seen := map[string]bool{} // hug team ls may name a member twice: one row each (0rj6k2)
 	for _, r := range rows {
-		if r.Name != self {
+		if r.Name != self && !seen[r.Name] {
+			seen[r.Name] = true
 			r.Name, r.Task, r.Check, r.Wait = Clean(r.Name), Clean(r.Task), Clean(r.Check), Clean(r.Wait)
+			r.Slug, r.Tags = Clean(r.Slug), cleanTags(r.Tags)
 			out = append(out, r)
 		}
 	}
@@ -177,11 +178,23 @@ func PanelOpen(rows []Row, self, role string, width, height int, now time.Time) 
 		shown = others[:room-1]
 	}
 	var nameW, idW, dotW int
+	var slugW, tagW int
 	for _, r := range shown {
 		nameW, idW, dotW = max(nameW, Cells(r.Name)), max(idW, Cells(r.Task)), max(dotW, Cells(dots(r.Done, r.Total)))
+		slugW, tagW = max(slugW, Cells(r.Slug)), max(tagW, Cells(tagsText(r.Tags)))
 	}
+	// The slug and tags join the head while 12 cells are left for the text
+	// (0rj6k2): the tags go first.
+	base := 2 + 1 + nameW + 2 + idW + 1 + dotW + 2
+	withSlug, withTags := slugW > 0 && base+slugW+2+12 <= width, tagW > 0 && base+slugW+2+tagW+2+12 <= width
 	for _, r := range shown {
 		head := pad(Icon(r.Name), 2) + " " + pad(r.Name, nameW) + "  " + pad(r.Task, idW) + " " + pad(dots(r.Done, r.Total), dotW) + "  "
+		if withSlug {
+			head += pad(r.Slug, slugW) + "  "
+			if withTags {
+				head += pad(tagsText(r.Tags), tagW) + "  "
+			}
+		}
 		text := r.Check
 		switch {
 		case r.Wait != "":
@@ -202,12 +215,149 @@ func PanelOpen(rows []Row, self, role string, width, height int, now time.Time) 
 	return out
 }
 
+// cleanTags is the tags as they show: clean, none empty.
+func cleanTags(tags []string) []string {
+	var out []string
+	for _, t := range tags {
+		if t = Clean(t); t != "" {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// tagsText is the first two tags as "#a #b" ("" when none); a row's tags are
+// clean already.
+func tagsText(tags []string) string {
+	var parts []string
+	for _, t := range tags[:min(len(tags), 2)] {
+		parts = append(parts, "#"+t)
+	}
+	return strings.Join(parts, " ")
+}
+
+// waitWords is a wait in two or three words: "waits on crab", "waits".
+func waitWords(wait string) string {
+	switch {
+	case wait == "":
+		return ""
+	case WaitsOn(wait) != "":
+		return "waits on " + WaitsOn(wait)
+	}
+	return "waits"
+}
+
+// PanelRows is the panel at rest (0rj6k2, Jorgen's choice A: at the top):
+// this session's row, one row per member other than self (at most three, the
+// ones that wait on this session first, then "+N more"), and a rule over the
+// width. A row is icon, name, task id, count, slug, tags, what it waits on,
+// in columns. When narrow the tags go first, then the slug, then the wait,
+// the same for every row so the columns stay; a name, an id and a count
+// never. A part is whole or left out.
+func PanelRows(rows []Row, self, role string, width int, now time.Time) []string {
+	out := []string{Truncate(selfPart(self, role, true), width)}
+	others := panelOthers(rows, self)
+	const most = 3
+	shown := others[:min(len(others), most)]
+	if len(shown) > 0 {
+		out = append(out, memberRows(shown, width)...)
+	}
+	if len(others) > len(shown) {
+		out = append(out, Truncate(fmt.Sprintf("+%d more", len(others)-len(shown)), width))
+	}
+	return append(out, strings.Repeat("─", max(width, 1)))
+}
+
+// memberRows lays the rows out at the fullest level that fits width: 0 all,
+// 1 without tags, 2 without slug, 3 without the wait.
+func memberRows(rows []Row, width int) []string {
+	var lines []string
+	for level := 0; level <= 3; level++ {
+		lines = memberLines(rows, level)
+		ok := true
+		for _, l := range lines {
+			ok = ok && Cells(l) <= width
+		}
+		if ok {
+			return lines
+		}
+	}
+	for i := range lines {
+		lines[i] = Truncate(lines[i], width)
+	}
+	return lines
+}
+
+func memberLines(rows []Row, level int) []string {
+	var nameW, idW, cntW, slugW, tagW int
+	counts := make([]string, len(rows))
+	for i, r := range rows {
+		id := r.Task
+		if id == "" {
+			id = "no task"
+		}
+		if r.Total > 0 {
+			counts[i] = fmt.Sprintf("%d/%d", r.Done, r.Total)
+		}
+		nameW, idW, cntW = max(nameW, Cells(r.Name)), max(idW, Cells(id)), max(cntW, Cells(counts[i]))
+		slugW, tagW = max(slugW, Cells(r.Slug)), max(tagW, Cells(tagsText(r.Tags)))
+	}
+	out := make([]string, len(rows))
+	for i, r := range rows {
+		id := r.Task
+		if id == "" {
+			id = "no task"
+		}
+		l := pad(Icon(r.Name), 2) + " " + pad(r.Name, nameW) + "  " + pad(id, idW) + " " + pad(counts[i], cntW)
+		if level <= 2 && slugW > 0 {
+			l += "  " + pad(r.Slug, slugW)
+		}
+		if level <= 1 && tagW > 0 {
+			l += "  " + pad(tagsText(r.Tags), tagW)
+		}
+		if w := waitWords(r.Wait); level <= 2 && w != "" {
+			l += "  " + w
+		}
+		out[i] = strings.TrimRight(l, " ")
+	}
+	return out
+}
+
 // PanelState is whether the panel is open. A new session starts folded and
 // nothing is kept: an open panel that stayed would hide the prompt Ctrl+Up
 // jumps to.
 type PanelState struct {
-	mu   sync.Mutex
-	open bool
+	mu     sync.Mutex
+	open   bool
+	folded bool
+}
+
+// Folded reports whether F2 has folded the rows to the one line.
+func (p *PanelState) Folded() bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.folded
+}
+
+// ToggleFold is F2: the rows fold to the one line and open again. With the
+// list open it closes the list and shows the rows. It returns whether the
+// panel is folded now.
+func (p *PanelState) ToggleFold() bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.open {
+		p.open, p.folded = false, false
+		return false
+	}
+	p.folded = !p.folded
+	return p.folded
+}
+
+// Reset is a new session: the rows, nothing folded or open.
+func (p *PanelState) Reset() {
+	p.mu.Lock()
+	p.open, p.folded = false, false
+	p.mu.Unlock()
 }
 
 // Open reports whether the list is open.
@@ -239,13 +389,3 @@ func (p *PanelState) Input(source string) {
 		p.Fold()
 	}
 }
-
-// PanelRows is the panel at rest (0rj6k2): this session's row, one row per
-// member other than self, a rule over the width. Stub: red tests first.
-func PanelRows(rows []Row, self, role string, width int, now time.Time) []string { return nil }
-
-// Folded reports whether F2 has folded the rows to the one line.
-func (p *PanelState) Folded() bool { return false }
-
-// ToggleFold is F2: rows to one line and back.
-func (p *PanelState) ToggleFold() bool { return false }
