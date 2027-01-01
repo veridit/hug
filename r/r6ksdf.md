@@ -10,16 +10,13 @@ rank: "000000000001"
 created: 2027-01-01
 updated: 2027-01-01
 doing_since: "2027-01-01T02:06"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 budget: "3.00"
 held_by: ["sheep"]
-waiting_on: "CI run 53120066438"
-waiting_since: "2027-01-01T10:35"
-waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -86,3 +83,4 @@ sheep: crab's one line at 429a1c86c0ff7f5504f60c17038006f9b503ba35 (on 5b8d9c9d0
 - 2027-01-01T10:34 answer 1 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
 - 2027-01-01T10:35 sheep read the answer: hug task note r6ksdf "sheep: crab's one line at 429a1c86c0ff7f5504f60c17038006f9b503ba35 (on 5b8d9c9d0): TestEnterOnAPartOfAnIdGotoUnlinkAndE…"
 - 2027-01-01T10:35 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T05:49 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53120066438; waiting_since: 2027-01-01T10:35
