@@ -78,8 +78,49 @@ func TestEnterOnAPartOfAnIdGotoUnlinkAndEpicFilter(t *testing.T) {
 	}
 	// the epic filter: Epic has the child Kid.
 	e := enterOn(m, "filter epic "+middle4(t, m, ids["Epic"]), 0)
-	if len(e.chips) != 1 || e.chips[0].field != "epic" || !strings.HasPrefix(e.chips[0].value, ids["Epic"]) {
-		t.Errorf("epic filter: chips %v, want epic %s (message %q)", e.chips, ids["Epic"], e.message)
+	// hug stores the epic filter as "ID title", as on v2701.0.0.
+	if want := ids["Epic"] + " Epic"; len(e.chips) != 1 || e.chips[0].field != "epic" || e.chips[0].value != want {
+		t.Errorf("epic filter: chips %v, want epic %q (message %q)", e.chips, want, e.message)
+	}
+	if screen := ansi.Strip(e.View()); !strings.Contains(screen, "Kid") || strings.Contains(screen, "Free") {
+		t.Errorf("the epic filter shows more than the epic's tasks:\n%s", screen)
+	}
+}
+
+// A word no row offers that task.Resolve still finds (a slug, an alias, a
+// prefix) runs as typed, as on v2701.0.0; 'set parent none' keeps its row.
+func TestEnterOnASlugAliasOrNoneRunsAsTyped(t *testing.T) {
+	t.Parallel()
+	m, ids := linkBoard(t)
+	var slug string
+	for _, v := range m.all {
+		if v.ID == ids["Free"] {
+			slug = v.Slug
+		}
+	}
+	if slug == "" {
+		t.Fatal("the Free task has no slug")
+	}
+	g := enterOn(m, "goto "+slug, 0)
+	if tk, ok := g.selected(); !ok || tk.ID != ids["Free"] || !g.detail {
+		t.Errorf("goto %s: the page shows %v (detail %v), want %s; message %q", slug, tk.ID, g.detail, ids["Free"], g.message)
+	}
+	for i := range m.all {
+		if m.all[i].ID == ids["Free"] {
+			m.all[i].Aliases = []string{"TASK-9001"}
+		}
+	}
+	a := enterOn(m, "goto TASK-9001", 0)
+	if tk, ok := a.selected(); !ok || tk.ID != ids["Free"] || !a.detail {
+		t.Errorf("goto TASK-9001 (an alias): the page shows %v (detail %v), want %s; message %q", tk.ID, a.detail, ids["Free"], a.message)
+	}
+	l := enterOn(m, "link dependency "+slug, 0)
+	if want := []string{"dep", ids["Alpha"], "--add", slug}; l.confirm != runKey || !slices.Equal(l.pendingArgs, want) {
+		t.Errorf("link dependency %s: Enter asks %q %v (message %q), want %v", slug, l.confirm, l.pendingArgs, l.message, want)
+	}
+	n := enterOn(openID(t, m, ids["Kid"]), "set parent none", 0)
+	if want := []string{"set", ids["Kid"], "--parent", "none"}; n.confirm != runKey || !slices.Equal(n.pendingArgs, want) {
+		t.Errorf("set parent none: Enter asks %q %v (message %q), want %v", n.confirm, n.pendingArgs, n.message, want)
 	}
 }
 

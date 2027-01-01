@@ -2,6 +2,8 @@ package tui
 
 import (
 	"strings"
+
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // r6ksdf (Jørgen, 1 January): since ysct15 the palette's rows match any part of
@@ -61,10 +63,8 @@ func (m *model) enterOnMarkedRow() bool {
 		}
 	}
 	if first == nil {
-		for _, v := range m.all {
-			if strings.EqualFold(v.ID, part) {
-				return false // a whole id typed: as before
-			}
+		if _, err := task.Resolve(m.all, part); err == nil || part == "none" {
+			return false // a whole id, a slug, an alias or a prefix: as typed, as before
 		}
 		what := "open task"
 		if head == "goto " {
