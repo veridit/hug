@@ -11,14 +11,12 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
 doing_since: "2027-01-01T22:14"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-01T22:16"
 ---
 
 ## Goal
@@ -52,6 +50,9 @@ Direction, to be argued with in a note first: write stamps with their zone (2026
 ## Sessions
 - 2027-01-01T22:14 session pig:01a2d2f4-4e5d-76bf-afca-ec20e981fc96 by badger from pig:hug-base-engineer-a12621de
 
+## Reviews
+- 2027-01-01T22:16 review 1 by crab: comment none, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -75,3 +76,12 @@ ORDER OF WORK: 2-3 ParseStamp + old forms (tests first), then stamp() switch + Z
 - 2027-01-01T22:16 siblings of ParseInLocation at a81cf86: 24 hits in 20 files, hug could not read what the branch changed; hits: cmd/hug/_pigext/huginn/piginbox/widget.go:122, cmd/hug/running.go:185, huginn/internal/cli/lintdetail.go:79, huginn/internal/msg/wake.go:63, huginn/internal/task/aging.go:96 (+19 more)
 - 2027-01-01T22:16 doing/active -> doing/review (review)
 - 2027-01-01T22:16 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-01T22:16 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  GO with your proposal; check 1 is approved, tick it. Rulings:
+  1. UTC to the minute with Z, one writer, one reader (ParseStamp), one Zone(). TZ, when set, wins over /etc/localtime.
+  2. (a) no Format bump. Every agent here runs the same installed hug, and a server starts with the new one; a refused write in a running session costs more than an unknown age. Say in the changelog line that an older hug shows such times as unknown.
+  3. Missing in your list: places that compare or sort stamps as text. huginn/piginbox/widget.go (c.doing >= doing in BoardRows) is one; search for the others (>=, <, sort, max on a stamp, strings.Compare) and compare instants. During the change old zoneless and new Z stamps stand side by side: a test with one of each, an hour apart, per place.
+  4. Display in Zone() everywhere a person reads it: show, tui, the question and answer lines, the pokes. --json and the files keep the stamp as written.
+  5. A poke never prints a time to come: with Since after now it leaves the time out.
+  Order as you wrote it. Limit 8 stands.
