@@ -11,12 +11,14 @@ created: 2026-12-31
 updated: 2026-12-31
 budget: "6.00"
 doing_since: "2027-01-01T18:56"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
+review_since: "2027-01-01T20:01"
+review_by: "crab"
 ---
 
 ## Goal
@@ -38,7 +40,7 @@ cli.go: edit is left out of the writers that hold the board turn, rightly, or an
 - [x] Test: the same with e in hug tui
 - [x] Test: the same lines changed by both: the committed text stays, the edit is kept in a named file, and the reply says so
 - [x] Test: a refused edit puts back the task as it is committed now, not as it was opened
-- [ ] Test: while an editor is open no other write on the board waits for it
+- [x] Test: while an editor is open no other write on the board waits for it
 
 ## Sessions
 - 2027-01-01T18:56 session pig:01a2d264-d818-70c8-80fe-7d94e3983e7b by badger from pig:hug-base-engineer-3c04af4b
@@ -53,5 +55,7 @@ check 1: TestEditKeepsWhatOthersWroteMeanwhile (cli/m31gkd_test.go): editor held
 check 2: TestTUIEditorCloseKeepsWhatOthersWroteMeanwhile (cli: the TUI's own steps: turn, afterEdit with opened bytes, commit) + TestEditHandsTheOpenedBytesToAfterEditNotTheFileNow (tui: e passes the bytes as opened and calls BeforeEdit). Not run: a real tmux e session; the tui package cannot import cli, so the two halves are tested apart.
 check 3: TestEditCollisionKeepsCommittedAndSavesEdit: goal set on the board and in the editor: the board's Goal stays, edit-kept-*.md beside the task holds the edit, reply edit_kept names file, the field (## Goal) and a fix: hug task edit ID. Mutant: collision keeps the edit -> FAIL.
 check 4: TestRefusedEditPutsBackTheCommittedTask: holder's budget edit refused, note written meanwhile is still in the task. Mutant: refusal writes original back -> FAIL.
+check 5: TestOtherWritesDoNotWaitForAnOpenEditor: two notes and a new task return while the editor is still open. Mutant: s.turn() held over c.Run -> the test hangs (panic: test timed out after 40s), not a clean FAIL line.
 ## History
 - 2027-01-01T18:56 todo -> doing/active (take)
+- 2027-01-01T20:01 doing/active -> doing/review (review: badger ticked the last own check)
