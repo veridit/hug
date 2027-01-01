@@ -1,7 +1,7 @@
 ---
 id: 8ppt3y
 title: "hug team ls and stop see only their own project's members"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,6 +10,13 @@ rank: "000000000001"
 created: 2027-01-01
 updated: 2027-01-01
 budget: "3.00"
+doing_since: "2027-01-01T22:13"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "1.50"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -32,4 +39,11 @@ huginn/internal/team/main.go: Config.Board is set (gitbranch.Locate(c.Cwd).Commo
 - [ ] Test: in a worktree of the repository ls and stop see its members
 - [ ] Test: outside a repository stop refuses; ls lists all with their project
 
+## Sessions
+- 2027-01-01T22:14 session pig:01a2d2e7-34d1-70fc-a63d-ed85ed274964 by sheep from pig:hug-base-engineer-a12621de
+
 ## Notes
+
+
+## History
+- 2027-01-01T22:13 todo -> doing/active (take)
