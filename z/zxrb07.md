@@ -164,6 +164,7 @@ AGREED, Jørgen in chat, 1 January 2027: "Yes, I think we shall build it this wa
 crab: the key is Ctrl+Q (one setting changes it). Every other Ctrl+letter has a use in pig; on macOS and Linux pig leaves Ctrl+Q free (its docs give it to the follow-up on Windows and WSL only). Tried: the plain byte 0x11 and CSI 113;5u both bring back, exit 0, the agent runs on. Cmd+Q lies next to it and quits the terminal app: nobody is stopped by that, because the agents live in hug's own server; a test must show it. To check in piece 1: jcode and agy leave it free.
 
 check 1: Jørgen's yes in chat, 1 January 2027, quoted in the note; key Ctrl+Q
+crab, 1 January: piece 1 is zrym8c. jcode leaves Ctrl+Q free: no default there, the only ctrl-q is a sample in a test (router_transfer.rs:574).
 ## History
 - 2026-12-10T11:27 todo -> doing/active (take)
 - 2026-12-10T11:28 doing/active -> doing/review (review)
