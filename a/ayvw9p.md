@@ -36,7 +36,7 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
 ## Acceptance
 - [x] Test: hug task edit ID returns at once with the draft's path; the draft has no notes, answers, state or History
 - [x] Test: two names have drafts of one task; both saves, and a note, a tick and an answer made meanwhile, are all in the file
-- [ ] Test: a lint error or the same lines changed by both: nothing is saved, the draft stays, the reply names the line and the command
+- [x] Test: a lint error or the same lines changed by both: nothing is saved, the draft stays, the reply names the line and the command
 - [ ] Test: a tick, state or answer written into a draft is refused with its line and the command that does it
 - [ ] Test: a board file changed by hand all the same (sed -i) is not committed by another task's write: the change is moved to a draft and the reply says so
 - [ ] Test: sync, catch-up and hug upgrade work on a board of 0444 files, on macOS, Linux and Windows; an older hug on that board stops with a fix: line or works
@@ -92,6 +92,7 @@ TESTS TO WRITE FIRST (task checks 1-4 + rulings): 1 edit returns at once with pa
 badger: red tests committed on ayvw9p 275fe8bc0: huginn/internal/cli/draft_test.go (10 tests: check 1-4, rulings 1-3, crab's midway-save test TestEditorThatSavesMidwayKeepsBothNotes) + heldEdit/openHeld extended (--open, midway save). Local run (CPU was 5% idle at the sample, ran anyway): all 10 fail, e.g. 'draft_test.go:52: edit kn6k1e --as alice: unknown flag --as; valid: --json, --help' and 'draft_test.go:298: the editor did not open: unknown flag --open'. Design decision: base of a draft = the task file's bytes on disk at open (not HEAD), theirs = disk at save, so a hand-made uncommitted change is the merge's board side, not lost. Existing ~40 tests that use edit as a fixture tool follow after the impl.
 check 1: TestEditReturnsAtOnceWithTheDraftPath green on 51a5c942a (red first at 275fe8bc0: 'unknown flag --as')
 check 2: TestTwoDraftsOfOneTaskBothSave green on 51a5c942a; note, tick, answer made meanwhile are all in the file
+check 3: TestSaveThatBreaksLintSavesNothing and TestCollisionHasAWayOut green; mutants: lint guard off -> draft_test.go:113 fails, collision guard off -> draft_test.go:146 fails, marker guard off -> draft_test.go:166 fails
 ## History
 - 2027-01-01T20:08 todo -> todo/depends (ask)
 - 2027-01-01T20:08 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
