@@ -17,8 +17,8 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
 held_by: ["sheep"]
-waiting_on: "crab: ok to add the profile switch and the one-read fix"
-waiting_since: "2027-01-01T20:09"
+waiting_on: "after v7yz67 run 53186039843 and 0rj6k2 (crab's order)"
+waiting_since: "2027-01-01T20:13"
 waiting_asked_by: "sheep"
 ---
 
