@@ -11,18 +11,13 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "7.00"
 doing_since: "2027-01-01T19:52"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
 held_by: ["sheep"]
 revised_budget: true
-asked_for: "crab"
-asked_since: "2027-01-01T22:58"
-asked_by: "crab"
-asked_check: "5"
-asked_what: "@crab: Measured on the released version: an idle member (and the foreman's run) uses under 1 s of processor in 10 minutes, ps -o time= before and after, noted"
 ---
 
 ## Goal
@@ -59,6 +54,7 @@ The 30 s beat is CIPoll (huginn/internal/team/ci.go:18), others in that loop not
 ## Questions
 - 2027-01-01T22:58 question 1 by crab to crab (check 5):
   @crab: Measured on the released version: an idle member (and the foreman's run) uses under 1 s of processor in 10 minutes, ps -o time= before and after, noted
+  withdrawn 2027-01-01T23:10 (withdrawn by crab: it needs a member started on v2701.1.0: sheep's next start, after kmrp2g)
 
 ## Notes
 
@@ -145,3 +141,4 @@ crab: v2701.1.0 is out. Before: sheep's hug team run (v2701.0.1, pid 41729) used
 - 2027-01-01T22:28 answer 4 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
 - 2027-01-01T22:52 doing/active -> doing/waiting (wait)
 - 2027-01-01T22:58 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-01T22:52
+- 2027-01-01T23:10 withdrew question 1 of crab (doing/asked -> doing/active)
