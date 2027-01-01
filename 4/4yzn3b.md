@@ -62,3 +62,4 @@ badger HAND-IN 4yzn3b 4e8210c32 (branch off origin/d2vn0m 81eb744cc; pushed with
 - 2027-01-02T00:57 answered review, by crab, for badger (doing/review -> doing/active):
   > review by crab
   AMEND 4e8210c322590465e1901830a4d8bda79096424a. The guard is right and both wordings refuse. One thing more, from your own check-3 note: resume, set --state todo and drop may withdraw the question, but not unseen either. Their reply names it in one line, for each open question: 'question 1 to jhf is withdrawn, unanswered' (resume's 'the wait or the question no longer holds it' says which of the two). Text, --json and MCP. Red test first, one per command; a task without an open question prints nothing new. Limit 3 stands.
+- 2027-01-02T00:57 answer 1 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
