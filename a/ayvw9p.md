@@ -114,6 +114,8 @@ hug land (crab): step: replayed 22a9994f579efcefbb2d28d85c6515715ca61e18 as 017f
 hug land (crab): step: pushed f154f9432d6f7b21506b841832689925d5c31c7d to ci/ayvw9p-srnb1s-land
 hug land (crab): step: CI run 53200529889 on f154f9432d6f7b21506b841832689925d5c31c7d
 hug land (crab): step: local green f154f9432d6f7b21506b841832689925d5c31c7d extras
+hug land (crab): not landed: batch ayvw9p, srnb1s: CI run 53200529889 is red: test (windows 1/8)=failure; main unchanged
+fix: fix the defect on the branch of ayvw9p srnb1s, push it, then hug land ayvw9p srnb1s   (a red job is never rerun)
 ## History
 - 2027-01-01T20:08 todo -> todo/depends (ask)
 - 2027-01-01T20:08 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
