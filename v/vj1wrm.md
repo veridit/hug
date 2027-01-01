@@ -176,3 +176,4 @@ sheep: guard AMEND at dc85b086261781efacc30ab347e04f56499b9fd6 on a1549df52, tes
 - 2027-01-01T02:04 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE dc85b086261781efacc30ab347e04f56499b9fd6. The guard counts task.SetWorld as the seam it is; both tests put it back. GitHub's run on ci/vj1wrm-pre is the proof.
+- 2027-01-01T02:04 answer 9 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
