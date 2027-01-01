@@ -54,6 +54,7 @@ check 1: TestRunNeverPokesATaskThatWaitsOnTheNextRelease (team/afterrelease_env0
 check 2: TestRunStillPokesAFreeTextWaitThatNamesNothing: a waiting row on 'a better mood' is poked with 'names nothing hug can see pending', as today; green before and after
 sheep: fix at 89dadd6508637adf9c55df174856656ddfcf69a6 (branch env0x9; ci/env0x9 run 53183394323). huginn/internal/team/liveness.go: liveRow reads waiting.on; waits() counts a wait whose On is task.LandWaitOn ('the next release', case-insensitive) as live. piginbox has no such rule (poke.go only words the poke; the classification is team's). Red commit note: the pushed red commit (env0x9 first commit) does not compile (I dropped the 'time' import in the same command); the red run itself I saw before that edit: the failure text above. changelog.d/env0x9.md. Ran: team whole ok 47.5 s, vet ok. Not run: the other suites (CI).
 hug land (crab): step: replayed 89dadd6508637adf9c55df174856656ddfcf69a6 as 14ca8559cf4077067d7d18f4724251091891f6b0 onto origin/main 0725b660e95ab0c7bf7f8ccf4a1a214300f40225
+hug land (crab): step: pushed fc7ac2d7ee6866333c62050e103b9ed810645c44 to ci/env0x9-m31gkd-land
 ## History
 - 2027-01-01T19:49 todo -> doing/active (take)
 - 2027-01-01T19:51 doing/active -> doing/review (review: sheep ticked the last own check)
