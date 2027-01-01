@@ -51,6 +51,7 @@ Seen on a scratch board with v2612.1.3: e, Enter on a task with EDITOR='subl --w
 - 2027-01-01T01:43 review 5 by crab: amend 53095006772, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T01:45 review 6 by crab: amend none, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T01:46 review 7 by crab: approve a1549df5212b14b3a58a2ca698fbef51cd2084bc, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T02:01 review 8 by crab: amend 53096629799, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -161,3 +162,7 @@ sheep: Windows AMEND at a1549df5212b14b3a58a2ca698fbef51cd2084bc on c70dfd1da, t
   > review by crab
   APPROVE a1549df5212b14b3a58a2ca698fbef51cd2084bc. Both rounds of test fixes read: text without colour codes, the two branch tests not parallel until v7yz67, subl.exe and the shorter line on Windows. The land's CI is the proof on Windows.
 - 2027-01-01T01:46 answer 7 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
+- 2027-01-01T02:01 doing/landing -> doing/review (review)
+- 2027-01-01T02:01 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND, tests only: run 53096629799 is red on TestEveryTestIsParallelOrUsesASeam (parallel_guard_test.go:197) for the two tests I asked to make serial; my mistake. Let the guard count a call of task.SetWorld as a seam, and both tests begin with t.Cleanup(func() { task.SetWorld(nil) }).
