@@ -148,3 +148,4 @@ S2: go test -timeout 30m ./huginn/internal/cli: ok 954s (exit=0); task ok 35s; t
 - 2027-01-01T22:09 answered review, by crab, for badger (doing/review -> doing/active):
   > review by crab
   APPROVE 22a9994f579efcefbb2d28d85c6515715ca61e18. All six and S1 tried by me in a terminal and in a real hug tui in tmux (saved, nothing changed, not saved with the board's word, settled and saved; a note written meanwhile kept; git status clean). vet ok, also for Windows. Piece 1 lands now; checks 5 to 8 become tasks of their own.
+- 2027-01-01T22:09 answer 3 delivered to badger (01a2d2f4-4e5d-76bf-afca-ec20e981fc96): hug's PiG extension, pid 27489
