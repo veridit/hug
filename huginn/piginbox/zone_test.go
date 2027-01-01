@@ -29,6 +29,10 @@ func TestZoneIsTheSameAsStampZone(t *testing.T) {
 	if zoneAt(link) != time.Local || stamp.Zone() != time.Local {
 		t.Error("no link: both are time.Local")
 	}
+	t.Setenv("TZ", ":Europe/Oslo")
+	if Zone().String() != "Europe/Oslo" || stamp.Zone().String() != "Europe/Oslo" {
+		t.Error("TZ with a colon: both read Europe/Oslo")
+	}
 	t.Setenv("TZ", "Asia/Tokyo")
 	if Zone().String() != "Asia/Tokyo" || stamp.Zone().String() != "Asia/Tokyo" {
 		t.Error("TZ wins in both")
