@@ -70,3 +70,4 @@ check 4: TestWatcherReadsAChangedBoardAtTheNextPoll (CI end wakes at its beat on
 - 2027-01-01T22:06 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2027-01-01T22:06 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-01T22:06 siblings asked
+- 2027-01-01T22:06 siblings of piglog at 06a09bd: 50 hits in 18 files, 3 of the files changed here; not changed: huginn/internal/cli/budget.go:13, huginn/internal/cli/cli.go:33, huginn/internal/cli/cost.go:9, huginn/internal/cli/reviewsession.go:9, huginn/internal/cli/touch.go:42 (+45 more)
