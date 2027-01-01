@@ -81,6 +81,8 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
     Free-text search with / in the link step is task 2vjb3c: type words from the title, or press / for the same search as on the board. It was waiting for your tick here for no good reason; now it is free, has high priority and goes first of the hug tui tasks.
 - 2027-01-01T02:04 request 3 by jhf:
   When I run the dependenyc link, nothing happens? I.e. nothing shows up in the task?
+  resolved 2027-01-01T02:05 by crab:
+    You did it right; hug has a bug. The list offers the right task, but Enter sends the letters you typed, so hug says not-found and links nothing. It is task r6ksdf now, first in line. Until it is fixed: press Tab first, then Enter, then Enter again for yes. I had told you I tried the example, but I had only looked at the list and never pressed Enter.
 
 ## Notes
 
@@ -141,3 +143,4 @@ file:screen-0203.ans (10364 bytes, sha256:f06924e6) screen capture from hug tui
 - 2026-12-31T21:51 resolved request 2 by crab
 - 2027-01-01T02:04 request 3 by jhf
 - 2027-01-01T02:04 request 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T02:05 resolved request 3 by crab
