@@ -131,3 +131,4 @@ file:paste-2151.png (255073 bytes, sha256:ff77a36a) pasted from the clipboard in
 - 2026-12-31T21:47 withdrew question 2 of jhf (doing/asked -> doing/active)
 - 2026-12-31T21:47 doing/active -> doing/asked (ask)
 - 2026-12-31T21:51 request 2 by jhf
+- 2026-12-31T21:51 request 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
