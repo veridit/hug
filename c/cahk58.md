@@ -59,6 +59,7 @@ crab 23:23Z: took it from swift with take --from (the feature itself, on the hug
 crab 2026-12-23: built and released; only check 3 is left, Seid's coordinator using take --from for real. Nothing to do here but look for it on Seid's board.
 crab 2026-12-24: unchanged. Built and released, only check 3 is left: Seid's coordinator using take --from.
 Crab: built and released. Open is check 3 only, orangutan's: it is used on Seid's board. Asked before; it waits there.
+crab, 1 January: check 3 is seen only in Seid; asked orangutan today (hug msg).
 ## History
 - 2026-12-19T17:37 todo -> doing/active (take)
 - 2026-12-19T20:08 doing/active -> doing/review (review)
