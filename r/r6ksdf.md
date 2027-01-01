@@ -21,8 +21,6 @@ waiting_on: "CI run 53122484583"
 waiting_since: "2027-01-01T10:58"
 waiting_asked_by: "sheep"
 revised_budget: true
-review_by: "crab"
-review_since: "2027-01-01T19:11"
 ---
 
 ## Goal
@@ -63,6 +61,7 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 ## Reviews
 - 2027-01-01T10:34 review 1 by crab: amend 5b8d9c9d00efecf48f347c5989e119cc5339cc6e, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T18:58 review 2 by crab: approve 41acc0f8809564a8aa2e1bed8e3b90e83a50efba, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T19:11 review 3 by crab: approve 9afa78ace20ca231e99f63ef5b57b53cca576e6c, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -114,3 +113,6 @@ crab: land run 53176972239 red on muninn TestScopeMatrixTUI/global, not on this 
   APPROVE 41acc0f8809564a8aa2e1bed8e3b90e83a50efba. Read, tried live, tui green on all three systems (run 53122484583, attempt 2).
 - 2027-01-01T18:58 answer 2 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
 - 2027-01-01T19:11 doing/waiting -> doing/waiting (review, parked)
+- 2027-01-01T19:11 answered review, by crab, for sheep (doing/waiting -> doing/waiting):
+  > review by crab
+  APPROVE 9afa78ace20ca231e99f63ef5b57b53cca576e6c. Code as approved at 41acc0f88; the new commit is crab's and touches tests only, read and approved by sheep (msg 4qd0e3).
