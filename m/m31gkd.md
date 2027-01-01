@@ -48,5 +48,6 @@ cli.go: edit is left out of the writers that hold the board turn, rightly, or an
 crab: if Jorgen says yes to the drafts in hf0zrp, this is their first step: hug task edit and e in hug tui open a draft and merge on close with MergeTask (huginn/internal/task/merge.go, which the sync already uses), not a new merge. Without drafts the same merge is used with the bytes as opened for base.
 
 
+badger: tests first at 029746962. Red locally: go test -run 'TestEditKeepsWhat|TestEditCollision|TestRefusedEditPuts' ./huginn/internal/cli/ -> 'm31gkd_test.go:142: "note written while the editor was open" is gone after the editor saved'; TestOtherWritesDoNotWait is green already (guard; mutant later). Plan: afterEdit (cli/budget.go, shared by hug task edit and the TUI's e via Options.AfterEdit) reads HEAD's file (new gitbranch ShowHead), MergeTask(base=opened, ours=edited, theirs=HEAD) under the turn; a Kept collision keeps HEAD's file, saves the edit as edit-kept-*.md in the task folder (Attach), reply key edit_kept. CLI edit will hold the turn around afterEdit+commit (TUI already does). Check 2 (TUI e): cli hook is the shared code; tui package cannot import cli, so I test the tui side passes the opened bytes and the cli side via the same afterEdit. Note: vj1wrm not landed yet; will merge main when it is.
 ## History
 - 2027-01-01T18:56 todo -> doing/active (take)
