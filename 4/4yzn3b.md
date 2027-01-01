@@ -36,7 +36,7 @@ The task is already waiting: its stage is asked. So the wait is refused: 'd2vn0m
 
 ## Acceptance
 - [x] Test: hug task wait on a task with an open question is refused, names the question and who it is for, and the question stays open
-- [ ] Test: the answer given afterwards arrives
+- [x] Test: the answer given afterwards arrives
 - [ ] A note says what resume, set --state and give back do with an open question, and why that is right
 
 ## Sessions
@@ -46,5 +46,6 @@ The task is already waiting: its stage is asked. So the wait is refused: 'd2vn0m
 
 
 check 1: TestWaitWithAnOpenQuestionIsRefusedAndTheAnswerArrives green on 4e8210c32 (red at dbf5c41f2: 'wait "CI run 1" went through over an open question'); refusal: '<id> already waits: question 1 is open to jhf; ...', fix: hug task show ID / fix: hug task ask ID --withdraw 1 --reason "why"; same with a person's name in the wait text; stage stays asked. Guard removed = that red run
+check 2: same test: answer jhf 'yes' after the refused waits arrives (Questions[0].Answer != nil); TestWaitWithNoQuestionStillWaits guards the plain wait
 ## History
 - 2027-01-02T00:52 todo -> doing/active (take)
