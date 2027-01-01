@@ -30,6 +30,8 @@ type watcher struct {
 	lastReview   time.Time // when the waiting reviews were last looked at (review.go)
 	foremanState string    // the waiting things the foreman was last poked for (foreman.go)
 	foremanPoked time.Time
+	tick         int       // the watcher's beat count: the board's stamp is taken once per tick (board.go)
+	board        boardMemo // what the passes last read of the board (board.go)
 }
 
 // tell says text to the board's coordinator; a failure is said in the pane.
@@ -76,6 +78,7 @@ func (c Config) watch() (stop func()) {
 			case <-quit:
 				return
 			case ack := <-tick:
+				w.tick++
 				w.ciStep()
 				w.liveStep()
 				w.reviewStep()

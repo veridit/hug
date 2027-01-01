@@ -125,7 +125,7 @@ func (w *watcher) liveStep() {
 		w.foremanLive(now)
 		return
 	}
-	rows, err := DoingRows(c.Name, c.Cwd)
+	rows, err := w.doingRows()
 	if err != nil {
 		return
 	}

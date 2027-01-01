@@ -7,11 +7,13 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime/pprof"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/veridit/hug/huginn/piginbox"
+	envpkg "github.com/veridit/hug/internal/env"
 )
 
 // MarkerPath is where the extension of member name's pig session leaves the
@@ -48,6 +50,7 @@ func (c Config) Run(arg string) error {
 		return err
 	}
 	defer unregister()
+	defer startProfile()()
 	if c.Notify == nil && c.TellAs != nil {
 		name, dir, tell := c.Name, c.Cwd, c.TellAs
 		c.Notify = func(text string) error { return tell(name, dir, text) }
@@ -281,4 +284,25 @@ func (c Config) nameFlag() string {
 		return ""
 	}
 	return " --name " + c.Name
+}
+
+// startProfile writes a CPU profile of hug team run itself to the file named
+// by HUG_TEAM_PROFILE (srnb1s), and returns what ends it. Unset: nothing is
+// done. A file that cannot be made is said on stderr and the run goes on.
+func startProfile() func() {
+	path := envpkg.Get("HUG_TEAM_PROFILE")
+	if path == "" {
+		return func() {}
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "hug team run: cannot write the profile %s: %v\nfix: unset HUG_TEAM_PROFILE\n", path, err)
+		return func() {}
+	}
+	if err := pprof.StartCPUProfile(f); err != nil {
+		f.Close()
+		fmt.Fprintf(os.Stderr, "hug team run: cannot start the profile: %v\nfix: unset HUG_TEAM_PROFILE\n", err)
+		return func() {}
+	}
+	return func() { pprof.StopCPUProfile(); f.Close() }
 }

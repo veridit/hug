@@ -23,10 +23,12 @@ func (w *watcher) reviewStep() {
 		return
 	}
 	w.lastReview = now
-	if ReviewResend == nil {
+	if ReviewResend == nil || w.reviewsQuiet(now) {
 		return
 	}
+	s, ok := w.stamp()
 	sent, err := ReviewResend(c.Name, c.Cwd)
+	w.board.reviewAt, w.board.reviewTime, w.board.reviewKnow = s, now, ok && err == nil
 	if err != nil {
 		w.tell("hug team run: could not send " + c.Name + "'s waiting review again: " + err.Error() + "\nfix: hug task requests")
 	}
