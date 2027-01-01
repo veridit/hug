@@ -9,18 +9,13 @@ labels: ["tui"]
 rank: "00000i"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "asked"
+stage: "active"
 budget: "3.00"
 doing_since: "2026-12-26T07:22"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-asked_what: "Do the editing keys feel right when you write an answer?\n\nIn a newly opened `hug tui`:\n\n1. Open this task and press `a`, as you do to answer\n2. Write a few words\n3. Option+Left and Option+Right jump a word, Option+Backspace deletes one\n4. F1 lists all the keys\n5. Esc leaves without writing anything\n\nTick the check if it is right, or say which key is not."
-asked_for: "jhf"
-asked_since: "2027-01-01T20:17"
-asked_by: "crab"
-asked_check: "4"
 ---
 
 ## Goal
@@ -69,6 +64,10 @@ Which key failed for Jørgen is asked in question 1.
   5. Esc leaves without writing anything
   
   Tick the check if it is right, or say which key is not.
+  answered 2027-01-01T20:54 by jhf:
+    a b c 
+    one two three
+    looks good to me!
 
 ## Sessions
 - 2026-12-26T07:22 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
@@ -114,3 +113,18 @@ shipped in v2701.0.1 (e1111b9)
 - 2027-01-01T20:11 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-01T18:56
 - 2027-01-01T20:17 withdrew question 2 of jhf (doing/asked -> doing/active)
 - 2027-01-01T20:17 doing/active -> doing/asked (ask)
+- 2027-01-01T20:54 answered asked (question 3, check 4), by jhf, for crab (doing/asked -> doing/active):
+  > Do the editing keys feel right when you write an answer?
+  >
+  > In a newly opened `hug tui`:
+  >
+  > 1. Open this task and press `a`, as you do to answer
+  > 2. Write a few words
+  > 3. Option+Left and Option+Right jump a word, Option+Backspace deletes one
+  > 4. F1 lists all the keys
+  > 5. Esc leaves without writing anything
+  >
+  > Tick the check if it is right, or say which key is not.
+  a b c 
+  one two three
+  looks good to me!
