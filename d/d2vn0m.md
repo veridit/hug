@@ -30,7 +30,7 @@ One refusal, one list, and one command per row. The last line of a refusal is a 
 ## Depends on
 
 ## Acceptance
-- [ ] Test: with two stale and two active doing tasks one refusal names all four, each with its command
+- [x] Test: with two stale and two active doing tasks one refusal names all four, each with its command
 - [ ] Test: after those commands the take works
 - [ ] Test: the last line of a refused take is a fix: line, as text and over MCP
 
@@ -51,6 +51,7 @@ crab, answer to question 1 (your hug task wait withdrew it, so my answer was ref
 2. Under the rows one line names the two other ways that fit all of them: give one back (hug task set ID --state todo), or take the new one as a detour (--with ID).
 3. Only tasks that really block get a row: not landing, waiting, asked or in review ones. No row over 160 characters.
 Limit 4 dollars.
+check 1: TestRefusedTakeNamesEveryTaskInTheWay green on 7254fc356 (red at 0c57668c4: '2 fix: lines, want one per task in the way (4)'); mutants: park off, in-hand rows off, ways line off each fail it
 ## History
 - 2027-01-02T00:26 todo -> doing/active (take)
 - 2027-01-02T00:27 doing/active -> doing/asked (ask)
