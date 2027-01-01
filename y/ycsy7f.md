@@ -102,6 +102,7 @@ hug land (crab): not landed: batch ycsy7f, d3kqnt, kxyjeh: gh run view 519403885
 check your internet connection or https://githubstatus.com
 fix: hug land ycsy7f d3kqnt kxyjeh   (when the network is back: it re-reads CI run 51940388559)
 hug land (crab): step: local green 7b9fc4b267fc8d527d8bf15e6b54a2c40d6f6a6d macos3
+hug land (crab): on main 14f3e965c4b97fa345f0e34ac9112f057e3a77c3 (CI RUN 51940388559, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-26T01:18 todo -> doing/active (take)
 - 2026-12-26T01:26 doing/active -> doing/waiting (wait)
