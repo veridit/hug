@@ -5,10 +5,11 @@ state: todo
 type: bug
 priority: ""
 assignee: []
-labels: []
+labels: ["team"]
 rank: "zzzzzzzzzzzy"
 created: 2027-01-01
 updated: 2027-01-01
+budget: "3.00"
 ---
 
 ## Goal
