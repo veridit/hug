@@ -34,7 +34,7 @@ huginn/internal/team/liveness.go waits(): no wait line and no date counts as ove
 ## Depends on
 
 ## Acceptance
-- [ ] Test: an idle member whose landed task waits on the next release is not poked, and the foreman hears nothing
+- [x] Test: an idle member whose landed task waits on the next release is not poked, and the foreman hears nothing
 - [ ] Test: a wait with free text that names nothing is still told, as today
 
 ## Sessions
@@ -43,5 +43,6 @@ huginn/internal/team/liveness.go waits(): no wait line and no date counts as ove
 ## Notes
 
 
+check 1: TestRunNeverPokesATaskThatWaitsOnTheNextRelease (team/afterrelease_env0x9_test.go) at 89dadd6508637adf9c55df174856656ddfcf69a6: a waiting row with waiting.on 'the next release' and a silent log for 100 min: no poke, no notice; red before (first version at the red commit: 'poked [hug: abc123 is still doing and its wait is over ... names nothing hug can see pending']); go test ./huginn/internal/team whole ok 47 s
 ## History
 - 2027-01-01T19:49 todo -> doing/active (take)
