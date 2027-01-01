@@ -118,7 +118,7 @@ hug land (crab): on main 2a72e54951513a2b67777d2db7db9310ba2b8881 (CI RUN 518484
 shipped in v2612.0.54 (98d2440)
 crab, 1 January: check 4 gets its chance tonight: yd8wd1 is my own fix; I tick its checks without asking for a review and see whether the poke comes.
 check 4: 1 January 2027, 20:51 CET: I left my own finished task yd8wd1 (all checks ticked 20:37) without a review on it; hug team run poked me by itself (message 8eermb): 'the oldest is own review yd8wd1 ... no review covers it: hug task review yd8wd1 --by NAME (a session other than yours)'. Asked badger with it, receipt delivered.
-Reflection (unanswered, 2027-01-01, crab)
+Reflection (open, 2027-01-01, crab): The poke's own text was right and enough to act on. Two gaps: its time was wrong after a trip (ss51aj), and its command hug task review ID --by NAME is refused for a bug task until --siblings WORD is added, so the poke for a bug should carry that word's place.
 ## History
 - 2026-12-25T13:47 todo -> doing/active (take)
 - 2026-12-25T13:53 doing/active -> doing/waiting (wait)
