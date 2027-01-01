@@ -11,15 +11,13 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "6.00"
 doing_since: "2026-12-26T05:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab","sheep"]
 revised_budget: true
-review_since: "2027-01-01T02:04"
-review_by: "crab"
 ---
 
 ## Goal
@@ -54,6 +52,7 @@ Seen on a scratch board with v2612.1.3: e, Enter on a task with EDITOR='subl --w
 - 2027-01-01T01:45 review 6 by crab: amend none, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T01:46 review 7 by crab: approve a1549df5212b14b3a58a2ca698fbef51cd2084bc, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T02:01 review 8 by crab: amend 53096629799, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T02:04 review 9 by crab: approve dc85b086261781efacc30ab347e04f56499b9fd6, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -174,3 +173,6 @@ sheep: guard AMEND at dc85b086261781efacc30ab347e04f56499b9fd6 on a1549df52, tes
 - 2027-01-01T02:04 outcome 8 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T02:04 doing/active -> doing/review (review)
 - 2027-01-01T02:04 review 9 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T02:04 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE dc85b086261781efacc30ab347e04f56499b9fd6. The guard counts task.SetWorld as the seam it is; both tests put it back. GitHub's run on ci/vj1wrm-pre is the proof.
