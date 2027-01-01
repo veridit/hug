@@ -130,3 +130,4 @@ Run here, one core, -run only: stamp, repocheck, env, piginbox, recall (TestCueT
 - 2027-01-01T23:31 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-01T23:31 doing/active -> doing/review (review)
 - 2027-01-01T23:31 review 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-01T23:32 siblings of ParseInLocation at c0c8a20: 16 hits in 16 files, 10 of the files changed here; not changed: cmd/hug/running.go:185, huginn/internal/msg/wake.go:63, internal/cond/cond.go:62, muninn/internal/holds/holds.go:49, huginn/internal/team/9er4ew_test.go:67 (+1 more)
