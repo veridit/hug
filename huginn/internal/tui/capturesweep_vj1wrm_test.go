@@ -34,7 +34,7 @@ func (l *lockedBuf) String() string {
 	return l.b.String()
 }
 
-func sweepPty(t *testing.T) (master, slave *os.File) {
+func openTestPty(t *testing.T) (master, slave *os.File) {
 	t.Helper()
 	m, s, err := openPty()
 	if err != nil {
@@ -47,7 +47,7 @@ func sweepPty(t *testing.T) (master, slave *os.File) {
 // A copier that only gets to run after the deadline has passed (a loaded
 // machine) still reads what is already in the pty: the editor's last line.
 func TestCopyUntilReadsWhatIsWaitingAfterTheDeadline(t *testing.T) {
-	master, slave := sweepPty(t)
+	master, slave := openTestPty(t)
 	if _, err := slave.WriteString("boom\n"); err != nil {
 		t.Fatal(err)
 	}
@@ -65,7 +65,7 @@ func TestCopyUntilReadsWhatIsWaitingAfterTheDeadline(t *testing.T) {
 // A program the editor left behind that never stops printing must not hold
 // the copy: after the deadline at most 64 KB more is read.
 func TestCopyUntilAfterTheDeadlineStopsForAWriterThatNeverStops(t *testing.T) {
-	master, slave := sweepPty(t)
+	master, slave := openTestPty(t)
 	quit := make(chan struct{})
 	var wg sync.WaitGroup
 	wg.Add(1)

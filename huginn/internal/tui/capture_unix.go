@@ -80,6 +80,9 @@ func copyUntil(master *os.File, w io.Writer, stop <-chan time.Time) {
 		wait := 50 * time.Millisecond
 		if stopping {
 			if !time.Now().Before(deadline) {
+				// The deadline is no reason to drop what is already
+				// in the pty: this goroutine may only now get to run.
+				sweepPty(master, w)
 				return
 			}
 			wait = quietFor
@@ -110,6 +113,36 @@ func copyUntil(master *os.File, w io.Writer, stop <-chan time.Time) {
 		}
 		if err != nil {
 			return // the pty has no writer left (EIO), or it is closed
+		}
+	}
+}
+
+// sweepLimit bounds what is read after the deadline: a program the editor
+// left behind that keeps printing must not hold the copy.
+const sweepLimit = 64 * 1024
+
+// sweepPty reads what is already in the pty, without waiting: it polls with 0
+// and stops at the first "nothing there", on an error, or after sweepLimit.
+func sweepPty(master *os.File, w io.Writer) {
+	fd := int(master.Fd())
+	buf := make([]byte, 4096)
+	for total := 0; total < sweepLimit; {
+		fds := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}
+		n, err := unix.Poll(fds, 0)
+		if err == unix.EINTR {
+			continue
+		}
+		if err != nil || n == 0 || fds[0].Revents&(unix.POLLERR|unix.POLLNVAL) != 0 ||
+			fds[0].Revents&(unix.POLLIN|unix.POLLHUP) == 0 {
+			return
+		}
+		k, err := master.Read(buf)
+		if k > 0 {
+			_, _ = w.Write(buf[:k])
+			total += k
+		}
+		if err != nil {
+			return
 		}
 	}
 }
