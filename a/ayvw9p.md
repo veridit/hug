@@ -113,3 +113,4 @@ badger: piece 1 ready, branch ayvw9p at 51a5c942a (main merged in, clean). Code:
 - 2027-01-01T20:11 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T20:13 handover by badger
 - 2027-01-01T21:24 doing/active -> doing/review (review)
+- 2027-01-01T21:24 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
