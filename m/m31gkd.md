@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["badger"]
 labels: []
-rank: "000000000007"
+rank: "000000000009"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "6.00"
