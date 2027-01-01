@@ -33,7 +33,10 @@ Example: 2026-11-19T16:53:02Z, session_badger_1795107151750_18ab71c4418d696b, ho
 
 ## Acceptance
 - [x] The cause of the 'capture failed before extraction' runs is named in a note with the record and code line
-- [ ] A day after the fix ships, session_end failures before extraction are 0 on the live store (count in a note)
+- [x] A day after the fix ships, session_end failures before extraction are 0 on the live store (count in a note)
+
+## Sessions
+- 2026-12-31T21:06 session pig:01a2b078-cd64-76d3-81e0-d96516a06d88 by crab from pig:hug-base-foreman-b7d5f012
 
 ## Notes
 
@@ -61,6 +64,7 @@ landed 6e5dac5 on main 2026-12-25: capture tests: the quoted Windows home and an
 landed 74f278f on main 2026-12-25: Land 0m8tsb on main (0m8tsb)
 hug land (crab): on main 74f278fb6aaddeeb7c23b9883d0bc84e139653c8 (CI RUN 51768235567 18/18)
 shipped in v2612.0.48 (aa5c876)
+check 2: crab, 31 December, capture_runs read only, from the release of v2612.0.48 (2026-12-25 06:24 -0400): session_end rows 17, 'capture failed before' 0, 'no saved session' 10 as skipped. Before it: 52 failures 19-24 December. The store has rows until 26 December; the Mac has been off the net since.
 ## History
 - 2026-12-25T05:11 todo -> doing/active (take)
 - 2026-12-25T05:19 doing/active -> doing/review (review)
@@ -86,3 +90,4 @@ shipped in v2612.0.48 (aa5c876)
 - 2026-12-26T00:00 doing/waiting -> doing/active (woke: the date 2026-12-26 has come); was waiting_asked_by: crab; waiting_on: a day of session_end captures on v2612.0.48; crab counts them; waiting_since: 2026-12-25T06:24; waiting_until: 2026-12-26
 - 2026-12-26T03:02 doing/active -> doing/waiting (wait until 2026-12-27)
 - 2026-12-27T00:00 doing/waiting -> doing/active (woke: the date 2026-12-27 has come); was waiting_asked_by: crab; waiting_on: the count on 2026-12-26 09:00, check 2 (wake 1dsdhw); waiting_since: 2026-12-26T03:02; waiting_until: 2026-12-27
+- 2026-12-31T21:06 crab back on it after the wait
