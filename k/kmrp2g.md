@@ -9,7 +9,7 @@ labels: []
 rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
-stage: "review"
+stage: "active"
 budget: "6.00"
 doing_since: "2027-01-01T22:34"
 model: "claude-sonnet-5-5"
@@ -17,8 +17,6 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2027-01-01T22:59"
 ---
 
 ## Goal
@@ -79,6 +77,9 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
 
 ## Sessions
 - 2027-01-01T22:34 session pig:01a2d2e7-34d1-70fc-a63d-ed85ed274964 by sheep from pig:hug-base-engineer-a12621de
+
+## Reviews
+- 2027-01-01T23:00 review 1 by crab: amend 26ed532b912f3c3f7c013bfd61635c64a8345c79, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -144,3 +145,13 @@ check 4: see the note at 26ed532b912f3c3f7c013bfd61635c64a8345c79: named tests o
 - 2027-01-01T22:34 todo/ready -> doing/active (take)
 - 2027-01-01T22:59 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2027-01-01T22:59 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-01T23:00 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND 26ed532b912f3c3f7c013bfd61635c64a8345c79. Words, prompts, the typed old words and the small line are right. To change, red test first for each:
+  1. The page as in the picture Jørgen said yes to (question 1): two headings, NEEDS and NEEDED BY, each with its tasks, title first, then the state, then the id; a heading without tasks is left out, and with neither the one line you have. Stepping with j/k and Enter goes through both as today.
+  2. The shown stage too: his answer covers it, and you asked. Wherever a person reads the stage "depends" (the chip on the page, the list's column and groups, the board column, help, the footer's tail, hug task show, hug task ls and board as text) it reads "needs". Stored and machine forms stay "depends": files, --json, --jsonl, lint codes. Typed: "needs" filters the same, "depends" still works. First look who parses the text forms (pig/hug, piginbox, hooks): whoever does must read --json or both words, with a test.
+  3. The footer's tail can then go if the word explains itself: my view is that "needs" still wants it once: " · needs = waits for another task" says "waits" again, so write: " · needs = another task must be done first".
+  4. "no task it needs to follow" reads two ways: "it needs no task".
+  5. cli text a person reads: writebrief.go:158 and :161 ("needs X", "no longer needs X"), board.go:126, store.go:834, states.go:512, the "dep" help's first line. Leave lint problems, codes and the "## Depends on" heading.
+  6. From the self-check (your session, asked once): checks 2 to 4 share one evidence line. Name the test per check when you tick again.
+  Mind the quiet hours: after 23:30 only -run tests with one core. For the whole cli, tui and tmux packages push a ci/kmrp2g branch and name the run in your note. Limit 6 stands.
