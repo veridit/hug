@@ -172,6 +172,7 @@ Jorgen, 31 December, answer to question 3 (up to 15 dollars in total): 'yes'. hu
 crab, 31 December, Jorgen's hook.log, lines with hits= and elapsed=, median per day: 22 Dec 831 ms (226 prompts), 23 Dec 846 (193), 24 Dec 821 (155), 25 Dec 720 (429), 26 Dec 652 (163; his memories one file each from that day), 31 Dec 740 (19, in a plane on low power). Under 300 ms on 26 Dec: 1 of 163.
 NEW: 28 Dec, no network: 8 prompts, median 4,420 ms, slowest tenth 5,367; 30 Dec one of 4,301. Recall is local and should not know whether there is a network. Not explained: a wait on a host name or a connection, or the Mac just woken. The plan names which, before any code.
 
+Jorgen set the limit to 15 on 31 December (86e01ddd2). Next, when the Mac is on mains power: an engineer takes it, measures, and writes the plan with a forecast per step; no code before crab has read it.
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
 - 2026-12-25T07:01 doing/active -> doing/review (review)
