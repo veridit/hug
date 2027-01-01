@@ -1,14 +1,21 @@
 ---
 id: 4yzn3b
 title: "hug task wait leaves an open question standing"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["badger"]
 labels: ["board"]
 rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
+doing_since: "2027-01-02T00:52"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "1.50"
+held_by: ["badger"]
 ---
 
 ## Goal
@@ -30,4 +37,11 @@ The task is already waiting: its stage is asked. So the wait is refused: 'd2vn0m
 - [ ] Test: the answer given afterwards arrives
 - [ ] A note says what resume, set --state and give back do with an open question, and why that is right
 
+## Sessions
+- 2027-01-02T00:52 session pig:01a2d392-f642-75ca-857b-83f2be175617 by badger from pig:hug-base-engineer-a0e09786
+
 ## Notes
+
+
+## History
+- 2027-01-02T00:52 todo -> doing/active (take)
