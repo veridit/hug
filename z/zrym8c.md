@@ -53,7 +53,7 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
 - [x] Test: Ctrl+Q, as byte 0x11 and as CSI 113;5u, detaches with exit 0 and the member runs on; the setting moves it to another key
 - [x] Test: a second member started from another environment gets its own HUG_*, PI_* and PATH
 - [x] Test: no tmux, no terminal, Windows or inside another tmux: runs as today
-- [ ] Test: hug team stop NAME ends that member and leaves the server's other members running
+- [x] Test: hug team stop NAME ends that member and leaves the server's other members running
 - [ ] Live: a real pig in it: Shift+Enter, Option+arrows, paste, wheel, colours, and the time from Ctrl+Q to the shell, noted; agy's use of Ctrl+Q noted
 - [ ] @jhf: has closed the window on an agent, opened it again and come back with Ctrl+Q
 
@@ -88,5 +88,6 @@ check 2: 169d15f1a: TestRunOfARunningMemberAttachesToIt ok. Mutant (attach-to-ru
 check 3: 169d15f1a: TestCtrlQDetachesAndTheSettingMovesIt/{byte,csi-u,moved} ok (-count=12 earlier, -count=5 in the set). Exit status read from the window's own shell: 0; pig alive after. Setting: a server started with C-q, a later member with HUG_TEAM_DETACH_KEY=C-e; Ctrl+Q then reaches the member (got-oak), Ctrl+E detaches. Mutants: bind line removed -> /byte 'waiting for done-2'; source-file removed -> /moved 'waiting for got-oak'; setting ignored -> /moved same
 check 4: 169d15f1a: TestASecondMemberGetsItsStartersEnvironment ok: oak has its HUG_X, PI_CODING_AGENT_DIR, PATH, a TMUX; nothing of maple's starter (FIRST_ONLY, HUG_X=first, /first). Mutant os.Clearenv removed -> 'oak's environment has the first starter's "FIRST_ONLY"'
 check 5: 169d15f1a: TestHostableRule (Windows, no tmux, no terminal, inside another tmux, inside hug's own) + real runs TestRunWithNoTmuxOrInsideAnotherTmuxRunsInItsOwnWindow (2 cases) and TestRunWithNoTerminalRunsInThisProcess ok. Mutants: no-tmux guard -> 'no tmux: hostable = true, want false'; Windows -> 'Windows: hostable = true'; terminal -> 'no terminal: hostable = true' and 'hug team run with no terminal: exit status 1'; TMUX guard -> 'inside another tmux: hostable = true'. Windows itself not run (no Windows here): only the rule, by goos string
+check 6: 169d15f1a: TestStopEndsOneHostedMemberAndLeavesTheOthers ok (hug team stop maple through the real Stop, pane gone, oak's pane and pig alive)
 ## History
 - 2027-01-02T00:25 todo -> doing/active (take)
