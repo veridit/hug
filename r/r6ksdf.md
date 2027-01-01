@@ -10,13 +10,16 @@ rank: "000000000001"
 created: 2027-01-01
 updated: 2027-01-01
 doing_since: "2027-01-01T02:06"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 budget: "3.00"
 held_by: ["sheep"]
+waiting_on: "CI run 53119953254"
+waiting_since: "2027-01-01T10:34"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -44,6 +47,7 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 
 ## Depends on
 
+- when ci run 53119953254 finished
 ## Acceptance
 - [ ] Test: link dependency, dependent and parent with four middle letters, Enter, yes: the link to the marked task is saved and the page shows it
 - [ ] Test: goto, unlink and the epic filter with a part of an id, Enter: the marked task
@@ -69,3 +73,4 @@ sheep: crab's two AMEND points at 5b8d9c9d00efecf48f347c5989e119cc5339cc6e (on 0
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
 - 2027-01-01T10:33 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53098600446; waiting_since: 2027-01-01T02:09
+- 2027-01-01T10:34 doing/active -> doing/waiting (wait)
