@@ -1,6 +1,7 @@
 package piginbox
 
 import (
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -138,5 +139,39 @@ func TestAMemberNamedTwiceIsOneRow(t *testing.T) {
 	}
 	if got := PanelOpen([]Row{r, r}, "crab", "foreman", 87, 30, time.Now()); len(got) != 2 {
 		t.Errorf("list: %q", got)
+	}
+}
+
+// A new session shows the rows: Reset closes the list and unfolds F2's one
+// row (crab's point 1 on 0rj6k2: session_start called Fold, which closes only
+// the list, so rows folded with F2 stayed folded).
+func TestResetShowsTheRowsAgain(t *testing.T) {
+	var p PanelState
+	p.ToggleFold()
+	p.Reset()
+	if p.Folded() || p.Open() {
+		t.Fatalf("after Reset folded=%v open=%v", p.Folded(), p.Open())
+	}
+	p.Toggle()
+	p.Reset()
+	if p.Folded() || p.Open() {
+		t.Fatalf("after Reset with the list open: folded=%v open=%v", p.Folded(), p.Open())
+	}
+}
+
+// pig/hug cannot be built without pig's SDK, so what session_start calls is
+// read from its source: Reset, not Fold.
+func TestSessionStartResetsThePanelState(t *testing.T) {
+	b, err := os.ReadFile("../../pig/hug/panel.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, after, ok := strings.Cut(string(b), `OnEvent("session_start"`)
+	if !ok {
+		t.Fatal("pig/hug/panel.go has no session_start handler")
+	}
+	handler, _, _ := strings.Cut(after, "\n\t})")
+	if !strings.Contains(handler, "p.state.Reset()") || strings.Contains(handler, "p.state.Fold()") {
+		t.Fatalf("session_start must call p.state.Reset() and not Fold():\n%s", handler)
 	}
 }
