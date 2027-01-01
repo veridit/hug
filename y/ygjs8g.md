@@ -36,7 +36,7 @@ The picker only chooses: the start is the same code as hug team run ROLE. Runnin
 - [x] Test: a member whose process has ended is not shown as running
 - [x] Test: with a foreman running, in pig or in jcode, the picker names it and will not start another; hug team run foreman refuses the same way, with a fix: line
 - [x] Test: without a terminal hug team run refuses as today, with its fix: line
-- [ ] Jørgen: the picker shows me who runs and gets me into the role I pick
+- [x] Jørgen: the picker shows me who runs and gets me into the role I pick
 
 ## Sessions
 - 2026-12-25T19:24 session pig:01a2af71-74b9-7765-b592-19a7652d3592 by sheep from pig:hug-base-engineer-975b6a9b
@@ -134,6 +134,7 @@ landed 6d6ec4e on main 2026-12-25: Test: also no XDG_CONFIG_HOME pig folder (ygj
 landed 4078ce6 on main 2026-12-25: Land ygjs8g on main (ygjs8g)
 hug land (crab): on main 4078ce6ba51c08f1a6edebf6f9f25c8de36b081b (CI RUN 51872126598, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2612.1.1 (d34ceea)
+check 6: Jorgen's answer, 31 December: 'It looks pretty good, but how do I adjust the default model?', with his screen: crab and sheep running, the foreman not offered. The model is task :false,.
 ## History
 - 2026-12-25T19:24 todo -> doing/active (take)
 - 2026-12-25T19:26 handover by sheep
@@ -200,3 +201,4 @@ shipped in v2612.1.1 (d34ceea)
   hug team run: nothing started
                                %                                                       ➜  hug git:(main) ✗
 - 2026-12-31T21:35 answer 4 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-31T21:36 crab read the answer: hug task check ygjs8g 6 "Jorgen's answer, 31 December: 'It looks pretty good, but how do I adjust the default model?', with his screen: crab and…"
