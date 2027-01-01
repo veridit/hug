@@ -9,18 +9,13 @@ labels: ["tui"]
 rank: "00000i"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "asked"
+stage: "active"
 budget: "3.00"
 doing_since: "2026-12-26T07:22"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-asked_what: "Jørgen edits an answer with his keys after release"
-asked_for: "jhf"
-asked_since: "2027-01-01T20:11"
-asked_by: "crab"
-asked_check: "4"
 ---
 
 ## Goal
@@ -56,6 +51,7 @@ Which key failed for Jørgen is asked in question 1.
     It works But notice that control left and control right don't do anything because they are tied to switching spaces
 - 2027-01-01T20:11 question 2 by crab to jhf (check 4):
   Jørgen edits an answer with his keys after release
+  withdrawn 2027-01-01T20:17 (withdrawn by crab: crab: no steps in it)
 
 ## Sessions
 - 2026-12-26T07:22 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
@@ -99,3 +95,4 @@ shipped in v2701.0.1 (e1111b9)
 - 2026-12-31T21:06 answer 2 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 65339
 - 2027-01-01T18:56 doing/active -> doing/waiting (wait)
 - 2027-01-01T20:11 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-01T18:56
+- 2027-01-01T20:17 withdrew question 2 of jhf (doing/asked -> doing/active)
