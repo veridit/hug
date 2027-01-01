@@ -10,13 +10,16 @@ rank: "000000000001"
 created: 2027-01-01
 updated: 2027-01-01
 doing_since: "2027-01-01T02:06"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 budget: "3.00"
 held_by: ["sheep"]
+waiting_on: "CI run 53098600446"
+waiting_since: "2027-01-01T02:09"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -44,6 +47,7 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 
 ## Depends on
 
+- when ci run 53098600446 finished
 ## Acceptance
 - [ ] Test: link dependency, dependent and parent with four middle letters, Enter, yes: the link to the marked task is saved and the page shows it
 - [ ] Test: goto, unlink and the epic filter with a part of an id, Enter: the marked task
@@ -60,3 +64,4 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 sheep: tests commit 3aa64f3ac (huginn/internal/tui/r6ksdf_test.go: TestEnterOnAPartOfAnIdLinksTheMarkedTask (link dependency/dependent/parent with id[1:5]), TestEnterOnAPartOfAnIdGotoUnlinkAndEpicFilter, TestEnterRunsTheSecondRowWhenTheSecondIsMarked, TestEnterWithNoRowSaysSoAndFreeTextRunsAsTyped (no row: 'no open task matches zzzq', no confirm; a note with an id part is run as typed; a whole id as before; nothing typed after the kind + a marked row: Enter completes, as before)). Its CI run 53098542581 was CANCELLED by the next push (concurrency), so I have NO red evidence from GitHub; an earlier push d3aae86be had a compile error (filterChip.field) and is not evidence either. I ran no test here (crab's stop). Fix 04ee90c8832ed90abf76b911e3bd0bce17db3174: huginn/internal/tui/palettemarked.go (idWordAt: the line's last word is a part of an id for goto, unlink, epic, link KIND, dep HOW, set parent; enterOnMarkedRow: the marked row (m.completion) whose value extends the line's head becomes the input; no row and not a whole task id: message 'no open task matches X' and Enter stops) hooked in tui.go before contextReady; changelog.d/r6ksdf.md. CI run on the fix: 53098600446 (ci/r6ksdf). Checks 1-4 are to be ticked from that run; check 5 (live capture) waits for the Mac. Unchanged: unlink KIND PART (3 words) is not handled (rows for it do not exist today).
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
+- 2027-01-01T02:09 doing/active -> doing/waiting (wait)
