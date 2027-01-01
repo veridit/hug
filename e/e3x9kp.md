@@ -42,7 +42,7 @@ Code: where hug team run resumes after a run (huginn/internal/team, 'could not w
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a member with A parked on a run and B active: the run ends, the member gets one message with the task, the run and its result, and B stays active
+- [x] Test: a member with A parked on a run and B active: the run ends, the member gets one message with the task, the run and its result, and B stays active
 - [ ] Test: the foreman gets no message in that case; it does when the member is gone
 - [ ] Test: with no other task active the parked task is resumed as today
 
@@ -52,5 +52,6 @@ Code: where hug team run resumes after a run (huginn/internal/team, 'could not w
 ## Notes
 
 
+check 1: TestTeamCIWakeOfAParkedTaskWhileTheMemberIsOnAnotherTask (huginn/run/ciwake_test.go) at 0c5936d7b: one message with run, result, 'finish or park B, then hug task resume A', B stays active; red at c5eae1346: 'the wake failed though the member is on x6my16: hug task resume d67fzb: exit 3: not taking ... one ticket in doing at a time'; green: go test ./huginn/run -run TestTeamCI ok 6.4 s
 ## History
 - 2027-01-01T19:02 todo -> doing/active (take)
