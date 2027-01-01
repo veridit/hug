@@ -15,4 +15,4 @@ bbbbbb   Release, then hug setup in seid-lang
 created 2026-11-01 · updated 2026-11-01 · t
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 dddddd   One set of variable names                                                                  
-         └ depends on cccccc, eeeeee  ▱▱ 0/2                                                        
+         └ needs cccccc, eeeeee  ▱▱ 0/2                                                             

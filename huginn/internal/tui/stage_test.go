@@ -153,7 +153,7 @@ func TestRowsShowStage(t *testing.T) {
 	for id, note := range map[string]string{
 		"bbbbbb": "└ in review by Jørgen",
 		"cccccc": "└ waiting on CI run 44063552584",
-		"dddddd": "└ depends on cccccc, eeeeee  ▱▱ 0/2",
+		"dddddd": "└ needs cccccc, eeeeee  ▱▱ 0/2",
 		"eeeeee": "└ question for jhf: should type leave the rows, or stay as a column?",
 		"gggggg": "└ deferred: after the release",
 	} {

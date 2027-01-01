@@ -1794,6 +1794,6 @@ func (m model) inEpic() string {
 	if e, ok := m.taskByID(m.newParent); ok && oneLine(e.Title) != "" {
 		title = oneLine(e.Title)
 	}
-	room := max(m.width-60, 12)
+	room := max(m.width-64, 12)
 	return "in the epic \"" + ansi.Truncate(title, room, "…") + "\""
 }

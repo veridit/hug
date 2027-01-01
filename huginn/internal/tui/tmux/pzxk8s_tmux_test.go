@@ -120,11 +120,11 @@ func TestTmuxPromptLeavesTheTaskPageScrolled(t *testing.T) {
 	send("#", "000001", "Enter")
 	// The page opens on its checks, scrolled (the ↑ above the title).
 	settled := wait("page", []string{"Task 1 of", "↑"})
-	for _, k := range []struct{ key, want string }{{"N", "new child of 000001: "}, {":", ":"}, {"/", "/"}} {
+	for _, k := range []struct{ key, want string }{{"N", "new task in this epic: "}, {":", ":"}, {"/", "/"}} {
 		send(k.key)
 		wait("open "+k.key, []string{k.want})
 		escape(t, screen, send)
-		after := wait("closed "+k.key, []string{"Task 1 of"}, "new child of")
+		after := wait("closed "+k.key, []string{"Task 1 of"}, "new task in this epic")
 		if first, want := firstLine(after), firstLine(settled); first != want {
 			t.Errorf("after %s Esc the first line is %q, want %q", k.key, first, want)
 		}

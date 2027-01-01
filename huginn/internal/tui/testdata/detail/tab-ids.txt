@@ -15,7 +15,7 @@ Builds on task:LINKED and task:zzzzzz.
 ACCEPTANCE ○1                                                                   
 · ☐ 1. a                                                                        
                                                                                 
-DEPENDENCIES                                                                    
+NEEDS                                                                           
 · └ DEP___ Dep [done]                                                           
                                                                                 
 LINKS                                                                           
@@ -56,7 +56,7 @@ Builds on task:LINKED and task:zzzzzz.
 ACCEPTANCE ○1                                                                                                                               
 · ☐ 1. a                                                                                                                                    
                                                                                                                                             
-DEPENDENCIES                                                                                                                                
+NEEDS                                                                                                                                       
 · └ DEP___ Dep [done]                                                                                                                       
                                                                                                                                             
 LINKS                                                                                                                                       

@@ -22,7 +22,7 @@ ACCEPTANCE ○2
 · ☐ 1. one                                                                                          
 · ☐ 2. two                                                                                          
                                                                                                     
-no dependencies or dependents                                                                       
+needs no task and is needed by none                                                                 
                                                                                                     
 ⌄ HISTORY (1)                                                                                       
                                                                                                     
@@ -49,7 +49,7 @@ q
 > ☐ 1. one                                                                                          
 · ☐ 2. two                                                                                          
                                                                                                     
-no dependencies or dependents                                                                       
+needs no task and is needed by none                                                                 
                                                                                                     
                                                                                                     
                                                                                                     
@@ -80,7 +80,7 @@ q
 > ☐ 1. one                                                                                          
 · ☐ 2. two                                                                                          
                                                                                                     
-no dependencies or dependents                                                                       
+needs no task and is needed by none                                                                 
                                                                                                     
                                                                                                     
                                                                                                     

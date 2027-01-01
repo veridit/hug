@@ -115,9 +115,9 @@ func (m model) barHints() []bkey.Binding {
 	case m.prompt == "new title" && m.newParent != "" && m.newWaiter != "":
 		// kmrp2g: the small line under the prompt says where the task goes and
 		// what Tab takes away.
-		hints = []bkey.Binding{hint(m.inEpic(), ""), hint("Tab", "without the link"), hint("Enter", "submit"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
+		hints = []bkey.Binding{hint(m.inEpic(), ""), hint("Tab", "without the link"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
 	case m.prompt == "new title" && m.newParent != "" && strings.HasPrefix(m.input.Prompt, "new task: "):
-		hints = []bkey.Binding{hint(m.inEpic(), ""), hint("Tab", "without the epic"), hint("Enter", "submit"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
+		hints = []bkey.Binding{hint(m.inEpic(), ""), hint("Tab", "without the epic"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
 	case m.prompt != "":
 		hints = []bkey.Binding{hint("Enter", "submit"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
 	case m.detail:

@@ -12,7 +12,7 @@ Indent after wrapping, not before; one rule for every indented block on the page
 ▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves            
 > ☐ 1. A request and its answer wrap with their indent kept, at 100x30 (golden, fails on main first)
 
-DEPENDENCIES
+NEEDS
 · └ w0rap1 The task this one waits on, with a title long enough to fill a row [todo] open the row
     this note is on is long enough that the page has to wrap it, and its second line must hang under
     the first
@@ -52,7 +52,7 @@ HUG · overview › WAITING
 created 2026-11-22 · updated 2026-11-22 · request-s-wrapped-lines                                   
 ────────────────────────────────────────────────────────────────────────────────────────────────────
 cd63d1   A request's wrapped lines start at column 0 on a task's page                               
-         └ depends on w0rap1, when date 2099-01-01  ▱▱ 0/2                                          
+         └ needs w0rap1, when date 2099-01-01  ▱▱ 0/2                                               
 ↑───────────────────────────────────────────────────────────────────────────────────────────────────
    the other task (w0rap1)?                                                                         
    └ crab: Yes, mostly. Jumping to the things and acting on them where they are is p87ngv's inline  

@@ -15,7 +15,7 @@ Builds on task:LINKED and task:zzzzzz.
 ▸ ACCEPTANCE ○1 · j/k scroll · Space ticks · - strikes out · + adds · m moves   
 > ☐ 1. a                                                                        
                                                                                 
-DEPENDENCIES                                                                    
+NEEDS                                                                           
 · └ DEP___ Dep [done]                                                           
                                                                                 
 LINKS                                                                           
@@ -46,7 +46,7 @@ Builds on task:LINKED and task:zzzzzz.
 ▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves                                                    
 > ☐ 1. a                                                                                                                                    
                                                                                                                                             
-DEPENDENCIES                                                                                                                                
+NEEDS                                                                                                                                       
 · └ DEP___ Dep [done]                                                                                                                       
                                                                                                                                             
 LINKS                                                                                                                                       
@@ -73,7 +73,7 @@ g
 ▸ ACCEPTANCE ●1 · j/k scroll · Space ticks · - strikes out · + adds · m moves   
 > ☑ 1. a                                                                        
                                                                                 
-DEPENDENCIES                                                                    
+NEEDS                                                                           
 · └ needed by MAIN__ Main [doing]                                               
                                                                                 
 ⌄ HISTORY (2)                                                                   
@@ -104,7 +104,7 @@ g
 ▸ ACCEPTANCE ●1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves                                                    
 > ☑ 1. a                                                                                                                                    
                                                                                                                                             
-DEPENDENCIES                                                                                                                                
+NEEDS                                                                                                                                       
 · └ needed by MAIN__ Main [doing]                                                                                                           
                                                                                                                                             
 ⌄ HISTORY (2)                                                                                                                               

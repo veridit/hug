@@ -21,7 +21,7 @@ Synthetic fixture: 60 tasks, two files on 000001.
 > ☑ 1. First acceptance check
 · ☐ 2. Second acceptance check
 
-DEPENDENCIES
+NEEDS
 · ├ needed by 000005 Docs task 05: make the terminal workflow observable [todo]
 · ├ needed by 000021 Feature task 21: make the terminal workflow observable [todo]
 · ├ needed by 000029 Spike task 29: make the terminal workflow observable with a deliberately long

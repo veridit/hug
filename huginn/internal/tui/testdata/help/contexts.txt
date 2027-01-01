@@ -64,8 +64,7 @@ e                edit in $VISUAL, else $EDITOR, git core.editor, vi
 w                wait: park the doing task on what it waits on                  
 y                yank: P in the list pastes it                                  
 T                type palette                                                   
-: link / unlink  as child of, its dependency, depending on it; unlink removes   
-                 one                                                            
+: link / unlink  as child of, needing it, needed by it; unlink removes one      
 E                its files folder in the editor                                 
 
 EVERYWHERE
@@ -111,8 +110,7 @@ e                edit in $VISUAL, else $EDITOR, git core.editor, vi
 w                wait: park the doing task on what it waits on                  
 y                yank: P in the list pastes it                                  
 T                type palette                                                   
-: link / unlink  as child of, its dependency, depending on it; unlink removes   
-                 one                                                            
+: link / unlink  as child of, needing it, needed by it; unlink removes one      
 
 EVERYWHERE
 v o            view: overview                                                   
@@ -208,7 +206,7 @@ e                edit in $VISUAL, else $EDITOR, git core.editor, vi    Enter / E
 w                wait: park the doing task on what it waits on         e again        after an edit left a finding: edit at once            
 y                yank: P in the list pastes it                         ? / F1         this help (F1 in a text field); / finds in it         
 T                type palette                                          Esc            back one level, never quits                           
-: link / unlink  as child of, its dependency, depending on it; unlink  q / ctrl-c     quit (q only outside inputs)                          
+: link / unlink  as child of, needing it, needed by it; unlink         q / ctrl-c     quit (q only outside inputs)                          
                  removes one                                           wheel          moves and scrolls as ↑/↓; select text with Option-drag
 E                its files folder in the editor                                       (macOS) or Shift-drag                                 
 == task:ids at 140
@@ -229,7 +227,7 @@ e                edit in $VISUAL, else $EDITOR, git core.editor, vi    s        
 w                wait: park the doing task on what it waits on         Backspace / F  remove the last chip / clear all filters              
 y                yank: P in the list pastes it                         : sort         order by fields; s r or : sort rank goes back         
 T                type palette                                          S              copy the screen, attach: id, s select, c create       
-: link / unlink  as child of, its dependency, depending on it; unlink  V              paste the clipboard (image, text); in a list: id, s, c
+: link / unlink  as child of, needing it, needed by it; unlink         V              paste the clipboard (image, text); in a list: id, s, c
                  removes one                                           r              request: ask the agents for a change; Enter sends     
                                                                        Enter / Esc    confirm / cancel every editing action                 
                                                                        e again        after an edit left a finding: edit at once            

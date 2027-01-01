@@ -79,8 +79,8 @@ TASK ALPHA_ Alpha
         note                           Add a note                                                                                           
         set ›                          Change a field                                                                                       
         move ›                         Change its rank                                                                                      
-        dep ›                          Add or remove a dependency                                                                           
-        link ›                         Link it: as child of, its dependency, depending on it                                                
+        dep ›                          Add or remove a task it needs                                                                        
+        link ›                         Link it: as child of, a task it needs, a task that needs it                                          
         design ›                       A question before anyone starts                                                                      
         attach                         Attach a file or folder                                                                              
   S     screen                         Copy the screen, then attach it                                                                      
@@ -117,8 +117,8 @@ TASK BETA__ Beta
       note                           Add a note                                                                                             
       set ›                          Change a field                                                                                         
   m   move ›                         Change its rank                                                                                        
-      dep ›                          Add or remove a dependency                                                                             
-      link ›                         Link it: as child of, its dependency, depending on it                                                  
+      dep ›                          Add or remove a task it needs                                                                          
+      link ›                         Link it: as child of, a task it needs, a task that needs it                                            
       design ›                       A question before anyone starts                                                                        
       attach                         Attach a file or folder                                                                                
   S   screen                         Copy the screen, then attach it                                                                        

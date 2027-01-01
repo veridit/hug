@@ -21,7 +21,7 @@ q
          look at the state/stage rows on your board                             
          └ nautilus · 3 min ago · answer                                        
                                                                                 
-no dependencies or dependents                                                   
+needs no task and is needed by none                                             
                                                                                 
 ⌄ HISTORY (1)                                                                   
                                                                                 
@@ -52,7 +52,7 @@ q
          look at the state/stage rows on your board                                                                                         
          └ nautilus · 3 min ago · answer                                                                                                    
                                                                                                                                             
-no dependencies or dependents                                                                                                               
+needs no task and is needed by none                                                                                                         
                                                                                                                                             
 ⌄ HISTORY (1)                                                                                                                               
                                                                                                                                             

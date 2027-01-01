@@ -462,7 +462,7 @@ func TestMarkdownDetailFixedHeaderAndEmptySections(t *testing.T) {
 		t.Fatalf("the id is bare, never in brackets (xxvm6t)\n%s", v)
 	}
 	// A done task is not judged (t01kqm): its detail shows no finding.
-	for _, want := range []string{"[done]", "000003", "compiler-lang", "rendered code", "no acceptance items yet", "no dependencies"} {
+	for _, want := range []string{"[done]", "000003", "compiler-lang", "rendered code", "no acceptance items yet", "needs no task"} {
 		if !strings.Contains(v, want) {
 			t.Fatalf("missing %s\n%s", want, v)
 		}

@@ -81,7 +81,7 @@ r request; open marks are highlighted calmly (qh9ep1 check 9) and a key jumps be
                                                                                                     
 › ACCEPTANCE ○6 (26 lines)                                                                          
                                                                                                     
-no dependencies or dependents                                                                       
+needs no task and is needed by none                                                                 
                                                                                                     
 ⌄ NOTES (1)                                                                                         
 crab 09:06Z: reshaped after Jørgen's answer 1 (09:05Z). Questions 1 and 3 were framed around        

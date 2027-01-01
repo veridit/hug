@@ -16,5 +16,5 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                 
                                                                                 
                                                                                 
-state=!done · F clears · ! lint finding · depends = a dependency is not done    
+state=!done · F clears · ! lint finding · depends = a task it needs is not done 
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    

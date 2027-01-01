@@ -103,7 +103,7 @@ p87ngv   Inline marks on a task's text; resolved dialogue moves to a history fil
        (fd0j4p wording)                                                                                                                                         
 · ☐ 10. Jørgen marks a sentence in hug tui, the assignee resolves it, and the ticket reads clearer without a DM                                                 
                                                                                                                                                                 
-no dependencies or dependents                                                                                                                                   
+needs no task and is needed by none                                                                                                                             
                                                                                                                                                                 
 ⌄ NOTES (1)                                                                                                                                                     
 crab 09:06Z: reshaped after Jørgen's answer 1 (09:05Z). Questions 1 and 3 were framed around threads; 1 is answered (no threads in the ticket, dialogue to a    
