@@ -11,17 +11,12 @@ created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
 doing_since: "2026-12-25T03:17"
-stage: "asked"
+stage: "depends"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab"]
-asked_what: "Does linking a task by a part of its id work for you now?\n\nMy last example could not work: it named a task that is done, and the list only offers open ones. Here is one I have tried:\n\n1. Open any task in `hug tui` and type `:link dependency 4e7f`\n2. It should offer `h4e7f1`, \"task show: a long task is a summary…\"\n3. Press `?`: help should open\n4. Press Esc until the line is gone. Nothing is changed.\n\nTick the check if it is right, or say what is not."
-asked_for: "jhf"
-asked_since: "2026-12-31T21:47"
-asked_by: "crab"
-asked_check: "4"
 ---
 
 ## Goal
@@ -69,6 +64,7 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
   4. Press Esc until the line is gone. Nothing is changed.
   
   Tick the check if it is right, or say what is not.
+  withdrawn 2027-01-01T02:06 (withdrawn by crab: Enter does not work there: hug's bug, r6ksdf. I ask again when the fixed version is installed and I have run it to the saved link.)
 
 ## Requests
 - 2026-12-31T21:46 request 1 by jhf:
@@ -144,3 +140,4 @@ file:screen-0203.ans (10364 bytes, sha256:f06924e6) screen capture from hug tui
 - 2027-01-01T02:04 request 3 by jhf
 - 2027-01-01T02:04 request 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T02:05 resolved request 3 by crab
+- 2027-01-01T02:06 withdrew question 3 of jhf (doing/asked -> doing/depends)
