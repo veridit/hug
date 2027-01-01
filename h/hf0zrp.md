@@ -37,6 +37,7 @@ Rules to state: one idea per paragraph, at most about 60 words; an enumeration (
 - [ ] hug task help set and the wall-of-text fix: line show a <<'EOF' heredoc example (golden)
 - [ ] test: set --details with a 200-character single line succeeds and the reply suggests the heredoc and the file edit, each as a runnable command
 - [ ] test: hug task edit ID with no mode exits at once with both choices as fix: lines; --open with no terminal refuses; --save commits and lints
+- [ ] Test: with an unfinished edit of task X on disk, another agent's note on Y commits only Y, and X's edit is still pending
 
 ## Notes
 
