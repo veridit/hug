@@ -143,3 +143,4 @@ sheep: both CI points (run 53095006772), tests only, at c70dfd1da615292989b3bece
 - 2027-01-01T01:44 sheep read the answer: hug task note vj1wrm "sheep: both CI points (run 53095006772), tests only, at c70dfd1da615292989b3bece7b7a44e8f81dab23 on 34cdfe2f6. (1) cmd/…"
 - 2027-01-01T01:44 outcome 5 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2027-01-01T01:44 doing/active -> doing/review (review)
+- 2027-01-01T01:44 review 6 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
