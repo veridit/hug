@@ -195,7 +195,7 @@ func TestLongStepIsPrintedWholeNeverCut(t *testing.T) {
 	staleClock(t, now.Add(-48*time.Hour))
 	a := boardApp(t)
 	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no", "--name", "Jørgen H. Fjeld")
-	long := "Jørgen confirms on his board after release that " + strings.Repeat("every long word counts ", 8)
+	long := "Jørgen confirms on his board after release that " + strings.TrimSpace(strings.Repeat("every long word counts ", 8))
 	id := newStaleTask(t, a, "Person check", "built", long)
 	todo := newStaleTask(t, a, "New work", "built")
 	execute(t, a, "take", id, "--as", "crab", "--model", "m")
