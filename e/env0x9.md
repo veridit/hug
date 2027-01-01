@@ -59,6 +59,9 @@ hug land (crab): step: local green fc7ac2d7ee6866333c62050e103b9ed810645c44 extr
 hug land (crab): step: local green fc7ac2d7ee6866333c62050e103b9ed810645c44 macos1
 hug land (crab): step: local green fc7ac2d7ee6866333c62050e103b9ed810645c44 macos2
 hug land (crab): on main 14ca8559cf4077067d7d18f4724251091891f6b0 (CI RUN 53185964202, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 25 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+landed 4adb566 on main 2027-01-01: env0x9: red test: a task that waits on the next release is poked
+landed 89dadd6 on main 2027-01-01: env0x9: a task that waits on the next release is live, not forgotten
+landed 14ca855 on main 2027-01-01: Land env0x9 on main (env0x9)
 ## History
 - 2027-01-01T19:49 todo -> doing/active (take)
 - 2027-01-01T19:51 doing/active -> doing/review (review: sheep ticked the last own check)

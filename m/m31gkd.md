@@ -66,6 +66,12 @@ hug land (crab): step: CI run 53185964202 on fc7ac2d7ee6866333c62050e103b9ed8106
 hug land (crab): step: local green fc7ac2d7ee6866333c62050e103b9ed810645c44 extras
 hug land (crab): step: local green fc7ac2d7ee6866333c62050e103b9ed810645c44 macos1
 hug land (crab): step: local green fc7ac2d7ee6866333c62050e103b9ed810645c44 macos2
+landed 0297469 on main 2027-01-01: m31gkd: tests: an editor that closes keeps what others wrote meanwhile (red)
+landed d253eb2 on main 2027-01-01: m31gkd: afterEdit merges what others committed while the editor was open
+landed e1d67e5 on main 2027-01-01: m31gkd: changelog fragment
+landed 052a21b on main 2027-01-01: m31gkd: the base is the committed file as the editor opened it; the TUI tells…
+landed b29c1fa on main 2027-01-01: m31gkd: the collision line says first what is kept; a test whose base matters…
+landed fc7ac2d on main 2027-01-01: Land m31gkd on main (m31gkd)
 ## History
 - 2027-01-01T18:56 todo -> doing/active (take)
 - 2027-01-01T20:01 doing/active -> doing/review (review: badger ticked the last own check)
