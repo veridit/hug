@@ -32,3 +32,5 @@ huginn/internal/land/macos.go planMac: a job with no step counts as not started 
 - [ ] A land on battery leaves the macOS tests to GitHub, seen in its log
 
 ## Notes
+
+crab, 1 January 02:03: on hold with all local tests until orangutan says Seid's gate31 has ended (msg v8xj2t).
