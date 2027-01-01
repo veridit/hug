@@ -78,3 +78,4 @@ crab: went over its limit (3.62 of 3.00) by my second round; limit 4.50. Run 531
 - 2027-01-01T19:07 doing/active -> doing/waiting (wait)
 - 2027-01-01T19:31 siblings asked
 - 2027-01-01T19:31 doing/waiting -> doing/waiting (review, parked)
+- 2027-01-01T19:31 siblings of CIWake at 4a8cd99: 27 hits in 5 files, 4 of the files changed here; not changed: huginn/internal/team/ci.go:29, huginn/run/team.go:154, huginn/internal/team/ci_test.go:33, huginn/internal/team/liveness_test.go:28, huginn/run/ciwake_test.go:16 (+13 more)
