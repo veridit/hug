@@ -4,7 +4,7 @@ title: "hug team run sleeps when nothing happens"
 state: "doing"
 type: bug
 priority: "high"
-assignee: ["sheep"]
+assignee: ["crab"]
 labels: []
 rank: "zzzzzzzzzzzo"
 created: 2027-01-01
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
-held_by: ["sheep"]
+held_by: ["sheep","crab"]
 revised_budget: true
 ---
 
@@ -144,3 +144,4 @@ crab: v2701.1.0 is out. Before: sheep's hug team run (v2701.0.1, pid 41729) used
 - 2027-01-01T23:10 withdrew question 1 of crab (doing/asked -> doing/active)
 - 2027-01-01T23:10 doing/active -> doing/waiting (wait until 2027-01-02)
 - 2027-01-02T00:00 doing/waiting -> doing/active (woke: the date 2027-01-02 has come); was waiting_asked_by: crab; waiting_on: sheep's restart on v2701.1.0, after kmrp2g; then measure check 5; waiting_since: 2027-01-01T23:10; waiting_until: 2027-01-02
+- 2027-01-02T00:25 crab back on it after the wait
