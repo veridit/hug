@@ -16,6 +16,8 @@ type detailPlace struct {
 	pane, acceptance, dependency, link, idAt int
 	file, question, fold, yOffset            int
 	unfolded                                 map[string]bool
+	// entered: j/k stepped through the list with the focus (yd8wd1).
+	entered bool
 	// focused names what had the focus (focusKey), so a page whose rows
 	// changed meanwhile is not left with the focus on another row.
 	focused string
@@ -27,7 +29,7 @@ func (m *model) placeOf(path string) detailPlace {
 	return detailPlace{
 		path: path, pane: m.detailPane, acceptance: m.acceptance, dependency: m.dependency,
 		link: m.link, idAt: m.idAt, file: m.file, question: m.question, fold: m.fold,
-		yOffset: m.viewport.YOffset, unfolded: maps.Clone(m.unfolded), focused: m.focusKey(t),
+		yOffset: m.viewport.YOffset, unfolded: maps.Clone(m.unfolded), entered: m.entered, focused: m.focusKey(t),
 	}
 }
 
@@ -57,7 +59,7 @@ func (m model) focusKey(t task.Task) string {
 func (m *model) restorePlace(p detailPlace) {
 	m.startFocus()
 	m.detailPane, m.acceptance, m.dependency, m.link, m.idAt = p.pane, p.acceptance, p.dependency, p.link, p.idAt
-	m.file, m.question, m.fold = p.file, p.question, p.fold
+	m.file, m.question, m.fold, m.entered = p.file, p.question, p.fold, p.entered
 	if p.unfolded != nil {
 		m.unfolded = maps.Clone(p.unfolded)
 	}

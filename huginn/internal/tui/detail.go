@@ -1087,9 +1087,10 @@ func (m model) listPane() bool {
 func (m model) listEntered() bool { return m.entered && m.listPane() }
 
 // leaveOffScreen leaves an entered list whose focused item has scrolled
-// wholly off screen: j/k scroll on, and h/l pick from what is in view.
+// wholly off screen: j/k scroll on, and h/l pick from what is in view. A
+// shown file covers the page: the list under it stays entered (yd8wd1).
 func (m *model) leaveOffScreen() {
-	if !m.entered {
+	if !m.entered || m.glance {
 		return
 	}
 	if s, e, ok := m.markedBlock(); ok && (e < m.viewport.YOffset || s >= m.viewport.YOffset+m.viewport.Height) {
