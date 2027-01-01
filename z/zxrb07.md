@@ -31,7 +31,7 @@ To discuss with Jørgen before design: spawn, restart after crash or upgrade, at
 ## Depends on
 
 ## Acceptance
-- [ ] A design note agreed with Jørgen
+- [x] A design note agreed with Jørgen
 - [ ] Jørgen starts and attaches to a member from hug
 
 ## Questions
@@ -163,6 +163,7 @@ RULES: no tmux installed or Windows: hug team run works as today in its own wind
 AGREED, Jørgen in chat, 1 January 2027: "Yes, I think we shall build it this way, except for the shortcut brings you back. That one is convoluted on a Norwegian keyboard on the Mac." So: the design note above, all pieces, with another key.
 crab: the key is Ctrl+Q (one setting changes it). Every other Ctrl+letter has a use in pig; on macOS and Linux pig leaves Ctrl+Q free (its docs give it to the follow-up on Windows and WSL only). Tried: the plain byte 0x11 and CSI 113;5u both bring back, exit 0, the agent runs on. Cmd+Q lies next to it and quits the terminal app: nobody is stopped by that, because the agents live in hug's own server; a test must show it. To check in piece 1: jcode and agy leave it free.
 
+check 1: Jørgen's yes in chat, 1 January 2027, quoted in the note; key Ctrl+Q
 ## History
 - 2026-12-10T11:27 todo -> doing/active (take)
 - 2026-12-10T11:28 doing/active -> doing/review (review)
