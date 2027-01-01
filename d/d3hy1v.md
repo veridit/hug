@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["crab"]
 labels: []
-rank: "zzzzzzzzzzz9"
+rank: "zzzzzzzzzzxl"
 created: 2026-12-25
 updated: 2026-12-25
 model: "claude-opus-5-6"

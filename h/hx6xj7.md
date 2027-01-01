@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["panda"]
 labels: ["tui"]
-rank: "zzzzzzzzzzy8"
+rank: "zzzzzzzzzzwa"
 created: 2026-12-25
 updated: 2026-12-25
 model: "claude-sonnet-5-5"
