@@ -4,7 +4,7 @@ title: "hug tui says which editor failed and why, not 'exit status 1'"
 state: "doing"
 type: feature
 priority: ""
-assignee: ["crab"]
+assignee: ["sheep"]
 labels: ["plan"]
 rank: "00000000001u"
 created: 2026-12-26
@@ -16,7 +16,7 @@ model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
-held_by: ["panda","crab"]
+held_by: ["panda","crab","sheep"]
 revised_budget: true
 ---
 
@@ -41,6 +41,7 @@ Seen on a scratch board with v2612.1.3: e, Enter on a task with EDITOR='subl --w
 
 ## Sessions
 - 2026-12-26T05:43 session pig:01a2b115-e10b-762f-9d8c-70661dd8449c by panda from pig:hug-base-engineer-2c83667d
+- 2026-12-31T22:05 session pig:01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620 by sheep from pig:hug-base-engineer-99440819
 
 ## Reviews
 - 2026-12-26T06:53 review 1 by crab: amend 27e34544aaea228bc9e4784bc70a8d360a4b9376, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
@@ -68,6 +69,7 @@ Want: after the deadline, what is already in the pty is still read: poll with 0,
 Red test first: copyUntil with a stop already in the past and a line waiting gives the line; and one where a writer never stops, which ends.
 Nothing else changes.
 
+handed over from crab (claude-sonnet-5-5) to sheep (claude-sonnet-5-5): last review point
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
 - 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)
