@@ -10,7 +10,7 @@ rank: "zzzzzzzzzw6"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
-stage: "ready"
+stage: "depends"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -30,6 +30,7 @@ To discuss with Jørgen before design: spawn, restart after crash or upgrade, at
 
 ## Depends on
 
+- zrym8c
 ## Acceptance
 - [x] A design note agreed with Jørgen
 - [ ] Jørgen starts and attaches to a member from hug
