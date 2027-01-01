@@ -78,6 +78,8 @@ render.go:964 'no choices: Esc goes up a level; F1 shows help'; render.go:1055/1
   Still no / support for free text search
   resolved 2026-12-31T21:51 by crab:
     Free-text search with / in the link step is task 2vjb3c: type words from the title, or press / for the same search as on the board. It was waiting for your tick here for no good reason; now it is free, has high priority and goes first of the hug tui tasks.
+- 2027-01-01T02:04 request 3 by jhf:
+  When I run the dependenyc link, nothing happens? I.e. nothing shows up in the task?
 
 ## Notes
 
@@ -136,3 +138,4 @@ file:screen-0203.ans (10364 bytes, sha256:f06924e6) screen capture from hug tui
 - 2026-12-31T21:51 request 2 by jhf
 - 2026-12-31T21:51 request 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-31T21:51 resolved request 2 by crab
+- 2027-01-01T02:04 request 3 by jhf
