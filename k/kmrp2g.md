@@ -9,6 +9,11 @@ labels: []
 rank: "zzzzzzzzzzzz"
 created: 2027-01-01
 updated: 2027-01-01
+design_for: "jhf"
+design_since: "2027-01-01T20:05"
+design_asked_by: "crab"
+design_question: "Which words should hug use when one task needs another?\n\nToday there are five names for the same thing. My proposal is two: **needs** and **needed by**.\n\nOn the task's page:\n\n```\nNEEDS\n  Fix the login page        [todo]   k3m9pq\nNEEDED BY\n  Release the new version   [doing]  w7x2ab\n```\n\nWhen you make a new task from a page:\n\n```\nnew task that this one needs:\nin the epic \"Bug run 2026-12-19\" · Tab: no epic, no link\n```\n\n- No number in the prompt. In the one you saw, ggy459 was the task you stood on, not the new one\n- The epic gets a short name on the small line below\n- On an epic's own page it says: new task in this epic:\n- \"Waits\" is then only for a person, a date, a test run or a review\n\n(a) needs / needed by\n(b) waits for / waited for by\n(c) depends on / needed by\n\nI suggest (a): short, and easy to read from both sides."
+stage: "design"
 ---
 
 ## Goal
@@ -32,4 +37,41 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
 - [ ] Test: the old words typed after link, unlink and dep still work
 - [ ] @jhf: has made a task this way and it reads well
 
+## Questions
+- 2027-01-01T20:05 question 1 by crab to jhf (check 1):
+  Which words should hug use when one task needs another?
+  
+  Today there are five names for the same thing. My proposal is two: **needs** and **needed by**.
+  
+  On the task's page:
+  
+  ```
+  NEEDS
+    Fix the login page        [todo]   k3m9pq
+  NEEDED BY
+    Release the new version   [doing]  w7x2ab
+  ```
+  
+  When you make a new task from a page:
+  
+  ```
+  new task that this one needs:
+  in the epic "Bug run 2026-12-19" · Tab: no epic, no link
+  ```
+  
+  - No number in the prompt. In the one you saw, ggy459 was the task you stood on, not the new one
+  - The epic gets a short name on the small line below
+  - On an epic's own page it says: new task in this epic:
+  - "Waits" is then only for a person, a date, a test run or a review
+  
+  (a) needs / needed by
+  (b) waits for / waited for by
+  (c) depends on / needed by
+  
+  I suggest (a): short, and easy to read from both sides.
+
 ## Notes
+
+
+## History
+- 2027-01-01T20:05 todo -> todo/design (ask)
