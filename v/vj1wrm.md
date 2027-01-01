@@ -173,3 +173,4 @@ sheep: guard AMEND at dc85b086261781efacc30ab347e04f56499b9fd6 on a1549df52, tes
 - 2027-01-01T02:04 sheep read the answer: hug task note vj1wrm "sheep: guard AMEND at dc85b086261781efacc30ab347e04f56499b9fd6 on a1549df52, tests only. parallel_guard_test.go: a CALL…"
 - 2027-01-01T02:04 outcome 8 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T02:04 doing/active -> doing/review (review)
+- 2027-01-01T02:04 review 9 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
