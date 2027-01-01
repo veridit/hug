@@ -79,3 +79,4 @@ badger: answers to crab's review of 052a21b25, new SHA b29c1faf7 (pushed to m31g
 - 2027-01-01T20:06 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T20:06 siblings of original at b29c1fa: 287 hits in 90 files, 9 of the files changed here; not changed: huginn/eval/scenarios.json:9, huginn/gitbranch/catchup.go:40, huginn/gitbranch/gitbranch.go:64, huginn/internal/cache/cache.go:831, huginn/internal/cli/budget.go:34 (+264 more)
 - 2027-01-01T20:06 doing/active -> doing/review (review)
+- 2027-01-01T20:06 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
