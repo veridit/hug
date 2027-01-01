@@ -62,6 +62,7 @@ hug land (crab): not landed: batch 6729a8, gjkmzc, zg8hme, 29zwey, 3qpxtb, tyc8f
 fix: fix the defect on the branch of 6729a8 gjkmzc zg8hme 29zwey 3qpxtb tyc8f8, push it, then hug land 6729a8 gjkmzc zg8hme 29zwey 3qpxtb tyc8f8   (a red job is never rerun)
 crab, 31 December: panda's session is gone (network away 26 to 31 December); its work is whole and pushed: vj1wrm 57f99f8d9 (my five points coded: poll, slave kept open, edit that changed the file is kept, signal named, tyc8f8 merged), tyc8f8 3e3ecec70 (the remove line only for a lone CI run; all windows jobs green in run 51939529983). Left: the big runs (tui -race, cmd/hug, cli whole, windows vet), not on battery; then the review. Seen once on Windows and not explained: 'no branch ... in this clone' for a branch that was there; internal/cond/git.go says that also when git itself failed.
 hug land (crab): step: replayed 3e3ecec707d4be6343c74186ce66f3c727bf920e as 8a4e14272984587c52e4d70e80546faf1b2069df onto origin/main 33e6eb1ffc74a766c516ea7e2dbc5370d24b680d
+hug land (crab): step: pushed 8b00f182f22aec1d2341cdc39587360304d8aa99 to ci/d45avf-tyc8f8-vj1wrm-7df33r-land
 ## History
 - 2026-12-26T05:27 todo -> doing/active (take)
 - 2026-12-26T05:38 doing/active -> doing/review (review: panda ticked the last own check)
