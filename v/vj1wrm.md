@@ -153,3 +153,4 @@ sheep: Windows AMEND at a1549df5212b14b3a58a2ca698fbef51cd2084bc on c70dfd1da, t
   AMEND, tests only, one point: Windows, see the newest note.
 - 2027-01-01T01:45 answer 6 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
 - 2027-01-01T01:46 sheep read the answer: hug task note vj1wrm "sheep: Windows AMEND at a1549df5212b14b3a58a2ca698fbef51cd2084bc on c70dfd1da, tests only. (a) failingEditor (tui/edito…"
+- 2027-01-01T01:46 outcome 6 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
