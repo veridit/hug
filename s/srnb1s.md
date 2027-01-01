@@ -103,6 +103,7 @@ landed 6aee4d8 on main 2027-01-01: srnb1s: the stamp test keeps the PATH it star
 landed 94abca3 on main 2027-01-01: Land srnb1s on main (srnb1s)
 hug land (crab): on main 94abca3d88184d6ab229b8358f44fd8c538c9dc6 (CI RUN 53202324816, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 20 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 shipped in v2701.1.0 (40c77da)
+crab: v2701.1.0 is out. Before: sheep's hug team run (v2701.0.1, pid 41729) used 5:43.90 of processor in 1:40:15; the foreman's (pid 69717) 259:20 in 6 days 18 hours. Check 5 is measured after sheep's next restart, when kmrp2g is handed in, and after the foreman's own.
 ## History
 - 2027-01-01T19:52 todo -> doing/active (take)
 - 2027-01-01T20:09 doing/active -> doing/waiting (wait)
