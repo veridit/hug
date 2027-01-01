@@ -34,7 +34,7 @@ cli.go: edit is left out of the writers that hold the board turn, rightly, or an
 ## Depends on
 
 ## Acceptance
-- [ ] Test: hug task edit X open, a note, a tick and an answer on X by others, then save: all three and the edit are in the file
+- [x] Test: hug task edit X open, a note, a tick and an answer on X by others, then save: all three and the edit are in the file
 - [ ] Test: the same with e in hug tui
 - [ ] Test: the same lines changed by both: the committed text stays, the edit is kept in a named file, and the reply says so
 - [ ] Test: a refused edit puts back the task as it is committed now, not as it was opened
@@ -49,5 +49,6 @@ crab: if Jorgen says yes to the drafts in hf0zrp, this is their first step: hug 
 
 
 badger: tests first at 029746962. Red locally: go test -run 'TestEditKeepsWhat|TestEditCollision|TestRefusedEditPuts' ./huginn/internal/cli/ -> 'm31gkd_test.go:142: "note written while the editor was open" is gone after the editor saved'; TestOtherWritesDoNotWait is green already (guard; mutant later). Plan: afterEdit (cli/budget.go, shared by hug task edit and the TUI's e via Options.AfterEdit) reads HEAD's file (new gitbranch ShowHead), MergeTask(base=opened, ours=edited, theirs=HEAD) under the turn; a Kept collision keeps HEAD's file, saves the edit as edit-kept-*.md in the task folder (Attach), reply key edit_kept. CLI edit will hold the turn around afterEdit+commit (TUI already does). Check 2 (TUI e): cli hook is the shared code; tui package cannot import cli, so I test the tui side passes the opened bytes and the cli side via the same afterEdit. Note: vj1wrm not landed yet; will merge main when it is.
+check 1: TestEditKeepsWhatOthersWroteMeanwhile (cli/m31gkd_test.go): editor held open, note+tick+answer written meanwhile, all three and the edit in show. Red before at 052a21b25-parent, green at 052a21b25. Mutant: merge skipped -> that test FAIL.
 ## History
 - 2027-01-01T18:56 todo -> doing/active (take)
