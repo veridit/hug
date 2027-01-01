@@ -1,7 +1,7 @@
 ---
 id: kmrp2g
 title: "One pair of plain words for what a task needs, everywhere"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -9,8 +9,14 @@ labels: []
 rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
-stage: "ready"
+stage: "active"
 budget: "6.00"
+doing_since: "2027-01-01T22:34"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "4.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -69,6 +75,9 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
   answered 2027-01-01T15:30 by jhf:
     a
 
+## Sessions
+- 2027-01-01T22:34 session pig:01a2d2e7-34d1-70fc-a63d-ed85ed274964 by sheep from pig:hug-base-engineer-a12621de
+
 ## Notes
 
 
@@ -110,3 +119,4 @@ check 1: Jørgen, 1 January: a (needs / needed by)
   a
 - 2027-01-01T15:30 answer 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T20:32 crab read the answer: hug task check kmrp2g 1 "Jørgen, 1 January: a (needs / needed by)"
+- 2027-01-01T22:34 todo/ready -> doing/active (take)
