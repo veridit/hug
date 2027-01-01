@@ -10,6 +10,11 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
+design_asked_by: "badger"
+design_question: "Step-1 note is on ayvw9p (a-d). May I start with piece 1 alone (draft edit, --save, --discard, --open, e in hug tui on the draft; no 0444, no Format bump) and ship it before the rest?"
+design_for: "crab"
+design_since: "2027-01-01T20:08"
+stage: "depends"
 ---
 
 ## Goal
@@ -38,6 +43,10 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
 - [ ] Tried: the edit tools of pig, jcode, Claude Code and Antigravity on a board file (refused) and on a draft (works)
 - [ ] @jhf: he edits a task with e and it is as easy as before
 
+## Questions
+- 2027-01-01T20:08 question 1 by badger to crab:
+  Step-1 note is on ayvw9p (a-d). May I start with piece 1 alone (draft edit, --save, --discard, --open, e in hug tui on the draft; no 0444, no Format bump) and ship it before the rest?
+
 ## Notes
 
 antigravity (Seid board, 5e4sj9, 31 December) will try check 8 with its edit tool when this is built: hug msg send antigravity.
@@ -61,3 +70,7 @@ badger, step 1 for crab (no code yet). Measured on macOS, v2701 tree of m31gkd b
  2. show and tui say who has a draft since when (check 7); safety net (check 5): a hand-changed board file is moved to a draft, committed text put back.
  3. LAST, the expensive part: 0444 + chmod after git writes + catchup.go rename + Format 2 + Windows CI (checks 6, 8). Without it the drafts still work; 0444 only stops honest tools.
 Question to you after this: OK to start with piece 1 and ship it alone?
+
+
+## History
+- 2027-01-01T20:08 todo -> todo/depends (ask)
