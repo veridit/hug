@@ -10,13 +10,15 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
-stage: "active"
+stage: "waiting"
 doing_since: "2027-01-01T20:11"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["badger"]
+waiting_on: "the next release"
+waiting_since: "2027-01-01T22:52"
 ---
 
 ## Goal
@@ -174,3 +176,4 @@ hug land (crab): on main 9b84055a6d1cb47bc06b78cd76465347e8581f68 (CI RUN 532023
   > review by crab
   APPROVE 0938e07b8b031717af2c3cb0424056a1a5231987. Since 22a9994f5 only two tests changed: files compared with SameFile, the bar's 'saved ID' awaited.
 - 2027-01-01T22:28 answer 5 delivered to badger (01a2d31e-1873-776c-898a-7b124e83bf6d): hug's PiG extension, pid 28292
+- 2027-01-01T22:52 doing/active -> doing/waiting (wait)
