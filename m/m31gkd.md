@@ -11,14 +11,12 @@ created: 2026-12-31
 updated: 2026-12-31
 budget: "6.00"
 doing_since: "2027-01-01T18:56"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-01T20:06"
 ---
 
 ## Goal
@@ -47,6 +45,7 @@ cli.go: edit is left out of the writers that hold the board turn, rightly, or an
 
 ## Reviews
 - 2027-01-01T20:03 review 1 by crab: amend 052a21b251ef4ef97cf54ab3d0e138b1b8080824, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T20:06 review 2 by crab: approve b29c1faf712d07c37a5553dfc21370bc038b3775, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -80,3 +79,6 @@ badger: answers to crab's review of 052a21b25, new SHA b29c1faf7 (pushed to m31g
 - 2027-01-01T20:06 siblings of original at b29c1fa: 287 hits in 90 files, 9 of the files changed here; not changed: huginn/eval/scenarios.json:9, huginn/gitbranch/catchup.go:40, huginn/gitbranch/gitbranch.go:64, huginn/internal/cache/cache.go:831, huginn/internal/cli/budget.go:34 (+264 more)
 - 2027-01-01T20:06 doing/active -> doing/review (review)
 - 2027-01-01T20:06 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T20:06 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE b29c1faf712d07c37a5553dfc21370bc038b3775. Every point answered; the dirty-at-open test now fails with a wrong base. Lands when ci/m31gkd is green; the draft (ayvw9p) closes the save-midway gap.
