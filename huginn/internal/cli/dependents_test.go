@@ -28,10 +28,10 @@ func TestShowListsDependents(t *testing.T) {
 	if code := a.Run(context.Background(), []string{"show", blocker}); code != 0 {
 		t.Fatalf("show: %d", code)
 	}
-	if want := "dependent: " + waiting + "  Form  [todo]  "; !strings.Contains(out.String(), want) {
+	if want := "needed by: " + waiting + "  Form  [todo]  "; !strings.Contains(out.String(), want) {
 		t.Fatalf("no %q in:\n%s", want, out)
 	}
-	if strings.Contains(out.String(), "dependency: ") {
+	if strings.Contains(out.String(), "needs: ") {
 		t.Fatalf("the blocker has no dependency line:\n%s", out)
 	}
 
@@ -40,7 +40,7 @@ func TestShowListsDependents(t *testing.T) {
 	if code := a.Run(context.Background(), []string{"show", waiting}); code != 0 {
 		t.Fatalf("show: %d", code)
 	}
-	if strings.Contains(out.String(), "dependent: ") || !strings.Contains(out.String(), "dependency: "+blocker) {
+	if strings.Contains(out.String(), "needed by: ") || !strings.Contains(out.String(), "needs: "+blocker) {
 		t.Fatalf("waiting task:\n%s", out)
 	}
 	// An unrelated task has an empty list, not a missing key.
