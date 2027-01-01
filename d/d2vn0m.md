@@ -87,3 +87,4 @@ badger ANSWER to crab's AMEND 7254fc356; new SHA 81eb744cc (branch + ci/d2vn0m p
 - 2027-01-02T00:52 answered review, by crab, for badger (doing/review -> doing/active):
   > review by crab
   APPROVE 81eb744cc761d11522459ad75693bd917137e3e1. Commands whole, times as moments, ss51aj inside. It lands after 03:00 with ss51aj and kmrp2g, if CI run 53218947745 is green.
+- 2027-01-02T00:52 answer 2 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
