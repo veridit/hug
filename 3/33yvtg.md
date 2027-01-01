@@ -41,7 +41,10 @@ Exists: ticking the last own check moves a member's task to review by the coordi
 - [x] A design note settles what the marker is, who reviews the coordinator's own work, and whether done refuses or only pokes; approved by the board's owner
 - [x] Test: last check ticked with no marker, one poke to the reviewer with task, commit and command; with a marker covering the last commit, none
 - [x] Test: a commit after the approval makes the marker too old, and the poke says so; the author's own approval does not count
-- [ ] Live: a coordinator's own finished task got a review by another session through the poke
+- [x] Live: a coordinator's own finished task got a review by another session through the poke
+
+## Sessions
+- 2027-01-01T20:52 session pig:01a2b078-cd64-76d3-81e0-d96516a06d88 by crab from pig:hug-base-foreman-b7d5f012
 
 ## Notes
 
@@ -118,6 +121,7 @@ landed 2a72e54 on main 2026-12-25: Land 33yvtg on main (33yvtg)
 hug land (crab): on main 2a72e54951513a2b67777d2db7db9310ba2b8881 (CI RUN 51848453127, 14 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 10 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 shipped in v2612.0.54 (98d2440)
 crab, 1 January: check 4 gets its chance tonight: yd8wd1 is my own fix; I tick its checks without asking for a review and see whether the poke comes.
+check 4: 1 January 2027, 20:51 CET: I left my own finished task yd8wd1 (all checks ticked 20:37) without a review on it; hug team run poked me by itself (message 8eermb): 'the oldest is own review yd8wd1 ... no review covers it: hug task review yd8wd1 --by NAME (a session other than yours)'. Asked badger with it, receipt delivered.
 ## History
 - 2026-12-25T13:47 todo -> doing/active (take)
 - 2026-12-25T13:53 doing/active -> doing/waiting (wait)
