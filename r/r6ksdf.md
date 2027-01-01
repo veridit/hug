@@ -96,6 +96,8 @@ hug land (crab): step: pushed fdf3e57e192d1b29776a48cc23e183a545ee7d6a to ci/r6k
 hug land (crab): step: CI run 53178515069 on fdf3e57e192d1b29776a48cc23e183a545ee7d6a
 hug land (crab): step: local green fdf3e57e192d1b29776a48cc23e183a545ee7d6a extras
 hug land (crab): step: local green fdf3e57e192d1b29776a48cc23e183a545ee7d6a macos1
+hug land (crab): not landed: CI run 53178515069 is red: test (macos 2/3)=failure (it ran on GitHub); main unchanged; [land] regenerate was tried once and changed nothing
+fix: fix the defect on the branch of r6ksdf, push it, then hug land r6ksdf   (a red job is never rerun)
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
