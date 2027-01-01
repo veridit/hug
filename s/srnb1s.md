@@ -84,3 +84,4 @@ check 4: TestWatcherReadsAChangedBoardAtTheNextPoll (CI end wakes at its beat on
   Push the branch; no CI run of your own. Limit 7 stands (5.9 spent): this is small.
 - 2027-01-01T22:07 answer 1 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
 - 2027-01-01T22:08 sheep read the answer: hug task set srnb1s
+- 2027-01-01T22:08 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
