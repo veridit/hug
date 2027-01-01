@@ -125,7 +125,7 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 			rank = 5
 		}
 		if landing {
-			rank = 1 // below an ordinary active task, above the rest
+			rank = 6 // parked for the member (29zwey): the lead lands it; last (0rj6k2)
 		}
 		doing := r.Fields["doing_since"]
 		for _, who := range r.Assignee {
