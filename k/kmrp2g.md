@@ -83,6 +83,23 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
 
 crab, for the builder: Tab keeps today's two steps (tui.go:2413): first it drops the link, then the epic; so the small line reads 'in the epic "NAME" · Tab: without the link', not 'no epic, no link' as in the question.
 check 1: Jørgen, 1 January: a (needs / needed by)
+sheep, SHA 26ed532b912f3c3f7c013bfd61635c64a8345c79 (pushed; main merged after the last full run). Red first (commit 'tests: one pair of words'): TestThePageCallsLinksNeedsAndNeededBy failed 'the page still says dependenc' (DEPENDENCIES, depends on), TestShowSaysNeedsAndNeededBy 'lacks needs: ' (show printed 'dependency:'). Words: page heading NEEDS with rows and 'needed by' rows; the stage row 'needs IDs'; link/unlink/dep menus: link needs / needed-by (typed old words dependency / dependent still parse: TestOldAndNewWordsAfterLinkAndUnlinkDoTheSame); dep rows 'A task it needs'; prompts: 'new task that this one needs: ' (no id), 'new task in this epic: ' on an epic's page, after one Tab 'new task: ', after two 'new title '; the small line (key bar) 'in the epic "NAME…" · Tab without the link · Esc cancel · F1 help', 'without the epic' after the first Tab; hug task show 'needs:' / 'needed by:'. Files, JSON, '## Depends on' in task files, the typed filter word 'depends' and the stage/column name 'depends' are NOT changed (that is a stage name: crab, say if it too). Differences from the mock: the page has one NEEDS section with 'needed by' rows inside it, not two sub-headings; the page's help tail 'depends = a task it needs is not done'. Goldens: 45 in testdata changed by the words only (I read the uniq'd diff: 'DEPENDENCIES'->'NEEDS', 'no dependencies or dependents'->'needs no task and is needed by none', the footer tail, 'depends on'->'needs', the link/unlink help row, prompt-child and prompt-waits). Removed TestTheWaitsForPrompt{CutsALongEpicTitle,LeavesOutTheTitleWithoutRoom}: the prompt has no epic title now; the title cut lives in TestTheNewTaskPromptNamesNoIdAndFitsEighty (long title, 80 wide, one line each). Run: whole internal/tui package (GOMAXPROCS=1, 22:57) ok 318 s before the last merge; tmux tests by name (8) ok with golden update and diff read; cli -run 'Dependent|TestShow|Needs' ok. NOT run: whole cli, msg/run packages, pretest, the rest of the tmux package, ci branch, after-merge whole tui. SCREEN 1 (open task with both kinds of links, 80 wide):
+2z9c2q   Alpha
+         └ needs 33kpj2  ▱ 0/1
+────────────────────────────────────────────────────────────────────────────────
+GOAL
+Goal of Alpha
+▸ ACCEPTANCE ○1 · j/k scroll · Space ticks · - strikes out · + adds · m moves
+> ☐ 1. a check of Alpha
+NEEDS
+· └ 33kpj2 Base [todo] open
+· └ needed by wbbm2j Needs [todo]
+─── Task 1 of 7 · 100% · next · previous · Esc back ────────────────────────────
+j/k scroll · Space tick · n/p task · Esc back · : cmd · ? help
+SCREEN 2 (new-task prompt at 80 columns, tmux golden hahr3c/prompt-waits.txt, last lines):
+new task that this one needs:                                                  …
+↓── Task 1 of 14 · 40% · next · previous · Esc back ────────────────────────────
+in the epic "Feature task 01…"  · Tab without the link · Esc cancel · F1 help
 ## History
 - 2027-01-01T20:05 todo -> todo/design (ask)
 - 2027-01-01T15:30 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
