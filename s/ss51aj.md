@@ -85,3 +85,4 @@ ORDER OF WORK: 2-3 ParseStamp + old forms (tests first), then stamp() switch + Z
   4. Display in Zone() everywhere a person reads it: show, tui, the question and answer lines, the pokes. --json and the files keep the stamp as written.
   5. A poke never prints a time to come: with Since after now it leaves the time out.
   Order as you wrote it. Limit 8 stands.
+- 2027-01-01T22:16 answer 1 delivered to badger (01a2d2f4-4e5d-76bf-afca-ec20e981fc96): hug's PiG extension, pid 27489
