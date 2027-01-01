@@ -153,26 +153,34 @@ func init() {
 	// obstacle.
 	team.CIWake = func(name, dir string, w team.CIWait, text string) error {
 		app := func(args ...string) (string, error) { return ciBoardApp(name, dir, args...) }
+		// The member is told the run ended whatever the board says to ending
+		// the wait (the spending guard, another task in doing, a read that
+		// failed): the wake is the message, and the board's refusal goes into
+		// it (e3x9kp). The watcher does not wake a wait twice.
+		refused := func(step string, err error) {
+			text += "\nhug could not " + step + " on task " + w.Task + ": " + err.Error() + "\nfix: hug task show " + w.Task
+		}
 		if _, err := app("dep", w.Task, "--remove", "when ci run "+w.Run+" finished"); err != nil {
-			return err
+			refused("end the wait", err)
+			return ciSend(dir, name, text)
 		}
 		stage, open, err := ciTaskState(name, dir, w.Task)
 		if err != nil {
-			return err
+			refused("read the task", err)
+			return ciSend(dir, name, text)
 		}
 		switch {
 		case len(open) > 0:
 			text += "\nTask " + w.Task + " still waits on CI run " + strings.Join(open, ", ") + ": hug wakes you again when it has finished."
 		case stage == "waiting":
 			if _, err := app("resume", w.Task); err != nil {
-				// e3x9kp: the member took another task meanwhile, as it
-				// should. The wait is over; it is told what to do, and the
-				// message is the wake, not an error for the foreman.
-				other := busyOn(err.Error())
-				if other == "" {
-					return err
+				// The member took another task meanwhile, as it should: the
+				// wait is over and it is told what to do.
+				if other := busyOn(err.Error()); other != "" {
+					text += "\nYou are on " + other + ": finish or park " + other + ", then hug task resume " + w.Task + "."
+				} else {
+					refused("resume it", err)
 				}
-				text += "\nYou are on " + other + ": finish or park " + other + ", then hug task resume " + w.Task + "."
 			}
 		}
 		return ciSend(dir, name, text)
