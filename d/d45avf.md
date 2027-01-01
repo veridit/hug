@@ -69,6 +69,7 @@ hug land (crab): step: pushed 8b00f182f22aec1d2341cdc39587360304d8aa99 to ci/d45
 hug land (crab): step: CI run 53173839290 on 8b00f182f22aec1d2341cdc39587360304d8aa99
 hug land (crab): step: local green 8b00f182f22aec1d2341cdc39587360304d8aa99 extras
 hug land (crab): step: local green 8b00f182f22aec1d2341cdc39587360304d8aa99 macos1
+hug land (crab): step: local green 8b00f182f22aec1d2341cdc39587360304d8aa99 macos3
 ## History
 - 2026-11-22T23:10 todo -> todo/design (ask)
 - 2026-11-25T11:16 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
