@@ -10,14 +10,10 @@ rank: "zzzzzzzzzw6"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
-stage: "design"
+stage: "ready"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
-design_question: "Is this how you want to go into an agent from hug tui?\n\nYou said: connect to members when I'm running on my laptop. In `hug tui` there would be a team page:\n\n```\nTEAM\n\u003e 🐑 sheep   working   0rj6k2 team lines in PiG     4 min   $1.20\n  🦡 badger  working   ayvw9p edit in a draft       1 min   $0.80\n  🦀 crab    waiting   for the tests                6 min   $3.10\n\nEnter open · m message · Space peek · s stop\n```\n\n- **Enter** opens the agent's own real screen, full size. You see it work and type to it, as if you had started it there\n- **Ctrl+]** brings you back to `hug tui`. The agent goes on\n- Closing a window stops nobody. Open it again from any window\n- Later an agent on the server stands in the same list and opens the same way\n\nI have tried the opening and going back with a real PiG: colours, Shift+Enter, Option+arrows, pasting and the wheel all work. Underneath it uses tmux, but you never see or learn it.\n\nMy earlier plan was to build our own terminal, two to three weeks. This is a few days, and that can still come later.\n\n(a) Yes, build it\n(b) Yes, but another key than Ctrl+]\n(c) No, in your words\n\nI suggest (a)."
-design_for: "jhf"
-design_since: "2027-01-01T20:21"
-design_asked_by: "crab"
 ---
 
 ## Goal
@@ -75,6 +71,7 @@ To discuss with Jørgen before design: spawn, restart after crash or upgrade, at
   (c) No, in your words
   
   I suggest (a).
+  withdrawn 2027-01-01T20:24 (withdrawn by crab: answered in chat, 1 January: Jørgen: 'Yes, I think we shall build it this way, except for the shortcut brings you back. That one is convoluted on a Norwegian keyboard on the Mac.')
 
 ## Notes
 
@@ -186,3 +183,4 @@ RULES: no tmux installed or Windows: hug team run works as today in its own wind
 - 2026-12-10T18:47 crab read the answer: hug task note zxrb07 "crab 17:47Z, Jørgen asked (answer 3): PTY forwarding and an escape key, 'a lightweight tmux inside our harness?' Answer…"
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: finch); was doing_since: 2026-12-10T11:27
 - 2027-01-01T20:21 todo/ready -> todo/design (ask)
+- 2027-01-01T20:24 withdrew question 3 of jhf (todo/design -> todo/ready)
