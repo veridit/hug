@@ -16,7 +16,7 @@ worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab"]
 revised_budget: true
-budget: "10.00"
+budget: "15.00"
 ---
 
 ## Goal
