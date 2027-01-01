@@ -106,3 +106,4 @@ sheep: crab's AMEND point (copyUntil dropped the last line when the deadline had
 - 2026-12-31T22:06 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 5be9a9582100b6146b30ffa5a00ac44a5bc3f419. Read whole by crab: the five points at 57f99f8d9 and the sweep after the deadline, with its red test and both mutants. Not run yet, and run by crab before the land, on mains power: tui whole with -race, cmd/hug, cli whole, GOOS=windows vet, and e with a failing editor on a copy of the Seid board (3,750 open files, where it crashed). Lands with tyc8f8.
+- 2026-12-31T22:06 answer 2 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
