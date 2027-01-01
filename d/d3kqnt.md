@@ -1,7 +1,7 @@
 ---
 id: d3kqnt
 title: "Lint reads a file link's name only to its first space"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -10,14 +10,13 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "6.00"
-doing_since: "2026-12-26T06:32"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
 revised_budget: true
+done_at: "2026-12-31T21:17"
 ---
 
 ## Goal
@@ -73,6 +72,7 @@ landed f152339 on main 2026-12-26: d3kqnt: detach and (lost) know the whole name
 landed 4a57379 on main 2026-12-26: d3kqnt: the viewer links file:NAME for a name with spaces
 landed e5e52ea on main 2026-12-26: Land d3kqnt on main (d3kqnt)
 hug land (crab): on main e5e52ead441954b28fda895257b79e1e8447fdf0 (CI RUN 51940388559, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (unanswered, 2026-12-31, sheep)
 ## History
 - 2026-12-26T06:32 todo -> doing/active (take)
 - 2026-12-26T06:48 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -100,3 +100,5 @@ hug land (crab): on main e5e52ead441954b28fda895257b79e1e8447fdf0 (CI RUN 519403
   > review by crab
   APPROVE 4a57379132e335d98ec2ed7530c7f6ebe17924c9. Read the change since fca95894a whole: the names come from the attach and detach notes, two links stay two, the viewer's link has the same word boundary. A task: link to a name with spaces stays as it was, as you say.
 - 2026-12-26T07:05 answer 2 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 82690
+- 2026-12-31T21:17 doing/active -> done (done); was doing_since: 2026-12-26T06:32
+- 2026-12-31T21:17 sheep read the answer: hug task done d3kqnt
