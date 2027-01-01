@@ -1,7 +1,7 @@
 ---
 id: je6dqa
 title: "hug names every Antigravity and PiG agent that has no name, as jcode does"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["crab"]
@@ -9,15 +9,12 @@ labels: ["team"]
 rank: "00000000005"
 created: 2026-12-09
 updated: 2026-12-09
-doing_since: "2026-12-24T19:07"
-stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
-waiting_on: "two Antigravity conversations open in seid-lang at once, check 4"
-waiting_since: "2026-12-26T03:02"
-waiting_asked_by: "crab"
+done_at: "2027-01-01T20:34"
+done_release: "v2612.0.39"
 ---
 
 ## Goal
@@ -39,7 +36,10 @@ Today (grw097, v0.7.137): an unnamed Antigravity or PiG agent is refused until i
 - [x] An Antigravity conversation and a PiG session with no name each get a distinct free name at first contact and are told it with the rename fix (test)
 - [x] Two conversations of the same model get two different names; a model or app name (gemini, antigravity, pig) is never used (test)
 - [x] hug task ask/take from an unnamed agent records its given name, not the app or model (test)
-- [ ] Live: two Antigravity conversations in seid-lang show two names in hug msg who (note)
+- [x] Live: two Antigravity conversations in seid-lang show two names in hug msg who (note)
+
+## Sessions
+- 2027-01-01T20:34 session pig:01a2b078-cd64-76d3-81e0-d96516a06d88 by crab from pig:hug-base-foreman-b7d5f012
 
 ## Notes
 
@@ -162,6 +162,7 @@ landed 39ba40f on main 2026-12-24: Land je6dqa on main (je6dqa)
 shipped in v2612.0.39 (325aa63)
 handed on after v2612.0.39: check 4 open, crab's active work
 crab, 1 January: given back: needs two Antigravity conversations open in seid-lang at once; hug msg who shows two today (antigravity, frog).
+check 4: 1 January 2027, hug msg who: antigravity (f78bf129, /Users/jhf/Veridit/src/seid-lang) and frog (df0bad25, same folder), both antigravity, two names
 ## History
 - 2026-12-24T19:07 todo -> doing/active (take)
 - 2026-12-24T19:57 doing/active -> doing/review (review)
@@ -175,3 +176,4 @@ crab, 1 January: given back: needs two Antigravity conversations open in seid-la
   > review by crab
   APPROVE c5686595fd027a42fff6004a6c546a4b9f19b8eb. f679a676f as approved before, plus my test-only commit c5686595f, which Panda read and approved (msg ezexcm). je6dqa and q5fc65.
 - 2026-12-26T03:02 doing/active -> doing/waiting (wait)
+- 2027-01-01T20:34 doing/waiting -> done (done after crab ticked check 4 (release v2612.0.39)); was doing_since: 2026-12-24T19:07; waiting_asked_by: crab; waiting_on: two Antigravity conversations open in seid-lang at once, check 4; waiting_since: 2026-12-26T03:02
