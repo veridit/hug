@@ -1,1 +1,0 @@
-- In hug tui's palette, Enter on a link, unlink, goto, dep, parent or epic line that ends in a part of an id now runs the row the list marks (the confirm line names the whole id), not the letters typed; with no matching row it says "no open task matches …" and asks nothing.

@@ -1,1 +1,0 @@
-- A member that waits on a CI run and has taken another task meanwhile is now told when the run ends (task, run, result, and "finish or park ID, then hug task resume ID2"); the foreman no longer gets the "could not wake" message for it.
