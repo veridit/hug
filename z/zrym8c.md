@@ -1,7 +1,7 @@
 ---
 id: zrym8c
 title: "hug team run keeps its members when the window closes"
-state: todo
+state: "doing"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -11,6 +11,13 @@ created: 2027-01-01
 updated: 2027-01-01
 parent: "gegp1a"
 budget: "15.00"
+doing_since: "2027-01-02T00:25"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "8.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -50,4 +57,11 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
 - [ ] Live: a real pig in it: Shift+Enter, Option+arrows, paste, wheel, colours, and the time from Ctrl+Q to the shell, noted; agy's use of Ctrl+Q noted
 - [ ] @jhf: has closed the window on an agent, opened it again and come back with Ctrl+Q
 
+## Sessions
+- 2027-01-02T00:26 session pig:01a2d391-f96f-73bc-84df-60587f3360ad by sheep from pig:hug-base-engineer-a0e09786
+
 ## Notes
+
+
+## History
+- 2027-01-02T00:25 todo -> doing/active (take)
