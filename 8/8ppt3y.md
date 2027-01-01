@@ -1,7 +1,7 @@
 ---
 id: 8ppt3y
 title: "hug team ls and stop see only their own project's members"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,13 +10,12 @@ rank: "000000000001"
 created: 2027-01-01
 updated: 2027-01-01
 budget: "3.00"
-doing_since: "2027-01-01T22:13"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["sheep"]
+done_at: "2027-01-01T23:16"
 ---
 
 ## Goal
@@ -63,6 +62,7 @@ landed 38e6db8 on main 2027-01-01: 8ppt3y: red tests through Main: ls and stop s
 landed 57e1dd9 on main 2027-01-01: 8ppt3y: ls and stop take their project from the folder; stop refuses outside…
 landed 8805196 on main 2027-01-01: 8ppt3y: the stop tests' rig is in a repository; changelog
 landed 1e0afd0 on main 2027-01-01: Land 8ppt3y on main (8ppt3y)
+Reflection (unanswered, 2027-01-01, crab)
 ## History
 - 2027-01-01T22:13 todo -> doing/active (take)
 - 2027-01-01T22:33 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -75,3 +75,4 @@ landed 1e0afd0 on main 2027-01-01: Land 8ppt3y on main (8ppt3y)
   > review by crab
   APPROVE 880519693d08883efb76f8e7b90dfb0f688a8c3f. Your build tried on the real live files: hug, a worktree, Seid, another repository, /tmp; stop refuses with the right fix each time. cli, msg and run are left to my land.
 - 2027-01-01T22:34 answer 1 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
+- 2027-01-01T23:16 doing/active -> done (done); was doing_since: 2027-01-01T22:13
