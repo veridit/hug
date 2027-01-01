@@ -121,7 +121,7 @@ func requestsText(rows []RequestRow) string {
 	}
 	for _, x := range rows {
 		if n := x.NewTask; n != nil {
-			b.WriteString(fmt.Sprintf("%s new task by %s, %s: %s\n", x.ID, n.By, strings.Replace(n.At, "T", " ", 1), x.Title))
+			b.WriteString(fmt.Sprintf("%s new task by %s, %s: %s\n", x.ID, n.By, task.StampLocal(n.At), x.Title))
 			b.WriteString("  receipt: " + n.Receipt.Label() + "\n")
 			if x.Fix != "" {
 				b.WriteString("  fix: " + x.Fix + "\n")
@@ -129,7 +129,7 @@ func requestsText(rows []RequestRow) string {
 			continue
 		}
 		if w := x.Review; w != nil {
-			head := fmt.Sprintf("%s review for %s, since %s", x.ID, w.By, strings.Replace(w.Since, "T", " ", 1))
+			head := fmt.Sprintf("%s review for %s, since %s", x.ID, w.By, task.StampLocal(w.Since))
 			if w.Age != "" {
 				head += ", waiting " + w.Age
 			}
@@ -141,7 +141,7 @@ func requestsText(rows []RequestRow) string {
 			continue
 		}
 		if q := x.Question; q != nil {
-			head := fmt.Sprintf("%s question %d by %s to %s, %s", x.ID, q.N, q.By, q.To, strings.Replace(q.At, "T", " ", 1))
+			head := fmt.Sprintf("%s question %d by %s to %s, %s", x.ID, q.N, q.By, q.To, task.StampLocal(q.At))
 			if q.Check > 0 {
 				head += fmt.Sprintf(", check %d", q.Check)
 			}
@@ -151,7 +151,7 @@ func requestsText(rows []RequestRow) string {
 				b.WriteString("  " + l + "\n")
 			}
 			if q.Answer != nil {
-				b.WriteString("  answered by " + q.Answer.By + ", " + strings.Replace(q.Answer.At, "T", " ", 1) + ":\n")
+				b.WriteString("  answered by " + q.Answer.By + ", " + task.StampLocal(q.Answer.At) + ":\n")
 				for _, l := range strings.Split(q.Answer.Text, "\n") {
 					b.WriteString("    " + l + "\n")
 				}
@@ -161,7 +161,7 @@ func requestsText(rows []RequestRow) string {
 			}
 			continue
 		}
-		head := fmt.Sprintf("%s request %d by %s, %s", x.ID, x.Req.N, x.Req.By, strings.Replace(x.Req.At, "T", " ", 1))
+		head := fmt.Sprintf("%s request %d by %s, %s", x.ID, x.Req.N, x.Req.By, task.StampLocal(x.Req.At))
 		if x.Req.Resolved != nil {
 			head += ", resolved by " + x.Req.Resolved.By
 		}
@@ -189,7 +189,7 @@ func requestBody(r task.Request) string {
 		b.WriteString("  " + line + "\n")
 	}
 	if r.Resolved != nil {
-		b.WriteString("  resolved by " + r.Resolved.By + ", " + strings.Replace(r.Resolved.At, "T", " ", 1) + ":\n")
+		b.WriteString("  resolved by " + r.Resolved.By + ", " + task.StampLocal(r.Resolved.At) + ":\n")
 		for _, l := range strings.Split(r.Resolved.Text, "\n") {
 			b.WriteString("    " + l + "\n")
 		}

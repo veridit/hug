@@ -41,11 +41,11 @@ func TestAnswerWritesTheReviewRecord(t *testing.T) {
 		t.Fatal(e)
 	}
 	tk, text := readTask(t, s, id)
-	want := "- 2026-11-17T13:30 review 1 by sheep: approve abc1234def, findings unknown, model claude-opus-5-6/high, session pig:rev1, context separate"
+	want := "- 2026-11-17T13:30Z review 1 by sheep: approve abc1234def, findings unknown, model claude-opus-5-6/high, session pig:rev1, context separate"
 	if !strings.Contains(text, "## Reviews\n"+want+"\n") {
 		t.Fatalf("no record line in:\n%s", text)
 	}
-	if len(tk.Reviews) != 1 || tk.Reviews[0] != (ReviewRecord{N: 1, At: "2026-11-17T13:30", By: "sheep", Verdict: "approve", SHA: "abc1234def", Findings: "unknown", Model: "claude-opus-5-6/high", Session: "pig:rev1", Context: "separate"}) {
+	if len(tk.Reviews) != 1 || tk.Reviews[0] != (ReviewRecord{N: 1, At: "2026-11-17T13:30Z", By: "sheep", Verdict: "approve", SHA: "abc1234def", Findings: "unknown", Model: "claude-opus-5-6/high", Session: "pig:rev1", Context: "separate"}) {
 		t.Fatalf("parsed: %+v", tk.Reviews)
 	}
 }

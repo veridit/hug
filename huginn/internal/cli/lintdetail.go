@@ -76,7 +76,7 @@ func workTouched(ctx context.Context, board, cwd, who string, ts []task.Task) (l
 		if t.State != "doing" || !task.IsAssignee(t, who) {
 			continue
 		}
-		if at, err := time.ParseInLocation("2006-01-02T15:04", strings.TrimSpace(t.Fields["doing_since"]), time.Local); err == nil && (oldest.IsZero() || at.Before(oldest)) {
+		if at, ok := task.ParseStamp(t.Fields["doing_since"]); ok && (oldest.IsZero() || at.Before(oldest)) {
 			oldest = at
 		}
 	}

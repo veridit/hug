@@ -14,7 +14,7 @@ import (
 // "crab read the answer: hug task take ID"), it does not act on it, and a
 // write in the answer's own minute is not after it.
 func TestStaleAnswerActedOnFallsThrough(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	id := newTaskIn(t, s, "Release", "c")
 	taken := newTaskIn(t, s, "Taken after", "c")
@@ -59,7 +59,7 @@ func TestStaleAnswerActedOnFallsThrough(t *testing.T) {
 // (ask --check N) answered by the same person in a later minute than the
 // child's last seen. Then the step is to tick it from that answer.
 func TestStaleChildConfirmedOnParent(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	people := append([]Person{{Short: "kari", Name: "Kari Nordmann"}}, jhf...)
 	type kid struct{ id, parent string }
@@ -157,7 +157,7 @@ func TestStaleChildConfirmedOnParent(t *testing.T) {
 // cannot read (a hand-edited date) is never hidden: the holder's later
 // work does not count as acting on it, so the step stays "act on it".
 func TestStaleAnswerUnreadableStampNotHidden(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	id := newTaskIn(t, s, "Release", "c")
 	mustOK(t)(s.Take(id, "crab"))
@@ -174,7 +174,7 @@ func TestStaleAnswerUnreadableStampNotHidden(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	edited := strings.Replace(string(b), "  answered "+start.Add(time.Hour).Format("2006-01-02T15:04")+" by jhf:", "  answered 2026-12-01 by jhf:", 1)
+	edited := strings.Replace(string(b), "  answered "+start.Add(time.Hour).Format("2006-01-02T15:04Z")+" by jhf:", "  answered 2026-12-01 by jhf:", 1)
 	if edited == string(b) {
 		t.Fatalf("no answer line in:\n%s", b)
 	}

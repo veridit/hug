@@ -460,8 +460,8 @@ func OwnerFindings(live *Liveness, ts []Task, now time.Time, people ...Person) [
 			s, via, ok := live.ownerSeen(a)
 			switch {
 			case !ok:
-				since, err := time.ParseInLocation("2006-01-02T15:04", t.Fields["doing_since"], time.Local)
-				if err != nil || now.Sub(since) <= StaleOwnerAfter {
+				since, ok := ParseStamp(t.Fields["doing_since"])
+				if !ok || now.Sub(since) <= StaleOwnerAfter {
 					gone = false
 				} else if why == "" {
 					why = "no session is named " + a

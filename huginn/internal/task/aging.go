@@ -89,22 +89,20 @@ func ParseAging(b []byte) (Aging, error) {
 	return a, nil
 }
 
-const agingLayout = "2006-01-02T15:04"
-
 func agingStamp(s string) (time.Time, bool) {
 	s = strings.Trim(strings.TrimSpace(s), `"'`)
-	if t, e := time.ParseInLocation(agingLayout, s, time.Local); e == nil {
+	if t, ok := ParseStamp(s); ok {
 		return t, true
 	}
-	if t, e := time.ParseInLocation("2006-01-02", s, time.Local); e == nil {
+	if t, e := time.ParseInLocation("2006-01-02", s, Zone()); e == nil {
 		return t, true
 	}
 	return time.Time{}, false
 }
 
 var (
-	takeLine    = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d) todo\S* -> doing\S* \(take`)
-	restartLine = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d) (?:doing\S* -> todo\S* \(give back|(?:done|dropped)\S* -> todo\S* \(reopen)`)
+	takeLine    = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d(?:Z|[+-]\d\d:\d\d)?) todo\S* -> doing\S* \(take`)
+	restartLine = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d(?:Z|[+-]\d\d:\d\d)?) (?:doing\S* -> todo\S* \(give back|(?:done|dropped)\S* -> todo\S* \(reopen)`)
 )
 
 // readWaiting fills WaitSince, TakenAt and TakenWaited from the file's
@@ -112,15 +110,15 @@ var (
 func readWaiting(t *Task, history []string) {
 	since, ok := agingStamp(t.Created)
 	if ok {
-		t.WaitSince = since.Format(agingLayout)
+		t.WaitSince = StampText(since)
 	}
 	for _, l := range history {
 		l = strings.TrimRight(l, "\r\n")
 		if m := restartLine().FindStringSubmatch(l); m != nil {
-			t.WaitSince = m[1]
+			t.WaitSince = NormStamp(m[1])
 			since, ok = agingStamp(m[1])
 		} else if m := takeLine().FindStringSubmatch(l); m != nil {
-			t.TakenAt, t.TakenWaited = m[1], 0
+			t.TakenAt, t.TakenWaited = NormStamp(m[1]), 0
 			if at, good := agingStamp(m[1]); ok && good && at.After(since) {
 				t.TakenWaited = int(at.Sub(since) / time.Minute)
 			}

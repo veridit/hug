@@ -359,7 +359,7 @@ func (w *watcher) waits(row liveRow, now time.Time) (live bool, resolved time.Ti
 		ended = append(ended, wt.Text)
 	}
 	if u := strings.TrimSpace(row.Waiting.Until); u != "" {
-		if d, err := time.ParseInLocation("2006-01-02", u, time.Local); err == nil {
+		if d, err := time.ParseInLocation("2006-01-02", u, task.Zone()); err == nil {
 			if now.Before(d) {
 				live = true
 			} else {

@@ -3118,7 +3118,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				if json.Unmarshal(b, &r) != nil {
 					continue
 				}
-				head := fmt.Sprintf("request %d by %s, %s", r.N, r.By, strings.Replace(r.At, "T", " ", 1))
+				head := fmt.Sprintf("request %d by %s, %s", r.N, r.By, task.StampLocal(r.At))
 				if r.Open() {
 					head += " (open)"
 				}
@@ -3485,7 +3485,7 @@ func stageLine(t Reply) string {
 	}
 	since := func(k string) string {
 		if v := fields[k]; v != "" {
-			return " since " + strings.Replace(v, "T", " ", 1)
+			return " since " + task.StampLocal(v)
 		}
 		return ""
 	}

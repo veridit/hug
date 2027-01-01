@@ -228,8 +228,11 @@ func (m model) closedKey(t task.Task) int64 {
 		return at
 	}
 	v := strings.Trim(strings.TrimSpace(t.Updated), `"'`)
-	for _, layout := range []string{time.RFC3339, "2006-01-02 15:04", "2006-01-02T15:04", "2006-01-02"} {
-		if at, err := time.ParseInLocation(layout, v, time.Local); err == nil {
+	if at, ok := task.ParseStamp(v); ok {
+		return at.Unix()
+	}
+	for _, layout := range []string{time.RFC3339, "2006-01-02 15:04", "2006-01-02"} {
+		if at, err := time.ParseInLocation(layout, v, task.Zone()); err == nil {
 			return at.Unix()
 		}
 	}

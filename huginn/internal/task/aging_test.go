@@ -12,9 +12,9 @@ import (
 // pin the rule as a pure function (Lift), the History it reads, hug.toml
 // [next], and what Next says when age lifted its pick.
 
-var agingNow = time.Date(2026, 12, 21, 9, 0, 0, 0, time.Local)
+var agingNow = time.Date(2026, 12, 21, 9, 0, 0, 0, time.UTC)
 
-func at(days int) string { return agingNow.AddDate(0, 0, -days).Format("2006-01-02T15:04") }
+func at(days int) string { return agingNow.AddDate(0, 0, -days).Format("2006-01-02T15:04Z") }
 
 // aged is an open task that has waited days since its WaitSince.
 func aged(id string, days int, labels ...string) Task {
@@ -89,6 +89,7 @@ func day(days int) string { return agingNow.AddDate(0, 0, -days).Format("2006-01
 
 func withClock(t *testing.T) {
 	t.Helper()
+	t.Setenv("TZ", "UTC") // created days are read in the machine's zone
 	old := Now
 	Now = func() time.Time { return agingNow }
 	t.Cleanup(func() { Now = old })
@@ -163,7 +164,7 @@ func TestWaitSinceFromHistory(t *testing.T) {
 	for _, tk := range all(t, s) {
 		got[tk.ID] = tk
 	}
-	for id, want := range map[string]string{"aaaaaa": day(30) + "T00:00", "bbbbbb": day(30) + "T00:00", "cccccc": at(12), "dddddd": day(30) + "T00:00"} {
+	for id, want := range map[string]string{"aaaaaa": day(30) + "T00:00Z", "bbbbbb": day(30) + "T00:00Z", "cccccc": at(12), "dddddd": day(30) + "T00:00Z"} {
 		if got[id].WaitSince != want {
 			t.Errorf("%s waits since %q, want %q", id, got[id].WaitSince, want)
 		}
@@ -185,7 +186,7 @@ func TestMoveByHandKeepsTheWait(t *testing.T) {
 		t.Fatal(e)
 	}
 	b, raw := load(t, s, "bbbbbb")
-	if b.WaitSince != day(30)+"T00:00" || strings.Contains(raw, "moved by hand") || strings.Contains(raw, "History") {
+	if b.WaitSince != day(30)+"T00:00Z" || strings.Contains(raw, "moved by hand") || strings.Contains(raw, "History") {
 		t.Fatalf("bbbbbb waits since %q after a move; file:\n%s\nbefore:\n%s", b.WaitSince, raw, before)
 	}
 }

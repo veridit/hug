@@ -20,7 +20,7 @@ func TestRemindReview(t *testing.T) {
 	}
 	old := Now
 	t.Cleanup(func() { Now = old })
-	at := func(h, m int) { Now = func() time.Time { return time.Date(2026, 12, 9, h, m, 0, 0, time.Local) } }
+	at := func(h, m int) { Now = func() time.Time { return time.Date(2026, 12, 9, h, m, 0, 0, time.UTC) } }
 	remind := func(who string, want int, why string) {
 		t.Helper()
 		if k, e := s.RemindReview(id, who); e != nil || k != want {
@@ -55,10 +55,22 @@ func TestRemindReview(t *testing.T) {
 	if d.Task.ReviewReminded != 3 || strings.Count(string(d.Bytes()), " review 1 reminder ") != 3 {
 		t.Fatalf("History does not hold 3 reminders (ReviewReminded %d):\n%s", d.Task.ReviewReminded, d.Bytes())
 	}
-	if w, ok := ReviewWaiting(d.Task, Now()); !ok || w.By != "crab" || w.Reminders != 3 || w.Age != "10h 0m" || w.Since != "2026-12-09T10:00" {
+	if w, ok := ReviewWaiting(d.Task, Now()); !ok || w.By != "crab" || w.Reminders != 3 || w.Age != "10h 0m" || w.Since != "2026-12-09T10:00Z" {
 		t.Fatalf("ReviewWaiting = %+v %v", w, ok)
 	}
 	if _, ok := ReviewWaiting(Task{State: "doing", Stage: "active", Fields: map[string]string{}}, Now()); ok {
 		t.Fatal("a task not in review is waiting")
+	}
+}
+
+// ss51aj check 5: a review_since still to come (a stamp of another zone) is a
+// wait of 0m, never a negative age.
+func TestReviewWaitingNeverNegative(t *testing.T) {
+	t.Setenv("TZ", "UTC")
+	now := time.Date(2027, 1, 1, 19, 0, 0, 0, time.UTC)
+	tk := Task{State: "doing", Stage: "review", Assignee: []string{"crab"}, Fields: map[string]string{"review_by": "crab", "review_since": "2027-01-01T23:42Z"}}
+	w, ok := ReviewWaiting(tk, now)
+	if !ok || w.Age != "0m" {
+		t.Fatalf("ReviewWaiting = %+v %v, want age 0m", w, ok)
 	}
 }
