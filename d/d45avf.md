@@ -9,13 +9,15 @@ labels: ["tui"]
 rank: "00000i"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "active"
+stage: "waiting"
 budget: "3.00"
 doing_since: "2026-12-26T07:22"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+waiting_on: "the next release"
+waiting_since: "2027-01-01T18:56"
 ---
 
 ## Goal
@@ -86,3 +88,4 @@ hug land (crab): on main 33e6eb1ffc74a766c516ea7e2dbc5370d24b680d (CI RUN 531738
   > review by crab
   APPROVE f412a9889ce108f3dfb4416883499f4b2e624805. Every editing key is tested in each form it can arrive in, and F1 has one list.
 - 2026-12-31T21:06 answer 2 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 65339
+- 2027-01-01T18:56 doing/active -> doing/waiting (wait)
