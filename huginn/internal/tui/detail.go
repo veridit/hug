@@ -214,7 +214,7 @@ func (m model) epicRow(t task.Task) string {
 
 func (m model) detailHeader(t task.Task) []string {
 	title := m.tintFindTitle(m.detailTitle(t))
-	badges := []string{m.styles.status[m.boardState(t)].Bold(true).Render("[" + oneLine(m.boardState(t)) + "]")}
+	badges := []string{m.styles.status[m.boardState(t)].Bold(true).Render("[" + oneLine(task.StageLabel(m.boardState(t))) + "]")}
 	if _, mine := m.askedOf(t); mine {
 		// One word, no question text: the question shows once, in the
 		// details (0gztsy, crab 01:06).

@@ -270,7 +270,7 @@ func (m model) globalHelp() helpSection {
 		row("v !", "view: lint", "v"),
 		row("/", "find: Enter shows results, Tab keeps it as a filter", "/"),
 		row(":", "palette: commands with completion", ":"),
-		row(": commands", "overview, list, board, todo, doing, done, depends, dropped, state <s>, type <t>, priority <p>, tag <t>, assignee <a>, epic <id>, goto <id>, sort, lint, clear, help"),
+		row(": commands", "overview, list, board, todo, doing, done, needs, dropped, state <s>, type <t>, priority <p>, tag <t>, assignee <a>, epic <id>, goto <id>, sort, lint, clear, help"),
 		row("#", "jump by id prefix or TASK-number alias", "#"),
 		row("f", "filter picker: s t p l a e (state type priority …)", "f"),
 		row("s", "sort picker: c column, p t s u d a n; again flips", "s"),

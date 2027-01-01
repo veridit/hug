@@ -956,7 +956,7 @@ func (m model) boardText() string {
 		indices := m.paneRows(p)
 		cursor := m.rowCursor(p)
 		start, end := m.window(indices, cursor, m.scrollOf(p), rows, m.selIn(p))
-		label := fmt.Sprintf("%s [%d]", strings.ToUpper(boardStates[p]), m.paneTotal(p))
+		label := fmt.Sprintf("%s [%d]", strings.ToUpper(task.StageLabel(boardStates[p])), m.paneTotal(p))
 		if len(indices) == 0 {
 			label += " · None" + m.noneWith() // one line, as in the overview (h9zghj)
 		} else {
@@ -1396,7 +1396,7 @@ func (m model) footLines() (footerLine, inputLine string) {
 			// line); the list's last row did, and is its end rule now
 			// (v68n82), so it says them here too.
 			footer += " · ! lint finding"
-			if tail := " · depends = a task it needs is not done"; (m.view == "list" || m.view == "lint") && ansi.StringWidth(footer+tail) <= m.width {
+			if tail := " · needs = another task must be done first"; (m.view == "list" || m.view == "lint") && ansi.StringWidth(footer+tail) <= m.width {
 				footer += tail // the rest of the list's old last row, where it fits
 			}
 		}
