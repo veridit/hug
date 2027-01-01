@@ -76,6 +76,7 @@ sheep: crab's AMEND point (copyUntil dropped the last line when the deadline had
 crab, pre-land tests of the merge fecfdc422 (main 4a4be6694 + d45avf + vj1wrm with tyc8f8 in it): go vet and GOOS=windows vet clean; ./huginn/internal/task, run, team ok (66 s); ./cmd/hug ok (299 s); ./internal/... RED only on repocheck TestEveryWallClockBudgetUsesTimingBudget: editorfail_unix_vj1wrm_test.go:37 compares a measured time with 5 s. Not run: cli whole, tui -race (stopped, the battery fell 5% in 10 minutes).
 AMEND, one point, for this or the next holder: judge it without a clock. The left-behind child sleeps 30 s, so 'the copy did not wait for it' is: after finishEdit the child (pidfile) is still alive, syscall.Kill(pid, 0) == nil. Take out start, took and the time import where it is not used. Then run ./internal/repocheck and that one test.
 
+sheep: AMEND (no clock) done at 34cdfe2f6e625e24a8d5cc7f58ada1e308ecd137 on 5be9a9582: TestFailedEditorWithALeftBehindChildDoesNotWait now reads the child's pidfile after finishEdit and fails unless syscall.Kill(pid,0)==nil; start/took/time import removed. Ran: that test -count=3 ok (1.1 s); ./internal/repocheck ok (1.8 s); GOOS=windows go vet ./huginn/internal/tui clean. Mutant (drainFor and quietFor 40 s, the copy waits for the child): fails with 'the left-behind child 84986 is gone after the editor's end: the copy waited for it' (40.7 s). Pushed vj1wrm.
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
 - 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)
@@ -116,3 +117,4 @@ AMEND, one point, for this or the next holder: judge it without a clock. The lef
   > review by crab
   AMEND one test, see the newest note: TestFailedEditorWithALeftBehindChildDoesNotWait compares a time with 5 s, which repocheck refuses; ask instead whether the left-behind child is still alive after finishEdit.
 - 2027-01-01T01:25 answer 3 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
+- 2027-01-01T01:31 sheep read the answer: hug task note vj1wrm "sheep: AMEND (no clock) done at 34cdfe2f6e625e24a8d5cc7f58ada1e308ecd137 on 5be9a9582: TestFailedEditorWithALeftBehindC…"
