@@ -67,6 +67,13 @@ hug land (crab): step: CI run 53173839290 on 8b00f182f22aec1d2341cdc39587360304d
 hug land (crab): step: local green 8b00f182f22aec1d2341cdc39587360304d8aa99 extras
 hug land (crab): step: local green 8b00f182f22aec1d2341cdc39587360304d8aa99 macos1
 hug land (crab): step: local green 8b00f182f22aec1d2341cdc39587360304d8aa99 macos3
+landed f61cbc3 on main 2026-12-26: red test: take held by a condition names the dep --remove line (tyc8f8)
+landed b5cd2cd on main 2026-12-26: red test: the watcher finds a given-back todo task's CI wait (tyc8f8)
+landed d43cfc6 on main 2026-12-26: hug task take names the dep --remove line for a held condition; hug team run…
+landed 42ca43c on main 2026-12-26: hug task take: the remove line first only for a lone unreadable condition…
+landed b1ddd57 on main 2026-12-26: hug task take: the remove line first only for a lone CI run; a test that an open…
+landed 8a4e142 on main 2027-01-01: Land tyc8f8 on main (tyc8f8)
+landed 3e3ecec on main 2026-12-26: tyc8f8 test: the take reads an open branch as show does
 ## History
 - 2026-12-26T05:27 todo -> doing/active (take)
 - 2026-12-26T05:38 doing/active -> doing/review (review: panda ticked the last own check)

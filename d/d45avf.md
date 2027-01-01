@@ -73,6 +73,9 @@ hug land (crab): step: local green 8b00f182f22aec1d2341cdc39587360304d8aa99 extr
 hug land (crab): step: local green 8b00f182f22aec1d2341cdc39587360304d8aa99 macos1
 hug land (crab): step: local green 8b00f182f22aec1d2341cdc39587360304d8aa99 macos3
 hug land (crab): on main 33e6eb1ffc74a766c516ea7e2dbc5370d24b680d (CI RUN 53173839290, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed e1111b9 on main 2026-12-26: d45avf: red tests: editing keys in the answer box in each form, F1 lists them
+landed f412a98 on main 2026-12-31: d45avf: F1 in the answer box lists the editing keys
+landed 33e6eb1 on main 2027-01-01: Land d45avf on main (d45avf)
 ## History
 - 2026-11-22T23:10 todo -> todo/design (ask)
 - 2026-11-25T11:16 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
