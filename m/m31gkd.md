@@ -4,7 +4,7 @@ title: "An open editor does not wipe what others wrote to the task meanwhile"
 state: todo
 type: bug
 priority: "high"
-assignee: []
+assignee: ["badger"]
 labels: []
 rank: "000000000001"
 created: 2026-12-31
