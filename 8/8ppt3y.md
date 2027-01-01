@@ -35,7 +35,7 @@ huginn/internal/team/main.go: Config.Board is set (gitbranch.Locate(c.Cwd).Commo
 
 ## Acceptance
 - [x] Test through Main: two repositories, a live member in each: ls in one names only its own; red before the fix
-- [ ] Test through Main: stop NAME for a member of the other repository refuses, says where it runs, and ends nothing
+- [x] Test through Main: stop NAME for a member of the other repository refuses, says where it runs, and ends nothing
 - [ ] Test: in a worktree of the repository ls and stop see its members
 - [ ] Test: outside a repository stop refuses; ls lists all with their project
 
@@ -47,5 +47,6 @@ huginn/internal/team/main.go: Config.Board is set (gitbranch.Locate(c.Cwd).Commo
 
 sheep, SHA 880519693d08883efb76f8e7b90dfb0f688a8c3f (pushed, main merged). Red first (commit 'red tests through Main'): ls in alpha printed 'engineer  2 live: fox, wren', stop fox from alpha exited 0 (ended beta's member), worktree and outside cases the same. Fix: main.go boardOf(cwd) sets Config.Board for ls, stop and run alike (the picker and pig's 'hug team ls' parse read the same scoped list); stop.go refuses with Board empty and names where the member runs; ls outside a repository lists all and then 'running, by project' rows (own lines, so LiveNames' ' live: ' parse is unchanged). Existing stop tests' rig (stop_test.go) now sits in a repository: they relied on empty Board = every board. Mutants: stop guard removed -> TestOutsideEveryProject...; stop without Board -> TestLsAndStopInAWorktree...; ls without Board -> TestLsInOneProject... and ...Worktree.... Run: scripts/pretest skipped twice (CPU 1.6% idle for 3 min, exit 2; --allow-skip runs nothing), so by hand niced: go vet ./huginn/... clean; go test -count=1 ./huginn/internal/team/ ./huginn/piginbox/ ./internal/repocheck/ ./internal/env/ all ok (exit=0). NOT run: the rest of pretest's dependents (cli, msg, run).
 check 1: TestLsInOneProjectNamesOnlyItsOwnMembers / TestStopOfAMemberOfAnotherProjectRefusesSaysWhereAndEndsNothing / TestLsAndStopInAWorktreeSeeTheRepositorysMembers / TestOutsideEveryProjectStopRefusesAndLsListsAllWithTheirProject: ok at 880519693d08883efb76f8e7b90dfb0f688a8c3f
+check 2: TestLsInOneProjectNamesOnlyItsOwnMembers / TestStopOfAMemberOfAnotherProjectRefusesSaysWhereAndEndsNothing / TestLsAndStopInAWorktreeSeeTheRepositorysMembers / TestOutsideEveryProjectStopRefusesAndLsListsAllWithTheirProject: ok at 880519693d08883efb76f8e7b90dfb0f688a8c3f
 ## History
 - 2027-01-01T22:13 todo -> doing/active (take)
