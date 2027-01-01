@@ -37,7 +37,7 @@ cli.go: edit is left out of the writers that hold the board turn, rightly, or an
 - [x] Test: hug task edit X open, a note, a tick and an answer on X by others, then save: all three and the edit are in the file
 - [x] Test: the same with e in hug tui
 - [x] Test: the same lines changed by both: the committed text stays, the edit is kept in a named file, and the reply says so
-- [ ] Test: a refused edit puts back the task as it is committed now, not as it was opened
+- [x] Test: a refused edit puts back the task as it is committed now, not as it was opened
 - [ ] Test: while an editor is open no other write on the board waits for it
 
 ## Sessions
@@ -52,5 +52,6 @@ badger: tests first at 029746962. Red locally: go test -run 'TestEditKeepsWhat|T
 check 1: TestEditKeepsWhatOthersWroteMeanwhile (cli/m31gkd_test.go): editor held open, note+tick+answer written meanwhile, all three and the edit in show. Red before at 052a21b25-parent, green at 052a21b25. Mutant: merge skipped -> that test FAIL.
 check 2: TestTUIEditorCloseKeepsWhatOthersWroteMeanwhile (cli: the TUI's own steps: turn, afterEdit with opened bytes, commit) + TestEditHandsTheOpenedBytesToAfterEditNotTheFileNow (tui: e passes the bytes as opened and calls BeforeEdit). Not run: a real tmux e session; the tui package cannot import cli, so the two halves are tested apart.
 check 3: TestEditCollisionKeepsCommittedAndSavesEdit: goal set on the board and in the editor: the board's Goal stays, edit-kept-*.md beside the task holds the edit, reply edit_kept names file, the field (## Goal) and a fix: hug task edit ID. Mutant: collision keeps the edit -> FAIL.
+check 4: TestRefusedEditPutsBackTheCommittedTask: holder's budget edit refused, note written meanwhile is still in the task. Mutant: refusal writes original back -> FAIL.
 ## History
 - 2027-01-01T18:56 todo -> doing/active (take)
