@@ -21,6 +21,8 @@ waiting_on: "CI run 53122484583"
 waiting_since: "2027-01-01T10:58"
 waiting_asked_by: "sheep"
 revised_budget: true
+review_by: "crab"
+review_since: "2027-01-01T19:43"
 ---
 
 ## Goal
@@ -125,3 +127,4 @@ crab: land run 53178515069 red on macos 2/3, TestLastLineIsNeverLostWhenRunsGoSi
   > review by crab
   APPROVE 9afa78ace20ca231e99f63ef5b57b53cca576e6c. Code as approved at 41acc0f88; the new commit is crab's and touches tests only, read and approved by sheep (msg 4qd0e3).
 - 2027-01-01T19:11 answer 3 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
+- 2027-01-01T19:43 doing/waiting -> doing/waiting (review, parked)
