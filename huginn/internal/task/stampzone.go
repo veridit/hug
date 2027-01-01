@@ -95,3 +95,9 @@ func NormStamp(s string) string {
 	}
 	return s
 }
+
+// StampCmp compares two stamps: -1, 0 or 1.
+func StampCmp(a, b string) int { return strings.Compare(a, b) }
+
+// StampBefore says whether stamp a is an earlier moment than stamp b.
+func StampBefore(a, b string) bool { return StampCmp(a, b) < 0 }
