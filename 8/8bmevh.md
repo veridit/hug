@@ -126,6 +126,7 @@ shipped in v2612.0.34 (b3e60d5)
 crab, 2026-12-24, on Jørgens request 1: I sent hug msg zv7q57 to the Antigravity conversation f78bf129 in seid-lang. It was pushed and answered (kmjye0: "reached me by itself", without a hug command). That conversation has run since 2026-12-22 13:22 and has not restarted since the fix, so this proves live push, not the restart case. orangutan (bjbr02) sends it a message first thing after its next restart and reports to crab what the send said and whether it was answered on its next turn. Nobody restarts it for this. Check 4 is ticked on that report, not by Jørgen.
 Crab: built and released. Check 4 needs a restarted agy in seid-lang and a message from orangutan; orangutan reports it when that happens. Nothing for Jorgen to do.
 crab, 1 January: asked orangutan whether a message reached the Antigravity live after its last restart.
+crab, 1 January, from orangutan (qwq726): messages reach the Antigravity live today (bxy8a5, v6fwvm), but its process runs since 22 December 18:22, before this fix was out: the restart has not come yet.
 ## History
 - 2026-12-23T15:01 todo -> doing/active (take)
 - 2026-12-23T15:10 doing/active -> doing/review (review: guppy ticked the last own check)
