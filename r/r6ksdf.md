@@ -48,7 +48,6 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 
 ## Depends on
 
-- when ci run 53121778130 finished
 - when ci run 53122484583 finished
 ## Acceptance
 - [ ] Test: link dependency, dependent and parent with four middle letters, Enter, yes: the link to the marked task is saved and the page shows it
