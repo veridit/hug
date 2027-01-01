@@ -45,11 +45,24 @@ func (df draftFile) write(text string, base []byte) error {
 	if err := os.MkdirAll(filepath.Dir(df.path), 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(df.base, base, 0o644); err != nil {
+	// The text first: stopped between the two, the new text stands on the old
+	// base, which a save merges; the old text on a new base would take the
+	// board's newer text away.
+	if err := task.AtomicWrite(df.path, []byte(text)); err != nil {
 		return err
 	}
-	return os.WriteFile(df.path, []byte(text), 0o644)
+	return task.AtomicWrite(df.base, base)
 }
+
+// draftRefused is a save that saved nothing: Error is the text of the
+// command line, Words the one line for a person in hug tui.
+type draftRefused struct {
+	op    *OperationError
+	Words string
+}
+
+func (e *draftRefused) Error() string { return e.op.Error() }
+func (e *draftRefused) Unwrap() error { return e.op }
 
 // interactive says a person is at a terminal: plain edit then opens the editor.
 func (a *App) interactive() bool {
@@ -93,8 +106,10 @@ func (a *App) runEdit(ctx context.Context, s *session, f flags) (Reply, error) {
 	if !f.has("open") && (f.has("json") || !a.interactive()) {
 		r := Reply{}
 		r["draft"] = df.path
+		r["message"] = df.path // the first line, for the one who reads the text
 		if note != "" {
 			r["note"] = note
+			r["message"] = df.path + "\n" + note
 		}
 		r["next"] = "hug task edit " + id + " --save"
 		return r, nil
@@ -274,9 +289,11 @@ func (a *App) saveDraftNow(ctx context.Context, s *session, t task.Task, df draf
 		for _, p := range res.problems {
 			lines = append(lines, p.String())
 		}
-		return nil, &OperationError{Problem: "nothing saved, the draft stays in " + df.path + ":\n" + strings.Join(lines, "\n"), Fix: res.problems[0].Fix}
+		return nil, &draftRefused{op: &OperationError{Problem: "nothing saved, the draft stays in " + df.path + ":\n" + strings.Join(lines, "\n"), Fix: res.problems[0].Fix},
+			Words: "not saved: " + res.problems[0].String() + "; press e to change the draft"}
 	case res.kept != nil:
-		return nil, &OperationError{Problem: "nothing saved: you and the board changed the same lines (" + strings.Join(res.kept, ", ") + "); the draft in " + df.path + " now has both texts between >>> lines; keep one, delete the >>> lines", Fix: "hug task edit " + t.ID}
+		return nil, &draftRefused{op: &OperationError{Problem: "nothing saved: you and the board changed the same lines (" + strings.Join(res.kept, ", ") + "); the draft in " + df.path + " now has both texts between >>> lines; keep one, delete the >>> lines", Fix: "hug task edit " + t.ID},
+			Words: "not saved: the board changed " + strings.Join(res.kept, ", ") + " too; press e, both texts are in your draft"}
 	case res.same:
 		df.remove()
 		return &savedDraft{same: true}, nil
@@ -293,18 +310,26 @@ func (a *App) saveDraftNow(ctx context.Context, s *session, t task.Task, df draf
 	if err != nil {
 		return nil, err
 	}
-	known := map[string]bool{}
+	// Counted, not compared by text: a second broken finding of a kind the
+	// task already had is a new one.
+	known := map[string]int{}
 	for _, x := range before {
-		known[x.Path+x.Problem] = true
+		known[x.Path+x.Problem]++
 	}
 	for _, x := range fs {
-		if x.Path == t.Path && x.Severity() == task.Broken && !known[x.Path+x.Problem] {
-			if err := task.AtomicWrite(path, cur); err != nil {
-				return nil, err
-			}
-			s.s.Invalidate()
-			return nil, &OperationError{Problem: fmt.Sprintf("nothing saved, the draft stays in %s: the task would not lint: %s line %d: %s", df.path, t.Path, x.Line, x.Problem), Fix: x.FixLine()}
+		if x.Path != t.Path || x.Severity() != task.Broken {
+			continue
 		}
+		if known[x.Path+x.Problem] > 0 {
+			known[x.Path+x.Problem]--
+			continue
+		}
+		if err := task.AtomicWrite(path, cur); err != nil {
+			return nil, err
+		}
+		s.s.Invalidate()
+		return nil, &draftRefused{op: &OperationError{Problem: fmt.Sprintf("nothing saved, the draft stays in %s: the task would not lint: %s line %d: %s", df.path, t.Path, x.Line, x.Problem), Fix: x.FixLine()},
+			Words: "not saved: the task would not lint (" + x.Problem + "); press e to change the draft"}
 	}
 	df.remove()
 	return &savedDraft{fs: fs}, nil

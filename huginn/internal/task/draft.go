@@ -55,7 +55,10 @@ type DraftProblem struct {
 
 func (p DraftProblem) String() string {
 	if p.Line == 0 {
-		return p.Problem
+		if p.Text == "" {
+			return p.Problem
+		}
+		return p.Text + ": " + p.Problem
 	}
 	return fmt.Sprintf("line %d: %s: %s", p.Line, p.Text, p.Problem)
 }
@@ -244,9 +247,10 @@ func ApplyDraft(path string, base []byte, dr *Draft) ([]byte, []DraftProblem, er
 	}
 	doc := Parse(path, base)
 	var problems []DraftProblem
-	bad := func(n int, text, problem string) {
-		problems = append(problems, DraftProblem{Line: n, Text: text, Problem: problem, Fix: "hug task edit " + dr.ID})
+	badFix := func(n int, text, problem, fix string) {
+		problems = append(problems, DraftProblem{Line: n, Text: text, Problem: problem, Fix: fix})
 	}
+	bad := func(n int, text, problem string) { badFix(n, text, problem, "hug task edit "+dr.ID) }
 	if dr.Title != was.Title {
 		if dr.Title == "" {
 			bad(dr.Lines["Title"], "## Title", "the title is empty")
@@ -260,7 +264,8 @@ func ApplyDraft(path string, base []byte, dr *Draft) ([]byte, []DraftProblem, er
 			continue
 		}
 		if now == "" {
-			bad(dr.Lines[f], "## "+f, "the section is empty; a section is cleared with hug task set "+dr.ID+" --"+strings.ToLower(f)+` "text"`)
+			cmd := "hug task set " + dr.ID + " --" + strings.ToLower(f) + ` "text"`
+			badFix(dr.Lines[f], "## "+f, "the section is empty (or its heading is gone); it is set with "+cmd, cmd)
 			continue
 		}
 		if f == "Goal" {
@@ -276,7 +281,9 @@ func ApplyDraft(path string, base []byte, dr *Draft) ([]byte, []DraftProblem, er
 		open[c.N] = c.Text
 	}
 	var add []string
+	kept := map[int]bool{}
 	for _, c := range dr.Checks {
+		kept[c.N] = true
 		if c.N == 0 {
 			if c.Text == "" {
 				bad(c.Line, "+", "a new check has no text")
@@ -295,6 +302,12 @@ func ApplyDraft(path string, base []byte, dr *Draft) ([]byte, []DraftProblem, er
 			if e := doc.SetItemText(c.N, c.Text); e != nil {
 				return nil, nil, e
 			}
+		}
+	}
+	for _, c := range was.Checks { // a line deleted is not a check removed
+		if !kept[c.N] {
+			cmd := fmt.Sprintf("hug task strike %s %d --reason \"why\"", dr.ID, c.N)
+			badFix(0, fmt.Sprintf("check %d", c.N), "its line is gone from Open checks; nothing is removed by deleting a line, a check is struck out with "+cmd, cmd)
 		}
 	}
 	if len(add) > 0 {

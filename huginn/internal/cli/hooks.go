@@ -169,13 +169,20 @@ func (a *App) runTUI(ctx context.Context, s *session, f flags) (Reply, error) {
 			note, err := a.openDraft(s, t, df)
 			return df.path, note, err
 		},
-		AfterEdit: func(before task.Task, _ []byte) error {
-			_, err := a.saveDraftNow(ctx, s, before, s.draftFile(draftName, before.ID))
+		AfterDraft: func(before task.Task) (string, error) {
+			sv, err := a.saveDraftNow(ctx, s, before, s.draftFile(draftName, before.ID))
+			var refused *draftRefused
+			if errors.As(err, &refused) {
+				return "", errors.New(refused.Words)
+			}
 			if err != nil {
 				_, problem, fix := ErrorDetails(err)
-				return fmt.Errorf("%s\nfix: %s", strings.ReplaceAll(problem, "\n", "; "), fix)
+				return "", fmt.Errorf("not saved: %s; fix: %s", problem, fix)
 			}
-			return nil
+			if sv.same {
+				return "nothing changed in " + before.ID, nil
+			}
+			return "saved " + before.ID, nil
 		},
 		Initial: initial,
 		// The refresh syncs the cache with the files; the reload after it

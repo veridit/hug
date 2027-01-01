@@ -101,6 +101,10 @@ type Options struct {
 	// the holders), run for each task the editor opened before the commit,
 	// inside the turn. before is the task and original its file as they were.
 	AfterEdit func(before task.Task, original []byte) error
+	// AfterDraft, with OpenDraft, saves the draft of t when its editor
+	// closes and says in one line for a person what came of it: saved,
+	// nothing changed; an error says why it was not saved (ayvw9p).
+	AfterDraft func(t task.Task) (result string, err error)
 	// Run, when set, runs a hug task command (args after "hug task") as
 	// the CLI and MCP do, its board turn and commit included, and returns
 	// what it says in one line (05r3pg: the palette's task actions that
@@ -1726,6 +1730,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	case editorMsg:
 		var refused, commitErr error
+		var draftSaid string // what AfterDraft said of the drafts it saved
 		if msg.err == nil || msg.changed {
 			subject := msg.commit
 			if subject == "" {
@@ -1737,6 +1742,19 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			// One turn covers the guard and the commit, not the editor, as
 			// hug task edit's turn covers its commit.
 			release := m.hold()
+			var drafted []string
+			if m.opts.AfterDraft != nil {
+				for _, ed := range msg.edited {
+					res, err := m.opts.AfterDraft(ed.task)
+					if err != nil && refused == nil {
+						refused = err
+					}
+					if err == nil {
+						drafted = append(drafted, res)
+					}
+				}
+				draftSaid = strings.Join(drafted, "; ")
+			}
 			if m.opts.AfterEdit != nil {
 				for _, ed := range msg.edited {
 					if err := m.opts.AfterEdit(ed.task, ed.original); err != nil && refused == nil {
@@ -1770,6 +1788,9 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			closed := "editor closed; re-linted"
 			if msg.note != "" {
 				closed = msg.note + "; editor closed"
+			}
+			if draftSaid != "" {
+				closed = draftSaid
 			}
 			m.message = closed
 			if len(msg.ids) > 0 {

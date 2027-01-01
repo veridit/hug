@@ -340,7 +340,8 @@ func TestEditDraftFooterSaysWhatHappened(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			m := fixture(t)
 			m.opts.OpenDraft = func(task.Task) (string, string, error) {
-				return filepath.Join(t.TempDir(), "d.md"), "you have a draft of X since earlier: opening it", nil
+				d := filepath.Join(t.TempDir(), "d.md")
+				return d, "you have a draft of X since earlier: opening it", os.WriteFile(d, []byte("draft\n"), 0o600)
 			}
 			m.opts.AfterDraft = func(task.Task) (string, error) { return c.result, c.err }
 			m = editWith(t, m, func(s string) string { return s + "\nx\n" })
