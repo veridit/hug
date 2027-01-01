@@ -34,9 +34,8 @@ func fileBoard(t *testing.T, file, id string, w, h int) model {
 	now, task.Now = at, at
 	// A wait checks against the world's clock (cond.State.Now), pinned
 	// too: a golden that shows "today is" holds on any day.
-	task.SetWorld(func() cond.State { return cond.State{Now: at()} })
-	t.Cleanup(func() { now, task.Now = old, oldTask; task.SetWorld(nil) })
-	s := &task.Store{Root: t.TempDir()}
+	t.Cleanup(func() { now, task.Now = old, oldTask })
+	s := &task.Store{Root: t.TempDir(), World: func() cond.State { return cond.State{Now: at()} }}
 	b, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)

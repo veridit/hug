@@ -421,7 +421,6 @@ func (a *App) openBoard(ctx context.Context, lazy bool) (*session, error) {
 	// Waits (16dxsr) are checked against this checkout: its branches and
 	// tags, and this machine's load. Git is asked only when a wait asks.
 	world := cond.Local(cwd, func() string { return gitbranch.DefaultBranch(cwd) })
-	task.SetWorld(func() cond.State { return world })
 	gd := r.Common
 	c, e := cache.Open(r.Dir, cache.File(gd), gitCache{r})
 	if e != nil {
@@ -429,7 +428,7 @@ func (a *App) openBoard(ctx context.Context, lazy bool) (*session, error) {
 	}
 	// One command reads the board once (44w1ev): List syncs, and the Store
 	// keeps the result until it writes a task file itself.
-	s := &task.Store{Root: r.Dir, Snapshot: true}
+	s := &task.Store{Root: r.Dir, Snapshot: true, World: func() cond.State { return world }}
 	s.Refresh = func() ([]task.Task, error) { return c.List(ctx) }
 	// A write rereads only the files it wrote (44w1ev step 8).
 	s.RefreshWritten = func(paths []string) ([]task.Task, error) { return c.ListAfterWrite(ctx, paths) }
