@@ -156,6 +156,7 @@ landed 22a9994 on main 2027-01-01: ayvw9p: review fixes: path first, drafts excl
 landed 6ed94ed on main 2027-01-01: ayvw9p: draft path tests compare files, not spellings (Windows 8.3 temp path)
 landed 0938e07 on main 2027-01-01: ayvw9p: the TUI editor test waits for the bar's 'saved ID', not the old words
 landed 9b84055 on main 2027-01-01: Land ayvw9p on main (ayvw9p)
+shipped in v2701.1.0 (275fe8b)
 ## History
 - 2027-01-01T20:08 todo -> todo/depends (ask)
 - 2027-01-01T20:08 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295

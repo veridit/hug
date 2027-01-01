@@ -11,15 +11,18 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "7.00"
 doing_since: "2027-01-01T19:52"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
 held_by: ["sheep"]
 revised_budget: true
-waiting_on: "the next release"
-waiting_since: "2027-01-01T22:52"
+asked_for: "crab"
+asked_since: "2027-01-01T22:58"
+asked_by: "crab"
+asked_check: "5"
+asked_what: "@crab: Measured on the released version: an idle member (and the foreman's run) uses under 1 s of processor in 10 minutes, ps -o time= before and after, noted"
 ---
 
 ## Goal
@@ -52,6 +55,10 @@ The 30 s beat is CIPoll (huginn/internal/team/ci.go:18), others in that loop not
 - 2027-01-01T22:09 review 2 by crab: approve 8ee0a8a1f28b77e2827d2c9804d51ea8cdcb586c, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T22:13 review 3 by crab: approve 2e4f0da1b5483ff185caf8dd11744c657410fa81, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T22:28 review 4 by crab: approve 6aee4d8e3df28cefce5f3e92465a6e01c5dfc02f, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
+## Questions
+- 2027-01-01T22:58 question 1 by crab to crab (check 5):
+  @crab: Measured on the released version: an idle member (and the foreman's run) uses under 1 s of processor in 10 minutes, ps -o time= before and after, noted
 
 ## Notes
 
@@ -95,6 +102,7 @@ landed 2e4f0da on main 2027-01-01: srnb1s: spendScans at the end of the App stru
 landed 6aee4d8 on main 2027-01-01: srnb1s: the stamp test keeps the PATH it started with (Windows finds git in it)
 landed 94abca3 on main 2027-01-01: Land srnb1s on main (srnb1s)
 hug land (crab): on main 94abca3d88184d6ab229b8358f44fd8c538c9dc6 (CI RUN 53202324816, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 20 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2701.1.0 (40c77da)
 ## History
 - 2027-01-01T19:52 todo -> doing/active (take)
 - 2027-01-01T20:09 doing/active -> doing/waiting (wait)
@@ -135,3 +143,4 @@ hug land (crab): on main 94abca3d88184d6ab229b8358f44fd8c538c9dc6 (CI RUN 532023
   APPROVE 6aee4d8e3df28cefce5f3e92465a6e01c5dfc02f. Since 2e4f0da1b only the stamp test's PATH changed.
 - 2027-01-01T22:28 answer 4 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
 - 2027-01-01T22:52 doing/active -> doing/waiting (wait)
+- 2027-01-01T22:58 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-01T22:52
