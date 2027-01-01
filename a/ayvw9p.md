@@ -37,7 +37,7 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
 - [x] Test: hug task edit ID returns at once with the draft's path; the draft has no notes, answers, state or History
 - [x] Test: two names have drafts of one task; both saves, and a note, a tick and an answer made meanwhile, are all in the file
 - [x] Test: a lint error or the same lines changed by both: nothing is saved, the draft stays, the reply names the line and the command
-- [ ] Test: a tick, state or answer written into a draft is refused with its line and the command that does it
+- [x] Test: a tick, state or answer written into a draft is refused with its line and the command that does it
 - [ ] Test: a board file changed by hand all the same (sed -i) is not committed by another task's write: the change is moved to a draft and the reply says so
 - [ ] Test: sync, catch-up and hug upgrade work on a board of 0444 files, on macOS, Linux and Windows; an older hug on that board stops with a fix: line or works
 - [ ] Test: hug task show and hug tui say who has a draft and since when; e in hug tui opens the draft and saves when the editor closes
@@ -93,6 +93,7 @@ badger: red tests committed on ayvw9p 275fe8bc0: huginn/internal/cli/draft_test.
 check 1: TestEditReturnsAtOnceWithTheDraftPath green on 51a5c942a (red first at 275fe8bc0: 'unknown flag --as')
 check 2: TestTwoDraftsOfOneTaskBothSave green on 51a5c942a; note, tick, answer made meanwhile are all in the file
 check 3: TestSaveThatBreaksLintSavesNothing and TestCollisionHasAWayOut green; mutants: lint guard off -> draft_test.go:113 fails, collision guard off -> draft_test.go:146 fails, marker guard off -> draft_test.go:166 fails
+check 4: TestDraftWithATickStateOrAnswerIsRefused (tick/state/answer/note) green; mutant tick guard off -> draft_test.go:203 'the draft with [x] Second was saved'
 ## History
 - 2027-01-01T20:08 todo -> todo/depends (ask)
 - 2027-01-01T20:08 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
