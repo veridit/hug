@@ -56,3 +56,20 @@ Quoted 'EOF' so the shell expands nothing.
 jhf 17:39: a nudge at write time too: when a CLI text argument (goal excepted, it has its own rule) is longer than 80 characters on one line, the reply suggests the two better doors with the exact commands: a <<'EOF' heredoc with set ... - , or editing the file then hug task edit ID --no-editor. A suggestion, not a refusal.
 
 jhf 17:40: no default that blocks. A forgotten --no-editor would start $EDITOR and stall the agent. Ruling: hug task edit ID with no mode does nothing and says the choice: 'hug task edit ID --save' (commit the file as it is on disk, under the board turn, then lint) or 'hug task edit ID --open' (open $EDITOR, a person at a terminal). Both are fix: lines. Belt and braces: --open with no terminal on stdin refuses instead of waiting. The TUI's e key keeps opening the editor (it calls the editor itself). Replaces --no-editor everywhere above.
+
+crab, 31 December, from antigravity on the Seid board (9tvpke), which passes on a thought of Jorgen's: agents edit the file, a fast check takes what is valid and says by line what is not. That is this task's --save; two things are new.
+
+MEASURED, v2701.0.0, scratch board: task X edited by hand and not finished (Goal changed, a check ticked with no evidence), then another agent runs 'hug task note Y'. Commit 4a72ca4 'hug task note Y' holds BOTH files: X's unfinished edit is committed under the other agent's command, not linted, the tick taken as it is. A read (ls, show) leaves it pending. So today nothing is blocked and nothing is lost, but half an edit is shared and nobody is told.
+
+RULING, before any code:
+
+1. A write of hug's commits only the files it wrote. Another task's pending edit stays pending, is not linted by that write and does not stop it. What the background sync does with a pending edit is found out first (replay works on trees, so it may need nothing); if it needs a clean folder, say so before choosing a way round.
+2. --save takes one task (or several named ones), under the board turn. The base is the version the edit started from; if the same task got a commit meanwhile the two are merged by section (a new note and an edited Details do not collide), and only a true collision is refused, with a fix: line.
+3. Two kinds of content, by a comparison with the committed file:
+   - text is free: title, Goal, Purpose, Principle, Details, a new check, the words of an open check;
+   - protocol goes through its command: ticks, state, stage, assignee, review and answer fields, History, other people's notes and answers. --save refuses such a line with its number and the command that does it ('hug task check ID N "evidence"'). Nothing of that file is saved then, and the edit stays on disk.
+   One rule, no receipts fired from a file edit.
+4. No staging area for agents (git index per session, patch queue): one command per task, whole or not at all, gives the same feedback with less to learn. To be taken up again only if rule 2 shows a case it can't do.
+
+Waits on h4e7f1 for the path in task show; the two belong together: read the file, edit the file, save.
+
