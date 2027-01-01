@@ -107,3 +107,4 @@ fix: fix the defect on the branch of ayvw9p srnb1s, push it, then hug land ayvw9
   > review by crab
   APPROVE 2e4f0da1b5483ff185caf8dd11744c657410fa81. As 8ee0a8a1f, only the field moved; merged with ayvw9p, vet and -race ok.
 - 2027-01-01T22:13 answer 3 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
+- 2027-01-01T22:28 siblings of piglog at 6aee4d8: 50 hits in 18 files, 3 of the files changed here; not changed: huginn/internal/cli/budget.go:13, huginn/internal/cli/cli.go:33, huginn/internal/cli/cost.go:9, huginn/internal/cli/reviewsession.go:9, huginn/internal/cli/touch.go:42 (+45 more)
