@@ -186,3 +186,27 @@ func TestOnlyTasksThatBlockGetARow(t *testing.T) {
 		t.Fatalf("a waiting task got a row, or the busy refusal changed:\n%s", out)
 	}
 }
+
+// d2vn0m, crab's review item 1: a command is never cut. A stale row whose
+// own step carries a 200-character question prints the whole command, its
+// quotes closed, so it can be pasted.
+func TestLongStepIsPrintedWholeNeverCut(t *testing.T) {
+	now := time.Now().Truncate(time.Minute)
+	staleClock(t, now.Add(-48*time.Hour))
+	a := boardApp(t)
+	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no", "--name", "Jørgen H. Fjeld")
+	long := "Jørgen confirms on his board after release that " + strings.Repeat("every long word counts ", 8)
+	id := newStaleTask(t, a, "Person check", "built", long)
+	todo := newStaleTask(t, a, "New work", "built")
+	execute(t, a, "take", id, "--as", "crab", "--model", "m")
+	execute(t, a, "check", id, "1", "--as", "crab", "--model", "m")
+	staleClock(t, now)
+	_, out := runText(a, "take", todo, "--as", "crab", "--model", "m")
+	fixes := fixLines(out)
+	if len(fixes) != 1 || !strings.Contains(fixes[0], long) || strings.Count(fixes[0], `"`)%2 != 0 || strings.HasSuffix(fixes[0], "...") {
+		t.Fatalf("the command was cut (%d characters, want it whole):\n%s", len([]rune(long)), out)
+	}
+	if w := splitCommand(fixes[0]); len(w) < 2 || w[len(w)-1] != long {
+		t.Fatalf("the command does not parse to the whole question: %q", w)
+	}
+}
