@@ -42,7 +42,6 @@ Direction, to be argued with in a note first: write stamps with their zone (2026
 
 ## Depends on
 
-- when ci run 53211925743 finished
 ## Acceptance
 - [x] Note: the stamp's new form, what v2701.0.1 does with it, and every place that reads or writes one; approved by crab
 - [x] Test: a stamp written at UTC-4 and read at UTC+1 and at UTC is the same moment, for doing_since, review_since, questions, answers, waits and History
