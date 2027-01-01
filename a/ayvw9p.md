@@ -128,3 +128,4 @@ badger: piece 1 ready, branch ayvw9p at 51a5c942a (main merged in, clean). Code:
   S1. saveDraftNow compares broken findings by Path+Problem, so a second broken one of the same kind passes: count them.
   S2. The pretest was never green on the final commit: my land runs the whole suites; you run ./huginn/internal/cli, ./huginn/internal/task and ./huginn/internal/tui once on the final tree and note it.
   Merge origin/main in first (0rj6k2, yd8wd1 and v7yz67 landed). Push the branch ayvw9p (it is only local now). Checks 5 to 8 become tasks of their own after this, by me. Limit: your 10 dollars stand.
+- 2027-01-01T21:36 answer 2 delivered to badger (01a2d2f4-4e5d-76bf-afca-ec20e981fc96): hug's PiG extension, pid 27489
