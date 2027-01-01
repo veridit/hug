@@ -19,7 +19,7 @@ func TestPhysicalSourceBoundaryResolverAndForget(t *testing.T) {
 			for _, name := range []string{"ClientNote", "OutsideNote", "OtherClientNote", "ClientHarness", "ClientFile"} {
 				u := f.Units[name]
 				want := binding == "client" && name != "OutsideNote" && name != "OtherClientNote" || binding == "global" && name == "OutsideNote"
-				for _, ref := range []string{u.SID, u.SID[:4], "#" + strconv.FormatInt(u.ID, 10)} {
+				for _, ref := range []string{u.SID, f.Prefix(u.SID), "#" + strconv.FormatInt(u.ID, 10)} {
 					got, err := b.Resolve(f.App, ref)
 					if (err == nil) != want {
 						t.Fatalf("%s %s: visible=%v err=%v", binding, name, want, err)
