@@ -222,6 +222,8 @@ func TestEveryWriteRepliesUnder600BytesOnABigTask(t *testing.T) {
 		"wait":    {[][]string{{"take", "ID", "--as", "piglet", "--model", "m"}}, []string{"wait", "ID", "--until", "2099-01-01", "a date"}},
 		"resume":  {[][]string{{"take", "ID", "--as", "piglet", "--model", "m"}, {"wait", "ID", "--until", "2099-01-01", "a date"}}, []string{"resume", "ID"}},
 		"design":  {nil, []string{"design", "ID", "which design?", "--for", "jhf"}},
+		"done":    {[][]string{{"take", "ID", "--as", "piglet", "--model", "m"}, {"check", "ID", "1", "evidence one is here"}, {"check", "ID", "2", "evidence two is here"}}, []string{"done", "ID", "--reflect", "a short reflection on this work"}},
+		"review":  {[][]string{{"take", "ID", "--as", "piglet", "--model", "m"}}, []string{"review", "ID", "--by", "crab"}},
 		"move":    {nil, []string{"move", "ID", "--top"}},
 		"check":   {nil, []string{"check", "ID", "1", "evidence one is here"}},
 		"strike":  {nil, []string{"strike", "ID", "1", "--reason", "not needed"}},
@@ -239,10 +241,8 @@ func TestEveryWriteRepliesUnder600BytesOnABigTask(t *testing.T) {
 	}
 	// bigReplyOK are the commands that may reply long, and why.
 	bigReplyOK := map[string]string{
-		"new":    "echoes what was typed, and the new task is small",
-		"take":   "crab's order on 7df33r: what take prints is not touched here (it prints the whole task today: 50,903 bytes on this fixture)",
-		"done":   "crab's order on 7df33r: what done prints is not touched here",
-		"review": "crab's order on 7df33r: what review prints is not touched here (it prints the whole task today)",
+		"new":  "echoes what was typed, and the new task is small",
+		"take": "crab's ruling on 7df33r: take stays whole, who takes a task reads it next, and its size is h4e7f1's work (it prints 50,903 bytes on this fixture)",
 	}
 	// notATaskWrite are writes that do not read a task (or only print a
 	// board-wide list), so a big task cannot make their reply long.
@@ -296,6 +296,34 @@ func TestEveryWriteRepliesUnder600BytesOnABigTask(t *testing.T) {
 		}
 		if len(out) >= 600 || strings.Contains(out, "BIGNOTE") {
 			t.Errorf("%s: %v replied %d bytes (want under 600; notes in it: %v):\n%.500s", name, args, len(out), strings.Contains(out, "BIGNOTE"), out)
+		}
+	}
+}
+
+// crab's AMEND 1 (second round): the question an answer names is the one that
+// was answered, not the first whose text matches: "yes" twice.
+func TestAnswersAndRequestsWithTheSameTextNameTheirOwnNumber(t *testing.T) {
+	t.Parallel()
+	a, id, _ := bigTask(t)
+	for _, q := range []string{"first?", "second?"} {
+		execute(t, a, "ask", id, "--to", "jhf", q)
+	}
+	for _, c := range []struct{ n, want string }{{"2", "answered question 2: yes"}, {"1", "answered question 1: yes"}} {
+		code, out := runText(a, "answer", id, c.n, "yes", "--as", "jhf")
+		if code != 0 || !strings.Contains(out, c.want) {
+			t.Errorf("answer %s yes (exit %d): want %q:\n%s", c.n, code, c.want, out)
+		}
+	}
+	// the one open question, answered without its number, with a text an
+	// earlier answer already had
+	execute(t, a, "ask", id, "--to", "jhf", "third?")
+	if code, out := runText(a, "answer", id, "yes", "--as", "jhf"); code != 0 || !strings.Contains(out, "answered question 3: yes") {
+		t.Errorf("the only open question is 3 (exit %d):\n%s", code, out)
+	}
+	for i, want := range []string{"request 1: same words", "request 2: same words"} {
+		code, out := runText(a, "request", id, "same words", "--as", "jhf")
+		if code != 0 || !strings.Contains(out, want) {
+			t.Errorf("request %d (exit %d): want %q:\n%s", i+1, code, want, out)
 		}
 	}
 }

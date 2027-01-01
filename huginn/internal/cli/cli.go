@@ -1406,6 +1406,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	var verdict bool     // hug task answer just answered a review (mmmpk9)
 	var noteText string  // what a note wrote
 	var wroteText string // the text a note, ask, answer, request or resolve stored (7df33r)
+	var wroteN int       // the question an answer answered, read before the write (7df33r)
 	// requested is the selection a request named (ec6z6j), for its commit.
 	var requested string
 	// setBefore is the task before a set, so the reply says what it wrote
@@ -1635,7 +1636,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		reply["attached"] = results
 		reply["next"] = "hug task show " + r.Task.ID
 		reply.withLint(s, r.Task)
-		briefWrite(reply, "attach", f, r, "")
+		briefWrite(reply, "attach", f, r, "", 0)
 		return reply, nil
 	case "detach":
 		if e = f.count(2); e != nil {
@@ -2069,6 +2070,15 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			}
 		}
 		wroteText = text
+		// The number comes from what was answered, never from comparing texts:
+		// two answers may read alike ("yes").
+		if wroteN = qn; wroteN == 0 {
+			if d, ge := s.s.Get(f.args[0]); ge == nil {
+				if open := task.OpenQuestions(d.Task); len(open) == 1 {
+					wroteN = open[0].N
+				}
+			}
+		}
 		r, e = s.s.AnswerQuestion(f.args[0], qn, text, a.actor(f))
 		verdict = verdict && e == nil
 	case "design":
@@ -2237,7 +2247,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			if e == nil {
 				withGuide(reply, "promote", r.Task, s)
 				reply.withLint(s, r.Task)
-				briefWrite(reply, "promote", f, r, "")
+				briefWrite(reply, "promote", f, r, "", 0)
 			}
 			return reply, e
 		}
@@ -2677,7 +2687,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		reply["guide"] = append(g, "reflect: "+task.ReflectQuestion+". Answer: hug task done "+r.Task.ID+" --reflect \"...\"")
 	}
 	if e == nil {
-		briefWrite(reply, cmd, f, r, wroteText)
+		briefWrite(reply, cmd, f, r, wroteText, wroteN)
 	}
 	return reply, e
 }

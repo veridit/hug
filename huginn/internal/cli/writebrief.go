@@ -16,7 +16,7 @@ import (
 // hug task show ID is the whole task.
 var briefWrites = map[string]bool{"set": true, "note": true, "check": true, "ask": true,
 	"answer": true, "strike": true, "dep": true, "move": true, "request": true, "resolve": true, "promote": true, "resume": true, "design": true,
-	"attach": true, "detach": true, "file": true, "drop": true, "wait": true}
+	"attach": true, "detach": true, "file": true, "drop": true, "wait": true, "done": true, "review": true}
 
 // briefKeys are the fields of a task a write's reply keeps: who it is and
 // where it stands (review: who reviews it). recordTouch reads id and stage (touch.go). The text of the
@@ -46,7 +46,7 @@ func isBrief(t Reply) bool {
 
 // briefWrite shortens the reply of a write to one task and, where the command
 // said nothing of what it changed, says it on a line of "wrote".
-func briefWrite(reply Reply, cmd string, f flags, r task.Result, noteText string) {
+func briefWrite(reply Reply, cmd string, f flags, r task.Result, noteText string, n int) {
 	full, ok := reply["task"].(Reply)
 	if !ok || !briefWrites[cmd] || isBrief(full) {
 		return
@@ -58,7 +58,7 @@ func briefWrite(reply Reply, cmd string, f flags, r task.Result, noteText string
 	if msg, _ := reply["message"].(string); msg != "" {
 		return
 	}
-	if line := wroteLine(cmd, f, r, noteText); line != "" {
+	if line := wroteLine(cmd, f, r, noteText, n); line != "" {
 		if !r.Changed {
 			line = "unchanged: " + line
 		}
@@ -68,7 +68,7 @@ func briefWrite(reply Reply, cmd string, f flags, r task.Result, noteText string
 
 // wroteLine is what one write changed, for the commands whose own reply does
 // not say it (set and check do).
-func wroteLine(cmd string, f flags, r task.Result, noteText string) string {
+func wroteLine(cmd string, f flags, r task.Result, noteText string, qn int) string {
 	t := r.Task
 	switch cmd {
 	case "note":
@@ -87,22 +87,27 @@ func wroteLine(cmd string, f flags, r task.Result, noteText string) string {
 		}
 	case "answer":
 		text := strings.TrimSpace(noteText)
-		for i := len(t.Questions) - 1; i >= 0; i-- {
-			if q := t.Questions[i]; q.Answer != nil && strings.TrimSpace(q.Answer.Text) == text {
-				return fmt.Sprintf("answered question %d: %s", q.N, firstLine(text, 120))
-			}
+		if qn > 0 {
+			return fmt.Sprintf("answered question %d: %s", qn, firstLine(text, 120))
 		}
 		return "answered: " + firstLine(text, 120)
 	case "request":
+		// N is never reused: the request just written has the highest.
 		text := strings.TrimSpace(noteText)
-		for i := len(t.Requests) - 1; i >= 0; i-- {
-			if q := t.Requests[i]; strings.TrimSpace(q.Text) == text {
-				return fmt.Sprintf("request %d: %s", q.N, firstLine(text, 120))
-			}
+		top := 0
+		for _, q := range t.Requests {
+			top = max(top, q.N)
+		}
+		if top > 0 {
+			return fmt.Sprintf("request %d: %s", top, firstLine(text, 120))
 		}
 		return "request: " + firstLine(text, 120)
 	case "resolve":
 		return fmt.Sprintf("resolved request %s: %s", firstOf(f.args, 1), firstLine(noteText, 120))
+	case "done":
+		return "marked done"
+	case "review":
+		return "in review by " + f.get("by")
 	case "resume":
 		return "resumed: the wait or the question no longer holds it"
 	case "design":
