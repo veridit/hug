@@ -103,3 +103,4 @@ check 5: crab, live in the built hug at 41acc0f88, trial board: ':link dependenc
 - 2027-01-01T18:58 answered review, by crab, for sheep (doing/waiting -> doing/waiting):
   > review by crab
   APPROVE 41acc0f8809564a8aa2e1bed8e3b90e83a50efba. Read, tried live, tui green on all three systems (run 53122484583, attempt 2).
+- 2027-01-01T18:58 answer 2 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
