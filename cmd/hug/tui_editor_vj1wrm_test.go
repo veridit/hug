@@ -54,9 +54,8 @@ func TestEditorGetsTheTerminalAndItsKeys(t *testing.T) {
 	// (CI run 53095006772), so every wait reads the text without them.
 	f.waitFor("vi's screen", func(o string) bool { return strings.Contains(ansi.Strip(o), "## Goal") })
 	f.write("Go+ hug-vj1wrm-typed in vi\x1b:wq\r")
-	f.waitFor("the TUI again", func(o string) bool {
-		return strings.Contains(ansi.Strip(o), "editor closed") || strings.Contains(ansi.Strip(o), "re-linted")
-	})
+	id := strings.TrimSuffix(filepath.Base(taskFileOf(t, fx)), ".md")
+	f.waitFor("the bar saying the draft is saved", func(o string) bool { return strings.Contains(ansi.Strip(o), "saved "+id) })
 	f.write("q")
 	if status := f.ended(); status != "0" {
 		t.Fatalf("hug tui ended with status %s; the terminal got:\n%q", status, tail(f.output(), 1500))
