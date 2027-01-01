@@ -49,8 +49,7 @@ func TestFinch4EditModelHuman(t *testing.T) {
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "80", "--budget", "100", "--model", "m")
-	useEditor(t, a, `model: "m"`, `model: "human"`)
-	e := f3(t, a, "edit", one)
+	e, _ := fileEdit(t, a, one, `model: "m"`, `model: "human"`)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "other"}}
 	s := f3(t, a, "set", one, "--budget", "90")
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
@@ -82,12 +81,10 @@ func TestFinch4EditHeldBy(t *testing.T) {
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "80", "--budget", "100", "--model", "m")
-	useEditor(t, a, "id: "+one, "budget: \"100000.00\"\nid: "+one)
-	e := f3(t, a, "edit", one)
+	e, _ := fileEdit(t, a, one, "id: "+one, "budget: \"100000.00\"\nid: "+one)
 	est3(t, a, one)
 	t.Logf("file after dup-key edit:\n%s", file4(t, a, one))
-	useEditor(t, a, "id: "+one, "id: zzzzzz\nbudget: \"100000.00\"")
-	e2 := f3(t, a, "edit", one)
+	e2, _ := fileEdit(t, a, one, "id: "+one, "id: zzzzzz\nbudget: \"100000.00\"")
 	t.Logf("git status: %s", git(t, filepath.Join(a.Cwd), "log", "--oneline", "-3", "hug/tasks"))
 	_, out := runText(a, "show", "zzzzzz")
 	t.Logf("show zzzzzz: %s", out)
@@ -101,8 +98,7 @@ func TestFinch4EditID(t *testing.T) {
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "80", "--budget", "100", "--model", "m")
 	est3(t, a, one)
-	useEditor(t, a, "id: "+one, "id: zzzzzz")
-	e := f3(t, a, "edit", one)
+	e, _ := fileEdit(t, a, one, "id: "+one, "id: zzzzzz")
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "other"}}
 	s := f3(t, a, "set", "zzzzzz", "--budget", "90")
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}

@@ -152,15 +152,39 @@ func (a *App) runTUI(ctx context.Context, s *session, f flags) (Reply, error) {
 	if len(initial.Tasks) > 0 {
 		initial.Findings = s.c.LintListed()
 	}
+	draftName := who.Name
+	if draftName == "" {
+		draftName = "tui"
+	}
 	opts := tui.Options{User: agent, Email: email, Version: a.Version, MainBranch: gitbranch.DefaultBranch(a.Cwd), Take: func(ref string) (task.Result, error) { return a.take(ctx, s, ref, who) },
 		// Every TUI write holds the board turn from changing a file to its
 		// commit (95ahtk), so Commit runs inside it and does not take it
 		// again (a second flock in one process would wait on itself).
 		Turn: s.turn, Commit: s.commit,
-		// The editor's e runs what hug task edit runs after its editor.
-		BeforeEdit: func(t task.Task) { a.beforeEdit(s, t) },
-		AfterEdit:  func(before task.Task, original []byte) error { return a.afterEdit(ctx, s, before, original) },
-		Initial:    initial,
+		// The editor's e opens the draft hug task edit makes and saves it as
+		// hug task edit --save does, inside the turn it holds (ayvw9p); the
+		// TUI commits.
+		OpenDraft: func(t task.Task) (string, string, error) {
+			df := s.draftFile(draftName, t.ID)
+			note, err := a.openDraft(s, t, df)
+			return df.path, note, err
+		},
+		AfterDraft: func(before task.Task) (string, error) {
+			sv, err := a.saveDraftNow(ctx, s, before, s.draftFile(draftName, before.ID))
+			var refused *draftRefused
+			if errors.As(err, &refused) {
+				return "", errors.New(refused.Words)
+			}
+			if err != nil {
+				_, problem, fix := ErrorDetails(err)
+				return "", fmt.Errorf("not saved: %s; fix: %s", problem, fix)
+			}
+			if sv.same {
+				return "nothing changed in " + before.ID, nil
+			}
+			return "saved " + before.ID, nil
+		},
+		Initial: initial,
 		// The refresh syncs the cache with the files; the reload after it
 		// lists what the sync found.
 		Refresh:  func(ctx context.Context) error { _, e := s.c.Sync(ctx); return e },

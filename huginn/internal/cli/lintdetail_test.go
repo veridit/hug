@@ -13,8 +13,7 @@ func TestLintOverviewDetailAndSameBlock(t *testing.T) {
 	t.Parallel()
 	a := boardApp(t)
 	id := execute(t, a, "new", "Two problems", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
-	useEditor(t, a, "## Principle\nQ\n", "")
-	execute(t, a, "edit", id)
+	mustFileEdit(t, a, id, "## Principle\nQ\n", "")
 	// The title's words are not a finding code: a layout-3 slug is the
 	// title's (w40cmk), and ls shows it.
 	execute(t, a, "set", id, "--title", strings.Repeat("Wide title ", 9))
