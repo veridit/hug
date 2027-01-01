@@ -1,14 +1,21 @@
 ---
 id: yd8wd1
 title: "Esc from a file or a dependency comes back inside the list"
-state: todo
+state: "doing"
 type: bug
 priority: ""
-assignee: []
+assignee: ["crab"]
 labels: []
 rank: "000000000003"
 created: 2027-01-01
 updated: 2027-01-01
+doing_since: "2027-01-01T20:34"
+doing_with: "9j9gsk"
+stage: "active"
+model: "claude-opus-5-6"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["crab"]
 ---
 
 ## Goal
@@ -30,4 +37,11 @@ place.go: detailPlace keeps the row and the scroll, not m.entered; restorePlace 
 - [ ] Test: the same with Enter on a dependency; a list not entered comes back not entered
 - [ ] Tried in hug tui
 
+## Sessions
+- 2027-01-01T20:34 session pig:01a2b078-cd64-76d3-81e0-d96516a06d88 by crab from pig:hug-base-foreman-b7d5f012
+
 ## Notes
+
+
+## History
+- 2027-01-01T20:34 todo -> doing/active (take with 9j9gsk)
