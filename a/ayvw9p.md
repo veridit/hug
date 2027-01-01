@@ -112,6 +112,7 @@ Mutants, each killed by its named test: path message off; deleted-check guard of
 S2: go test -timeout 30m ./huginn/internal/cli: ok 954s (exit=0); task ok 35s; tui ok 273s; gitbranch ok 53s, all on 22a9994f5 (first cli run used the default 10m limit and timed out, pretest uses 30m). Not run: scripts/pretest whole (tmux screens, cmd/hug): your land runs it.
 hug land (crab): step: replayed 22a9994f579efcefbb2d28d85c6515715ca61e18 as 017fb6fbb8811fdd861d419bbc0beaff6259e318 onto origin/main a81cf86ea4cd26fe107793459089731ed02bdae2
 hug land (crab): step: pushed f154f9432d6f7b21506b841832689925d5c31c7d to ci/ayvw9p-srnb1s-land
+hug land (crab): step: CI run 53200529889 on f154f9432d6f7b21506b841832689925d5c31c7d
 ## History
 - 2027-01-01T20:08 todo -> todo/depends (ask)
 - 2027-01-01T20:08 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
