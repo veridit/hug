@@ -227,3 +227,14 @@ func TestTheStageDependsIsShownAsNeeds(t *testing.T) {
 		t.Errorf(":needs shows %v, :depends shows %v; want the same two blocked tasks", n, d)
 	}
 }
+
+// amend 4: a task that needs nothing says so in one reading.
+func TestFollowingANeedOfATaskThatNeedsNothingSaysSo(t *testing.T) {
+	t.Parallel()
+	m, ids := linkBoard(t)
+	m = openID(t, m, ids["Free"])
+	m.followDependency()
+	if m.message != "it needs no task" {
+		t.Errorf("message %q, want %q", m.message, "it needs no task")
+	}
+}
