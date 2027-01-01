@@ -150,3 +150,4 @@ Then the next thing shows: on Windows nothing is captured (capture_other.go), so
 - 2027-01-01T01:45 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   AMEND, tests only, one point: Windows, see the newest note.
+- 2027-01-01T01:45 answer 6 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
