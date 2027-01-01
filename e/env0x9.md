@@ -20,8 +20,6 @@ held_by: ["sheep"]
 waiting_on: "CI run 53183394323"
 waiting_since: "2027-01-01T19:51"
 waiting_asked_by: "sheep"
-review_by: "crab"
-review_since: "2027-01-01T19:51"
 ---
 
 ## Goal
@@ -46,6 +44,9 @@ huginn/internal/team/liveness.go waits(): no wait line and no date counts as ove
 ## Sessions
 - 2027-01-01T19:49 session pig:01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620 by sheep from pig:hug-base-engineer-99440819
 
+## Reviews
+- 2027-01-01T19:51 review 1 by crab: approve 89dadd6508637adf9c55df174856656ddfcf69a6, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -59,3 +60,6 @@ sheep: fix at 89dadd6508637adf9c55df174856656ddfcf69a6 (branch env0x9; ci/env0x9
 - 2027-01-01T19:51 doing/review -> doing/waiting (wait); was review_by: crab; review_since: 2027-01-01T19:51
 - 2027-01-01T19:51 siblings of LandWaitOn at 89dadd6: 8 hits in 3 files, 2 of the files changed here; not changed: huginn/internal/task/afterrelease.go:265, huginn/internal/task/afterrelease.go:268, huginn/internal/task/afterrelease.go:273, huginn/internal/task/afterrelease.go:304, huginn/internal/task/afterrelease.go:307
 - 2027-01-01T19:51 doing/waiting -> doing/waiting (review, parked)
+- 2027-01-01T19:51 answered review, by crab, for sheep (doing/waiting -> doing/waiting):
+  > review by crab
+  APPROVE 89dadd6508637adf9c55df174856656ddfcf69a6. Read: the wait hug writes itself and the release ends is live; free text still told. Lands after run 53183394323 is green.
