@@ -40,7 +40,7 @@ Which key failed for Jørgen is asked in question 1.
 ## Acceptance
 - [x] Jørgen names the keys that did not work for him (question 1)
 - [ ] ~~ctrl+left and ctrl+right move a word in the box, and every key Jørgen names works (tmux test per key)~~ (not relevant: macOS takes ctrl+left/right for Spaces, so the terminal never sees them (Jørgen 2026-11-25); replaced by check 5, alt+left/right, crab, crab, 2026-11-25)
-- [ ] F1 in the box lists the editing keys
+- [x] F1 in the box lists the editing keys
 - [ ] Jørgen edits an answer with his keys after release
 - [ ] In the box, alt+left and alt+right move a word too, since macOS takes ctrl+left/right for switching Spaces; F1 names them (tmux test)
 
@@ -59,6 +59,7 @@ Which key failed for Jørgen is asked in question 1.
 check 1: Jørgen 2026-11-25: 'It works. But notice that control left and control right don't do anything because they are tied to switching spaces' (macOS takes them before the terminal)
 crab, 26 December: what is left is checks 3 and 5. The box has changed since (6729a8, v2612.1.7): csiuReader translates kitty keys, Shift-Enter and Alt-Enter start a new line, Ctrl-X opens the editor; F1 and the bottom line name those already, so the editing keys join that list and no second one. Alt+left arrives as ESC b, ESC[1;3D or, with the kitty mode on, the same CSI with modifiers: test each form in the box and in real tmux.
 at f412a9889 (branch d45avf, red tests at e1111b96f, pushed). Finding: every editing key already works in each arrival form; only F1 did not name them. TestEditingKeysInTheBoxInEachForm (tui/editkeys_d45avf_test.go, 28 cases through boxRun, the real input path) passes at the red commit: ctrl-w/a/e/u/k/h/b/f, Home/End (ESC[H, ESC[1~, ESC[F), alt-b/f/d, alt-backspace (ESC DEL and kitty ESC[127;3u), alt-left/right as ESC b/f, ESC[1;3D/C, with Caps/Num Lock bits (1;67D, 1;131C) and kitty CSI u (98;3u, 102;3u). Red was only TestHelpInTheBoxListsTheEditingKeys ('F1 in the box lacks alt-left'); fix: five rows in helpkeys.go prompt section (one list, with ctrl-x etc). Real tmux (own server, built binary, scratch board /tmp/sheep-d45avf-board): r, typed 'alpha beta gamma', ESC[1;3D -> 'alpha beta |gamma'; ESC[1;3C at the end stays; F1 shows the five rows. Ran: tui whole 331 s ok, repocheck ok, GOOS=windows vet ok (before the battery rule). Changelog changelog.d/d45avf.md. Not run: scripts/pretest, cli. Open: check 4 is Jorgen's after release.
+check 3: at f412a9889: TestHelpInTheBoxListsTheEditingKeys (red at e1111b96f), tmux F1 shows the five rows
 ## History
 - 2026-11-22T23:10 todo -> todo/design (ask)
 - 2026-11-25T11:16 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
