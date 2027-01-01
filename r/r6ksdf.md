@@ -1,14 +1,22 @@
 ---
 id: r6ksdf
 title: "Enter in the palette runs the marked row, not the letters typed"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["sheep"]
 labels: []
 rank: "000000000001"
 created: 2027-01-01
 updated: 2027-01-01
+doing_since: "2027-01-01T02:06"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "1.50"
+budget: "3.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -43,4 +51,11 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 - [ ] Test: no row matches: it says so, no confirm line; free text rows run as typed
 - [ ] Live: the first check in the built hug tui, with the capture
 
+## Sessions
+- 2027-01-01T02:06 session pig:01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620 by sheep from pig:hug-base-engineer-99440819
+
 ## Notes
+
+
+## History
+- 2027-01-01T02:06 todo -> doing/active (take)
