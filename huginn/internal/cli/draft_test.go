@@ -107,7 +107,7 @@ func TestSaveThatBreaksLintSavesNothing(t *testing.T) {
 	t.Parallel()
 	a, id := editBoard(t)
 	p := draftPath(t, a, id, "alice")
-	changeDraft(t, p, "## Details\nD", "## Details\nsee task:zzzzzz")
+	changeDraft(t, p, "## Details\nD", "## Details\nsee task:zzzzzz/run.log")
 	code, out := runText(a, "edit", id, "--save", "--as", "alice")
 	if code == 0 {
 		t.Fatalf("the save of a link to no task succeeded:\n%s", out)

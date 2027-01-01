@@ -2,7 +2,6 @@
 package cli
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -25,7 +24,6 @@ import (
 
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/cache"
-	"github.com/veridit/hug/huginn/internal/editor"
 	"github.com/veridit/hug/huginn/internal/harness"
 	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/huginn/internal/textin"
@@ -721,6 +719,7 @@ type flags struct {
 // allowedFlags are each command's flags beyond --json and --help, the
 // list parse accepts and completion offers (5mmqjk).
 var allowedFlags = map[string]string{
+	"edit":        "save discard open as model",
 	"install":     "all-instances jcode-home dry-run",
 	"uninstall":   "all-instances jcode-home dry-run",
 	"new":         "type priority goal purpose principle details accept dep label tag top after as model",
@@ -789,6 +788,9 @@ var boolFlags = []string{
 	"clear",
 	"by-instruction",
 	"allow-skip",
+	"save",
+	"discard",
+	"open",
 	strings.TrimPrefix(SyncChildArg, "--"),
 }
 
@@ -2434,84 +2436,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	case "rebalance":
 		r, e = s.s.Rebalance(f.args)
 	case "edit":
-		if e = f.count(1); e != nil {
-			return nil, e
-		}
-		d, err := s.s.Get(f.args[0])
-		if err != nil {
-			return nil, err
-		}
-		ed := editor.CommandFrom(a.getenv)
-		c := exec.CommandContext(ctx, ed[0], append(ed[1:], filepath.Join(s.r.Dir, d.Task.Path))...)
-		c.Env = a.environ()
-		c.Stdin = a.In
-		c.Stdout = a.Out
-		if f.has("json") {
-			c.Stdout = a.Err
-		}
-		c.Stderr = a.Err
-		original, err := os.ReadFile(filepath.Join(s.r.Dir, d.Task.Path))
-		if err != nil {
-			return nil, err
-		}
-		a.beforeEdit(s, d.Task)
-		runErr := c.Run()
-		// A file the editor wrote before it failed is taken as a good exit
-		// takes it (vj1wrm): re-checked and committed, and the failure said.
-		changed := false
-		if runErr != nil {
-			now, rerr := os.ReadFile(filepath.Join(s.r.Dir, d.Task.Path))
-			if rerr != nil || bytes.Equal(now, original) {
-				return nil, a.editorFailed(d.Task.ID, ed, false, runErr)
-			}
-			changed = true
-		}
-		// The turn covers what follows the editor, not the editor: the merge
-		// with what others committed meanwhile, the guard and the commit. A
-		// background rebase meanwhile refuses to start over the edited file
-		// (uncommitted).
-		var kept *editKept
-		e = func() error {
-			release := s.turn()
-			defer release()
-			if e := a.afterEdit(ctx, s, d.Task, original); e != nil && !errors.As(e, &kept) {
-				return e
-			}
-			return s.commit("hug task edit " + d.Task.ID)
-		}()
-		if e != nil {
-			return nil, e
-		}
-		if changed {
-			return nil, a.editorFailed(d.Task.ID, ed, true, runErr)
-		}
-		fs, err := s.c.Lint(ctx)
-		if err != nil {
-			return nil, err
-		}
-		reply, err := empty()
-		if err != nil {
-			return nil, err
-		}
-		reply = lintReply(reply, fs, "", "")
-		reply["next"] = "hug task show " + d.Task.ID
-		// The edited task's own first finding comes first: that is what the
-		// edit broke (rx74bp).
-		for _, x := range fs {
-			if x.Path == d.Task.Path {
-				reply["next"] = x.FixLine()
-				break
-			}
-		}
-		if kept != nil {
-			// What the edit could not put back is named in the reply and
-			// before it, and its fix comes first (m31gkd).
-			reply["edit_kept"] = Reply{"file": kept.File, "message": kept.Problem, "fix": kept.Fix}
-			reply["next"] = kept.Fix
-			fmt.Fprintln(a.Err, "warning: "+kept.Problem)
-			fmt.Fprintln(a.Err, "fix: "+kept.Fix)
-		}
-		return reply, err
+		return a.runEdit(ctx, s, f)
 	case "import":
 		return a.runImport(ctx, s, f)
 	case "board":
