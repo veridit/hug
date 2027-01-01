@@ -64,3 +64,4 @@ check 4: TestLsInOneProjectNamesOnlyItsOwnMembers / TestStopOfAMemberOfAnotherPr
 - 2027-01-01T22:34 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 880519693d08883efb76f8e7b90dfb0f688a8c3f. Your build tried on the real live files: hug, a worktree, Seid, another repository, /tmp; stop refuses with the right fix each time. cli, msg and run are left to my land.
+- 2027-01-01T22:34 answer 1 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
