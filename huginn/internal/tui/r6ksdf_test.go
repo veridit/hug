@@ -79,7 +79,9 @@ func TestEnterOnAPartOfAnIdGotoUnlinkAndEpicFilter(t *testing.T) {
 	// the epic filter: Epic has the child Kid.
 	e := enterOn(m, "filter epic "+middle4(t, m, ids["Epic"]), 0)
 	// hug stores the epic filter as "ID title", as on v2701.0.0.
-	if want := ids["Epic"] + " Epic"; len(e.chips) != 1 || e.chips[0].field != "epic" || e.chips[0].value != want {
+	// The board's own default state filter may be there too: the epic chip is
+	// the last.
+	if want := ids["Epic"] + " Epic"; len(e.chips) == 0 || e.chips[len(e.chips)-1].field != "epic" || e.chips[len(e.chips)-1].value != want {
 		t.Errorf("epic filter: chips %v, want epic %q (message %q)", e.chips, want, e.message)
 	}
 	if screen := ansi.Strip(e.View()); !strings.Contains(screen, "Kid") || strings.Contains(screen, "Free") {
