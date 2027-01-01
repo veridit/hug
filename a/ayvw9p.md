@@ -124,6 +124,7 @@ hug land (crab): step: CI run 53202324816 on 94abca3d88184d6ab229b8358f44fd8c538
 hug land (crab): step: local green 94abca3d88184d6ab229b8358f44fd8c538c9dc6 extras
 hug land (crab): step: local green 94abca3d88184d6ab229b8358f44fd8c538c9dc6 macos1
 hug land (crab): step: local green 94abca3d88184d6ab229b8358f44fd8c538c9dc6 macos2
+hug land (crab): on main 9b84055a6d1cb47bc06b78cd76465347e8581f68 (CI RUN 53202324816, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 20 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2027-01-01T20:08 todo -> todo/depends (ask)
 - 2027-01-01T20:08 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
