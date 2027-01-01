@@ -111,6 +111,15 @@ finch handover (session restart expected): two design rounds are above; check 1 
 Jørgen 2026-12-10 14:41Z: no special pig invocations for the user. Members are spawned by hug or by crab directly; the user never types intermediate steps. The hug TUI is the home: from it he talks to crab or to any member, and can go from hug tui into an agent. Direction for the design: hug team run (snn616) and the role bases (2sc95z) are the spawn path; zxrb07 puts them inside hug's TUI.
 crab 17:47Z, Jørgen asked (answer 3): PTY forwarding and an escape key, 'a lightweight tmux inside our harness?' Answered: yes. Host (tiny, long-lived) owns a PTY + a cvt emulator per agent; hug TUI is the client over a unix socket. Output never goes straight to the outer terminal: the emulator parses it, the TUI draws cells inside hug's frame (name/role header). Input: hug reads raw keys, decodes to events, intercepts the escape key, re-encodes the rest for the modes the agent asked for (kitty keys, mouse, bracketed paste, focus); resize via TIOCSWINSZ. The emulator answers terminal queries (DA, cursor report, OSC colour) so agents don't hang. OSC 0/2 titles feed the name. Escape key proposal: Ctrl-] (telnet's), pressed twice sends it through; configurable. Hard parts: images (kitty/iTerm graphics) and what cvt does not answer; the 2-day trial lists them.
 2026-12-17 crab cleanup: given back. Design under discussion with Jørgen (his 2026-12-10 answer on PTY forwarding); 2026-12-17 he favours a persistent hug core with TUI and PWA clients (see hcasbj, 3da8n0).
+Jorgen, 1 January 2027: 'A combination - progress when I'm away - AND - connect to members when I'm running on my laptop.' This task is the second half; the first is 3da8n0 (the server). He has said before that 'just use tmux' is not good enough: see each agent live, steer it, wake it, see what it spends, built in.
+
+crab's direction for the design note (check 1), to be argued with:
+- In hug tui a TEAM view: who runs, where (this Mac or the server), on what, how long since its last word, what it has cost. Mostly there: hug team ls.
+- Enter on a member: its live screen, type to it, one key back to hug tui. m: a message without opening it (hug msg).
+- The same for a member on the server, over Tailscale and ssh; he should not have to know where it runs.
+- What it needs: every hug team run has a screen others can open. Today only those crab starts do (tmux -L team); this foreman was started in a plain window and cannot be opened from elsewhere. tmux may be underneath, but he never meets it.
+- PiG Roam 0.3.0 (read 1 January): lists our pig sessions read only, and I found no way in it to talk to one already running in a terminal; its release notes say an agent may work in another project's folder. So not the base now; looked at again for the phone, when the server is up.
+
 ## History
 - 2026-12-10T11:27 todo -> doing/active (take)
 - 2026-12-10T11:28 doing/active -> doing/review (review)
