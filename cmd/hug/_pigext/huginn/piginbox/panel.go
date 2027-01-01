@@ -251,9 +251,10 @@ func waitWords(wait string) string {
 // this session's row, one row per member other than self (at most three, the
 // ones that wait on this session first, then "+N more"), and a rule over the
 // width. A row is icon, name, task id, count, slug, tags, what it waits on,
-// in columns. When narrow the tags go first, then the slug, then the wait,
-// the same for every row so the columns stay; a name, an id and a count
-// never. A part is whole or left out.
+// in columns. The wait gets the room left on its own row, cut with "…"; when
+// narrow the wait is cut first, then the tags go, then the slug (the same for
+// every row so the columns stay), then the wait is the word "waits"; a name,
+// an id and a count never. A part is whole or left out.
 func PanelRows(rows []Row, self, role string, width int) []string {
 	out := []string{Truncate(selfPart(self, role, true), width)}
 	others := panelOthers(rows, self)
@@ -268,27 +269,26 @@ func PanelRows(rows []Row, self, role string, width int) []string {
 	return append(out, strings.Repeat("─", max(width, 1)))
 }
 
-// memberRows lays the rows out at the fullest level that fits width: 0 all,
-// 1 without tags, 2 without slug, 3 without the wait.
+// memberRows lays the rows out at the fullest level that fits width: 0 slug
+// and tags, 1 slug, 2 neither. A wait is not part of the level: it gets the
+// room left on its own row, cut with "…" (a wait never pushes out the slug or
+// the tags, crab's point on 0rj6k2). The first level where every wait has 12
+// cells is the one; when none has, the last level, where a wait with under 12
+// cells left is the one word "waits", and with no room for that it goes.
 func memberRows(rows []Row, width int) []string {
 	var lines []string
-	for level := 0; level <= 3; level++ {
-		lines = memberLines(rows, level)
-		ok := true
-		for _, l := range lines {
-			ok = ok && Cells(l) <= width
-		}
-		if ok {
+	for level := 0; level <= 2; level++ {
+		lines, fits := memberLines(rows, level, width, level == 2)
+		if fits {
 			return lines
 		}
 	}
-	for i := range lines {
-		lines[i] = Truncate(lines[i], width)
-	}
+	lines, _ = memberLines(rows, 2, width, true)
 	return lines
 }
 
-func memberLines(rows []Row, level int) []string {
+func memberLines(rows []Row, level, width int, last bool) ([]string, bool) {
+	const minWait = 12
 	var nameW, idW, cntW, slugW, tagW int
 	counts := make([]string, len(rows))
 	for i, r := range rows {
@@ -303,24 +303,43 @@ func memberLines(rows []Row, level int) []string {
 		slugW, tagW = max(slugW, Cells(r.Slug)), max(tagW, Cells(tagsText(r.Tags)))
 	}
 	out := make([]string, len(rows))
+	fits := true
 	for i, r := range rows {
 		id := r.Task
 		if id == "" {
 			id = "no task"
 		}
 		l := pad(Icon(r.Name), 2) + " " + pad(r.Name, nameW) + "  " + pad(id, idW) + " " + pad(counts[i], cntW)
-		if level <= 2 && slugW > 0 {
+		if level <= 1 && slugW > 0 {
 			l += "  " + pad(r.Slug, slugW)
 		}
-		if level <= 1 && tagW > 0 {
+		if level == 0 && tagW > 0 {
 			l += "  " + pad(tagsText(r.Tags), tagW)
 		}
-		if w := waitWords(r.Wait); level <= 2 && w != "" {
-			l += "  " + w
+		l = strings.TrimRight(l, " ")
+		if w := waitWords(r.Wait); w != "" {
+			left := width - Cells(l) - 2
+			switch {
+			case left >= minWait:
+				l += "  " + Truncate(w, left)
+			case !last:
+				fits = false
+			case left >= Cells("waits"):
+				l += "  waits"
+			}
 		}
-		out[i] = strings.TrimRight(l, " ")
+		out[i] = l
+		if Cells(l) > width {
+			fits = false
+		}
 	}
-	return out
+	if last {
+		for i := range out {
+			out[i] = Truncate(out[i], width)
+		}
+		return out, true
+	}
+	return out, fits
 }
 
 // PanelState is whether the panel is open. A new session starts folded and
