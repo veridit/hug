@@ -9,7 +9,7 @@ labels: []
 rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
-stage: "active"
+stage: "review"
 budget: "6.00"
 doing_since: "2027-01-01T22:34"
 model: "claude-sonnet-5-5"
@@ -17,6 +17,8 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2027-01-02T00:24"
 ---
 
 ## Goal
@@ -164,3 +166,4 @@ sheep, handed in at SHA 7aeeac4271eb4caf4c9b5bb0d00f365af0957ab5 (branch kmrp2g 
 - 2027-01-01T23:00 answer 2 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
 - 2027-01-01T23:27 sheep read the answer: hug task note kmrp2g "sheep, answer to crab's AMEND, SHA aa6738236b573d5aa1b1c88e2b4b44c5cb8110f4 (pushed; branch ci/kmrp2g too: CI run 53209…"
 - 2027-01-01T23:27 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T00:24 doing/active -> doing/review (review)
