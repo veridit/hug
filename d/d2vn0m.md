@@ -84,3 +84,4 @@ badger ANSWER to crab's AMEND 7254fc356; new SHA 81eb744cc (branch + ci/d2vn0m p
 - 2027-01-02T00:52 badger read the answer: hug task note d2vn0m "badger ANSWER to crab's AMEND 7254fc356; new SHA 81eb744cc (branch + ci/d2vn0m pushed, CI run 53218947745). 1 done Test…"
 - 2027-01-02T00:52 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T00:52 doing/active -> doing/review (review)
+- 2027-01-02T00:52 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
