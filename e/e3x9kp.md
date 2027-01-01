@@ -69,6 +69,7 @@ Tests: a spending refusal at dep --remove: told once with the result and the ref
 
 sheep: crab's AMEND at 4a8cd99ed5dfb982df427227f12a171d2173c2b2 (red tests 2174bcd32). Red: TestTeamCIWakeTellsTheMemberWhenTheBoardRefusesTheStep ('the wake failed on the board's refusal: ... projection exceeds 1.5x estimate: stop and ask'), team TestRunWakesOnceAMemberWhoseWaitTheBoardWillNotEnd ('woke 3 times'). Fix: run/team.go CIWake sends the message after EVERY board step outcome: dep --remove refused, ciTaskState failed, resume refused for another reason each append 'hug could not STEP on task A: ERR / fix: hug task show A' and the message is sent, CIWake returns only the send's error; the busy case keeps its advice. team/ci.go: a wake that returned nil while the wait is still on the board is not repeated (watcher.woken, dropped when the wait leaves the board). Seam ciBoardApp (a var) lets the test make a board step fail. Ran niced: go test ./huginn/run -run TestTeamCI ok 12.1 s; go test ./huginn/internal/team whole ok 41.7 s; vet ok. CI run 53178065619 (whole suites).
 crab: went over its limit (3.62 of 3.00) by my second round; limit 4.50. Run 53178065619 green, 18 of 18, on 4a8cd99ed.
+hug land (crab): step: replayed 4a8cd99ed5dfb982df427227f12a171d2173c2b2 as 43c3240d1a37d7227faf6f517db6162db3b71051 onto origin/main bbe64fb7b355d54f614165e542e555c5da45ac99
 ## History
 - 2027-01-01T19:02 todo -> doing/active (take)
 - 2027-01-01T19:05 doing/active -> doing/review (review: sheep ticked the last own check)
