@@ -244,7 +244,7 @@ func (m *model) runEditor(t task.Task) tea.Cmd {
 		m.message = err.Error()
 		return nil
 	}
-	done := editorMsg{path: path, edited: []editedTask{asOpened(t, original)}}
+	done := editorMsg{path: path, edited: []editedTask{m.opened(t, original)}}
 	m.waitCommits() // the editor opens after the commit of the last write (zg8hme)
 	m.lastExec, m.lastEdit, m.lastEditor = cmd, done, ex
 	m.editing = true // a change on disk meanwhile waits for the editor to close
@@ -593,6 +593,16 @@ func pastTense(action string) string {
 		return p
 	}
 	return action
+}
+
+// opened is asOpened, after telling Options.BeforeEdit the editor is opening
+// t (m31gkd: the last commit's file is the base for what others write while
+// the editor is open).
+func (m *model) opened(t task.Task, original []byte) editedTask {
+	if m.opts.BeforeEdit != nil {
+		m.opts.BeforeEdit(t)
+	}
+	return asOpened(t, original)
 }
 
 // asOpened is the task as the editor opened it: parsed from the file's bytes,

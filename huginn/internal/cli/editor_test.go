@@ -21,6 +21,11 @@ const (
 	editTo   = "HUG_TEST_EDIT_TO"
 	// editLog names a file the fake editor writes once it has changed the file.
 	editLog = "HUG_TEST_EDIT_LOG"
+	// editHold makes the fake editor keep the file as it opened it (m31gkd),
+	// say "opened" on stdout, wait for a line on stdin, then save that copy
+	// with its change: the file on disk meanwhile is overwritten, as a real
+	// editor does.
+	editHold = "HUG_TEST_EDIT_HOLD"
 )
 
 func TestMain(m *testing.M) {
@@ -28,6 +33,9 @@ func TestMain(m *testing.M) {
 		runSyncChild() // a background pass spawned by sync_test.go
 	}
 	if from, ok := os.LookupEnv(editFrom); ok && len(os.Args) > 1 {
+		if os.Getenv(editHold) != "" {
+			os.Exit(heldEdit(os.Args[len(os.Args)-1], from, os.Getenv(editTo)))
+		}
 		code := fakeEdit(os.Args[len(os.Args)-1], from, os.Getenv(editTo))
 		if log := os.Getenv(editLog); log != "" && code == 0 {
 			// After the change, so a test can tell the editor has run.

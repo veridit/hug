@@ -88,6 +88,9 @@ type Options struct {
 	// hug task answer call. It runs inside the write's turn, after its
 	// commit.
 	Deliver func(id, kind, by string) (string, error)
+	// BeforeEdit, when set, is told each task the editor is opening, before
+	// it opens: AfterEdit needs the committed file as it was then (m31gkd).
+	BeforeEdit func(task.Task)
 	// AfterEdit, when set, is what hug task edit does after its editor
 	// closes (guard the budget lines, put the file back on a refusal, record
 	// the holders), run for each task the editor opened before the commit,

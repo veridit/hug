@@ -158,8 +158,9 @@ func (a *App) runTUI(ctx context.Context, s *session, f flags) (Reply, error) {
 		// again (a second flock in one process would wait on itself).
 		Turn: s.turn, Commit: s.commit,
 		// The editor's e runs what hug task edit runs after its editor.
-		AfterEdit: func(before task.Task, original []byte) error { return a.afterEdit(ctx, s, before, original) },
-		Initial:   initial,
+		BeforeEdit: func(t task.Task) { a.beforeEdit(s, t) },
+		AfterEdit:  func(before task.Task, original []byte) error { return a.afterEdit(ctx, s, before, original) },
+		Initial:    initial,
 		// The refresh syncs the cache with the files; the reload after it
 		// lists what the sync found.
 		Refresh:  func(ctx context.Context) error { _, e := s.c.Sync(ctx); return e },

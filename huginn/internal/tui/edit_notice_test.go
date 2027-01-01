@@ -292,3 +292,35 @@ func TestEditHookGetsTheTaskAsOnDisk(t *testing.T) {
 		t.Fatalf("hook got state %q, the disk has doing (the loaded copy todo)", got)
 	}
 }
+
+// m31gkd check 2 (this side): e hands Options.AfterEdit the file as it was
+// when the editor opened it, though the file changed on disk meanwhile: that
+// is the base the merge of what others wrote needs. The merge is afterEdit's
+// (cli, TestTUIEditorCloseKeepsWhatOthersWroteMeanwhile).
+func TestEditHandsTheOpenedBytesToAfterEditNotTheFileNow(t *testing.T) {
+	m := fixture(t)
+	t.Setenv("VISUAL", "true")
+	sel, _ := m.selected()
+	file := filepath.Join(m.store.Root, sel.Path)
+	opened, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []byte
+	m.opts.AfterEdit = func(before task.Task, original []byte) error { got = original; return nil }
+	m, cmd := key(m, "e")
+	if cmd == nil {
+		m, cmd = key(m, "enter")
+	}
+	if cmd == nil {
+		t.Fatal("no editor command: " + m.message)
+	}
+	// Another writer changes the file after the editor opened it.
+	if err := os.WriteFile(file, append(append([]byte(nil), opened...), []byte("\nwritten meanwhile\n")...), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	m.Update(m.lastEdit)
+	if string(got) != string(opened) {
+		t.Fatalf("AfterEdit got %d bytes, not the %d the editor opened:\n%s", len(got), len(opened), got)
+	}
+}

@@ -103,6 +103,7 @@ var Known = []Var{
 	{"HUG_TEST_CHILD_DELAY", Test, "", "sync test children's delay"},
 	{"HUG_TEST_SYNC_TIMEOUT_REPORT", Test, "", "the sync timeout-output test's child receipt"},
 	{"HUG_TEST_EDIT_FROM", Test, "", "the editor test's text to replace"},
+	{"HUG_TEST_EDIT_HOLD", Test, "", "the editor test's switch: keep the opened file, wait for a line on stdin, then save it"},
 	{"HUG_TEST_EDIT_TO", Test, "", "the editor test's replacement"},
 	{"HUG_TEST_EDIT_LOG", Test, "", "a file the editor test writes once it has changed the task file"},
 	{"HUG_TEST_TUI_EDIT", Test, "", "the TUI editor test's text to append"},
