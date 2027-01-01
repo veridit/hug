@@ -1,7 +1,7 @@
 ---
 id: yd8wd1
 title: "Esc from a file or a dependency comes back inside the list"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["crab"]
@@ -9,13 +9,12 @@ labels: []
 rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
-doing_since: "2027-01-01T20:34"
-doing_with: "9j9gsk"
-stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
+done_at: "2027-01-01T21:36"
+done_release: "v2701.0.2"
 ---
 
 ## Goal
@@ -60,6 +59,7 @@ landed 49223a8 on main 2027-01-01: tui: Esc comes back inside the list it left (
 landed e487388 on main 2027-01-01: Land yd8wd1 on main (yd8wd1)
 landed a63e83f on main 2027-01-01: Merge remote-tracking branch 'origin/main' into yd8wd1
 hug land (crab): on main e487388a1a4a1868794450e1eb5aaad160a41a94 (CI RUN 53193796908, 17 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+shipped in v2701.0.2 (49223a8)
 ## History
 - 2027-01-01T20:34 todo -> doing/active (take with 9j9gsk)
 - 2027-01-01T20:52 siblings asked
@@ -70,3 +70,4 @@ hug land (crab): on main e487388a1a4a1868794450e1eb5aaad160a41a94 (CI RUN 531937
   > review by badger
   APPROVE a63e83f4561e847f4887089c129ca0ef1378d963. restorePlace sets m.entered = p.entered, then its guard (ringAt<0 or focusKey != p.focused) calls startFocus, which sets entered=false (detail.go:739); so a list that emptied or shrank comes back not entered. listEntered() = entered && listPane(). Read only: I read the diff and code, I did not run the tests.
 - 2027-01-01T20:52 answer 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T21:36 doing/active -> done (done, by release v2701.0.2: every check holds); was doing_since: 2027-01-01T20:34; doing_with: 9j9gsk

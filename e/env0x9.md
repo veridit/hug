@@ -1,7 +1,7 @@
 ---
 id: env0x9
 title: "A task that waits for the next release is not called forgotten"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -10,16 +10,13 @@ rank: "zzzzzzzzzzzt"
 created: 2027-01-01
 updated: 2027-01-01
 budget: "2.50"
-doing_since: "2027-01-01T19:49"
-stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.00"
 held_by: ["sheep"]
-waiting_on: "CI run 53183394323"
-waiting_since: "2027-01-01T19:51"
-waiting_asked_by: "sheep"
+done_at: "2027-01-01T21:36"
+done_release: "v2701.0.2"
 ---
 
 ## Goal
@@ -62,6 +59,7 @@ hug land (crab): on main 14ca8559cf4077067d7d18f4724251091891f6b0 (CI RUN 531859
 landed 4adb566 on main 2027-01-01: env0x9: red test: a task that waits on the next release is poked
 landed 89dadd6 on main 2027-01-01: env0x9: a task that waits on the next release is live, not forgotten
 landed 14ca855 on main 2027-01-01: Land env0x9 on main (env0x9)
+shipped in v2701.0.2 (4adb566)
 ## History
 - 2027-01-01T19:49 todo -> doing/active (take)
 - 2027-01-01T19:51 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -75,3 +73,4 @@ landed 14ca855 on main 2027-01-01: Land env0x9 on main (env0x9)
 - 2027-01-01T19:51 answer 1 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
 - 2027-01-01T15:13 sheep read the answer: hug task dep env0x9
 - 2027-01-01T15:13 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T21:36 doing/waiting -> done (done, by release v2701.0.2: every check holds); was doing_since: 2027-01-01T19:49; waiting_asked_by: sheep; waiting_on: CI run 53183394323; waiting_since: 2027-01-01T19:51
