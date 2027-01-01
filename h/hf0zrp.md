@@ -81,3 +81,20 @@ Waits on h4e7f1 for the path in task show; the two belong together: read the fil
 
 
 Jorgen, 31 December: 'Could flock help for one task editor at the time?' crab: for the save, yes, and it is there (the board turn). Not for the whole edit: an agent's edit tool knows nothing of hug's lock, no hug process lives between its read and --save to hold one, and it covers one machine only. So merge at the save, under the turn; the merge is built in m31gkd.
+
+DESIGN PROPOSAL, crab, 31 December, after Jorgen: 'What design - I.e. what about RO tasks, and only hug "unlocks" other use a workspace or something - be creative!' Not decided: waits for his yes. It would replace rulings 2 and 3 of my note above and the mechanics in checks 5, 10, 12 and 13.
+
+THE IDEA: the board is read only, you edit your own draft.
+1. Task files in .hug/tasks are read only (0444). Everyone reads them with any tool.
+2. 'hug task edit ID' returns at once with the path of a draft, .hug/drafts/NAME/ID.md, and remembers the version it came from. One draft per name and task, so any number of editors at once.
+3. The draft holds only what one edits: title, Goal, Purpose, Principle, Details, open checks. No notes, answers, state or History, so they cannot be damaged or forged. 5r0ebc: 117 KB in all, of which the editable text is about 1.3 KB.
+4. 'hug task edit ID --save' under the board turn: merge with what came meanwhile, lint, commit, remove the draft. A lint error or a true collision: nothing is saved, the draft stays, the reply names the line. '--discard' throws it away; '--open' is a person's editor on the draft, saved when it closes; e in hug tui the same.
+5. hug task show says 'sheep has a draft since 21:40'. A sign, never a lock.
+6. Safety net: a task file changed by hand all the same is not committed by the next write, as today; hug moves the change into a draft, puts the committed text back and says so.
+
+MEASURED, v2701.0.0, macOS: on a 0444 task file the shell's >>, Python's open and pig's edit tool are refused (EACCES); hug task note still writes; git sees no change; git merge-file joins a new Goal and a meanwhile note with rc 0. What 0444 does NOT stop: sed -i replaces the file, and a git checkout makes it writable again. So it is a sign on the door, and 6 is the lock. Not tried: jcode's and Antigravity's edit tools, Windows (read-only files there refuse a replace too).
+
+THERE ALREADY: MergeTask in huginn/internal/task/merge.go, a merge by section, used by the sync. TO CHANGE: catchup.go:318 and :633 write with os.WriteFile, which a 0444 file refuses; write beside and rename. An older hug still running on the same board would fail there: the upgrade path is looked at first.
+
+WEIGHED AND NOT CHOSEN: a git worktree of the board per agent (Seid's board is 28,468 files, 207 MB, for each agent, and each would see an old board); a lock for the whole edit (see above); a staging area.
+
