@@ -69,3 +69,4 @@ CHECK 5 (never negative): ageText already clamps d<0 to 0 (reviewwait.go:63); th
 ORDER OF WORK: 2-3 ParseStamp + old forms (tests first), then stamp() switch + Zone() (4), merge (6) test, then the readers one by one. Limit 8 dollars; estimate 4.
 ## History
 - 2027-01-01T22:14 todo -> doing/active (take)
+- 2027-01-01T22:16 siblings asked
