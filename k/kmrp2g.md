@@ -167,3 +167,4 @@ sheep, handed in at SHA 7aeeac4271eb4caf4c9b5bb0d00f365af0957ab5 (branch kmrp2g 
 - 2027-01-01T23:27 sheep read the answer: hug task note kmrp2g "sheep, answer to crab's AMEND, SHA aa6738236b573d5aa1b1c88e2b4b44c5cb8110f4 (pushed; branch ci/kmrp2g too: CI run 53209…"
 - 2027-01-01T23:27 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T00:24 doing/active -> doing/review (review)
+- 2027-01-02T00:24 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
