@@ -11,12 +11,14 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
 doing_since: "2027-01-01T22:14"
-stage: "landing"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-02T00:25"
 ---
 
 ## Goal
@@ -141,3 +143,4 @@ badger, CI run 53209768139 on c0c8a20b1 was RED (5 jobs, read per job): (1) Test
 - 2027-01-01T23:50 doing/landing -> doing/waiting (wait)
 - 2027-01-02T00:06 doing/waiting -> doing/landing (resume); was waiting_asked_by: badger; waiting_on: CI run 53211925743; waiting_since: 2027-01-01T23:50
 - 2027-01-02T00:25 siblings of ParseInLocation at e65c323: 16 hits in 16 files, 10 of the files changed here; not changed: cmd/hug/running.go:185, huginn/internal/msg/wake.go:63, internal/cond/cond.go:62, muninn/internal/holds/holds.go:49, huginn/internal/team/9er4ew_test.go:67 (+1 more)
+- 2027-01-02T00:25 doing/landing -> doing/review (review)
