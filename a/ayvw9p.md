@@ -38,3 +38,5 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
 - [ ] @jhf: he edits a task with e and it is as easy as before
 
 ## Notes
+
+antigravity (Seid board, 5e4sj9, 31 December) will try check 8 with its edit tool when this is built: hug msg send antigravity.
