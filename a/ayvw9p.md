@@ -10,15 +10,18 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
-stage: "waiting"
+stage: "asked"
 doing_since: "2027-01-01T20:11"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["badger"]
-waiting_on: "the next release"
-waiting_since: "2027-01-01T22:52"
+asked_check: "9"
+asked_what: "Is editing a task with e as easy as before?\n\nWhat is new: your editor opens a draft of the task, not the file itself. Nothing is lost when an agent writes to the task while you edit.\n\nTry it, in v2701.1.0:\n1. Start hug tui anew and open any task.\n2. Press e, then Enter. Sublime opens the draft.\n3. Change a sentence under Goal or Details, save, and close the tab.\n4. The bar at the bottom says: saved, and the task's number. The page shows your text.\n\nAnswers:\na) Yes, it is as easy as before.\nb) No: say what was in the way.\n\nI recommend a if steps 1 to 4 went as written; I tried them in vi, not in Sublime."
+asked_for: "jhf"
+asked_since: "2027-01-01T22:58"
+asked_by: "crab"
 ---
 
 ## Goal
@@ -55,6 +58,22 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
     2. A collision must have a way out, or --save refuses for ever. Nothing is saved; the draft gets the board's text of those lines beside his own between marked lines, in plain words ("the board now says:" ... "your text:" ...), and the draft's base moves to the board's version. --save refuses while a marked line is left, and names it. The next e, or opening the path, shows both. Test the whole way: collision, settle it, save, both authors' other changes still there.
     3. A draft left behind: e on a task with a draft opens that draft and says so in one line; when the board moved on meanwhile and nothing collides, it is brought up to the board's text first. An unchanged draft leaves nothing behind on close.
     Pieces 2 and 3 become tasks of their own after this lands: promote checks 5, 6, 7 and 8 then. Red tests first. Say in the note, before you hand in, what you ticked without seeing it work in a real hug tui in tmux.
+- 2027-01-01T22:58 question 2 by crab to jhf (check 9):
+  Is editing a task with e as easy as before?
+  
+  What is new: your editor opens a draft of the task, not the file itself. Nothing is lost when an agent writes to the task while you edit.
+  
+  Try it, in v2701.1.0:
+  1. Start hug tui anew and open any task.
+  2. Press e, then Enter. Sublime opens the draft.
+  3. Change a sentence under Goal or Details, save, and close the tab.
+  4. The bar at the bottom says: saved, and the task's number. The page shows your text.
+  
+  Answers:
+  a) Yes, it is as easy as before.
+  b) No: say what was in the way.
+  
+  I recommend a if steps 1 to 4 went as written; I tried them in vi, not in Sublime.
 
 ## Sessions
 - 2027-01-01T20:11 session pig:01a2d264-d818-70c8-80fe-7d94e3983e7b by badger from pig:hug-base-engineer-3c04af4b
@@ -187,3 +206,4 @@ landed 9b84055 on main 2027-01-01: Land ayvw9p on main (ayvw9p)
   APPROVE 0938e07b8b031717af2c3cb0424056a1a5231987. Since 22a9994f5 only two tests changed: files compared with SameFile, the bar's 'saved ID' awaited.
 - 2027-01-01T22:28 answer 5 delivered to badger (01a2d31e-1873-776c-898a-7b124e83bf6d): hug's PiG extension, pid 28292
 - 2027-01-01T22:52 doing/active -> doing/waiting (wait)
+- 2027-01-01T22:58 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-01T22:52
