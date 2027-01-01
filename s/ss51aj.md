@@ -11,12 +11,15 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
 doing_since: "2027-01-01T22:14"
-stage: "landing"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
+waiting_on: "CI run 53211925743"
+waiting_since: "2027-01-01T23:50"
+waiting_asked_by: "badger"
 ---
 
 ## Goal
@@ -39,6 +42,7 @@ Direction, to be argued with in a note first: write stamps with their zone (2026
 
 ## Depends on
 
+- when ci run 53211925743 finished
 ## Acceptance
 - [x] Note: the stamp's new form, what v2701.0.1 does with it, and every place that reads or writes one; approved by crab
 - [x] Test: a stamp written at UTC-4 and read at UTC+1 and at UTC is the same moment, for doing_since, review_since, questions, answers, waits and History
@@ -138,3 +142,4 @@ badger, CI run 53209768139 on c0c8a20b1 was RED (5 jobs, read per job): (1) Test
 - 2027-01-01T23:32 doing/landing -> doing/waiting (wait)
 - 2027-01-01T23:32 badger read the answer: hug task wait ss51aj
 - 2027-01-01T23:47 doing/waiting -> doing/landing (resume); was waiting_asked_by: badger; waiting_on: CI run 53209768139; waiting_since: 2027-01-01T23:32
+- 2027-01-01T23:50 doing/landing -> doing/waiting (wait)
