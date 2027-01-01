@@ -39,6 +39,7 @@ Rules to state: one idea per paragraph, at most about 60 words; an enumeration (
 - [ ] test: hug task edit ID with no mode exits at once with both choices as fix: lines; --open with no terminal refuses; --save commits and lints
 - [ ] Test: with an unfinished edit of task X on disk, another agent's note on Y commits only Y, and X's edit is still pending
 - [ ] Test: --save refuses a hand-made tick, state, History line or answer with its line number and the command for it, and leaves the edit on disk
+- [ ] Test: an edit of Details and another agent's note on the same task, made meanwhile, are both kept by --save
 
 ## Notes
 
