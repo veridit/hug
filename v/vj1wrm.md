@@ -113,6 +113,7 @@ landed c70dfd1 on main 2027-01-01: vj1wrm: the vi test reads text without colour
 landed a1549df on main 2027-01-01: vj1wrm: Windows: the failing editor is subl.exe, and its line has no words of…
 landed dc85b08 on main 2027-01-01: vj1wrm: the guard counts a call of task.SetWorld as a seam; the two serial tests…
 landed cee10b3 on main 2027-01-01: Land vj1wrm on main (vj1wrm)
+hug land (crab): on main cee10b3d5d2803cc316290f7a19268e413d54445 (CI RUN 53173839290, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
 - 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)
