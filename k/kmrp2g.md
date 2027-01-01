@@ -36,7 +36,7 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
 ## Acceptance
 - [x] @jhf: chooses the words
 - [x] Test: the page, the stage, link, unlink, dep's menu, the prompts and hug task show use only the chosen words
-- [ ] Test: the new-task prompt names no id and fits on one line at 80 columns, with the longest epic title of this board
+- [x] Test: the new-task prompt names no id and fits on one line at 80 columns, with the longest epic title of this board
 - [ ] Test: the old words typed after link, unlink and dep still work
 - [ ] @jhf: has made a task this way and it reads well
 
@@ -101,6 +101,7 @@ new task that this one needs:                                                  �
 ↓── Task 1 of 14 · 40% · next · previous · Esc back ────────────────────────────
 in the epic "Feature task 01…"  · Tab without the link · Esc cancel · F1 help
 check 2: see the note at 26ed532b912f3c3f7c013bfd61635c64a8345c79: named tests ok
+check 3: see the note at 26ed532b912f3c3f7c013bfd61635c64a8345c79: named tests ok
 ## History
 - 2027-01-01T20:05 todo -> todo/design (ask)
 - 2027-01-01T15:30 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
