@@ -142,6 +142,7 @@ landed ff267ef on main 2026-12-25: Land a4zj2d-p on main (a4zj2d)
 shipped in v2612.0.48 (34c6d9d)
 handed on after v2612.0.48: check 1 open, panda's active work
 check 3: TestLsCostSaysWhatEachMemberCost (huginn/internal/cli/cost_test.go:167, passes on origin/main ff267ef86) on a synthetic non-hug session folder: 'finch 2 calls 2.2k tokens $64.25', 'wren 7 calls 7.8k tokens $63.50'; --json rows member/calls/tokens/cost (finch 2, 64.25; wren 7, 7777 tokens). Not run on Seid's real folder (crab 9kfjd1).
+crab, 1 January: checks 1 and 2 are seen only in Seid; asked orangutan today (hug msg).
 ## History
 - 2026-12-10T18:02 todo -> doing/active (take with atbme8)
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: hugr); was doing_since: 2026-12-10T18:02; doing_with: atbme8
@@ -171,3 +172,4 @@ check 3: TestLsCostSaysWhatEachMemberCost (huginn/internal/cli/cost_test.go:167,
 - 2026-12-25T09:29 outcome 3 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T09:29 outcome 3 acknowledged by crab
 - 2026-12-29T00:25 doing/waiting -> doing/active (woke: the date 2026-12-29 has come); was waiting_asked_by: crab; waiting_on: Orangutan starts a hug team member in Seid, checks 1 and 2; waiting_since: 2026-12-25T16:32; waiting_until: 2026-12-29
+- 2027-01-01T20:33 crab back on it after the wait
