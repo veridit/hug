@@ -1,7 +1,7 @@
 ---
 id: kxyjeh
 title: "CI: a slow Windows runner is not a red test"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -10,12 +10,11 @@ rank: "zzzzzzzzzzzz"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "2.00"
-doing_since: "2026-12-26T07:05"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+done_at: "2026-12-31T21:17"
 ---
 
 ## Goal
@@ -61,6 +60,7 @@ hug land (crab): step: local green 7b9fc4b267fc8d527d8bf15e6b54a2c40d6f6a6d maco
 landed 3336e69 on main 2026-12-26: CI: go test -timeout 30m per package, job limit 45 minutes (kxyjeh)
 landed 7b9fc4b on main 2026-12-26: Land kxyjeh on main (kxyjeh)
 hug land (crab): on main 7b9fc4b267fc8d527d8bf15e6b54a2c40d6f6a6d (CI RUN 51940388559, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (unanswered, 2026-12-31, sheep)
 ## History
 - 2026-12-26T07:05 todo -> doing/active (take)
 - 2026-12-26T07:06 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -69,3 +69,5 @@ hug land (crab): on main 7b9fc4b267fc8d527d8bf15e6b54a2c40d6f6a6d (CI RUN 519403
   > review by crab
   APPROVE 3336e6997e3d523310c51a359c2920816416e034. Limits only; the 30 and 45 leave a hung test room to be named, except a hang in the second go test after a first over 15 minutes, which I accept.
 - 2026-12-26T07:10 answer 1 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 82690
+- 2026-12-31T21:17 doing/active -> done (done); was doing_since: 2026-12-26T07:05
+- 2026-12-31T21:17 sheep read the answer: hug task done kxyjeh
