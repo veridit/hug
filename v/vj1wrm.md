@@ -1,26 +1,22 @@
 ---
 id: vj1wrm
 title: "hug tui says which editor failed and why, not 'exit status 1'"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
-labels: ["plan"]
+labels: []
 rank: "000000000048"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "6.00"
-doing_since: "2026-12-26T05:43"
-stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab","sheep"]
 revised_budget: true
-waiting_on: "branch vj1wrm merged"
-waiting_since: "2027-01-01T19:02"
-waiting_asked_by: "sheep"
+done_at: "2027-01-01T19:02"
 ---
 
 ## Goal
@@ -117,6 +113,7 @@ landed a1549df on main 2027-01-01: vj1wrm: Windows: the failing editor is subl.e
 landed dc85b08 on main 2027-01-01: vj1wrm: the guard counts a call of task.SetWorld as a seam; the two serial tests…
 landed cee10b3 on main 2027-01-01: Land vj1wrm on main (vj1wrm)
 hug land (crab): on main cee10b3d5d2803cc316290f7a19268e413d54445 (CI RUN 53173839290, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+Reflection (unanswered, 2027-01-01, crab)
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
 - 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)
@@ -202,3 +199,4 @@ hug land (crab): on main cee10b3d5d2803cc316290f7a19268e413d54445 (CI RUN 531738
 - 2027-01-01T19:02 doing/active -> doing/waiting (wait)
 - 2027-01-01T19:02 sheep read the answer: hug task wait vj1wrm "branch vj1wrm merged"
 - 2027-01-01T19:02 outcome 9 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T19:02 doing/waiting -> done (done); was doing_since: 2026-12-26T05:43; waiting_asked_by: sheep; waiting_on: branch vj1wrm merged; waiting_since: 2027-01-01T19:02
