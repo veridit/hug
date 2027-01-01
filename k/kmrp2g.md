@@ -155,3 +155,4 @@ check 4: see the note at 26ed532b912f3c3f7c013bfd61635c64a8345c79: named tests o
   5. cli text a person reads: writebrief.go:158 and :161 ("needs X", "no longer needs X"), board.go:126, store.go:834, states.go:512, the "dep" help's first line. Leave lint problems, codes and the "## Depends on" heading.
   6. From the self-check (your session, asked once): checks 2 to 4 share one evidence line. Name the test per check when you tick again.
   Mind the quiet hours: after 23:30 only -run tests with one core. For the whole cli, tui and tmux packages push a ci/kmrp2g branch and name the run in your note. Limit 6 stands.
+- 2027-01-01T23:00 answer 2 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
