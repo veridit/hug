@@ -1,7 +1,7 @@
 ---
 id: d45avf
 title: "Editing keys in the answer and request box: ctrl+left/right and a key table"
-state: "doing"
+state: "done"
 type: feature
 priority: "high"
 assignee: ["sheep"]
@@ -9,13 +9,12 @@ labels: ["tui"]
 rank: "00000i"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "active"
 budget: "3.00"
-doing_since: "2026-12-26T07:22"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+done_at: "2027-01-01T20:54"
 ---
 
 ## Goal
@@ -95,6 +94,7 @@ landed f412a98 on main 2026-12-31: d45avf: F1 in the answer box lists the editin
 landed 33e6eb1 on main 2027-01-01: Land d45avf on main (d45avf)
 shipped in v2701.0.1 (e1111b9)
 check 4: Jørgen, 1 January 2027, typing in the box itself: 'looks good to me!'
+Reflection (unanswered, 2027-01-01, crab)
 ## History
 - 2026-11-22T23:10 todo -> todo/design (ask)
 - 2026-11-25T11:16 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -131,3 +131,4 @@ check 4: Jørgen, 1 January 2027, typing in the box itself: 'looks good to me!'
   looks good to me!
 - 2027-01-01T20:54 answer 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T20:54 crab read the answer: hug task check d45avf 4 "Jørgen, 1 January 2027, typing in the box itself: 'looks good to me!'"
+- 2027-01-01T20:54 doing/active -> done (done); was doing_since: 2026-12-26T07:22
