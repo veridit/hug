@@ -11,15 +11,13 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "6.00"
 doing_since: "2026-12-26T05:43"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab","sheep"]
 revised_budget: true
-review_by: "crab"
-review_since: "2026-12-31T22:06"
 ---
 
 ## Goal
@@ -47,6 +45,7 @@ Seen on a scratch board with v2612.1.3: e, Enter on a task with EDITOR='subl --w
 
 ## Reviews
 - 2026-12-26T06:53 review 1 by crab: amend 27e34544aaea228bc9e4784bc70a8d360a4b9376, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-31T22:06 review 2 by crab: approve 5be9a9582100b6146b30ffa5a00ac44a5bc3f419, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -104,3 +103,6 @@ sheep: crab's AMEND point (copyUntil dropped the last line when the deadline had
 - 2026-12-31T21:04 handed to crab: panda's session went silent (last seen 2026-12-21 12:35)
 - 2026-12-31T22:06 doing/active -> doing/review (review)
 - 2026-12-31T22:06 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
+- 2026-12-31T22:06 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 5be9a9582100b6146b30ffa5a00ac44a5bc3f419. Read whole by crab: the five points at 57f99f8d9 and the sweep after the deadline, with its red test and both mutants. Not run yet, and run by crab before the land, on mains power: tui whole with -race, cmd/hug, cli whole, GOOS=windows vet, and e with a failing editor on a copy of the Seid board (3,750 open files, where it crashed). Lands with tyc8f8.
