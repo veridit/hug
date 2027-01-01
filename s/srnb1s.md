@@ -17,8 +17,8 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.50"
 held_by: ["sheep"]
-waiting_on: "parked: 0rj6k2 first (crab), then the one-read fix"
-waiting_since: "2027-01-01T20:20"
+waiting_on: "CI run 53188985662"
+waiting_since: "2027-01-01T20:53"
 waiting_asked_by: "sheep"
 ---
 
@@ -36,6 +36,7 @@ The 30 s beat is CIPoll (huginn/internal/team/ci.go:18), others in that loop not
 
 ## Depends on
 
+- when ci run 53188985662 finished
 ## Acceptance
 - [x] A note says what each pass spends its time on, from a profile of the current version on a copy of this board
 - [ ] Test: with no change on the board a pass reads no task and starts no git
