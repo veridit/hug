@@ -3,6 +3,7 @@ package run
 import (
 	"bytes"
 	"context"
+	"os"
 	"os/exec"
 	"strings"
 	"testing"
@@ -45,12 +46,13 @@ func TestBoardStampChangesOnlyWithTheBoardAndStartsNoGit(t *testing.T) {
 	if err != nil || first == "" {
 		t.Fatalf("boardStamp = %q, %v", first, err)
 	}
-	t.Setenv("PATH", "") // from here a git start fails
+	path := os.Getenv("PATH") // the PATH the test started with: Windows finds git in it
+	t.Setenv("PATH", "")      // from here a git start fails
 	again, err := boardStamp(dir)
 	if err != nil || again != first {
 		t.Fatalf("second stamp %q, %v; want %q with no git to start", again, err, first)
 	}
-	t.Setenv("PATH", "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin")
+	t.Setenv("PATH", path)
 	do("note", id, "a change")
 	t.Setenv("PATH", "")
 	changed, err := boardStamp(dir)
