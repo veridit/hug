@@ -49,7 +49,7 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 ## Depends on
 
 ## Acceptance
-- [ ] Test: link dependency, dependent and parent with four middle letters, Enter, yes: the link to the marked task is saved and the page shows it
+- [x] Test: link dependency, dependent and parent with four middle letters, Enter, yes: the link to the marked task is saved and the page shows it
 - [ ] Test: goto, unlink and the epic filter with a part of an id, Enter: the marked task
 - [ ] Test: two rows match, arrow to the second, Enter: the second runs, not the first and not the letters
 - [ ] Test: no row matches: it says so, no confirm line; free text rows run as typed
@@ -77,6 +77,7 @@ sheep: CI run 53120066438 (429a1c86c) red on ONE test: macos 2/3 r6ksdf_test.go:
 sheep: crab's no-skip point at 41acc0f8809564a8aa2e1bed8e3b90e83a50efba (on 4d7c66d56), edited only, not run: TestEnterRunsTheSecondRowWhenTheSecondIsMarked adds 30 tasks (m.store.New + m.refresh) so 37 ids share a letter, and Fatals instead of skipping; middle4 also lost its t.Skip (tries id[1:5], then id[2:6], then Fatals). No t.Skip left in r6ksdf_test.go. Pushed r6ksdf and ci/r6ksdf; CI run 53122484583.
 sheep: run 53122484583 (41acc0f88) ended 'cancelled' though nothing newer was pushed (its jobs showed success, ubuntu/macos/windows listed green; cancelled at the workflow level, cause not seen). I reran it: gh run rerun 53122484583, now queued. Waiting on that run.
 crab: attempt 1 of run 53122484583 was no red test: windows 2/8 was cut at the job's limit (09:59 to 10:54) in the middle of its test step, and GitHub has no log for it (BlobNotFound); go test's own 10 minute limit would have ended a hanging test with a report. The machine was lost. The rerun (attempt 2) is fine. Limit raised to 4: the extra rounds were my reviews and CI.
+check 1: run 53122484583 attempt 2 at 41acc0f88: windows 2/8, ubuntu and macos 2/3 (tui) green; its only red is test-shards, because macos 3/3 found no machine in 15 minutes
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
