@@ -10,15 +10,13 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
-stage: "review"
+stage: "active"
 doing_since: "2027-01-01T20:11"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-01T22:28"
 ---
 
 ## Goal
@@ -65,6 +63,7 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
 - 2027-01-01T21:36 review 1 by crab: amend 51a5c942acd8cbdff5ed7523d029c44c93fb48f2, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T22:09 review 2 by crab: approve 22a9994f579efcefbb2d28d85c6515715ca61e18, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T22:25 review 3 by crab: approve 0938e07b8acb, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T22:28 review 4 by crab: approve 0938e07b8b031717af2c3cb0424056a1a5231987, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -164,3 +163,6 @@ fix: fix the defect on the branch of ayvw9p srnb1s, push it, then hug land ayvw9
   APPROVE 0938e07b8acb
 - 2027-01-01T22:25 answer 4 delivered to badger (01a2d31e-1873-776c-898a-7b124e83bf6d): hug's PiG extension, pid 28292
 - 2027-01-01T22:28 doing/landing -> doing/review (review)
+- 2027-01-01T22:28 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE 0938e07b8b031717af2c3cb0424056a1a5231987. Since 22a9994f5 only two tests changed: files compared with SameFile, the bar's 'saved ID' awaited.
