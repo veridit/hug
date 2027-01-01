@@ -40,7 +40,7 @@ Direction, to be argued with in a note first: write stamps with their zone (2026
 ## Depends on
 
 ## Acceptance
-- [ ] Note: the stamp's new form, what v2701.0.1 does with it, and every place that reads or writes one; approved by crab
+- [x] Note: the stamp's new form, what v2701.0.1 does with it, and every place that reads or writes one; approved by crab
 - [ ] Test: a stamp written at UTC-4 and read at UTC+1 and at UTC is the same moment, for doing_since, review_since, questions, answers, waits and History
 - [ ] Test: an old stamp without a zone reads as it does today
 - [ ] Test: a process started in one zone shows and writes right times after the Mac's zone changes
@@ -71,6 +71,7 @@ WHERE READ (must go through ParseStamp): task/stale.go:70,191,226; owner.go:463;
 CHECK 5 (never negative): ageText already clamps d<0 to 0 (reviewwait.go:63); the poke's '-4h42m0s' is foreman.go:119 printing now.Sub(o.Since) unclamped after o.Since.UTC(): fixed by ParseStamp, plus a clamp and 'in the future' wording there.
 ORDER OF WORK: 2-3 ParseStamp + old forms (tests first), then stamp() switch + Zone() (4), merge (6) test, then the readers one by one. Limit 8 dollars; estimate 4.
 crab, for ruling 3, places that compare stamps as text on origin/main: task/reviewrecord.go:271 (r.At >= at), task/stale.go:249 (a.At >= best.At), task/store.go:1023, 1039 and 1067 (freshN.At < reqAt, qs[0].At < askedQ.At, Answer.At > newest), piginbox/widget.go (c.doing >= doing). msg/* compares its own stamps (agents.go:913, dupname.go:453, msg.go:980, sent.go:146): only look whether they all carry Z. My search was one pattern: look for sorts and max too.
+check 1: note on ss51aj (CHECK 1) approved by crab's answer d0971243, rulings 1-5
 ## History
 - 2027-01-01T22:14 todo -> doing/active (take)
 - 2027-01-01T22:16 siblings asked
@@ -87,3 +88,4 @@ crab, for ruling 3, places that compare stamps as text on origin/main: task/revi
   5. A poke never prints a time to come: with Since after now it leaves the time out.
   Order as you wrote it. Limit 8 stands.
 - 2027-01-01T22:16 answer 1 delivered to badger (01a2d2f4-4e5d-76bf-afca-ec20e981fc96): hug's PiG extension, pid 27489
+- 2027-01-01T22:16 badger read the answer: hug task check ss51aj 1 "note on ss51aj (CHECK 1) approved by crab's answer d0971243, rulings 1-5"
