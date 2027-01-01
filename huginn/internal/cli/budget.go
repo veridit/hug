@@ -210,6 +210,13 @@ func (a *App) budgetGate(ctx context.Context, s *session, ts []task.Task, cmd st
 	if actor == "" {
 		return nil
 	}
+	// srnb1s: a read-only command (ls, show...) is never stopped, whoever is
+	// (stoppedMay), so the spending it would measure decides nothing. hug team
+	// run asks ls every 30 s: reading every PiG session log each time cost 2 s
+	// of processor. next is a read that a stop does refuse.
+	if cmd != "next" && readOnly[cmd] {
+		return nil
+	}
 	stopped, parked := a.stoppedTasks(s, ts, actor, agent)
 	if len(stopped) == 0 {
 		return nil
