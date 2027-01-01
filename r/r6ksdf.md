@@ -103,6 +103,7 @@ crab: land run 53178515069 red on macos 2/3, TestLastLineIsNeverLostWhenRunsGoSi
 hug land (crab): step: replayed 2517c08fb5d58c2e5ae73f453a99ba95b8e5047c as bbe64fb7b355d54f614165e542e555c5da45ac99 onto origin/main 8b00f182f22aec1d2341cdc39587360304d8aa99
 hug land (crab): step: pushed 43c3240d1a37d7227faf6f517db6162db3b71051 to ci/r6ksdf-e3x9kp-land
 hug land (crab): step: CI run 53182466157 on 43c3240d1a37d7227faf6f517db6162db3b71051
+hug land (crab): step: local green 43c3240d1a37d7227faf6f517db6162db3b71051 extras
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
