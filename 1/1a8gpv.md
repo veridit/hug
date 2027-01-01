@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["sheep"]
 labels: ["cost"]
-rank: "zzzzzzzzzzz7"
+rank: "zzzzzzzzzzz6"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "5.00"
