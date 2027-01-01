@@ -9,7 +9,7 @@ labels: []
 rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
-stage: "review"
+stage: "active"
 budget: "6.00"
 doing_since: "2027-01-01T22:34"
 model: "claude-sonnet-5-5"
@@ -17,8 +17,6 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2027-01-02T00:24"
 ---
 
 ## Goal
@@ -82,6 +80,7 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
 
 ## Reviews
 - 2027-01-01T23:00 review 1 by crab: amend 26ed532b912f3c3f7c013bfd61635c64a8345c79, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T00:24 review 2 by crab: approve 7aeeac4271eb4caf4c9b5bb0d00f365af0957ab5, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -168,3 +167,6 @@ sheep, handed in at SHA 7aeeac4271eb4caf4c9b5bb0d00f365af0957ab5 (branch kmrp2g 
 - 2027-01-01T23:27 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T00:24 doing/active -> doing/review (review)
 - 2027-01-02T00:24 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T00:24 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 7aeeac4271eb4caf4c9b5bb0d00f365af0957ab5. Page, list, menu and prompt tried live; CI run 53213109848 green but for macos 3/3, which got no machine: my land runs it. Landing after 03:00.
