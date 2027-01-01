@@ -2495,6 +2495,11 @@ func (m model) updateInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.syncDetail() // the palette's line is gone: the page is its height again
 				return m, row.run()
 			}
+			// What is marked is what runs (r6ksdf): a part of an id typed for
+			// a link, goto, dep, parent or epic runs the marked row's id.
+			if stop := m.enterOnMarkedRow(); stop {
+				return m, nil
+			}
 			// The context groups first (05r3pg): "edit" is this task's
 			// edit, run as its key runs it, or asked in the confirm line.
 			if value := m.input.Value(); m.contextReady(value) {

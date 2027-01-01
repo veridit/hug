@@ -1,1 +1,0 @@
-- F1 in the answer and request box lists the editing keys: alt-left/right (a word), ctrl-a/ctrl-e, ctrl-w, alt-backspace, alt-d, ctrl-u, ctrl-k (they all worked; none was named).

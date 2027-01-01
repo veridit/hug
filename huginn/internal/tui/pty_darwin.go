@@ -1,8 +1,10 @@
 package tui
 
 import (
+	"errors"
 	"os"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/unix"
@@ -11,7 +13,7 @@ import (
 // openPty opens a pseudo-terminal pair, never anyone's controlling terminal
 // (O_NOCTTY) and close-on-exec (os.OpenFile's default).
 func openPty() (master, slave *os.File, err error) {
-	master, err = os.OpenFile("/dev/ptmx", os.O_RDWR|syscall.O_NOCTTY, 0)
+	master, err = openPtmx()
 	if err != nil {
 		return nil, nil, err
 	}
@@ -39,4 +41,22 @@ func openPty() (master, slave *os.File, err error) {
 		return nil, nil, err
 	}
 	return master, slave, nil
+}
+
+// openAgain is how often openPtmx opens before it gives up.
+const openAgain = 100
+
+// openPtmx opens /dev/ptmx. When several are opened at the same moment macOS
+// can answer with its internal EREDRIVEOPEN (-6, "open it again"), which was
+// never meant to reach a program: it is opened again. Any other error stands.
+func openPtmx() (f *os.File, err error) {
+	for i := 0; i < openAgain; i++ {
+		f, err = os.OpenFile("/dev/ptmx", os.O_RDWR|syscall.O_NOCTTY, 0)
+		var e syscall.Errno
+		if !errors.As(err, &e) || int32(e) != -6 {
+			return f, err
+		}
+		time.Sleep(time.Millisecond)
+	}
+	return f, err
 }

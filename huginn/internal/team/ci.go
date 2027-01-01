@@ -110,8 +110,18 @@ func (w *watcher) ciStep() {
 		if !fin || CIWake == nil {
 			continue
 		}
+		if w.woken[key] {
+			continue // told already; the board would not end the wait (e3x9kp)
+		}
 		text := fmt.Sprintf("hug: CI run %s finished (%s); your wait on it is over. Task %s: hug task show %s", cw.Run, seen, cw.Task, cw.Task)
-		if err := CIWake(c.Name, c.Cwd, cw, text); err != nil {
+		err := CIWake(c.Name, c.Cwd, cw, text)
+		if err == nil {
+			if w.woken == nil {
+				w.woken = map[string]bool{}
+			}
+			w.woken[key] = true
+		}
+		if err != nil {
 			fmt.Fprintf(c.Out, "hug team run: could not wake %s after CI run %s: %v\n", c.Name, cw.Run, err)
 			// 1qy8cq: the pane is read by nobody for hours; the coordinator
 			// hears it once per wait, however often the poll tries again.
@@ -133,6 +143,11 @@ func (w *watcher) ciStep() {
 	for k := range w.wakeTold {
 		if !still[k] {
 			delete(w.wakeTold, k)
+		}
+	}
+	for k := range w.woken {
+		if !still[k] {
+			delete(w.woken, k)
 		}
 	}
 }

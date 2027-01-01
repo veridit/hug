@@ -4,6 +4,15 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2701.0.1 - 2027-01-01
+
+- F1 in the answer and request box lists the editing keys: alt-left/right (a word), ctrl-a/ctrl-e, ctrl-w, alt-backspace, alt-d, ctrl-u, ctrl-k (they all worked; none was named).
+- hug task take: a take refused by a condition names `hug task dep ID --remove 'when ...'` as its fix only for a lone CI run (hug cannot read it here); every other condition, a date, a load or a branch, known or not, keeps `hug task show`; hug team run now also ends the CI wait of a task given back to todo while it waited (the condition goes, the task stays todo).
+- hug tui: a failed editor is named with its own last line and what became of the file, instead of 'exit status 1' (EDITOR='subl --wait' and Sublime unreachable: 'subl --wait failed: Timeout waiting for detached instance to start:' and 'fix: task file unchanged; EDITOR=vi hug tui'); the editor keeps the real terminal (its stderr is a pty copied to the terminal), for tasks, marked tasks, files and the box (Ctrl-X). hug task edit says the same with a fix: line. A file the editor wrote before it failed is kept and committed.
+- hug task set, note, check, ask, answer, strike, dep and move now answer with what they changed (the field or item and its new value), what hug has to tell and the next step, not the whole task; with --json and over MCP the reply's `task` is a short form (id, slug, title, state, stage, tags, assignee, budget, progress) without notes, details, checks or history; `hug task show ID` has all of it.
+- In hug tui's palette, Enter on a link, unlink, goto, dep, parent or epic line that ends in a part of an id now runs the row the list marks (the confirm line names the whole id), not the letters typed; with no matching row it says "no open task matches …" and asks nothing.
+- A member that waits on a CI run and has taken another task meanwhile is now told when the run ends (task, run, result, and "finish or park ID, then hug task resume ID2"); the foreman no longer gets the "could not wake" message for it.
+
 ## v2701.0.0 - 2027-01-01
 
 - Fix lines that join commands now work in Windows PowerShell 5.1, which has no `&&`: each next command waits in an `if ($?)`, so a failed first command still stops the second (POSIX shells and Git Bash see the same lines as before).

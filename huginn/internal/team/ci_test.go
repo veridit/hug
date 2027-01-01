@@ -164,3 +164,52 @@ func TestRunFiresDueWakesInItsCIStepOncePerPoll(t *testing.T) {
 		t.Errorf("the step fired wakes %d times in one poll, want 1", n)
 	}
 }
+
+// e3x9kp check 2: a wake that works (the member is told, whatever it is on)
+// tells the coordinator nothing; one that fails (the member is gone) does,
+// once (TestRunTellsTheCoordinatorOnceOfAWakeThatFailed).
+func TestRunTellsTheCoordinatorNothingOfAWakeThatWorked(t *testing.T) {
+	r := newCIRig(t)
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		r.answer(`{"status":"completed","conclusion":"failure","headSha":"1a2b3c4d5e6f"}`)
+		r.step()
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	var about []string
+	for _, m := range r.sent {
+		if strings.Contains(m, "777") || strings.Contains(m, "wake") {
+			about = append(about, m)
+		}
+	}
+	if len(r.woke) != 1 || len(about) != 0 {
+		t.Errorf("woke %q, the coordinator was told %q of the run; want one wake and nothing told", r.woke, about)
+	}
+}
+
+// e3x9kp AMEND: a wake that told the member (CIWake nil) while the wait is
+// still on the board (the board refused to end it) is not repeated at every
+// poll: the member is told once.
+func TestRunWakesOnceAMemberWhoseWaitTheBoardWillNotEnd(t *testing.T) {
+	r := newCIRig(t)
+	CIWake = func(name, dir string, w CIWait, text string) error {
+		r.woke = append(r.woke, name+"|"+w.Task+"|"+text) // the wait stays in r.waits
+		return nil
+	}
+	r.c.Exec = func(p string, a []string, d string, env []string) error {
+		r.answer(`{"status":"completed","conclusion":"failure","headSha":"1a2b3c4d5e6f"}`)
+		for i := 0; i < 3; i++ {
+			r.step()
+			r.now = r.now.Add(CIPoll)
+		}
+		return nil
+	}
+	if err := r.c.Run("mechanic"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.woke) != 1 {
+		t.Errorf("woke %d times: %q; want once", len(r.woke), r.woke)
+	}
+}

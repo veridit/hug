@@ -41,7 +41,7 @@ func TestScopeMatrixMCP(t *testing.T) {
 			if binding == "client" {
 				visible = f.Units["Client"]
 			}
-			for _, ref := range []string{visible.SID, visible.SID[:4], visible.Key} {
+			for _, ref := range []string{visible.SID, f.Prefix(visible.SID), visible.Key} {
 				out, isErr := call(t, cs, "memory_related", map[string]any{"id": ref, "limit": 30})
 				if isErr {
 					t.Fatal(out)
@@ -95,7 +95,7 @@ func TestScopeMatrixMCP(t *testing.T) {
 				f.Clean(t, binding, out)
 			}
 			scopetest.Pass(t, "mcp.memory_remember", binding)
-			out, isErr = call(t, cs, "memory_forget", map[string]any{"id": visible.SID[:4]})
+			out, isErr = call(t, cs, "memory_forget", map[string]any{"id": f.Prefix(visible.SID)})
 			if isErr {
 				t.Fatal(out)
 			}
