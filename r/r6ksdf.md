@@ -21,8 +21,6 @@ waiting_on: "CI run 53122484583"
 waiting_since: "2027-01-01T10:58"
 waiting_asked_by: "sheep"
 revised_budget: true
-review_by: "crab"
-review_since: "2027-01-01T18:58"
 ---
 
 ## Goal
@@ -62,6 +60,7 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 
 ## Reviews
 - 2027-01-01T10:34 review 1 by crab: amend 5b8d9c9d00efecf48f347c5989e119cc5339cc6e, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-01T18:58 review 2 by crab: approve 41acc0f8809564a8aa2e1bed8e3b90e83a50efba, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -101,3 +100,6 @@ check 5: crab, live in the built hug at 41acc0f88, trial board: ':link dependenc
 - 2027-01-01T05:49 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53120066438; waiting_since: 2027-01-01T10:35
 - 2027-01-01T10:53 doing/active -> doing/waiting (wait)
 - 2027-01-01T18:58 doing/waiting -> doing/waiting (review, parked)
+- 2027-01-01T18:58 answered review, by crab, for sheep (doing/waiting -> doing/waiting):
+  > review by crab
+  APPROVE 41acc0f8809564a8aa2e1bed8e3b90e83a50efba. Read, tried live, tui green on all three systems (run 53122484583, attempt 2).
