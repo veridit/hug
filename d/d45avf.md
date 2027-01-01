@@ -78,3 +78,4 @@ check 5: at f412a9889: TestEditingKeysInTheBoxInEachForm alt-left/right in ESC b
 - 2026-12-31T21:06 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE f412a9889ce108f3dfb4416883499f4b2e624805. Every editing key is tested in each form it can arrive in, and F1 has one list.
+- 2026-12-31T21:06 answer 2 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 65339
