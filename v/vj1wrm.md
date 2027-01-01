@@ -11,13 +11,15 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "6.00"
 doing_since: "2026-12-26T05:43"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["panda","crab","sheep"]
 revised_budget: true
+review_by: "crab"
+review_since: "2026-12-31T22:06"
 ---
 
 ## Goal
@@ -100,3 +102,4 @@ sheep: crab's AMEND point (copyUntil dropped the last line when the deadline had
 - 2026-12-26T06:59 panda read the answer: hug task note vj1wrm
 - 2026-12-26T06:59 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
 - 2026-12-31T21:04 handed to crab: panda's session went silent (last seen 2026-12-21 12:35)
+- 2026-12-31T22:06 doing/active -> doing/review (review)
