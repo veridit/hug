@@ -56,6 +56,9 @@ hug land (crab): step: pushed e487388a1a4a1868794450e1eb5aaad160a41a94 to ci/0rj
 hug land (crab): step: CI run 53193796908 on e487388a1a4a1868794450e1eb5aaad160a41a94
 hug land (crab): step: local green e487388a1a4a1868794450e1eb5aaad160a41a94 extras
 hug land (crab): step: local green e487388a1a4a1868794450e1eb5aaad160a41a94 macos3
+landed 49223a8 on main 2027-01-01: tui: Esc comes back inside the list it left (yd8wd1)
+landed e487388 on main 2027-01-01: Land yd8wd1 on main (yd8wd1)
+landed a63e83f on main 2027-01-01: Merge remote-tracking branch 'origin/main' into yd8wd1
 ## History
 - 2027-01-01T20:34 todo -> doing/active (take with 9j9gsk)
 - 2027-01-01T20:52 siblings asked
