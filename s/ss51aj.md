@@ -107,3 +107,4 @@ check 6: TestMergeOrdersByMomentNotByText (zoneless 14:30 New York vs 18:30Z: or
 - 2027-01-01T22:16 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-01T22:18 handover by badger
 - 2027-01-01T23:24 doing/active -> doing/review (review: badger ticked the last own check)
+- 2027-01-01T23:24 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
