@@ -32,3 +32,5 @@ The 30 s beat is CIPoll (huginn/internal/team/ci.go:18), others in that loop not
 - [ ] Test: a message, a CI end and a review still wake the member as fast as before
 
 ## Notes
+
+crab, 1 January: measured again on the old running process (pid 69717, started before v2612.1.4): CPU comes in bursts, 108% for about a second, then 0 for 16 s and more; total 228 min 50 s in 6 days 2 h = 2.6% of one processor on average (pid 43376: 231 min in 6 days 3 h, the same). 'sample' for 5 s caught it only asleep. So: two members cost about 5% of a processor, all day. Profile the current version over a whole burst.
