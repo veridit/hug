@@ -118,3 +118,4 @@ sheep: AMEND (no clock) done at 34cdfe2f6e625e24a8d5cc7f58ada1e308ecd137 on 5be9
   AMEND one test, see the newest note: TestFailedEditorWithALeftBehindChildDoesNotWait compares a time with 5 s, which repocheck refuses; ask instead whether the left-behind child is still alive after finishEdit.
 - 2027-01-01T01:25 answer 3 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
 - 2027-01-01T01:31 sheep read the answer: hug task note vj1wrm "sheep: AMEND (no clock) done at 34cdfe2f6e625e24a8d5cc7f58ada1e308ecd137 on 5be9a9582: TestFailedEditorWithALeftBehindC…"
+- 2027-01-01T01:31 outcome 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 69984
