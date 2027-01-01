@@ -53,7 +53,7 @@ func TestEditorGetsTheTerminalAndItsKeys(t *testing.T) {
 	// vi on Linux is vim with colours: its text has colour codes inside it
 	// (CI run 53095006772), so every wait reads the text without them.
 	f.waitFor("vi's screen", func(o string) bool { return strings.Contains(ansi.Strip(o), "## Goal") })
-	f.write("Gohug-vj1wrm-typed in vi\x1b:wq\r")
+	f.write("Go+ hug-vj1wrm-typed in vi\x1b:wq\r")
 	f.waitFor("the TUI again", func(o string) bool {
 		return strings.Contains(ansi.Strip(o), "editor closed") || strings.Contains(ansi.Strip(o), "re-linted")
 	})
