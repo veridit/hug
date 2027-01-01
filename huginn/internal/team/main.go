@@ -150,6 +150,13 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		fmt.Fprintf(errOut, "hug team: unknown command %q\nfix: hug team help\n", args[0])
 		return 2
 	}
+	if args[0] == "run" {
+		var err error
+		if args, err = applyEnvFile(args); err != nil { // zrym8c: the hosted run's own environment
+			fmt.Fprintf(errOut, "hug team run: cannot read the environment file of the hosted start: %v\nfix: hug team run ROLE\n", err)
+			return 1
+		}
+	}
 	cwd, _ := os.Getwd()
 	cont := TakeContinue() // before Env is read: the pig never sees it
 	c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Version: version, Name: os.Getenv("HUG_USER"), Env: os.Environ(), Out: out, Exec: execPig}
@@ -160,6 +167,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		c.carried = cont
 		c.Pane = os.Getenv("TMUX_PANE")
 		c.Socket, _, _ = strings.Cut(os.Getenv("TMUX"), ",")
+		c.HostLabel, c.DetachKey = os.Getenv("HUG_TEAM_HOST_LABEL"), os.Getenv("HUG_TEAM_DETACH_KEY")
 		c.Name = "" // the starter's HUG_USER is not the member's name: --name or a free pick (2z2kdh)
 	}
 	var role string
@@ -229,6 +237,11 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 	if role == "" {
 		fmt.Fprintf(errOut, "hug team: %s needs a ROLE or a member NAME\nfix: hug team %s %s --name NAME (or: hug team %s NAME, for a member in .hug/team/members.json)\n", args[0], args[0], strings.Join(Roles, "|"), args[0])
 		return 2
+	}
+	if args[0] == "run" && c.Board != "" {
+		if code, done := c.hostRun(role, errOut); done { // zrym8c
+			return code
+		}
 	}
 	c.AssignTask = AssignTask
 	c.Progress = TaskProgress

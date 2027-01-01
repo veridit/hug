@@ -1,9 +1,283 @@
 package team
 
+import (
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"strconv"
+	"strings"
+
+	"github.com/veridit/hug/internal/flock"
+	"github.com/veridit/hug/internal/shellquote"
+)
+
+// zrym8c: hug team run in a terminal starts its member inside hug's own tmux
+// server (tmux -L hug, hug's own config, never the user's) and attaches this
+// window to it. Closing the window stops nobody; hug team run NAME opens the
+// member again; Ctrl+Q (a setting) brings the window back to the shell. The
+// member's run is today's Run, in a pane of that server.
+
+// HostLabel is the -L label of hug's own tmux server; HUG_TEAM_HOST_LABEL
+// (tests) names another.
+const HostLabel = "hug"
+
+// DetachKey is the tmux key name that leaves the member running and returns
+// to the shell; HUG_TEAM_DETACH_KEY sets another.
+const DetachKey = "C-q"
+
+var keyRe = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
+
 // hostable says whether hug team run hosts the member in hug's own tmux
-// server (zrym8c): tmux is on PATH, this is not Windows, stdin and stdout
-// are a terminal, and the run is not already in a tmux pane of another
-// server (tmuxEnv is $TMUX; hugSocket is the label of hug's server).
+// server: tmux is on PATH, this is not Windows, stdin and stdout are a
+// terminal, and the run is in no tmux pane at all (tmuxEnv is $TMUX). A run
+// in another server's pane stays there (crab starts members with tmux -L
+// team); a run in hug's own pane (hugSocket is its label) is the hosted run
+// itself. Both run as today.
 func hostable(goos string, tmuxOnPath, terminal bool, tmuxEnv, hugSocket string) bool {
-	return false
+	return goos != "windows" && tmuxOnPath && terminal && tmuxEnv == ""
+}
+
+// hostConf is the config file of hug's server. It starts by dropping every
+// root binding so that a changed key leaves no old one behind when the file
+// is sourced into a running server.
+func hostConf(key string) string {
+	return "# hug team run's tmux server (zrym8c); hug writes this file again on every start.\n" +
+		"unbind-key -a -T root\n" +
+		"set -g status off\nset -g prefix None\nset -g mouse off\nset -g escape-time 0\n" +
+		"set -g extended-keys always\nset -g extended-keys-format csi-u\n" +
+		"set -g terminal-features '*:extkeys:RGB:focus:clipboard'\nset -g window-size latest\n" +
+		"set -g remain-on-exit failed\nset -g default-shell /bin/sh\n" +
+		"bind -n " + key + " detach-client\n"
+}
+
+func (c Config) hostLabel() string {
+	if c.HostLabel != "" {
+		return c.HostLabel
+	}
+	return HostLabel
+}
+
+func (c Config) detachKey() string {
+	if c.DetachKey != "" {
+		return c.DetachKey
+	}
+	return DetachKey
+}
+
+func socketIsHugs(socket, label string) bool { return socket != "" && filepath.Base(socket) == label }
+
+// hostRun is the hosted half of hug team run. done says this process has
+// handled the run (attached, and code is its exit status); not done, the
+// caller runs the member in this window as before.
+func (c Config) hostRun(role string, errOut io.Writer) (code int, done bool) {
+	label := c.hostLabel()
+	tmuxBin, lookErr := exec.LookPath("tmux")
+	// A member that already runs in hug's server is opened, not started twice.
+	name := c.Name
+	if rc, _, err := c.resolve(role); err == nil && rc.Name != "" {
+		name = rc.Name
+	}
+	// A running member is found by the name given, whether or not the roster
+	// knows it: the argument may be the name of a member hug picked.
+	for _, n := range []string{name, role} {
+		if n == "" || !nameRe.MatchString(n) || lookErr != nil {
+			continue
+		}
+		if mine, _ := c.liveOf(n); mine != nil && mine.Pane != "" && socketIsHugs(mine.Socket, label) && pidAlive(mine.Pid) {
+			fmt.Fprintf(c.Out, "hug team run: %s is running; opening it (%s brings you back, and it keeps running)\n", n, c.detachKey())
+			return c.attach(tmuxBin, label, mine.Pane, n), true
+		}
+	}
+	if !hostable(runtime.GOOS, lookErr == nil, isTerminal(), os.Getenv("TMUX"), label) {
+		switch {
+		case runtime.GOOS == "windows" || !isTerminal():
+		case os.Getenv("TMUX") != "":
+			// in a tmux pane: its own window, as today; the pane's owner keeps it
+		case lookErr != nil:
+			fmt.Fprintln(c.Out, "hug team run: tmux is not installed, so the member runs in this window and ends with it (brew install tmux, or apt install tmux, lets it survive a closed window)")
+		}
+		return 0, false
+	}
+	key := c.detachKey()
+	if !keyRe.MatchString(key) {
+		fmt.Fprintf(errOut, "hug team run: HUG_TEAM_DETACH_KEY=%q is not a tmux key name\nfix: HUG_TEAM_DETACH_KEY=C-q hug team run %s\n", key, role)
+		return 2, true
+	}
+	session, err := c.startHosted(tmuxBin, label, key, role)
+	if err != nil {
+		fmt.Fprintf(c.Out, "hug team run: could not start hug's tmux server (%v), so the member runs in this window and ends with it\n", err)
+		return 0, false
+	}
+	return c.attach(tmuxBin, label, session, name), true
+}
+
+func (c Config) tmuxCmd(bin, label string, args ...string) *exec.Cmd {
+	return exec.Command(bin, append([]string{"-L", label}, args...)...)
+}
+
+// startHosted writes the config and the starter's environment, makes a
+// session of hug's server that runs this member, and returns its name.
+func (c Config) startHosted(tmuxBin, label, key, role string) (string, error) {
+	dir := filepath.Join(c.DataDir, "team")
+	if err := os.MkdirAll(filepath.Join(dir, "env"), 0o700); err != nil {
+		return "", err
+	}
+	conf := filepath.Join(dir, "tmux.conf")
+	want := hostConf(key)
+	if have, _ := os.ReadFile(conf); string(have) != want {
+		if err := os.WriteFile(conf, []byte(want), 0o644); err != nil {
+			return "", err
+		}
+	}
+	// The starter's whole environment goes in a private file the run reads and
+	// removes at once: tmux new-session -e drops PATH, only adds (a first
+	// starter's variables stay visible to the next), and one command may not
+	// pass 16 KB.
+	f, err := os.CreateTemp(filepath.Join(dir, "env"), "e-*")
+	if err != nil {
+		return "", err
+	}
+	envFile := f.Name()
+	_, err = f.WriteString(strings.Join(c.Env, "\x00"))
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil {
+		os.Remove(envFile)
+		return "", err
+	}
+	self, err := os.Executable()
+	if err != nil {
+		os.Remove(envFile)
+		return "", err
+	}
+	words := []string{self, "team", "run", role}
+	for _, fl := range [][2]string{{"--name", c.Name}, {"--task", c.Task}, {"--cwd", c.Cwd}, {"--model", c.Model}, {"--thinking", c.Thinking}, {"--pig", c.Pig}, {"--env-file", envFile}} {
+		if fl[1] != "" {
+			words = append(words, fl[0], fl[1])
+		}
+	}
+	for i, w := range words {
+		words[i] = shellquote.Quote(shellquote.POSIX, w)
+	}
+	unlock, err := flock.Acquire(filepath.Join(dir, "host.lock")) // two starts at once name two sessions
+	if err != nil {
+		os.Remove(envFile)
+		return "", err
+	}
+	defer unlock()
+	// A pane left behind by a run that ended while nobody was attached.
+	if out, err := c.tmuxCmd(tmuxBin, label, "list-panes", "-a", "-F", "#{pane_dead} #{pane_id}").Output(); err == nil {
+		for _, l := range strings.Split(string(out), "\n") {
+			if id, ok := strings.CutPrefix(l, "1 "); ok {
+				c.tmuxCmd(tmuxBin, label, "kill-pane", "-t", id).Run()
+			}
+		}
+	}
+	session := "run-" + strconv.Itoa(os.Getpid())
+	out, err := c.tmuxCmd(tmuxBin, label, "-f", conf, "new-session", "-d", "-s", session, "-c", c.Cwd, strings.Join(words, " ")).CombinedOutput()
+	if err != nil {
+		os.Remove(envFile)
+		return "", fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
+	}
+	// -f counts at the server's first start only: the running one is given the
+	// file again, so a changed key takes effect.
+	c.tmuxCmd(tmuxBin, label, "source-file", conf).Run()
+	return session, nil
+}
+
+// attach puts this terminal on target (a session or a pane of hug's server)
+// and returns what hug team run returns: tmux's status when the client left,
+// or the member's own status when its run ended while attached.
+func (c Config) attach(tmuxBin, label, target, name string) int {
+	paneOf := func() (id, dead, status string) {
+		out, err := c.tmuxCmd(tmuxBin, label, "list-panes", "-t", target, "-F", "#{pane_id} #{pane_dead} #{pane_dead_status}").Output()
+		if err != nil {
+			return "", "", ""
+		}
+		f := strings.Fields(strings.TrimSpace(string(out)))
+		for len(f) < 3 {
+			f = append(f, "")
+		}
+		return f[0], f[1], f[2]
+	}
+	pane, _, _ := paneOf()
+	cmd := c.tmuxCmd(tmuxBin, label, "attach-session", "-t", target)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	err := cmd.Run()
+	if _, dead, status := paneOf(); dead == "1" {
+		// The run ended with a failure while attached: its last screen is
+		// kept by remain-on-exit; show it here and close the pane.
+		if out, e := c.tmuxCmd(tmuxBin, label, "capture-pane", "-p", "-t", pane).Output(); e == nil {
+			fmt.Fprint(c.Out, strings.TrimRight(string(out), " \n")+"\n")
+		}
+		c.tmuxCmd(tmuxBin, label, "kill-pane", "-t", pane).Run()
+		n, _ := strconv.Atoi(status)
+		return n
+	} else if pane != "" && dead == "0" {
+		// Detached, the member goes on: replace tmux's own line by one of hug's.
+		fmt.Fprint(c.Out, "\x1b[1A\x1b[2K")
+		fmt.Fprintf(c.Out, "hug team run: %s keeps running; hug team run %s opens it again\n", c.memberOfPane(label, pane, name), c.memberOfPane(label, pane, name))
+	}
+	if ee, ok := err.(*exec.ExitError); ok {
+		return ee.ExitCode()
+	}
+	if err != nil {
+		fmt.Fprintf(c.Out, "hug team run: cannot attach: %v\n", err)
+		return 1
+	}
+	return 0
+}
+
+// memberOfPane is the name of the member whose run lives in pane of hug's
+// server, from its live file; name when no file says.
+func (c Config) memberOfPane(label, pane, name string) string {
+	for _, l := range c.liveMembers() {
+		if l.Pane == pane && socketIsHugs(l.Socket, label) && c.here(l.Board) {
+			return l.Name
+		}
+	}
+	if name != "" {
+		return name
+	}
+	return "the member"
+}
+
+// applyEnvFile takes --env-file PATH out of args: the file holds the starter's
+// environment (startHosted); it is read and removed, and this process's
+// environment becomes exactly that, except the pane's own TMUX, TMUX_PANE and
+// TERM, which the run records or needs. The rest of args is returned.
+func applyEnvFile(args []string) ([]string, error) {
+	for i := 0; i+1 < len(args); i++ {
+		if args[i] != "--env-file" {
+			continue
+		}
+		path := args[i+1]
+		b, err := os.ReadFile(path)
+		os.Remove(path)
+		if err != nil {
+			return nil, err
+		}
+		keep := map[string]string{}
+		for _, k := range []string{"TMUX", "TMUX_PANE", "TERM"} {
+			keep[k] = os.Getenv(k)
+		}
+		os.Clearenv()
+		for _, kv := range strings.Split(string(b), "\x00") {
+			if k, v, ok := strings.Cut(kv, "="); ok && k != "" {
+				os.Setenv(k, v)
+			}
+		}
+		for k, v := range keep {
+			if v != "" {
+				os.Setenv(k, v)
+			}
+		}
+		return append(append([]string{}, args[:i]...), args[i+2:]...), nil
+	}
+	return args, nil
 }

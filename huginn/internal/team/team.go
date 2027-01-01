@@ -88,6 +88,9 @@ type Config struct {
 	Pane   string // hug team run: the tmux pane the run lives in (TMUX_PANE), recorded in its live file
 	Socket string // hug team run: that pane's tmux server socket (first field of TMUX), recorded likewise
 	Task   string // a task to start on, optional
+	// HostLabel and DetachKey: hug's own tmux server and the key that leaves a
+	// hosted member running (zrym8c); "" are HostLabel and DetachKey.
+	HostLabel, DetachKey string
 	// AssignTask records the member on Task (hug task set ID --assignee NAME,
 	// so hug task next --mine lists it) and returns its title (t9133j). nil:
 	// nothing is recorded and the brief has no title.

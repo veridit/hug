@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -30,6 +31,8 @@ type hostRig struct {
 	n                  int
 }
 
+var rigs atomic.Int32
+
 func newHostRig(t *testing.T) *hostRig {
 	t.Helper()
 	tmux, err := exec.LookPath("tmux")
@@ -38,6 +41,7 @@ func newHostRig(t *testing.T) *hostRig {
 	}
 	self, _ := os.Executable()
 	dir := t.TempDir()
+	id := strconv.Itoa(int(rigs.Add(1))) // one label per rig: tests run in parallel
 	// ps must show the process as "hug team run ...", as hug team stop checks:
 	// the test binary is linked (or copied) to a file called hug.
 	hug := filepath.Join(dir, "bin", "hug")
@@ -52,7 +56,7 @@ func newHostRig(t *testing.T) *hostRig {
 		}
 	}
 	h := &hostRig{t: t, dir: dir, repo: filepath.Join(dir, "repo"), bin: filepath.Join(dir, "bin"), tmux: tmux, hug: hug,
-		hugLabel: tmuxtest.Label("zrym8c-h-" + filepath.Base(dir)), outLabel: tmuxtest.Label("zrym8c-o-" + filepath.Base(dir))}
+		hugLabel: tmuxtest.Label("zrym8c-h" + id), outLabel: tmuxtest.Label("zrym8c-o" + id)}
 	os.MkdirAll(h.bin, 0o755)
 	os.MkdirAll(h.repo, 0o755)
 	for _, a := range [][]string{{"init", "-q"}, {"-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x"}} {
@@ -71,10 +75,25 @@ func newHostRig(t *testing.T) *hostRig {
 	os.WriteFile(filepath.Join(h.bin, "pig"), []byte(pig), 0o755)
 	os.MkdirAll(filepath.Join(dir, "out"), 0o755)
 	t.Cleanup(func() {
-		exec.Command(tmux, "-L", h.hugLabel, "kill-server").Run()
-		exec.Command(tmux, "-L", h.outLabel, "kill-server").Run()
+		// End every pane's process group first: a run that is only hung up
+		// would still be writing into the folder the TempDir cleanup removes.
+		if out, err := exec.Command(tmux, "-L", h.hugLabel, "list-panes", "-a", "-F", "#{pane_pid}").Output(); err == nil {
+			for _, f := range strings.Fields(string(out)) {
+				if pid, err := strconv.Atoi(f); err == nil {
+					syscall.Kill(-pid, syscall.SIGKILL)
+				}
+			}
+		}
+		for _, label := range []string{h.hugLabel, h.outLabel} {
+			sock, _ := exec.Command(tmux, "-L", label, "display-message", "-p", "#{socket_path}").Output()
+			exec.Command(tmux, "-L", label, "kill-server").Run()
+			if p := strings.TrimSpace(string(sock)); p != "" {
+				os.Remove(p) // a killed server leaves its socket file
+			}
+		}
 	})
 	h.tm(h.outLabel, "new-session", "-d", "-s", "keep", "-x", "100", "-y", "30", "sleep 600")
+	h.tm(h.outLabel, "set", "-g", "remain-on-exit", "on") // a window shows what hug said after it ended
 	return h
 }
 
@@ -97,7 +116,7 @@ func (h *hostRig) wait(label, channel string) {
 
 // starterEnv is what a person's shell has: extra entries win over the base.
 func (h *hostRig) starterEnv(extra ...string) []string {
-	env := []string{"HOME=" + h.dir, "HUG_HOME=" + filepath.Join(h.dir, "hughome"), "PATH=" + h.bin + ":/usr/bin:/bin",
+	env := []string{"HOME=" + h.dir, "HUG_HOME=" + filepath.Join(h.dir, "hughome"), "PATH=" + h.bin + ":" + filepath.Dir(h.tmux) + ":/usr/bin:/bin",
 		"HUG_TEST_OUT=" + filepath.Join(h.dir, "out"), "HUG_TEAM_HOST_LABEL=" + h.hugLabel, "HUG_TEST_TMUXARGS=-L " + h.outLabel, "TERM=xterm-256color"}
 	return append(env, extra...)
 }
@@ -187,7 +206,8 @@ func TestRunHostsTheMemberAndClosingTheWindowLeavesItRunning(t *testing.T) {
 	h := newHostRig(t)
 	w := h.startHosted("maple")
 	if got := h.panes(); len(got) != 1 || !strings.HasSuffix(got[0], " 0") {
-		t.Fatalf("hug's server should have one live pane for maple, has %q", got)
+		scr, _ := h.tm(h.outLabel, "capture-pane", "-p", "-t", w.session)
+		t.Fatalf("hug's server should have one live pane for maple, has %q; the window shows:\n%s", got, scr)
 	}
 	w.close()
 	h.wait(h.outLabel, "done-"+w.id) // the attached hug ended with its window
@@ -237,6 +257,8 @@ func TestCtrlQDetachesAndTheSettingMovesIt(t *testing.T) {
 			h.wait(h.outLabel, "done-"+w.id)
 			w = h.terminal(h.starterEnv(), "run", "maple")
 			h.wait(h.outLabel, "attached")
+			w.keys("0a") // a first line proves the keys reach the member before the key under test is sent
+			h.wait(h.outLabel, "got-maple")
 			w.keys(tc.keys...)
 			h.wait(h.outLabel, "done-"+w.id)
 			if w.exit() != "0" {
@@ -249,18 +271,26 @@ func TestCtrlQDetachesAndTheSettingMovesIt(t *testing.T) {
 	}
 	t.Run("moved", func(t *testing.T) {
 		h := newHostRig(t)
-		w := h.startHosted("maple", "HUG_TEAM_DETACH_KEY=C-e")
+		// maple starts the server with the default key; oak, started later with
+		// the setting, must move the key in the server that already runs.
+		h.startHosted("maple")
+		w := h.startHosted("oak", "HUG_TEAM_DETACH_KEY=C-e")
 		h.tm(h.hugLabel, "set-hook", "-g", "client-attached", h.attachedHook())
 		w.close()
 		h.wait(h.outLabel, "done-"+w.id)
-		w = h.terminal(h.starterEnv("HUG_TEAM_DETACH_KEY=C-e"), "run", "maple")
+		w = h.terminal(h.starterEnv(), "run", "oak")
 		h.wait(h.outLabel, "attached")
+		w.keys("0a") // a first line proves the keys reach the member
+		h.wait(h.outLabel, "got-oak")
 		w.keys("11", "0a") // Ctrl+Q is now the member's: it reads the line
-		h.wait(h.outLabel, "got-maple")
+		if out, err := exec.Command(h.tmux, "-L", h.outLabel, "wait-for", "got-oak").CombinedOutput(); err != nil {
+			scr, _ := h.tm(h.outLabel, "capture-pane", "-p", "-t", w.session)
+			t.Fatalf("no line reached the member: %v %s\nwindow:\n%s", err, out, scr)
+		}
 		w.keys("05") // Ctrl+E detaches
 		h.wait(h.outLabel, "done-"+w.id)
-		if w.exit() != "0" || !h.alive("maple") {
-			t.Fatalf("Ctrl+E: exit %q, maple alive %v", w.exit(), h.alive("maple"))
+		if w.exit() != "0" || !h.alive("oak") {
+			t.Fatalf("Ctrl+E: exit %q, oak alive %v", w.exit(), h.alive("oak"))
 		}
 	})
 }
@@ -275,12 +305,12 @@ func TestASecondMemberGetsItsStartersEnvironment(t *testing.T) {
 	os.MkdirAll(other, 0o755)
 	os.Rename(filepath.Join(h.bin, "pig"), filepath.Join(other, "pig"))
 	os.WriteFile(filepath.Join(h.bin, "pig"), nil, 0o755) // the first starter's PATH would find this empty one
-	env := h.starterEnv("HUG_X=second", "PI_CODING_AGENT_DIR=/second", "PATH="+other+":/usr/bin:/bin")
+	env := h.starterEnv("HUG_X=second", "PI_CODING_AGENT_DIR=/second", "PATH="+other+":"+filepath.Dir(h.tmux)+":/usr/bin:/bin")
 	w := h.terminal(env, "run", "engineer", "--name", "oak")
 	h.wait(h.outLabel, "up-oak")
 	_ = w
 	oak := h.out("env-oak")
-	for _, want := range []string{"HUG_X=second", "PI_CODING_AGENT_DIR=/second", "PATH=" + other + ":/usr/bin:/bin", "TMUX="} {
+	for _, want := range []string{"HUG_X=second", "PI_CODING_AGENT_DIR=/second", "PATH=" + other + ":" + filepath.Dir(h.tmux) + ":/usr/bin:/bin", "TMUX="} {
 		if !strings.Contains(oak, want) {
 			t.Errorf("oak's environment lacks %q:\n%s", want, oak)
 		}
@@ -309,7 +339,7 @@ func TestHostableRule(t *testing.T) {
 		{"no tmux", "linux", false, true, "", false},
 		{"no terminal", "linux", true, false, "", false},
 		{"inside another tmux", "linux", true, true, "/tmp/tmux-1/team,123,0", false},
-		{"inside hug's own", "linux", true, true, "/tmp/tmux-1/hug,123,0", true},
+		{"inside hug's own: the hosted run itself", "linux", true, true, "/tmp/tmux-1/hug,123,0", false},
 	} {
 		if got := hostable(tc.goos, tc.tmux, tc.terminal, tc.tmuxEnv, "hug"); got != tc.want {
 			t.Errorf("%s: hostable = %v, want %v", tc.name, got, tc.want)
