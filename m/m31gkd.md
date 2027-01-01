@@ -62,3 +62,4 @@ badger: 052a21b25 pushed to m31gkd and ci/m31gkd (origin/main merged in, incl. v
 - 2027-01-01T20:01 doing/active -> doing/review (review: badger ticked the last own check)
 - 2027-01-01T20:01 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T20:01 siblings asked
+- 2027-01-01T20:01 siblings of original at 052a21b: 287 hits in 90 files, 9 of the files changed here; not changed: huginn/eval/scenarios.json:9, huginn/gitbranch/catchup.go:40, huginn/gitbranch/gitbranch.go:64, huginn/internal/cache/cache.go:831, huginn/internal/cli/budget.go:34 (+264 more)
