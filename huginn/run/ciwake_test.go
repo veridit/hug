@@ -3,6 +3,7 @@ package run
 import (
 	"bytes"
 	"context"
+	"errors"
 	"os/exec"
 	"strings"
 	"testing"
@@ -248,5 +249,36 @@ func TestTeamCIWakeWithNothingElseActiveResumesAndTellsAsBefore(t *testing.T) {
 	}
 	if len(*told) != 1 || !strings.Contains((*told)[0], "CI run 556") || strings.Contains((*told)[0], "finish or park") {
 		t.Errorf("told %q, want the wake text once and no advice", *told)
+	}
+}
+
+// e3x9kp AMEND (crab): whatever the board says to ending the wait (here the
+// spending guard's refusal of the dep --remove), the member is told the run
+// ended and why the board did not follow; the wake is not an error.
+func TestTeamCIWakeTellsTheMemberWhenTheBoardRefusesTheStep(t *testing.T) {
+	dir, do := ciBoard(t)
+	a := ciTask(t, do)
+	do("wait", a, "--ci", "557", "--as", "wren")
+	told := sent(t)
+	old := ciBoardApp
+	ciBoardApp = func(name, dir string, args ...string) (string, error) {
+		if len(args) > 0 && args[0] == "dep" {
+			return "", errors.New("hug task dep " + a + " --remove: exit 1: projection exceeds 1.5x estimate: stop and ask")
+		}
+		return old(name, dir, args...)
+	}
+	t.Cleanup(func() { ciBoardApp = old })
+	w, _ := team.CIWaits("wren", dir)
+	text := "hug: CI run 557 finished (completed: failure on 1a2b3c4d5); your wait on it is over. Task " + a + ": hug task show " + a
+	if err := team.CIWake("wren", dir, w[0], text); err != nil {
+		t.Fatalf("the wake failed on the board's refusal: %v", err)
+	}
+	if len(*told) != 1 {
+		t.Fatalf("the member was told %d times: %q; want once", len(*told), *told)
+	}
+	for _, want := range []string{"CI run 557", "completed: failure", "projection exceeds 1.5x estimate", a} {
+		if !strings.Contains((*told)[0], want) {
+			t.Errorf("the message lacks %q:\n%s", want, (*told)[0])
+		}
 	}
 }

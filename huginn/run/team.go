@@ -152,13 +152,7 @@ func init() {
 	// the pig this run started, so a second live session of the name is no
 	// obstacle.
 	team.CIWake = func(name, dir string, w team.CIWait, text string) error {
-		app := func(args ...string) (string, error) {
-			var out bytes.Buffer
-			if code := teamApp(name, dir, &out).Run(context.Background(), args); code != 0 {
-				return "", fmt.Errorf("hug task %s: exit %d: %s", strings.Join(args, " "), code, strings.TrimSpace(out.String()))
-			}
-			return out.String(), nil
-		}
+		app := func(args ...string) (string, error) { return ciBoardApp(name, dir, args...) }
 		if _, err := app("dep", w.Task, "--remove", "when ci run "+w.Run+" finished"); err != nil {
 			return err
 		}
@@ -183,6 +177,16 @@ func init() {
 		}
 		return ciSend(dir, name, text)
 	}
+}
+
+// ciBoardApp runs hug task args as the member. A test replaces it to make a
+// board step fail.
+var ciBoardApp = func(name, dir string, args ...string) (string, error) {
+	var out bytes.Buffer
+	if code := teamApp(name, dir, &out).Run(context.Background(), args); code != 0 {
+		return "", fmt.Errorf("hug task %s: exit %d: %s", strings.Join(args, " "), code, strings.TrimSpace(out.String()))
+	}
+	return out.String(), nil
 }
 
 // ciSend tells the member's session text, from "ci" (harness team). A test
