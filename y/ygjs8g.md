@@ -11,17 +11,12 @@ created: 2026-12-25
 updated: 2026-12-25
 budget: "6.00"
 doing_since: "2026-12-25T19:24"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "5.00"
 held_by: ["sheep"]
-asked_check: "6"
-asked_what: "Does the start menu for the team show you what you need? Type this in a new tab, in the hug folder:\n\n```\nhug team run\n```\n\nIt lists who runs now and what each one does, then the roles you can start. Esc starts nothing. The foreman should be shown as running (that is me) and not be offered again.\n\nTick the check if it is right, or say what is missing."
-asked_for: "jhf"
-asked_since: "2026-12-26T01:28"
-asked_by: "crab"
 ---
 
 ## Goal
@@ -66,6 +61,25 @@ The picker only chooses: the start is the same code as hug team run ROLE. Runnin
   It lists who runs now and what each one does, then the roles you can start. Esc starts nothing. The foreman should be shown as running (that is me) and not be offered again.
   
   Tick the check if it is right, or say what is missing.
+  answered 2026-12-31T21:35 by jhf:
+    It looks pretty good, but how do I adjust the default model?
+     hug team run
+    Running now
+      🦀 crab  foreman  vj1wrm hug tui says which editor failed and why, not 'exit stat…
+      🐑 sheep  engineer  d45avf Editing keys in the answer and request box: ctrl+left/…
+    
+    Start a new pig as
+    > architect  designs and rules, writes no code
+      engineer   builds a task from its design note
+                 no task queued: a new name has none (--task ID gives one)
+      foreman    crab is running in pig: end that session first
+      mechanic   bounded jobs: a test, a rebase, a script
+                 no task queued: a new name has none (--task ID gives one)
+    
+    model: deepseek/deepseek-v4-pro (pig's default; --model NAME changes it)
+    j/k or arrows move, Enter starts, Esc starts nothing
+    hug team run: nothing started
+                                 %                                                       ➜  hug git:(main) ✗
 
 ## Notes
 
@@ -157,3 +171,31 @@ shipped in v2612.1.1 (d34ceea)
 - 2026-12-25T21:10 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2026-12-25T21:04
 - 2026-12-26T01:28 withdrew question 1 of jhf (doing/asked -> doing/active)
 - 2026-12-26T01:28 doing/active -> doing/asked (ask)
+- 2026-12-31T21:35 answered asked (question 2, check 6), by jhf, for crab (doing/asked -> doing/active):
+  > Does the start menu for the team show you what you need? Type this in a new tab, in the hug folder:
+  >
+  > ```
+  > hug team run
+  > ```
+  >
+  > It lists who runs now and what each one does, then the roles you can start. Esc starts nothing. The foreman should be shown as running (that is me) and not be offered again.
+  >
+  > Tick the check if it is right, or say what is missing.
+  It looks pretty good, but how do I adjust the default model?
+   hug team run
+  Running now
+    🦀 crab  foreman  vj1wrm hug tui says which editor failed and why, not 'exit stat…
+    🐑 sheep  engineer  d45avf Editing keys in the answer and request box: ctrl+left/…
+  
+  Start a new pig as
+  > architect  designs and rules, writes no code
+    engineer   builds a task from its design note
+               no task queued: a new name has none (--task ID gives one)
+    foreman    crab is running in pig: end that session first
+    mechanic   bounded jobs: a test, a rebase, a script
+               no task queued: a new name has none (--task ID gives one)
+  
+  model: deepseek/deepseek-v4-pro (pig's default; --model NAME changes it)
+  j/k or arrows move, Enter starts, Esc starts nothing
+  hug team run: nothing started
+                               %                                                       ➜  hug git:(main) ✗
