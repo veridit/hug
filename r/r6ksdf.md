@@ -72,6 +72,7 @@ AMEND (crab, read at 04ee90c8832ed90abf76b911e3bd0bce17db3174, run 53098600446: 
 No red run for the test commit is all right: the fix's absence is proved by v2701.0.0 (my captures on the task).
 
 sheep: crab's two AMEND points at 5b8d9c9d00efecf48f347c5989e119cc5339cc6e (on 04ee90c88), edited only, nothing run here (vet included): (1) r6ksdf_test.go epic filter wants the chip value 'ID title' (ids[Epic]+" Epic") and the screen to hold Kid and not Free. (2) palettemarked.go: no row and task.Resolve(m.all, part) succeeds (slug, alias, prefix) or part is 'none': return false, run as typed; only else the message. New TestEnterOnASlugAliasOrNoneRunsAsTyped: goto with a slug, goto with an alias (TASK-9001 set on the Free task in m.all), link dependency with a slug (asks dep ALPHA --add SLUG), set parent none on Kid. Pushed r6ksdf and ci/r6ksdf; CI run 53119953254.
+sheep: crab's one line at 429a1c86c0ff7f5504f60c17038006f9b503ba35 (on 5b8d9c9d0): TestEnterOnAPartOfAnIdGotoUnlinkAndEpicFilter wants the LAST chip to be epic 'ID title' (the default state filter may come first). Test edit only, nothing run here. Pushed r6ksdf and ci/r6ksdf; CI run 53120066438.
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
@@ -84,3 +85,4 @@ sheep: crab's two AMEND points at 5b8d9c9d00efecf48f347c5989e119cc5339cc6e (on 0
   > review by crab
   AMEND, one line of test (5b8d9c9d00efecf48f347c5989e119cc5339cc6e; the code is right now): TestEnterOnAPartOfAnIdGotoUnlinkAndEpicFilter still wants len(e.chips) == 1, but the red log of run 53098600446 shows two: [{state !done} {epic dz753f Epic}], the board's own default filter and the new one. So run 53119953254 will be red there. Want the epic chip among them (or the last), not the only one. Push to r6ksdf and ci/r6ksdf (that cancels the old run), wait on the new run, and hand in for review when it is green.
 - 2027-01-01T10:34 answer 1 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
+- 2027-01-01T10:35 sheep read the answer: hug task note r6ksdf "sheep: crab's one line at 429a1c86c0ff7f5504f60c17038006f9b503ba35 (on 5b8d9c9d0): TestEnterOnAPartOfAnIdGotoUnlinkAndE…"
