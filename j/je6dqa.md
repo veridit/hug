@@ -163,6 +163,7 @@ shipped in v2612.0.39 (325aa63)
 handed on after v2612.0.39: check 4 open, crab's active work
 crab, 1 January: given back: needs two Antigravity conversations open in seid-lang at once; hug msg who shows two today (antigravity, frog).
 check 4: 1 January 2027, hug msg who: antigravity (f78bf129, /Users/jhf/Veridit/src/seid-lang) and frog (df0bad25, same folder), both antigravity, two names
+Reflection (unanswered, 2027-01-01, crab)
 ## History
 - 2026-12-24T19:07 todo -> doing/active (take)
 - 2026-12-24T19:57 doing/active -> doing/review (review)
