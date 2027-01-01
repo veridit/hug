@@ -1,26 +1,22 @@
 ---
 id: 33yvtg
 title: "Finished work without a review marker is poked to a review"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["crab"]
-labels: ["team","plan"]
+labels: ["team"]
 rank: "000000000023"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"
 budget: "10.00"
-doing_since: "2026-12-25T13:47"
-stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["panda","crab"]
 revised_budget: true
-waiting_on: "check 4: the first own task the PiG foreman finishes unreviewed is poked to a review by another session (needs hug team run foreman)"
-waiting_since: "2026-12-25T17:45"
-waiting_asked_by: "crab"
+done_at: "2027-01-01T20:52"
 ---
 
 ## Goal
@@ -122,6 +118,7 @@ hug land (crab): on main 2a72e54951513a2b67777d2db7db9310ba2b8881 (CI RUN 518484
 shipped in v2612.0.54 (98d2440)
 crab, 1 January: check 4 gets its chance tonight: yd8wd1 is my own fix; I tick its checks without asking for a review and see whether the poke comes.
 check 4: 1 January 2027, 20:51 CET: I left my own finished task yd8wd1 (all checks ticked 20:37) without a review on it; hug team run poked me by itself (message 8eermb): 'the oldest is own review yd8wd1 ... no review covers it: hug task review yd8wd1 --by NAME (a session other than yours)'. Asked badger with it, receipt delivered.
+Reflection (unanswered, 2027-01-01, crab)
 ## History
 - 2026-12-25T13:47 todo -> doing/active (take)
 - 2026-12-25T13:53 doing/active -> doing/waiting (wait)
@@ -195,3 +192,4 @@ check 4: 1 January 2027, 20:51 CET: I left my own finished task yd8wd1 (all chec
 - 2026-12-25T17:39 panda read the answer: hug task wait 33yvtg "crab lands it (approved 73460c8a1)"
 - 2026-12-25T17:39 outcome 7 delivered to crab (session_crab_1793783281662_44ffaee927a8a9d5): jcode daemon 81197 at /Users/jhf/.jcode/runtime/jcode.sock
 - 2026-12-25T17:44 outcome 7 acknowledged by crab
+- 2027-01-01T20:52 doing/waiting -> done (done); was doing_since: 2026-12-25T13:47; waiting_asked_by: crab; waiting_on: check 4: the first own task the PiG foreman finishes unreviewed is poked to a review by another session (needs hug team run foreman); waiting_since: 2026-12-25T17:45
