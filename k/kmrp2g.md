@@ -143,3 +143,4 @@ check 4: see the note at 26ed532b912f3c3f7c013bfd61635c64a8345c79: named tests o
 - 2027-01-01T20:32 crab read the answer: hug task check kmrp2g 1 "Jørgen, 1 January: a (needs / needed by)"
 - 2027-01-01T22:34 todo/ready -> doing/active (take)
 - 2027-01-01T22:59 doing/active -> doing/review (review: sheep ticked the last own check)
+- 2027-01-01T22:59 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
