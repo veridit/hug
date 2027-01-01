@@ -37,7 +37,7 @@ The 30 s beat is CIPoll (huginn/internal/team/ci.go:18), others in that loop not
 ## Acceptance
 - [x] A note says what each pass spends its time on, from a profile of the current version on a copy of this board
 - [x] Test: with no change on the board a pass reads no task and starts no git
-- [ ] Measured: under 1 s of processor time in 10 minutes for an idle member, before and after in the note
+- [x] Measured: under 1 s of processor time in 10 minutes for an idle member, before and after in the note
 - [ ] Test: a message, a CI end and a review still wake the member as fast as before
 
 ## Sessions
@@ -59,6 +59,7 @@ FIXES (3): (1) cli/budget.go budgetGate: a read-only command other than next ret
 TESTS: TestWatcherReadsNoTaskWhileTheBoardIsUnchanged (10 beats: waits/rows/reviews read once each, gh asked 10x, wakes looked at 10x, stamp <=1/beat), TestWatcherReadsAChangedBoardAtTheNextPoll (write -> read at next beat; CI end on unchanged board wakes at its beat), TestWatcherRereadsWhatTheClockOrTheWorldCanChange, run: TestBoardStampChangesOnlyWithTheBoardAndStartsNoGit (PATH="" after first call). Mutants, each fails the named test: no waits memo -> ...ReadsNoTask.. and ...ChangedBoard..; rows ignore world -> ...Rereads..; no recheck -> ...Rereads..; no per-tick memo -> ...ReadsNoTask..; stamp ignored for rows -> ...ChangedBoard..; for reviews -> ...ChangedBoard..; stamp hash without size/mtime -> TestBoardStamp...
 MEASURED (check 3): clone rig (816 tasks, fake pig, idle, 600 s, rusage of hug and children): before (main 8b00f182f) 5.36 s; after (this branch, stamp fix) 0.82 s (/tmp/sheep-srnb1s/{before10,after10}.txt). The rig has no PiG logs, so it does not show fix 1: on the REAL board in-process CIWaits('sheep') 0.15 s per call before, 0.09 s after (10 and 6 calls); I did NOT reproduce the live 2 s per burst in-process and do not know why the live one is 20x slower than a fresh process (the frame is certain, the size is not). NOT measured: a live member after the fix; that needs the release. On a board others write to: each pass reads at most once per poll after a write, ~0.09 s per read, so a board written every 30 s is no cheaper than before minus the log read; the live board showed one write in 4 minutes.
 check 2: TestWatcherReadsNoTaskWhileTheBoardIsUnchanged: 10 beats on an unchanged board read waits/rows/reviews once each; TestReadOnlyCommandsDoNotReadThePiGLogsForTheBudgetGate; SHA 06a09bd34
+check 3: clone rig idle 600 s: 5.36 s before, 0.82 s after (after10.txt); real-board CIWaits 0.15 -> 0.09 s per call; live after-fix not measured, see note
 ## History
 - 2027-01-01T19:52 todo -> doing/active (take)
 - 2027-01-01T20:09 doing/active -> doing/waiting (wait)
