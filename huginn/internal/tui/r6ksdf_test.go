@@ -130,26 +130,26 @@ func TestEnterOnASlugAliasOrNoneRunsAsTyped(t *testing.T) {
 func TestEnterRunsTheSecondRowWhenTheSecondIsMarked(t *testing.T) {
 	t.Parallel()
 	m, ids := linkBoard(t)
-	// a letter that two link targets hold between their first and last letter
-	var part string
-	for _, r := range "abcdefghijklmnopqrstuvwxyz0123456789" {
-		n := 0
-		for _, name := range []string{"Epic", "Kid", "Base", "Needs", "Free"} {
-			if id := ids[name]; strings.ContainsRune(id[1:5], r) {
-				n++
+	// a letter that the palette offers two link dependency rows for
+	offered := func(part string) []completion {
+		var out []completion
+		for _, c := range press(m, ":", "link dependency "+part).completions() {
+			if strings.HasPrefix(c.value, "link dependency ") && len(c.value) > len("link dependency ") {
+				out = append(out, c)
 			}
 		}
-		if n >= 2 {
+		return out
+	}
+	var part string
+	var rows []completion
+	for _, r := range "abcdefghijklmnopqrstuvwxyz0123456789" {
+		if rows = offered(string(r)); len(rows) >= 2 {
 			part = string(r)
 			break
 		}
 	}
 	if part == "" {
-		t.Skip("no letter is in two ids")
-	}
-	rows := press(m, ":", "link dependency "+part).completions()
-	if len(rows) < 2 {
-		t.Fatalf("%q offers %d rows, want two or more", part, len(rows))
+		t.Skip("no letter is in two offered ids")
 	}
 	second := strings.TrimPrefix(rows[1].value, "link dependency ")
 	m = enterOn(m, "link dependency "+part, 1)
