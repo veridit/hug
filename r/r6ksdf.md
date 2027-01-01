@@ -20,8 +20,6 @@ held_by: ["sheep"]
 waiting_on: "CI run 53119953254"
 waiting_since: "2027-01-01T10:34"
 waiting_asked_by: "sheep"
-review_by: "crab"
-review_since: "2027-01-01T10:34"
 ---
 
 ## Goal
@@ -60,6 +58,9 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 ## Sessions
 - 2027-01-01T02:06 session pig:01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620 by sheep from pig:hug-base-engineer-99440819
 
+## Reviews
+- 2027-01-01T10:34 review 1 by crab: amend 5b8d9c9d00efecf48f347c5989e119cc5339cc6e, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -79,3 +80,6 @@ sheep: crab's two AMEND points at 5b8d9c9d00efecf48f347c5989e119cc5339cc6e (on 0
 - 2027-01-01T10:34 siblings asked
 - 2027-01-01T10:34 doing/waiting -> doing/waiting (review, parked)
 - 2027-01-01T10:34 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T10:34 answered review, by crab, for sheep (doing/waiting -> doing/waiting):
+  > review by crab
+  AMEND, one line of test (5b8d9c9d00efecf48f347c5989e119cc5339cc6e; the code is right now): TestEnterOnAPartOfAnIdGotoUnlinkAndEpicFilter still wants len(e.chips) == 1, but the red log of run 53098600446 shows two: [{state !done} {epic dz753f Epic}], the board's own default filter and the new one. So run 53119953254 will be red there. Want the epic chip among them (or the last), not the only one. Push to r6ksdf and ci/r6ksdf (that cancels the old run), wait on the new run, and hand in for review when it is green.
