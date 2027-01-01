@@ -164,13 +164,18 @@ const landingFixture = `{"id":"land11","stage":"active","assignee":["shark"],"la
 {"id":"rev44","stage":"review","assignee":["fox"],"review":{"by":"crab","since":"2026-12-23T18:03"},"acceptance":[]}
 `
 
-func TestBoardRowsLandingShowsInPlaceOfTheCheckBelowOrdinaryActive(t *testing.T) {
+func TestBoardRowsLandingShowsInPlaceOfTheCheckAndRanksLast(t *testing.T) {
 	rows := BoardRows([]byte(landingFixture), time.Local)
 	if s := rows["shark"]; s.Task != "work22" || s.Check != "real work" {
 		t.Errorf("shark: %+v, an ordinary active task comes before one that waits to land", s)
 	}
-	if f := rows["fox"]; f.Task != "land33" || f.Check != "landing abcdef012" || f.Wait != "" {
-		t.Errorf("fox: %+v, a landing task comes before review and shows 'landing SHA' (9 characters) in place of the check", f)
+	// 0rj6k2: a landing task is the lead's to land, parked for the member: a
+	// task waiting on someone else's answer is the one the row names.
+	if f := rows["fox"]; f.Task != "rev44" || f.Wait != "in review by crab" {
+		t.Errorf("fox: %+v, a landing task ranks after review (it is parked for the member)", f)
+	}
+	if l := BoardRows([]byte(strings.Split(landingFixture, "\n")[2]), time.Local)["fox"]; l.Task != "land33" || l.Check != "landing abcdef012" || l.Wait != "" {
+		t.Errorf("fox alone: %+v, a landing task shows 'landing SHA' (9 characters) in place of the check", l)
 	}
 	only := BoardRows([]byte(strings.SplitN(landingFixture, "\n", 2)[0]), time.Local)["shark"]
 	if only.Check != "landing 012345678" || only.Done != 1 || only.Total != 2 {
