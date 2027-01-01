@@ -11,14 +11,15 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "2.50"
 doing_since: "2027-01-01T19:49"
-stage: "review"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2027-01-01T19:51"
+waiting_on: "CI run 53183394323"
+waiting_since: "2027-01-01T19:51"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -35,6 +36,7 @@ huginn/internal/team/liveness.go waits(): no wait line and no date counts as ove
 
 ## Depends on
 
+- when ci run 53183394323 finished
 ## Acceptance
 - [x] Test: an idle member whose landed task waits on the next release is not poked, and the foreman hears nothing
 - [x] Test: a wait with free text that names nothing is still told, as today
@@ -52,3 +54,4 @@ sheep: fix at 89dadd6508637adf9c55df174856656ddfcf69a6 (branch env0x9; ci/env0x9
 - 2027-01-01T19:49 todo -> doing/active (take)
 - 2027-01-01T19:51 doing/active -> doing/review (review: sheep ticked the last own check)
 - 2027-01-01T19:51 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T19:51 doing/review -> doing/waiting (wait); was review_by: crab; review_since: 2027-01-01T19:51
