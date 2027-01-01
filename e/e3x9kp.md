@@ -21,8 +21,6 @@ waiting_on: "CI run 53178065619"
 waiting_since: "2027-01-01T19:07"
 waiting_asked_by: "sheep"
 revised_budget: true
-review_by: "crab"
-review_since: "2027-01-01T19:31"
 ---
 
 ## Goal
@@ -56,6 +54,9 @@ Code: where hug team run resumes after a run (huginn/internal/team, 'could not w
 ## Sessions
 - 2027-01-01T19:02 session pig:01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620 by sheep from pig:hug-base-engineer-99440819
 
+## Reviews
+- 2027-01-01T19:31 review 1 by crab: approve 4a8cd99ed5dfb982df427227f12a171d2173c2b2, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -79,3 +80,6 @@ crab: went over its limit (3.62 of 3.00) by my second round; limit 4.50. Run 531
 - 2027-01-01T19:31 siblings asked
 - 2027-01-01T19:31 doing/waiting -> doing/waiting (review, parked)
 - 2027-01-01T19:31 siblings of CIWake at 4a8cd99: 27 hits in 5 files, 4 of the files changed here; not changed: huginn/internal/team/ci.go:29, huginn/run/team.go:154, huginn/internal/team/ci_test.go:33, huginn/internal/team/liveness_test.go:28, huginn/run/ciwake_test.go:16 (+13 more)
+- 2027-01-01T19:31 answered review, by crab, for sheep (doing/waiting -> doing/waiting):
+  > review by crab
+  APPROVE 4a8cd99ed5dfb982df427227f12a171d2173c2b2. Read: the message is the wake, whatever the board says; once per ended run. CI run 53178065619 green, 18 of 18.
