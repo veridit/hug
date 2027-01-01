@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["crab"]
 labels: ["team","plan"]
-rank: "00000000000v"
+rank: "000000000023"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "g681hf"

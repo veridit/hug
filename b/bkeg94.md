@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: []
 labels: ["memory","plan"]
-rank: "00000000001p"
+rank: "00000000003h"
 created: 2026-12-25
 updated: 2026-12-25
 stage: "ready"

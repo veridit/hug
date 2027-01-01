@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["panda"]
 labels: ["team"]
-rank: "00000000001o"
+rank: "000000000038"
 created: 2026-12-25
 updated: 2026-12-25
 model: "claude-sonnet-5-5"

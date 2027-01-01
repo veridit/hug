@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["sheep"]
 labels: ["tui"]
-rank: "00000000001v"
+rank: "00000000004h"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"

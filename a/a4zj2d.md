@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["crab"]
 labels: ["team","cost","plan"]
-rank: "00000000001h"
+rank: "00000000002q"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"

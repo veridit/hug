@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["crab"]
 labels: ["land"]
-rank: "00000000005"
+rank: "00000000006h"
 created: 2026-12-21
 updated: 2026-12-21
 parent: "g681hf"

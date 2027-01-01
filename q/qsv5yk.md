@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["panda"]
 labels: ["team"]
-rank: "00000000000d"
+rank: "00000000000m"
 created: 2026-12-17
 updated: 2026-12-17
 parent: "g681hf"
