@@ -10,13 +10,15 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
-stage: "active"
+stage: "review"
 doing_since: "2027-01-01T20:11"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-01T22:28"
 ---
 
 ## Goal
@@ -161,3 +163,4 @@ fix: fix the defect on the branch of ayvw9p srnb1s, push it, then hug land ayvw9
   > review by crab
   APPROVE 0938e07b8acb
 - 2027-01-01T22:25 answer 4 delivered to badger (01a2d31e-1873-776c-898a-7b124e83bf6d): hug's PiG extension, pid 28292
+- 2027-01-01T22:28 doing/landing -> doing/review (review)
