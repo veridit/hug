@@ -17,6 +17,7 @@ estimate: "3.00"
 held_by: ["panda","crab","sheep"]
 revised_budget: true
 done_at: "2027-01-01T19:02"
+done_release: "v2701.0.1"
 ---
 
 ## Goal
@@ -115,6 +116,7 @@ landed cee10b3 on main 2027-01-01: Land vj1wrm on main (vj1wrm)
 hug land (crab): on main cee10b3d5d2803cc316290f7a19268e413d54445 (CI RUN 53173839290, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (unanswered, 2027-01-01, crab)
 landed 2517c08 on main 2027-01-01: tui: open /dev/ptmx again when macOS says so (r6ksdf, vj1wrm)
+shipped in v2701.0.1 (7321b18)
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
 - 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)

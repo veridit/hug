@@ -1,7 +1,7 @@
 ---
 id: e3x9kp
 title: "A member on another task still hears that its CI run ended"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["sheep"]
@@ -10,17 +10,14 @@ rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
 budget: "4.50"
-doing_since: "2027-01-01T19:02"
-stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["sheep"]
-waiting_on: "CI run 53178065619"
-waiting_since: "2027-01-01T19:07"
-waiting_asked_by: "sheep"
 revised_budget: true
+done_at: "2027-01-01T20:11"
+done_release: "v2701.0.1"
 ---
 
 ## Goal
@@ -81,6 +78,7 @@ landed 0c5936d on main 2027-01-01: e3x9kp: a CI wake for a member on another tas
 landed 43c3240 on main 2027-01-01: Land e3x9kp on main (e3x9kp)
 landed 4a8cd99 on main 2027-01-01: e3x9kp AMEND: the member is told the run ended whatever the board says to ending…
 hug land (crab): on main 43c3240d1a37d7227faf6f517db6162db3b71051 (CI RUN 53182466157, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 11 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2701.0.1 (c5eae13)
 ## History
 - 2027-01-01T19:02 todo -> doing/active (take)
 - 2027-01-01T19:05 doing/active -> doing/review (review: sheep ticked the last own check)
@@ -97,3 +95,4 @@ hug land (crab): on main 43c3240d1a37d7227faf6f517db6162db3b71051 (CI RUN 531824
 - 2027-01-01T19:31 answer 1 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
 - 2027-01-01T14:31 sheep read the answer: hug task dep e3x9kp
 - 2027-01-01T14:31 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T20:11 doing/waiting -> done (done, by release v2701.0.1: every check holds); was doing_since: 2027-01-01T19:02; waiting_asked_by: sheep; waiting_on: CI run 53178065619; waiting_since: 2027-01-01T19:07

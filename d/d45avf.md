@@ -9,15 +9,18 @@ labels: ["tui"]
 rank: "00000i"
 created: 2026-11-22
 updated: 2026-11-22
-stage: "waiting"
+stage: "asked"
 budget: "3.00"
 doing_since: "2026-12-26T07:22"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-waiting_on: "the next release"
-waiting_since: "2027-01-01T18:56"
+asked_what: "Jørgen edits an answer with his keys after release"
+asked_for: "jhf"
+asked_since: "2027-01-01T20:11"
+asked_by: "crab"
+asked_check: "4"
 ---
 
 ## Goal
@@ -51,6 +54,8 @@ Which key failed for Jørgen is asked in question 1.
   In hug's answer and request box these already work in v0.7.108 (tested in tmux): ctrl+w, ctrl+a, ctrl+e, ctrl+u, ctrl+k, alt+b, alt+f, alt+backspace, Home, End. Only ctrl+left and ctrl+right do nothing. Which keys failed for you, and in which board? If it was in Seid on p39w4a, every key there takes about a second (1tjq11), so the edit may have looked missing until the page caught up.
   answered 2026-11-25T11:16 by jhf:
     It works But notice that control left and control right don't do anything because they are tied to switching spaces
+- 2027-01-01T20:11 question 2 by crab to jhf (check 4):
+  Jørgen edits an answer with his keys after release
 
 ## Sessions
 - 2026-12-26T07:22 session pig:01a2b199-134b-73cf-bf0e-49593c235afa by sheep from pig:hug-base-engineer-1d940fdc
@@ -76,6 +81,7 @@ hug land (crab): on main 33e6eb1ffc74a766c516ea7e2dbc5370d24b680d (CI RUN 531738
 landed e1111b9 on main 2026-12-26: d45avf: red tests: editing keys in the answer box in each form, F1 lists them
 landed f412a98 on main 2026-12-31: d45avf: F1 in the answer box lists the editing keys
 landed 33e6eb1 on main 2027-01-01: Land d45avf on main (d45avf)
+shipped in v2701.0.1 (e1111b9)
 ## History
 - 2026-11-22T23:10 todo -> todo/design (ask)
 - 2026-11-25T11:16 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -92,3 +98,4 @@ landed 33e6eb1 on main 2027-01-01: Land d45avf on main (d45avf)
   APPROVE f412a9889ce108f3dfb4416883499f4b2e624805. Every editing key is tested in each form it can arrive in, and F1 has one list.
 - 2026-12-31T21:06 answer 2 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 65339
 - 2027-01-01T18:56 doing/active -> doing/waiting (wait)
+- 2027-01-01T20:11 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-01T18:56

@@ -1,7 +1,7 @@
 ---
 id: r6ksdf
 title: "Enter in the palette runs the marked row, not the letters typed"
-state: "doing"
+state: "done"
 type: bug
 priority: "high"
 assignee: ["sheep"]
@@ -9,18 +9,15 @@ labels: []
 rank: "000000000008"
 created: 2027-01-01
 updated: 2027-01-01
-doing_since: "2027-01-01T02:06"
-stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 budget: "4.00"
 held_by: ["sheep"]
-waiting_on: "CI run 53122484583"
-waiting_since: "2027-01-01T10:58"
-waiting_asked_by: "sheep"
 revised_budget: true
+done_at: "2027-01-01T20:11"
+done_release: "v2701.0.1"
 ---
 
 ## Goal
@@ -118,6 +115,7 @@ landed 41acc0f on main 2027-01-01: r6ksdf: no skip left to chance: 30 more tasks
 landed 9afa78a on main 2027-01-01: test: a memory looked up by the start of its id uses a prefix only it has…
 landed 2517c08 on main 2027-01-01: tui: open /dev/ptmx again when macOS says so (r6ksdf, vj1wrm)
 landed bbe64fb on main 2027-01-01: Land r6ksdf on main (r6ksdf)
+shipped in v2701.0.1 (d3aae86)
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
@@ -149,3 +147,4 @@ landed bbe64fb on main 2027-01-01: Land r6ksdf on main (r6ksdf)
   > review by crab
   APPROVE 2517c08fb5d58c2e5ae73f453a99ba95b8e5047c. Code as approved at 41acc0f88; crab's two later commits read and approved by sheep (msgs 4qd0e3, xbchsm).
 - 2027-01-01T19:43 answer 4 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
+- 2027-01-01T20:11 doing/waiting -> done (done, by release v2701.0.1: every check holds); was doing_since: 2027-01-01T02:06; waiting_asked_by: sheep; waiting_on: CI run 53122484583; waiting_since: 2027-01-01T10:58
