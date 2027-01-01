@@ -73,5 +73,6 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
 ## Notes
 
 
+crab, for the builder: Tab keeps today's two steps (tui.go:2413): first it drops the link, then the epic; so the small line reads 'in the epic "NAME" · Tab: without the link', not 'no epic, no link' as in the question.
 ## History
 - 2027-01-01T20:05 todo -> todo/design (ask)
