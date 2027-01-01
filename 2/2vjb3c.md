@@ -3,7 +3,7 @@ id: 2vjb3c
 title: "Link finds the task by title too, and / opens the task search"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: ["tui"]
 rank: "zzzzzzzzzxmh"
