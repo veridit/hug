@@ -9,7 +9,7 @@ labels: []
 rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
-stage: "active"
+stage: "review"
 budget: "6.00"
 doing_since: "2027-01-01T22:34"
 model: "claude-sonnet-5-5"
@@ -17,6 +17,8 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2027-01-01T22:59"
 ---
 
 ## Goal
@@ -37,7 +39,7 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
 - [x] @jhf: chooses the words
 - [x] Test: the page, the stage, link, unlink, dep's menu, the prompts and hug task show use only the chosen words
 - [x] Test: the new-task prompt names no id and fits on one line at 80 columns, with the longest epic title of this board
-- [ ] Test: the old words typed after link, unlink and dep still work
+- [x] Test: the old words typed after link, unlink and dep still work
 - [ ] @jhf: has made a task this way and it reads well
 
 ## Questions
@@ -102,6 +104,7 @@ new task that this one needs:                                                  �
 in the epic "Feature task 01…"  · Tab without the link · Esc cancel · F1 help
 check 2: see the note at 26ed532b912f3c3f7c013bfd61635c64a8345c79: named tests ok
 check 3: see the note at 26ed532b912f3c3f7c013bfd61635c64a8345c79: named tests ok
+check 4: see the note at 26ed532b912f3c3f7c013bfd61635c64a8345c79: named tests ok
 ## History
 - 2027-01-01T20:05 todo -> todo/design (ask)
 - 2027-01-01T15:30 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -139,3 +142,4 @@ check 3: see the note at 26ed532b912f3c3f7c013bfd61635c64a8345c79: named tests o
 - 2027-01-01T15:30 answer 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T20:32 crab read the answer: hug task check kmrp2g 1 "Jørgen, 1 January: a (needs / needed by)"
 - 2027-01-01T22:34 todo/ready -> doing/active (take)
+- 2027-01-01T22:59 doing/active -> doing/review (review: sheep ticked the last own check)
