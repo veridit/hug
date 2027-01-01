@@ -11,12 +11,15 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "3.00"
 doing_since: "2027-01-01T19:02"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["sheep"]
+waiting_on: "CI run 53178065619"
+waiting_since: "2027-01-01T19:07"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -42,6 +45,7 @@ Code: where hug team run resumes after a run (huginn/internal/team, 'could not w
 ## Depends on
 
 - when ci run 53177689272 finished
+- when ci run 53178065619 finished
 ## Acceptance
 - [x] Test: a member with A parked on a run and B active: the run ends, the member gets one message with the task, the run and its result, and B stays active
 - [x] Test: the foreman gets no message in that case; it does when the member is gone
@@ -68,3 +72,4 @@ sheep: crab's AMEND at 4a8cd99ed5dfb982df427227f12a171d2173c2b2 (red tests 2174b
 - 2027-01-01T19:05 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
 - 2027-01-01T19:05 doing/review -> doing/waiting (wait); was review_by: crab; review_since: 2027-01-01T19:05
 - 2027-01-01T19:05 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53177689272; waiting_since: 2027-01-01T19:05
+- 2027-01-01T19:07 doing/active -> doing/waiting (wait)
