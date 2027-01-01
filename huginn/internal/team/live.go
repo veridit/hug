@@ -63,8 +63,9 @@ func (c Config) keyed(name string) string {
 // NAME.json; readers take both forms, the name from the file's own JSON.
 func (c Config) livePath(name string) string { return filepath.Join(c.liveDir(), c.keyed(name)) }
 
-// here says whether a run of board is one of this repository's (a Config with
-// no board, outside a repository, sees every board).
+// here says whether a run of board is one of this repository's. A Config with
+// no board (outside a repository) sees every board: ls lists them with their
+// project, stop refuses (8ppt3y).
 func (c Config) here(board string) bool {
 	return c.Board == "" || canonicalPath(board) == canonicalPath(c.Board)
 }
@@ -202,6 +203,25 @@ func (c Config) Ls() error {
 			fmt.Fprintf(c.Out, ": %s", strings.Join(who, ", "))
 		}
 		fmt.Fprintln(c.Out)
+	}
+	// Outside every repository ls lists all: which project each is in follows
+	// (its own lines, so the roles above stay what LiveNames reads, 8ppt3y).
+	if c.Board == "" {
+		var rows []string
+		for _, l := range c.liveMembers() {
+			repo := l.Board
+			if filepath.Base(repo) == ".git" {
+				repo = filepath.Dir(repo)
+			}
+			rows = append(rows, l.Name+"  "+repo)
+		}
+		if len(rows) > 0 {
+			sort.Strings(rows)
+			fmt.Fprintln(c.Out, "running, by project (this folder is in none):")
+			for _, r := range rows {
+				fmt.Fprintln(c.Out, r)
+			}
+		}
 	}
 	// The project's own members (a4zj2d), and which run here.
 	if ms, err := c.members(); err == nil && len(ms) > 0 {

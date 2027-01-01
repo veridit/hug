@@ -17,6 +17,20 @@ import (
 // ends the run and its pig, then the tmux pane the run lives in: that pane
 // only, never the tmux server or another pane.
 func (c Config) Stop(name string) error {
+	if c.Board == "" {
+		// 8ppt3y: outside every repository no member is this folder's; an empty
+		// board would read as every board and end another project's member.
+		for _, l := range c.liveMembers() {
+			if l.Name == name {
+				repo := l.Board
+				if filepath.Base(repo) == ".git" {
+					repo = filepath.Dir(repo)
+				}
+				return refuse(name+" runs in "+repo+"; this folder is in no repository, and hug team stop ends a member of the repository it is run in", shellquote.Join(shellquote.Current(), "cd "+repo, "hug team stop "+name))
+			}
+		}
+		return refuse("hug team stop ends a member of the repository it is run in, and this folder is in none", "hug team ls")
+	}
 	if name == "" {
 		var live []Live
 		for _, l := range c.liveMembers() {
