@@ -1405,6 +1405,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 	var handoverNow bool // hug task note --handover wrote its note (tm86js)
 	var verdict bool     // hug task answer just answered a review (mmmpk9)
 	var noteText string  // what a note wrote
+	var wroteText string // the text a note, ask, answer, request or resolve stored (7df33r)
 	// requested is the selection a request named (ec6z6j), for its commit.
 	var requested string
 	// setBefore is the task before a set, so the reply says what it wrote
@@ -1633,7 +1634,9 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		reply["attached"] = results
 		reply["next"] = "hug task show " + r.Task.ID
-		return reply.withLint(s, r.Task), nil
+		reply.withLint(s, r.Task)
+		briefWrite(reply, "attach", f, r, "")
+		return reply, nil
 	case "detach":
 		if e = f.count(2); e != nil {
 			return nil, e
@@ -1999,6 +2002,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			return nil, err
 		}
 		q.What = text
+		wroteText = text
 		if e = s.denseQuestion("ask", f.args[0], "--to", q.For, text, keptFlags(f, "check", "show", "after", "top")); e != nil {
 			return nil, e
 		}
@@ -2064,6 +2068,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 				}
 			}
 		}
+		wroteText = text
 		r, e = s.s.AnswerQuestion(f.args[0], qn, text, a.actor(f))
 		verdict = verdict && e == nil
 	case "design":
@@ -2121,6 +2126,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		if err != nil {
 			return nil, err
 		}
+		wroteText = text
 		r, e = s.s.RequestFor(refs, text, a.actor(f))
 		requested = list
 	case "resolve":
@@ -2138,6 +2144,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		if err != nil {
 			return nil, err
 		}
+		wroteText = text
 		r, e = s.s.Resolve(f.args[0], n, text, a.actor(f))
 	case "reflections":
 		return a.runReflections(s, f)
@@ -2230,6 +2237,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 			if e == nil {
 				withGuide(reply, "promote", r.Task, s)
 				reply.withLint(s, r.Task)
+				briefWrite(reply, "promote", f, r, "")
 			}
 			return reply, e
 		}
@@ -2285,7 +2293,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		default:
 			r, e = s.s.Note(f.args[0], text)
 		}
-		noteText = text
+		noteText, wroteText = text, text
 	case "set":
 		if len(f.args) > 1 && f.has("tag") {
 			// The many-task form takes --tag only (hthb2n); several ids
@@ -2669,7 +2677,7 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		reply["guide"] = append(g, "reflect: "+task.ReflectQuestion+". Answer: hug task done "+r.Task.ID+" --reflect \"...\"")
 	}
 	if e == nil {
-		briefWrite(reply, cmd, f, r, noteText)
+		briefWrite(reply, cmd, f, r, wroteText)
 	}
 	return reply, e
 }

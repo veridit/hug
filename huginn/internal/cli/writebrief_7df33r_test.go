@@ -131,3 +131,171 @@ func TestWritesKeepFindingsWarningsAndReceipts(t *testing.T) {
 		t.Errorf("the delivery receipt is not in the reply:\n%s", out)
 	}
 }
+
+// crab's AMEND 1: a text from stdin is reported by what was stored, its
+// first line, not by its dash; an answer names the question's number.
+func TestWritesNameTheStoredTextNotTheDash(t *testing.T) {
+	t.Parallel()
+	a, id, _ := bigTask(t)
+	stdin := func(text string, args ...string) string {
+		t.Helper()
+		a.In = strings.NewReader(text)
+		code, out := runText(a, args...)
+		if code != 0 {
+			t.Fatalf("%v: exit %d\n%s", args, code, out)
+		}
+		return out
+	}
+	out := stdin("first line of a note\nsecond line\n", "note", id, "-")
+	if !strings.Contains(out, "noted: first line of a note …") || strings.Contains(out, "noted: -") {
+		t.Errorf("note from stdin:\n%s", out)
+	}
+	out = stdin("which way first?\nand why\n", "ask", id, "--to", "jhf", "-")
+	if !strings.Contains(out, "question 1 to jhf: which way first? …") {
+		t.Errorf("ask from stdin:\n%s", out)
+	}
+	out = stdin("a second question\nmore\n", "ask", id, "--to", "jhf", "-")
+	if !strings.Contains(out, "question 2 to jhf: a second question …") {
+		t.Errorf("second ask from stdin:\n%s", out)
+	}
+	out = stdin("the answer to two\nwith a reason\n", "answer", id, "2", "-", "--as", "jhf")
+	if !strings.Contains(out, "answered question 2: the answer to two …") || strings.Contains(out, "answered: -") {
+		t.Errorf("answer 2 from stdin:\n%s", out)
+	}
+	out = stdin("the answer to one\n", "answer", id, "-", "--as", "jhf")
+	if !strings.Contains(out, "answered question 1: the answer to one") {
+		t.Errorf("answer (the one open) from stdin:\n%s", out)
+	}
+}
+
+// crab's AMEND 2: request, resolve and promote are writes too.
+func TestRequestResolveAndPromoteReplyShortToo(t *testing.T) {
+	t.Parallel()
+	a, id, _ := bigTask(t)
+	out := func(args ...string) string {
+		t.Helper()
+		code, o := runText(a, args...)
+		if code != 0 {
+			t.Fatalf("%v: exit %d\n%s", args, code, o)
+		}
+		if len(o) >= 600 || strings.Contains(o, "BIGNOTE") {
+			t.Errorf("%v: the reply is %d bytes (want under 600), notes in it: %v\n%.700s", args, len(o), strings.Contains(o, "BIGNOTE"), o)
+		}
+		return o
+	}
+	if o := out("request", id, "change the goal\nit is vague", "--as", "jhf"); !strings.Contains(o, "request 1: change the goal …") {
+		t.Errorf("request:\n%s", o)
+	}
+	if o := out("resolve", id, "1", "made the goal one sentence\nsee the diff", "--as", "crab"); !strings.Contains(o, "resolved request 1: made the goal one sentence …") {
+		t.Errorf("resolve:\n%s", o)
+	}
+	o := out("promote", id, "2")
+	idx := strings.Index(o, "promoted item 2 to ")
+	if idx < 0 || !strings.Contains(o, "second") {
+		t.Fatalf("promote does not say what it made:\n%s", o)
+	}
+	newID := strings.Fields(o[idx+len("promoted item 2 to "):])[0]
+	newID = strings.TrimSuffix(newID, ":")
+	if r := execute(t, a, "show", newID); r["task"].(Reply)["id"] != newID {
+		t.Errorf("the id %q in the reply is not the new task: %v", newID, r["task"])
+	}
+	// The JSON reply keeps the new task's id.
+	r := execute(t, a, "promote", id, "1")
+	if tj, _ := r["task"].(Reply); tj["id"] == nil || tj["id"] == id || !isBrief(tj) {
+		t.Errorf("promote JSON: want the new task, short: %v", tj)
+	}
+}
+
+// crab's AMEND 2: every command that is not read-only, once, on a task with a
+// 50 KB note. Any reply over 600 bytes fails, unless the command is named in
+// bigReplyOK with its reason. A command this table does not know fails too, so
+// a new command must be looked at.
+func TestEveryWriteRepliesUnder600BytesOnABigTask(t *testing.T) {
+	t.Parallel()
+	// steps run before the measured command, on the same fresh big task.
+	type row struct {
+		pre  [][]string
+		args []string // ID and OTHER are replaced
+	}
+	table := map[string]row{
+		"drop":    {nil, []string{"drop", "ID", "not needed"}},
+		"wait":    {[][]string{{"take", "ID", "--as", "piglet", "--model", "m"}}, []string{"wait", "ID", "--until", "2099-01-01", "a date"}},
+		"resume":  {[][]string{{"take", "ID", "--as", "piglet", "--model", "m"}, {"wait", "ID", "--until", "2099-01-01", "a date"}}, []string{"resume", "ID"}},
+		"design":  {nil, []string{"design", "ID", "which design?", "--for", "jhf"}},
+		"move":    {nil, []string{"move", "ID", "--top"}},
+		"check":   {nil, []string{"check", "ID", "1", "evidence one is here"}},
+		"strike":  {nil, []string{"strike", "ID", "1", "--reason", "not needed"}},
+		"promote": {nil, []string{"promote", "ID", "1"}},
+		"note":    {nil, []string{"note", "ID", "a short note"}},
+		"dep":     {nil, []string{"dep", "ID", "--add", "OTHER"}},
+		"set":     {nil, []string{"set", "ID", "--priority", "high"}},
+		"ask":     {nil, []string{"ask", "ID", "--to", "jhf", "which way?"}},
+		"answer":  {[][]string{{"ask", "ID", "--to", "jhf", "which way?"}}, []string{"answer", "ID", "this way", "--as", "jhf"}},
+		"request": {nil, []string{"request", "ID", "change the goal", "--as", "jhf"}},
+		"resolve": {[][]string{{"request", "ID", "change the goal", "--as", "jhf"}}, []string{"resolve", "ID", "1", "changed it", "--as", "crab"}},
+		"attach":  {nil, []string{"attach", "ID", "--content", "text of the file", "--name", "f.txt"}},
+		"detach":  {[][]string{{"attach", "ID", "--content", "text of the file", "--name", "f.txt"}}, []string{"detach", "ID", "f.txt"}},
+		"file":    {[][]string{{"attach", "ID", "--content", "text of the file", "--name", "f.txt"}}, []string{"file", "rename", "ID", "f.txt", "g.txt"}},
+	}
+	// bigReplyOK are the commands that may reply long, and why.
+	bigReplyOK := map[string]string{
+		"new":    "echoes what was typed, and the new task is small",
+		"take":   "crab's order on 7df33r: what take prints is not touched here (it prints the whole task today: 50,903 bytes on this fixture)",
+		"done":   "crab's order on 7df33r: what done prints is not touched here",
+		"review": "crab's order on 7df33r: what review prints is not touched here (it prints the whole task today)",
+	}
+	// notATaskWrite are writes that do not read a task (or only print a
+	// board-wide list), so a big task cannot make their reply long.
+	notATaskWrite := map[string]string{
+		"init": "makes the board", "edit": "opens an editor", "coordinator": "names the coordinator",
+		"memory": "memory, not a task", "plan": "the plan's ids, not a task", "rebalance": "one line of counts",
+		"states": "a list", "people": "a list", "tags": "a list", "models": "a list", "defects": "a board list",
+		"sync": "one line", "deduce": "a board report", "land": "a branch, not a task", "import": "an importer's count",
+		"tui": "interactive", "install": "not tasks", "uninstall": "not tasks", "reflections": "a list of reflections",
+	}
+	for _, c := range Commands {
+		if readOnly[c] {
+			continue
+		}
+		if _, ok := table[c]; ok {
+			continue
+		}
+		if _, ok := bigReplyOK[c]; ok {
+			continue
+		}
+		if _, ok := notATaskWrite[c]; ok {
+			continue
+		}
+		t.Errorf("command %q is a write this test does not know: add it to the table (a task write) or to notATaskWrite/bigReplyOK with the reason", c)
+	}
+	for name, row := range table {
+		a, id, other := bigTask(t)
+		sub := func(args []string) []string {
+			var out []string
+			for _, x := range args {
+				switch x {
+				case "ID":
+					x = id
+				case "OTHER":
+					x = other
+				}
+				out = append(out, x)
+			}
+			return out
+		}
+		for _, p := range row.pre {
+			if code, out := runText(a, sub(p)...); code != 0 {
+				t.Fatalf("%s: the step %v failed (exit %d):\n%s", name, p, code, out)
+			}
+		}
+		args := sub(row.args)
+		code, out := runText(a, args...)
+		if code != 0 {
+			t.Errorf("%s: %v exit %d:\n%.400s", name, args, code, out)
+			continue
+		}
+		if len(out) >= 600 || strings.Contains(out, "BIGNOTE") {
+			t.Errorf("%s: %v replied %d bytes (want under 600; notes in it: %v):\n%.500s", name, args, len(out), strings.Contains(out, "BIGNOTE"), out)
+		}
+	}
+}
