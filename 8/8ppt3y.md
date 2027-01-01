@@ -59,6 +59,10 @@ hug land (crab): step: CI run 53205874705 on 1e0afd0b42349c7ae9161ac8d3d2203c689
 hug land (crab): step: local green 1e0afd0b42349c7ae9161ac8d3d2203c689c0fef extras
 hug land (crab): step: local green 1e0afd0b42349c7ae9161ac8d3d2203c689c0fef macos1
 hug land (crab): on main 1e0afd0b42349c7ae9161ac8d3d2203c689c0fef (CI RUN 53205874705, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed 38e6db8 on main 2027-01-01: 8ppt3y: red tests through Main: ls and stop see every project's members
+landed 57e1dd9 on main 2027-01-01: 8ppt3y: ls and stop take their project from the folder; stop refuses outside…
+landed 8805196 on main 2027-01-01: 8ppt3y: the stop tests' rig is in a repository; changelog
+landed 1e0afd0 on main 2027-01-01: Land 8ppt3y on main (8ppt3y)
 ## History
 - 2027-01-01T22:13 todo -> doing/active (take)
 - 2027-01-01T22:33 doing/active -> doing/review (review: sheep ticked the last own check)
