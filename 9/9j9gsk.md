@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["crab"]
 labels: ["plan"]
-rank: "00000000000m"
+rank: "00000000000n"
 created: 2026-12-25
 updated: 2026-12-25
 doing_since: "2026-12-25T12:08"
