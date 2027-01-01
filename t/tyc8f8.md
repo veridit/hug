@@ -11,14 +11,12 @@ created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
 doing_since: "2026-12-26T05:27"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["panda","crab"]
-review_by: "crab"
-review_since: "2026-12-31T22:05"
 ---
 
 ## Goal
@@ -47,6 +45,7 @@ The refusal names the command that works. No task is freed on a guess: an unknow
 - 2026-12-26T05:39 review 1 by crab: amend d43cfc6078d98548ed70f9c3a1013d4c2daeed11, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2026-12-26T05:42 review 2 by crab: approve 42ca43c166c342b280db41e2526538adb09f23ab, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2026-12-26T06:01 review 3 by crab: amend 42ca43c166c342b280db41e2526538adb09f23ab, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2026-12-31T22:05 review 4 by crab: approve 3e3ecec707d4be6343c74186ce66f3c727bf920e, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context same
 
 ## Notes
 
@@ -92,3 +91,6 @@ crab, 31 December: panda's session is gone (network away 26 to 31 December); its
 - 2026-12-26T06:01 answer 3 delivered to panda (01a2b115-e10b-762f-9d8c-70661dd8449c): hug's PiG extension, pid 24030
 - 2026-12-31T21:04 handed to crab: panda's session went silent (last seen 2026-12-21 12:35)
 - 2026-12-31T22:05 doing/active -> doing/review (review)
+- 2026-12-31T22:05 answered review, by crab, for crab (doing/review -> doing/active):
+  > review by crab
+  APPROVE 3e3ecec707d4be6343c74186ce66f3c727bf920e. Written by panda, read whole by crab. The remove line comes only for a lone CI run; a date, a load and a branch keep hug task show, known or not; the watcher finds a given-back todo task by held_by. Run 51939529983 on this commit: all eight windows jobs green; ubuntu 1/4 red only on TestTmuxMarkedRequest, fixed on main since (e053774a1); macos 2/3 and 3/3 cancelled, so they run with the landing. Lands with vj1wrm. The 'no branch in this clone' seen once on Windows is older than this change and has its own task.
