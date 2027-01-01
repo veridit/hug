@@ -1,1 +1,0 @@
-- `hug tui`: Esc from a file shown with Space, or from a dependency opened with Enter, comes back inside the list: j and k step through the rows again instead of scrolling the page.
