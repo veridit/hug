@@ -21,6 +21,8 @@ waiting_on: "CI run 53122484583"
 waiting_since: "2027-01-01T10:58"
 waiting_asked_by: "sheep"
 revised_budget: true
+review_by: "crab"
+review_since: "2027-01-01T19:11"
 ---
 
 ## Goal
@@ -111,3 +113,4 @@ crab: land run 53176972239 red on muninn TestScopeMatrixTUI/global, not on this 
   > review by crab
   APPROVE 41acc0f8809564a8aa2e1bed8e3b90e83a50efba. Read, tried live, tui green on all three systems (run 53122484583, attempt 2).
 - 2027-01-01T18:58 answer 2 delivered to sheep (01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620): hug's PiG extension, pid 61480
+- 2027-01-01T19:11 doing/waiting -> doing/waiting (review, parked)
