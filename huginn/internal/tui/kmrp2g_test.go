@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 
@@ -133,5 +134,51 @@ func TestTheNewTaskPromptOnAnEpicsPage(t *testing.T) {
 	m = press(m, "N")
 	if p := m.input.Prompt; p != "new task in this epic: " {
 		t.Fatalf("prompt %q on an epic's page, want 'new task in this epic: '", p)
+	}
+}
+
+// amend 1: two headings, each with its tasks, title then state then id; a
+// heading without tasks is left out.
+func TestThePageHasNeedsAndNeededByHeadingsWithTitleStateId(t *testing.T) {
+	t.Parallel()
+	m, ids := linkBoard(t) // Alpha needs Base; Needs needs Alpha; Free is alone
+	page := func(name string) string {
+		m.height = 70
+		m.resize()
+		return screenOf(openID(t, m, ids[name]))
+	}
+	both := page("Alpha")
+	lines := strings.Split(ansi.Strip(both), "\n")
+	at := func(prefix string) int {
+		for i, l := range lines {
+			if strings.HasPrefix(strings.TrimSpace(l), prefix) {
+				return i
+			}
+		}
+		return -1
+	}
+	n, nb := at("NEEDS"), at("NEEDED BY")
+	if n < 0 || nb < n {
+		t.Fatalf("want a NEEDS heading, then a NEEDED BY heading (%d, %d):\n%s", n, nb, both)
+	}
+	row := func(title, id string, from, to int) {
+		for _, l := range lines[from:to] {
+			if regexp.MustCompile(title + `\s+\[todo\]\s+` + id).MatchString(l) {
+				return
+			}
+		}
+		t.Errorf("no row 'Title [state] id' for %s %s between lines %d and %d:\n%s", title, id, from, to, both)
+	}
+	row("Base", ids["Base"], n, nb)
+	row("Needs", ids["Needs"], nb, len(lines))
+	if only := page("Base"); strings.Contains(ansi.Strip(only), "\nNEEDS") || !strings.Contains(only, "NEEDED BY") {
+		t.Errorf("Base is only needed: want NEEDED BY and no NEEDS heading:\n%s", only)
+	}
+	if only := page("Needs"); strings.Contains(only, "NEEDED BY") || !strings.Contains(only, "NEEDS") {
+		t.Errorf("Needs only needs: want NEEDS and no NEEDED BY heading:\n%s", only)
+	}
+	none := page("Free")
+	if strings.Contains(none, "NEEDS") || strings.Contains(none, "NEEDED BY") || !strings.Contains(none, "needs no task and is needed by none") {
+		t.Errorf("Free has no links: want the one line only:\n%s", none)
 	}
 }
