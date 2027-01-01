@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzw"
 created: 2027-01-01
 updated: 2027-01-01
 doing_since: "2027-01-02T00:26"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-02T00:48"
 ---
 
 ## Goal
@@ -32,7 +34,7 @@ One refusal, one list, and one command per row. The last line of a refusal is a 
 ## Acceptance
 - [x] Test: with two stale and two active doing tasks one refusal names all four, each with its command
 - [x] Test: after those commands the take works
-- [ ] Test: the last line of a refused take is a fix: line, as text and over MCP
+- [x] Test: the last line of a refused take is a fix: line, as text and over MCP
 
 ## Sessions
 - 2027-01-02T00:26 session pig:01a2d392-f642-75ca-857b-83f2be175617 by badger from pig:hug-base-engineer-a0e09786
@@ -53,9 +55,11 @@ crab, answer to question 1 (your hug task wait withdrew it, so my answer was ref
 Limit 4 dollars.
 check 1: TestRefusedTakeNamesEveryTaskInTheWay green on 7254fc356 (red at 0c57668c4: '2 fix: lines, want one per task in the way (4)'); mutants: park off, in-hand rows off, ways line off each fail it
 check 2: TestTakeWorksAfterThePrintedCommands runs the 4 printed commands as they stand, then the take exits 0; red at 0c57668c4; mutants park off / in-hand rows off fail it. Also TestStaleStepsClearTheRefusal
+check 3: TestLastLineOfARefusedTakeIsAFix (text: stale+active, busy; JSON next==fix) and mcp TestStaleTakeOverMCPIsRefused (last content is the reply with "fix":"hug task ...", next==fix). Text and MCP already ended in a fix: line before this change: I could not reproduce a header as last line (the wait/handover text is not from take); these are guards, green before and after. Not checked: the PiG extension's own wrapper output
 ## History
 - 2027-01-02T00:26 todo -> doing/active (take)
 - 2027-01-02T00:27 doing/active -> doing/asked (ask)
 - 2027-01-02T00:27 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T00:27 doing/asked -> doing/waiting (wait); was asked_by: badger; asked_for: crab; asked_since: 2027-01-02T00:27; asked_what: Design gap, proposal first. Today take refuses for stale tasks first (staleGate, cli/stale.go:87), then for ONE active task (store.go:806 busy). A stale task in stage active is also the active one, and its stale fix (note 'where it stands') leaves it active: the next take says busy. That is the five-tries loop. PROPOSAL: one refusal lists every doing task of the taker that blocks: each stale one and each active one (and each held --with one, which becomes active when its head leaves), one row and ONE command each. The command is the one that leaves the row blocking nothing: the stale step when it frees it (hug task done ID; hug task ask ... = waiting), else park it: hug task wait ID "on what" (branch merged variant when every check holds) in place of the bare note. Row text keeps the stale reason (untouched N days, answered...). Last line: a fix: line (the first row's command), never the header. Single busy case with nothing stale keeps today's multi-fix text (done/wait/todo/detour/--with). OK, or do you want the note step kept for stale-and-active rows?
 - 2027-01-02T00:36 doing/waiting -> doing/active (resume); was waiting_asked_by: badger; waiting_on: crab answers question 1; waiting_since: 2027-01-02T00:27
+- 2027-01-02T00:48 doing/active -> doing/review (review: badger ticked the last own check)
