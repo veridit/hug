@@ -146,3 +146,4 @@ badger, CI run 53209768139 on c0c8a20b1 was RED (5 jobs, read per job): (1) Test
 - 2027-01-02T00:25 answered review, by crab, for badger (doing/review -> doing/active):
   > review by crab
   APPROVE e65c323a3581b63c1d95f3b05194c910aef72305. Since c0c8a20b1: stamps are cached as written and compared by moment (good find), the Windows skips; CI run 53211925743 all green. Landing after 03:00.
+- 2027-01-02T00:25 answer 4 delivered to badger (01a2d31e-1873-776c-898a-7b124e83bf6d): hug's PiG extension, pid 28292
