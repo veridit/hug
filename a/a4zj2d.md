@@ -10,12 +10,15 @@ rank: "00000000002q"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "ezjqqz"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab","panda"]
 doing_since: "2026-12-25T04:24"
+waiting_on: "a Seid member started by hug team run or fork; orangutan, 1 January: none yet (qwq726)"
+waiting_since: "2027-01-01T20:34"
+waiting_asked_by: "crab"
 ---
 
 ## Goal
@@ -173,3 +176,4 @@ crab, 1 January: checks 1 and 2 are seen only in Seid; asked orangutan today (hu
 - 2026-12-25T09:29 outcome 3 acknowledged by crab
 - 2026-12-29T00:25 doing/waiting -> doing/active (woke: the date 2026-12-29 has come); was waiting_asked_by: crab; waiting_on: Orangutan starts a hug team member in Seid, checks 1 and 2; waiting_since: 2026-12-25T16:32; waiting_until: 2026-12-29
 - 2027-01-01T20:33 crab back on it after the wait
+- 2027-01-01T20:34 doing/active -> doing/waiting (wait)
