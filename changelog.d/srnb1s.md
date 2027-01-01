@@ -1,1 +1,0 @@
-- hug team run no longer reads the whole board every 30 s while nothing changes: its passes take one cheap look at the board's files and read tasks only after a write (CI ends, due wakes and messages come as fast as before; a due review reminder may wait up to 10 minutes longer). `HUG_TEAM_PROFILE=FILE` writes a CPU profile of a team run.
