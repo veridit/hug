@@ -11,14 +11,12 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
 doing_since: "2027-01-01T22:14"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-02T00:25"
 ---
 
 ## Goal
@@ -57,6 +55,7 @@ Direction, to be argued with in a note first: write stamps with their zone (2026
 - 2027-01-01T22:16 review 1 by crab: comment none, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T23:25 review 2 by crab: amend df2f3668907b0a50b41d2a3f5bab63ba2a04377b, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-01T23:32 review 3 by crab: approve c0c8a20b1643f2af9f7132b54fa07adc652de455, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T00:25 review 4 by crab: approve e65c323a3581b63c1d95f3b05194c910aef72305, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -144,3 +143,6 @@ badger, CI run 53209768139 on c0c8a20b1 was RED (5 jobs, read per job): (1) Test
 - 2027-01-02T00:06 doing/waiting -> doing/landing (resume); was waiting_asked_by: badger; waiting_on: CI run 53211925743; waiting_since: 2027-01-01T23:50
 - 2027-01-02T00:25 siblings of ParseInLocation at e65c323: 16 hits in 16 files, 10 of the files changed here; not changed: cmd/hug/running.go:185, huginn/internal/msg/wake.go:63, internal/cond/cond.go:62, muninn/internal/holds/holds.go:49, huginn/internal/team/9er4ew_test.go:67 (+1 more)
 - 2027-01-02T00:25 doing/landing -> doing/review (review)
+- 2027-01-02T00:25 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE e65c323a3581b63c1d95f3b05194c910aef72305. Since c0c8a20b1: stamps are cached as written and compared by moment (good find), the Windows skips; CI run 53211925743 all green. Landing after 03:00.
