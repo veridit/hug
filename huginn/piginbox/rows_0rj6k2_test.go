@@ -229,3 +229,26 @@ func TestALongWaitNeverPushesOutTheSlugOrTheTags(t *testing.T) {
 		}
 	}
 }
+
+// crab's line on 0rj6k2: the waits of two rows start in one column, also
+// when one row has fewer tags or none.
+func TestWaitsStartInOneColumn(t *testing.T) {
+	rows := []Row{
+		{Name: "badger", Task: "ayvw9p", Done: 0, Total: 9, Slug: "edit-task-draft-your", Tags: []string{"board"}, Wait: "waiting on crab"},
+		{Name: "sheep", Task: "0rj6k2", Done: 6, Total: 7, Slug: "team-pig-one-line", Tags: []string{"team"}, Wait: "waiting on CI run 53189342299"},
+		{Name: "wren", Task: "k1k1k1", Done: 1, Total: 2, Slug: "no-tags-here", Wait: "waiting on crab"},
+	}
+	for _, w := range []int{110, 87, 72} {
+		var cols []int
+		for _, l := range PanelRows(rows, "crab", "foreman", w)[1:4] {
+			i := strings.Index(l, "waits")
+			if i < 0 {
+				t.Fatalf("at %d no wait in %q", w, l)
+			}
+			cols = append(cols, Cells(l[:i]))
+		}
+		if cols[0] != cols[1] || cols[1] != cols[2] {
+			t.Errorf("at %d the waits start in columns %v:\n%s", w, cols, strings.Join(PanelRows(rows, "crab", "foreman", w), "\n"))
+		}
+	}
+}
