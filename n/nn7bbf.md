@@ -33,3 +33,5 @@ Measured on v2701.0.0: front matter model: in .hug/team/ROLE.md works and the me
 - [ ] Test: the flag wins over the board, the board over pig's default, for each built-in role and foreman
 
 ## Notes
+
+crab: two older tasks touch this. gegp1a's design (finch) has [team.NAME] in hug.toml, keyed by member, with model and why; j7xx5q wants the reason beside the model. My proposal [team.ROLE] would collide with a member of the same name. So: decide the key with that design before any code, and take j7xx5q's 'why' as an optional field, not a second place. Until it is built: hug team run ROLE --model PROVIDER/MODEL; for the foreman alone, front matter 'model:' at the top of .hug/team/foreman.md also works, since that file adds to hug's text (tried on a scratch board, v2701.0.0).
