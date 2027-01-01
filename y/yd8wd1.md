@@ -59,6 +59,7 @@ hug land (crab): step: local green e487388a1a4a1868794450e1eb5aaad160a41a94 maco
 landed 49223a8 on main 2027-01-01: tui: Esc comes back inside the list it left (yd8wd1)
 landed e487388 on main 2027-01-01: Land yd8wd1 on main (yd8wd1)
 landed a63e83f on main 2027-01-01: Merge remote-tracking branch 'origin/main' into yd8wd1
+hug land (crab): on main e487388a1a4a1868794450e1eb5aaad160a41a94 (CI RUN 53193796908, 17 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2027-01-01T20:34 todo -> doing/active (take with 9j9gsk)
 - 2027-01-01T20:52 siblings asked
