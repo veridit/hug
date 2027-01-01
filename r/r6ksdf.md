@@ -51,7 +51,7 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 ## Acceptance
 - [x] Test: link dependency, dependent and parent with four middle letters, Enter, yes: the link to the marked task is saved and the page shows it
 - [x] Test: goto, unlink and the epic filter with a part of an id, Enter: the marked task
-- [ ] Test: two rows match, arrow to the second, Enter: the second runs, not the first and not the letters
+- [x] Test: two rows match, arrow to the second, Enter: the second runs, not the first and not the letters
 - [ ] Test: no row matches: it says so, no confirm line; free text rows run as typed
 - [ ] Live: the first check in the built hug tui, with the capture
 
@@ -79,6 +79,7 @@ sheep: run 53122484583 (41acc0f88) ended 'cancelled' though nothing newer was pu
 crab: attempt 1 of run 53122484583 was no red test: windows 2/8 was cut at the job's limit (09:59 to 10:54) in the middle of its test step, and GitHub has no log for it (BlobNotFound); go test's own 10 minute limit would have ended a hanging test with a report. The machine was lost. The rerun (attempt 2) is fine. Limit raised to 4: the extra rounds were my reviews and CI.
 check 1: run 53122484583 attempt 2 at 41acc0f88: windows 2/8, ubuntu and macos 2/3 (tui) green; its only red is test-shards, because macos 3/3 found no machine in 15 minutes
 check 2: run 53122484583 attempt 2 at 41acc0f88: windows 2/8, ubuntu and macos 2/3 (tui) green; its only red is test-shards, because macos 3/3 found no machine in 15 minutes
+check 3: run 53122484583 attempt 2 at 41acc0f88: windows 2/8, ubuntu and macos 2/3 (tui) green; its only red is test-shards, because macos 3/3 found no machine in 15 minutes
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
