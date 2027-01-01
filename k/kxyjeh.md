@@ -62,6 +62,7 @@ landed 3336e69 on main 2026-12-26: CI: go test -timeout 30m per package, job lim
 landed 7b9fc4b on main 2026-12-26: Land kxyjeh on main (kxyjeh)
 hug land (crab): on main 7b9fc4b267fc8d527d8bf15e6b54a2c40d6f6a6d (CI RUN 51940388559, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 shipped in v2701.0.0 (3336e69)
+Reflection (unanswered, 2026-12-31, crab)
 ## History
 - 2026-12-26T07:05 todo -> doing/active (take)
 - 2026-12-26T07:06 doing/active -> doing/review (review: sheep ticked the last own check)
