@@ -37,8 +37,7 @@ func TestLintGoalTooLongCLI(t *testing.T) {
 	a := boardApp(t)
 	id := execute(t, a, "new", "T", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
 	long := "It works. Then it ships. " + strings.Repeat("More words here ", 10)
-	useEditor(t, a, "## Goal\nG\n", "## Goal\n"+long+"\n")
-	execute(t, a, "edit", id)
+	mustFileEdit(t, a, id, "## Goal\nG\n", "## Goal\n"+long+"\n")
 	fix := "hug task set " + id + ` --goal "one sentence" --details "..."`
 	_, detail := runText(a, "lint", id)
 	if !strings.Contains(detail, "advice [goal-too-long] Goal is 184 characters in 3 sentences: the Goal is one sentence of at most 140 characters; detail goes in Details") || !strings.HasSuffix(detail, "next: "+fix+"\n") {
@@ -88,8 +87,7 @@ func TestLintGoalTooLongSkipsTasksOlderThanTheRule(t *testing.T) {
 	t.Parallel()
 	a := boardApp(t)
 	id := execute(t, a, "new", "T", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "C")["task"].(Reply)["id"].(string)
-	useEditor(t, a, "## Goal\nG\n", "## Goal\nIt works. Then it ships. "+strings.Repeat("More words here ", 10)+"\n")
-	execute(t, a, "edit", id)
+	mustFileEdit(t, a, id, "## Goal\nG\n", "## Goal\nIt works. Then it ships. "+strings.Repeat("More words here ", 10)+"\n")
 	p := filepath.Join(a.Cwd, ".hug", "tasks", id[:1], id+".md")
 	raw, err := os.ReadFile(p)
 	if err != nil {

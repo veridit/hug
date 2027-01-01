@@ -21,6 +21,7 @@ func (a *App) spends(s *session) []piglog.Spend {
 	if len(dirs) == 0 {
 		return nil
 	}
+	a.spendScans++
 	folders := s.r.Checkouts()
 	if len(folders) == 0 {
 		folders = []string{s.r.Root}

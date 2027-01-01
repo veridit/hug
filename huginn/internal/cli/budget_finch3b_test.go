@@ -65,8 +65,7 @@ func TestFinch3EditBeforeStop(t *testing.T) {
 	a, one, _ := costBoard(t)
 	a.Agents = &fakeAgents{caller: &Agent{Harness: "pig", Name: "tester"}}
 	f3(t, a, "take", one, "--estimate", "200", "--budget", "95", "--model", "m")
-	useEditor(t, a, `budget: "95.00"`, `budget: "100000.00"`)
-	e := f3(t, a, "edit", one)
+	e, _ := fileEdit(t, a, one, `budget: "95.00"`, `budget: "100000.00"`)
 	est3(t, a, one)
 	t.Logf("edit code %d", e)
 }

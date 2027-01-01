@@ -16,8 +16,7 @@ func TestEveryWriteEndsWithTheTasksLint(t *testing.T) {
 	a := boardApp(t)
 	dirty := execute(t, a, "new", "Dirty", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one", "--accept", "two", "--accept", "three")["task"].(Reply)["id"].(string)
 	clean := execute(t, a, "new", "Clean", "--goal", "G", "--purpose", "P", "--principle", "Q", "--accept", "one", "--accept", "two", "--accept", "three")["task"].(Reply)["id"].(string)
-	useEditor(t, a, "## Principle\nQ\n", "")
-	execute(t, a, "edit", dirty)
+	mustFileEdit(t, a, dirty, "## Principle\nQ\n", "")
 	fix := "hug task set " + dirty + ` --principle "..."`
 	block := "lint: 1 finding\n  line "
 	file := filepath.Join(t.TempDir(), "evidence.txt")

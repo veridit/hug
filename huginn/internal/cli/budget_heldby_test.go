@@ -268,12 +268,11 @@ func TestBudgetHandedToViaHandOverThenDone(t *testing.T) {
 }
 
 // editAs runs hug task edit once per from/to pair, each replacing the first
-// from in the task file (useEditor: a Go test binary, so Windows runs it too).
+// from in the task file, committed (fileEdit).
 func editAs(t *testing.T, a *App, id string, pairs ...string) {
 	t.Helper()
 	for i := 0; i < len(pairs); i += 2 {
-		useEditor(t, a, pairs[i], pairs[i+1])
-		allowed(t, a, "edit", id)
+		mustFileEdit(t, a, id, pairs[i], pairs[i+1])
 	}
 }
 

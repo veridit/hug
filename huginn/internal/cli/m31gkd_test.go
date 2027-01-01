@@ -4,8 +4,8 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"io"
-	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -27,31 +27,44 @@ func heldEdit(path, from, to string) int {
 		return 1
 	}
 	os.Stdout.WriteString("opened\n")
-	if _, err := bufio.NewReader(os.Stdin).ReadString('\n'); err != nil {
-		os.Stderr.WriteString(err.Error() + "\n")
-		return 1
+	in := bufio.NewReader(os.Stdin)
+	for {
+		line, err := in.ReadString('\n')
+		if err != nil {
+			os.Stderr.WriteString(err.Error() + "\n")
+			return 1
+		}
+		if err := os.WriteFile(path, []byte(strings.Replace(string(b), from, to, 1)), 0o644); err != nil {
+			os.Stderr.WriteString(err.Error() + "\n")
+			return 1
+		}
+		if strings.TrimSpace(line) != "midway" { // "midway": saved, still open
+			return 0
+		}
+		os.Stdout.WriteString("saved\n")
 	}
-	if err := os.WriteFile(path, []byte(strings.Replace(string(b), from, to, 1)), 0o644); err != nil {
-		os.Stderr.WriteString(err.Error() + "\n")
-		return 1
-	}
-	return 0
 }
 
 // openSignal closes opened at the first write: the editor said "opened".
 type openSignal struct {
 	once   sync.Once
 	opened chan struct{}
+	saved  chan struct{} // one per midway save
 }
 
 func (o *openSignal) Write(p []byte) (int, error) {
-	o.once.Do(func() { close(o.opened) })
+	first := false
+	o.once.Do(func() { first = true; close(o.opened) })
+	if !first {
+		o.saved <- struct{}{}
+	}
 	return len(p), nil
 }
 
 // heldEditor is one hug task edit whose editor stays open until save.
 type heldEditor struct {
 	save  *io.PipeWriter
+	saved chan struct{}
 	reply chan heldResult
 }
 
@@ -76,11 +89,11 @@ func openHeld(t *testing.T, a *App, id, from, to string) *heldEditor {
 	b.Agents = a.Agents
 	b.Env["VISUAL"], b.Env[editFrom], b.Env[editTo], b.Env[editHold] = exe, from, to, "1"
 	pr, pw := io.Pipe()
-	sig := &openSignal{opened: make(chan struct{})}
+	sig := &openSignal{opened: make(chan struct{}), saved: make(chan struct{}, 8)}
 	b.In, b.Out, b.Err = pr, sig, &bytes.Buffer{}
-	h := &heldEditor{save: pw, reply: make(chan heldResult, 1)}
+	h := &heldEditor{save: pw, saved: sig.saved, reply: make(chan heldResult, 1)}
 	go func() {
-		r, e := b.Execute(context.Background(), []string{"edit", id})
+		r, e := b.Execute(context.Background(), []string{"edit", id, "--open"})
 		h.reply <- heldResult{r, e}
 	}()
 	select {
@@ -90,6 +103,16 @@ func openHeld(t *testing.T, a *App, id, from, to string) *heldEditor {
 	}
 	t.Cleanup(func() { pw.Close() })
 	return h
+}
+
+// midway is the editor saving its copy and staying open: it returns when the
+// copy is written.
+func (h *heldEditor) midway(t *testing.T) {
+	t.Helper()
+	if _, err := io.WriteString(h.save, "midway\n"); err != nil {
+		t.Fatal(err)
+	}
+	<-h.saved
 }
 
 // close saves and closes the editor and returns hug task edit's answer.
@@ -147,70 +170,57 @@ func TestEditKeepsWhatOthersWroteMeanwhile(t *testing.T) {
 	}
 }
 
-// editKeptFiles are the files an edit that collided saved beside its task.
-func editKeptFiles(t *testing.T, a *App) []string {
-	t.Helper()
-	var found []string
-	filepath.WalkDir(filepath.Join(a.Cwd, ".hug", "tasks"), func(p string, d fs.DirEntry, err error) error {
-		if err == nil && !d.IsDir() && strings.HasPrefix(d.Name(), "edit-kept-") {
-			found = append(found, p)
-		}
-		return nil
-	})
-	return found
-}
-
-// m31gkd check 3: the same lines changed on both sides: the committed text
-// stays, the edit is kept in a named file, the reply names both.
-func TestEditCollisionKeepsCommittedAndSavesEdit(t *testing.T) {
+// m31gkd check 3, as drafts have it (ayvw9p): the same lines changed on both
+// sides save nothing: the committed text stays, the draft keeps both texts
+// between marked lines, the reply names the part and the command.
+func TestEditCollisionKeepsCommittedAndBothTextsInTheDraft(t *testing.T) {
 	t.Parallel()
 	a, id := editBoard(t)
 	h := openHeld(t, a, id, "Goal as written.", "Goal from the editor.")
 	execute(t, a, "set", id, "--goal", "Goal from the board.")
 	execute(t, a, "note", id, "note written while the editor was open")
-	r, e := h.close(t)
-	if e != nil {
-		t.Fatalf("edit: %v", e)
+	_, e := h.close(t)
+	if e == nil {
+		t.Fatal("a collision was saved")
+	}
+	msg := e.Error()
+	if !strings.HasPrefix(msg, "nothing saved: you and the board changed the same lines (Goal)") {
+		t.Fatalf("the reply does not say first that nothing is saved and where: %q", msg)
+	}
+	var oe *OperationError
+	if !errors.As(e, &oe) || oe.Fix != "hug task edit "+id {
+		t.Fatalf("the reply has no fix that opens the draft: %#v", e)
 	}
 	out := shownTask(t, a, id)
-	if !strings.Contains(out, "Goal from the board.") || !strings.Contains(out, "note written while the editor was open") {
-		t.Fatalf("the committed text is not kept:\n%s", out)
+	if !strings.Contains(out, "Goal from the board.") || !strings.Contains(out, "note written while the editor was open") || strings.Contains(out, "from the editor") {
+		t.Fatalf("the committed text is not what stays:\n%s", out)
 	}
-	files := editKeptFiles(t, a)
-	if len(files) != 1 {
-		t.Fatalf("want one edit-kept file beside the task, got %v", files)
+	draft, err := os.ReadFile(filepath.Join(a.Cwd, ".hug", "drafts", "tester", id+".md"))
+	if err != nil {
+		t.Fatalf("the draft did not stay: %v", err)
 	}
-	saved, err := os.ReadFile(files[0])
-	if err != nil || !strings.Contains(string(saved), "Goal from the editor.") {
-		t.Fatalf("the edit is not in %s: %v\n%s", files[0], err, saved)
-	}
-	kept, _ := r["edit_kept"].(Reply)
-	msg, _ := kept["message"].(string)
-	fix, _ := kept["fix"].(string)
-	// The first 80 columns carry what matters: a line is cut at the screen's edge.
-	if head := []rune(msg); len(head) < 80 || !strings.HasPrefix(msg, "your edit is kept in "+filepath.Base(files[0])+": Goal was changed meanwhile") || len([]rune("your edit is kept in "+filepath.Base(files[0])+": Goal was changed meanwhile")) > 80 || !strings.HasPrefix(fix, "hug task ") {
-		t.Fatalf("the reply does not name both and a fix: %v", r)
+	for _, want := range []string{"Goal from the board.", "Goal from the editor."} {
+		if !strings.Contains(string(draft), want) {
+			t.Fatalf("%q is not in the draft:\n%s", want, draft)
+		}
 	}
 }
 
-// m31gkd check 4: an edit hug refuses puts back the task as it is committed
-// now, with what others wrote meanwhile, not as it was opened.
-func TestRefusedEditPutsBackTheCommittedTask(t *testing.T) {
+// m31gkd check 4, as drafts have it: what a draft cannot hold (a budget line)
+// is refused with its line, and what others wrote meanwhile is still there.
+func TestRefusedDraftSavesNothingAndKeepsWhatOthersWrote(t *testing.T) {
 	t.Parallel()
 	a, one, _ := costBoard(t)
 	execute(t, a, "take", one, "--estimate", "80", "--budget", "90")
-	h := openHeld(t, a, one, `budget: "90.00"`, `budget: "100000.00"`)
+	h := openHeld(t, a, one, "## Title", "budget: 100000.00\n## Title")
 	execute(t, a, "note", one, "note written while the editor was open")
 	_, e := h.close(t)
-	if e == nil {
-		t.Fatal("the edit of the holder's own budget was not refused")
+	if e == nil || !strings.Contains(e.Error(), "budget: 100000.00") {
+		t.Fatalf("the budget line was not refused with its text: %v", e)
 	}
 	out := shownTask(t, a, one)
-	if !strings.Contains(out, "note written while the editor was open") {
-		t.Fatalf("the refusal wrote back the task as it was opened:\n%s", out)
-	}
-	if strings.Contains(out, "100000") {
-		t.Fatalf("the refused budget is in the task:\n%s", out)
+	if !strings.Contains(out, "note written while the editor was open") || strings.Contains(out, "100000") {
+		t.Fatalf("the board is not as the others left it:\n%s", out)
 	}
 }
 
@@ -232,9 +242,9 @@ func TestOtherWritesDoNotWaitForAnOpenEditor(t *testing.T) {
 	}
 }
 
-// m31gkd check 2 (this side): hug tui's e calls afterEdit inside the board
-// turn with the file as the editor opened it, then commits: the same steps
-// here, the editor's save being a write of the opened bytes with the change.
+// m31gkd check 2 (this side), as drafts have it (ayvw9p): hug tui's e opens the
+// draft (Options.OpenDraft), and when the editor closes saves it inside the
+// board turn (Options.AfterEdit) and commits: the same steps here.
 func TestTUIEditorCloseKeepsWhatOthersWroteMeanwhile(t *testing.T) {
 	t.Parallel()
 	a, id := editBoard(t)
@@ -248,30 +258,22 @@ func TestTUIEditorCloseKeepsWhatOthersWroteMeanwhile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Join(s.r.Dir, d.Task.Path)
-	original, err := os.ReadFile(path)
-	if err != nil {
+	df := s.draftFile("tui", id)
+	if _, err := a.openDraft(s, d.Task, df); err != nil {
 		t.Fatal(err)
 	}
-	a.beforeEdit(s, d.Task)
 	execute(t, a, "note", id, "note written while the editor was open")
 	execute(t, a, "check", id, "1", "tick written while the editor was open")
 	execute(t, a, "answer", id, "the IN PROGRESS rows", "--as", "jhf")
-	edited := strings.Replace(string(original), "Goal as written.", "Goal as edited.", 1)
-	if edited == string(original) {
-		t.Fatal("the edit changed nothing")
-	}
-	if err := os.WriteFile(path, []byte(edited), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	changeDraft(t, df.path, "Goal as written.", "Goal as edited.")
 	release := s.turn()
-	e := a.afterEdit(ctx, s, d.Task, original)
+	_, e := a.saveDraftNow(ctx, s, d.Task, df)
 	if e == nil {
 		e = s.commit("hug task edit " + id)
 	}
 	release()
 	if e != nil {
-		t.Fatalf("afterEdit: %v", e)
+		t.Fatalf("save: %v", e)
 	}
 	out := shownTask(t, a, id)
 	for _, want := range []string{"Goal as edited.", "note written while the editor was open", "tick written while the editor was open", "the IN PROGRESS rows"} {
@@ -281,42 +283,15 @@ func TestTUIEditorCloseKeepsWhatOthersWroteMeanwhile(t *testing.T) {
 	}
 }
 
-// A file that holds what was never committed when the editor opens it (written
-// by hand, or by an older hug) keeps that too: it is the editor's side, not
-// something others deleted. The writer meanwhile commits only the committed
-// file (git, not hug: hug's own commit would commit the hand-written text too,
-// and the test would pass with a wrong base).
+// A file that holds what was never committed when the draft is made (written
+// by hand, or by an older hug) is the board's side: the draft starts from it,
+// so the save keeps that and what others write meanwhile.
 func TestEditOfAFileWithUncommittedTextKeepsItAndWhatOthersWrote(t *testing.T) {
 	t.Parallel()
 	a, id := editBoard(t)
 	rawEdit(t, a, id, "## Purpose\nP", "## Purpose\nP written by hand")
 	h := openHeld(t, a, id, "Goal as written.", "Goal as edited.")
-	dir := filepath.Join(a.Cwd, ".hug", "tasks")
-	var rel string
-	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-		if err == nil && !d.IsDir() && d.Name() == id+".md" {
-			rel, _ = filepath.Rel(dir, p)
-		}
-		return nil
-	})
-	if rel == "" {
-		t.Fatal("task file not found")
-	}
-	dirty, err := os.ReadFile(filepath.Join(dir, rel))
-	if err != nil {
-		t.Fatal(err)
-	}
-	committed := git(t, dir, "show", "HEAD:"+filepath.ToSlash(rel))
-	if strings.Contains(committed, "written by hand") {
-		t.Fatal("the hand-written text is committed already")
-	}
-	other := strings.Replace(committed, "## Details\nD", "## Details\nD written by others", 1)
-	if other == committed {
-		t.Fatal("the others' change changed nothing")
-	}
-	os.WriteFile(filepath.Join(dir, rel), []byte(other+"\n"), 0o644)
-	git(t, dir, "commit", "-q", "-am", "others", "--no-verify")
-	os.WriteFile(filepath.Join(dir, rel), dirty, 0o644) // the editor still holds its copy
+	execute(t, a, "set", id, "--details", "D written by others")
 	if _, e := h.close(t); e != nil {
 		t.Fatalf("edit: %v", e)
 	}

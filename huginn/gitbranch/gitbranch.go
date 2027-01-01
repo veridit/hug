@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -487,14 +488,24 @@ func (l *Location) Open(branch, dir string, options ...Option) (*Repository, err
 	if err != nil && !os.IsNotExist(err) {
 		return nil, r.ioerr(err)
 	}
-	entry := "/" + strings.NewReplacer("\\", "\\\\", "*", "\\*", "?", "\\?", "[", "\\[", " ", "\\ ").Replace(filepath.ToSlash(clean)) + "/"
-	found := false
-	for _, line := range strings.Split(string(b), "\n") {
-		if strings.TrimSuffix(line, "\r") == entry {
-			found = true
-		}
+	// The tasks folder and the drafts beside it (ayvw9p) stay out of the
+	// user's commits; a clone an older hug set up gets the drafts entry here.
+	escaper := strings.NewReplacer("\\", "\\\\", "*", "\\*", "?", "\\?", "[", "\\[", " ", "\\ ")
+	rels := []string{filepath.ToSlash(clean)}
+	if dir := path.Dir(filepath.ToSlash(clean)); dir == ".hug" {
+		rels = append(rels, dir+"/drafts")
 	}
-	if !found {
+	for _, rel := range rels {
+		entry := "/" + escaper.Replace(rel) + "/"
+		found := false
+		for _, line := range strings.Split(string(b), "\n") {
+			if strings.TrimSuffix(line, "\r") == entry {
+				found = true
+			}
+		}
+		if found {
+			continue
+		}
 		f, e := os.OpenFile(exclude, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
 		if e != nil {
 			return nil, r.ioerr(e)
@@ -511,6 +522,7 @@ func (l *Location) Open(branch, dir string, options ...Option) (*Repository, err
 		if ce != nil {
 			return nil, r.ioerr(ce)
 		}
+		b = append(b, []byte(prefix+entry+"\n")...)
 	}
 	// One checkout per branch: a linked worktree uses the one that exists,
 	// wherever it is (2026-11-16, 065wwn: a second worktree add failed with

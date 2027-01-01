@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2701.1.0 - 2027-01-01
+
+- Breaking: `hug task edit ID` edits a draft of the task's text (`.hug/drafts/NAME/ID.md`: title, Goal, Purpose, Principle, Details, open checks), not the task file; at a terminal it opens the editor and saves on close, elsewhere it returns the draft's path and `--save` merges it into the board, so a note, tick or answer written meanwhile is never wiped; `--discard` drops it, `--open` opens the editor. Whole-file editing (front matter, ticks, notes) is gone: use `hug task set`, `check`, `note`. `e` in `hug tui` opens the draft.
+- hug team run no longer reads the whole board every 30 s while nothing changes: its passes take one cheap look at the board's files and read tasks only after a write (CI ends, due wakes and messages come as fast as before; a due review reminder may wait up to 10 minutes longer). `HUG_TEAM_PROFILE=FILE` writes a CPU profile of a team run.
+
 ## v2701.0.2 - 2027-01-01
 
 - A landed task that waits on "the next release" is no longer called forgotten: hug team run neither pokes its member nor tells the foreman while the release has not come.
