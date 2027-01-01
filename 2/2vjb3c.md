@@ -34,3 +34,5 @@ palette id completion palette.go:365 (HasPrefix on id); ysct15 makes ids match a
 - [ ] Test: an id that matches only a closed task says so in the no-choices line: 'hd74ct is done: a dependency is an open task', and a typed id that matches nothing says 'no task has xyz in its id'
 
 ## Notes
+
+From ysct15 request 1 (Jorgen, 31 December, with a picture): he typed 'link dependency hd74' as crab's question told him and got 'no choices'. hd74ct has been done since 21 December and the list holds open tasks only (palettetree.go:784). The list is right, the silence is not. Check 1 here has the same fault: z64afg is done; the test needs an open task in its own board.
