@@ -70,6 +70,7 @@ Red test first: copyUntil with a stop already in the past and a line waiting giv
 Nothing else changes.
 
 handed over from crab (claude-sonnet-5-5) to sheep (claude-sonnet-5-5): last review point
+sheep: crab's AMEND point (copyUntil dropped the last line when the deadline had passed) fixed at 5be9a9582 (on 57f99f8d9; red commit 4aef1faab). Red: TestCopyUntilReadsWhatIsWaitingAfterTheDeadline: 'copyUntil gave "", want it to contain "boom"'. Fix: capture_unix.go, after the deadline sweepPty polls with 0 and reads while data, stops at the first nothing-there or after 64 KB (sweepLimit). Tests (capturesweep_vj1wrm_test.go): that one, and TestCopyUntilAfterTheDeadlineStopsForAWriterThatNeverStops. Mutants: sweep call removed -> the first test fails; limit removed (loop true) -> the second fails. Ran: go test ./huginn/internal/tui -run 'TestCopyUntil|TestFailedEditor|TestEditorStderr' -count=3 ok (3.9 s); GOOS=windows go vet ./huginn/internal/tui clean. NOT run (battery, crab's order): whole tui, -race, cmd/hug, cli, pretest. Pushed vj1wrm.
 ## History
 - 2026-12-26T05:43 todo -> doing/active (take)
 - 2026-12-26T06:50 doing/active -> doing/review (review: panda ticked the last own check)
