@@ -40,7 +40,7 @@ Rules to state: one idea per paragraph, at most about 60 words; an enumeration (
 - [ ] test: set --details with a 200-character single line succeeds and the reply suggests the heredoc and the file edit, each as a runnable command
 - [ ] ~~test: hug task edit ID with no mode exits at once with both choices as fix: lines; --open with no terminal refuses; --save commits and lints~~ (not relevant: moved to :false,: a draft of one's own, Jorgen 31 December: 'draft edit plan ok', crab, 2026-12-31)
 - [ ] ~~Test: with an unfinished edit of task X on disk, another agent's note on Y commits only Y, and X's edit is still pending~~ (not relevant: moved to :false,: a draft of one's own, Jorgen 31 December: 'draft edit plan ok', crab, 2026-12-31)
-- [ ] Test: --save refuses a hand-made tick, state, History line or answer with its line number and the command for it, and leaves the edit on disk
+- [ ] ~~Test: --save refuses a hand-made tick, state, History line or answer with its line number and the command for it, and leaves the edit on disk~~ (not relevant: moved to :false,: a draft of one's own, Jorgen 31 December: 'draft edit plan ok', crab, 2026-12-31)
 - [ ] Test: an edit of Details and another agent's note on the same task, made meanwhile, are both kept by --save
 - [ ] Measured: background sync with an unfinished edit in the folder neither stops, loses nor commits it
 
