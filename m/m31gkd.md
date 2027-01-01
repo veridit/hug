@@ -33,3 +33,5 @@ cli.go: edit is left out of the writers that hold the board turn, rightly, or an
 - [ ] Test: while an editor is open no other write on the board waits for it
 
 ## Notes
+
+crab: if Jorgen says yes to the drafts in hf0zrp, this is their first step: hug task edit and e in hug tui open a draft and merge on close with MergeTask (huginn/internal/task/merge.go, which the sync already uses), not a new merge. Without drafts the same merge is used with the bytes as opened for base.
