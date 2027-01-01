@@ -41,7 +41,7 @@ Which key failed for Jørgen is asked in question 1.
 - [x] Jørgen names the keys that did not work for him (question 1)
 - [ ] ~~ctrl+left and ctrl+right move a word in the box, and every key Jørgen names works (tmux test per key)~~ (not relevant: macOS takes ctrl+left/right for Spaces, so the terminal never sees them (Jørgen 2026-11-25); replaced by check 5, alt+left/right, crab, crab, 2026-11-25)
 - [x] F1 in the box lists the editing keys
-- [ ] Jørgen edits an answer with his keys after release
+- [x] Jørgen edits an answer with his keys after release
 - [x] In the box, alt+left and alt+right move a word too, since macOS takes ctrl+left/right for switching Spaces; F1 names them (tmux test)
 
 ## Questions
@@ -94,6 +94,7 @@ landed e1111b9 on main 2026-12-26: d45avf: red tests: editing keys in the answer
 landed f412a98 on main 2026-12-31: d45avf: F1 in the answer box lists the editing keys
 landed 33e6eb1 on main 2027-01-01: Land d45avf on main (d45avf)
 shipped in v2701.0.1 (e1111b9)
+check 4: Jørgen, 1 January 2027, typing in the box itself: 'looks good to me!'
 ## History
 - 2026-11-22T23:10 todo -> todo/design (ask)
 - 2026-11-25T11:16 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -129,3 +130,4 @@ shipped in v2701.0.1 (e1111b9)
   one two three
   looks good to me!
 - 2027-01-01T20:54 answer 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T20:54 crab read the answer: hug task check d45avf 4 "Jørgen, 1 January 2027, typing in the box itself: 'looks good to me!'"
