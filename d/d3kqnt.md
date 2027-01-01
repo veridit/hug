@@ -17,6 +17,7 @@ estimate: "3.00"
 held_by: ["sheep"]
 revised_budget: true
 done_at: "2026-12-31T21:17"
+done_release: "v2701.0.0"
 ---
 
 ## Goal
@@ -73,6 +74,7 @@ landed 4a57379 on main 2026-12-26: d3kqnt: the viewer links file:NAME for a name
 landed e5e52ea on main 2026-12-26: Land d3kqnt on main (d3kqnt)
 hug land (crab): on main e5e52ead441954b28fda895257b79e1e8447fdf0 (CI RUN 51940388559, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 Reflection (unanswered, 2026-12-31, sheep)
+shipped in v2701.0.0 (ef7c33c)
 ## History
 - 2026-12-26T06:32 todo -> doing/active (take)
 - 2026-12-26T06:48 doing/active -> doing/review (review: sheep ticked the last own check)

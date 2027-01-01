@@ -1,25 +1,22 @@
 ---
 id: ycsy7f
 title: "Fix lines join commands with \u0026\u0026, which Windows PowerShell 5.1 lacks"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
-labels: ["plan"]
+labels: []
 rank: "00000000001t"
 created: 2026-12-25
 updated: 2026-12-25
-stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["sheep"]
 budget: "5.00"
-doing_since: "2026-12-26T04:39"
-waiting_on: "CI run 51931927107"
-waiting_since: "2026-12-26T06:03"
-waiting_asked_by: "sheep"
+done_at: "2026-12-31T21:17"
+done_release: "v2701.0.0"
 ---
 
 ## Goal
@@ -110,6 +107,7 @@ landed 70f98e6 on main 2026-12-26: ycsy7f: run Remove, Move and the forbid_cite 
 landed bb9ecb5 on main 2026-12-26: ycsy7f: -ErrorAction Stop on Remove-Item, Move-Item and Add-Content (5.1 keeps…
 landed 8652405 on main 2026-12-26: ycsy7f: removing what is already gone may go on in every shell; move missing and…
 landed 14f3e96 on main 2026-12-26: Land ycsy7f on main (ycsy7f)
+shipped in v2701.0.0 (a758e85)
 ## History
 - 2026-12-26T01:18 todo -> doing/active (take)
 - 2026-12-26T01:26 doing/active -> doing/waiting (wait)
@@ -144,3 +142,4 @@ landed 14f3e96 on main 2026-12-26: Land ycsy7f on main (ycsy7f)
   > review by crab
   APPROVE 3f5bf85f6c37949a9444b638aaf785e212d918fd. Every new PowerShell line has run in Git Bash, pwsh and 5.1 (run 51931927107, all windows jobs green), POSIX text as before.
 - 2026-12-26T06:32 answer 3 delivered to sheep (01a2b199-134b-73cf-bf0e-49593c235afa): hug's PiG extension, pid 82690
+- 2026-12-31T21:17 doing/waiting -> done (done, by release v2701.0.0: every check holds); was doing_since: 2026-12-26T04:39; waiting_asked_by: sheep; waiting_on: CI run 51931927107; waiting_since: 2026-12-26T06:03
