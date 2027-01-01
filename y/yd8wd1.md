@@ -33,7 +33,7 @@ place.go: detailPlace keeps the row and the scroll, not m.entered; restorePlace 
 ## Depends on
 
 ## Acceptance
-- [ ] Test: files list entered, Space, Esc, j: the mark is on the next file; the page has not scrolled
+- [x] Test: files list entered, Space, Esc, j: the mark is on the next file; the page has not scrolled
 - [ ] Test: the same with Enter on a dependency; a list not entered comes back not entered
 - [ ] Tried in hug tui
 
@@ -43,5 +43,6 @@ place.go: detailPlace keeps the row and the scroll, not m.entered; restorePlace 
 ## Notes
 
 
+check 1: TestEscFromAShownFileStaysInTheFiles at a63e83f45: red without the fix (file 1, entered false), green with it
 ## History
 - 2027-01-01T20:34 todo -> doing/active (take with 9j9gsk)
