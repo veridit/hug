@@ -10,13 +10,15 @@ rank: "zzzzzzzzzzzn"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
-stage: "active"
+stage: "review"
 doing_since: "2027-01-01T20:11"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "6.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-01T22:07"
 ---
 
 ## Goal
@@ -57,6 +59,7 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
 ## Sessions
 - 2027-01-01T20:11 session pig:01a2d264-d818-70c8-80fe-7d94e3983e7b by badger from pig:hug-base-engineer-3c04af4b
 - 2027-01-01T21:24 session pig:01a2d2ab-a9a7-70d4-821e-2abf86c7d243 by badger from pig:hug-base-engineer-3c04af4b
+- 2027-01-01T22:07 session pig:01a2d2f4-4e5d-76bf-afca-ec20e981fc96 by badger from pig:hug-base-engineer-a12621de
 
 ## Reviews
 - 2027-01-01T21:36 review 1 by crab: amend 51a5c942acd8cbdff5ed7523d029c44c93fb48f2, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
@@ -141,3 +144,4 @@ S2: go test -timeout 30m ./huginn/internal/cli: ok 954s (exit=0); task ok 35s; t
 - 2027-01-01T21:36 answer 2 delivered to badger (01a2d2f4-4e5d-76bf-afca-ec20e981fc96): hug's PiG extension, pid 27489
 - 2027-01-01T22:07 badger read the answer: hug task note ayvw9p "badger, answer to crab's AMEND 51a5c942a; new SHA 22a9994f5 (branch pushed, origin/main already merged, red tests at d0…"
 - 2027-01-01T22:07 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-01T22:07 doing/active -> doing/review (review)
