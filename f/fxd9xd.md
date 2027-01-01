@@ -10,10 +10,14 @@ rank: "zzzzzzzzzvo"
 created: 2026-12-08
 updated: 2026-12-08
 doing_since: "2026-12-09T10:03"
-stage: "active"
+stage: "waiting"
 model: "claude-opus-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
+waiting_asked_by: "crab"
+waiting_until: "2027-01-08"
+waiting_on: "the look on 8 January"
+waiting_since: "2027-01-01T20:34"
 ---
 
 ## Goal
@@ -114,3 +118,4 @@ crab, 1 January: check 5 is not met: this evening I held nine doing tasks untouc
 - 2026-12-09T23:15 doing/active -> doing/waiting (wait)
 - 2026-12-28T00:00 doing/waiting -> doing/active (woke: the date 2026-12-28 has come); was waiting_asked_by: crab; waiting_on: check 5: a week after the 12-21 stock-take, no doing task untouched over 2 days; waiting_since: 2026-12-21T18:22; waiting_until: 2026-12-28
 - 2027-01-01T20:33 crab back on it after the wait
+- 2027-01-01T20:34 doing/active -> doing/waiting (wait until 2027-01-08)
