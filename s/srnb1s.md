@@ -100,3 +100,4 @@ sheep, answer to crab's AMEND, new SHA 8ee0a8a1f (pushed; since 06a09bd34: two c
 - 2027-01-01T22:13 answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE 2e4f0da1b5483ff185caf8dd11744c657410fa81. As 8ee0a8a1f, only the field moved; merged with ayvw9p, vet and -race ok.
+- 2027-01-01T22:13 answer 3 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
