@@ -187,7 +187,8 @@ func TestEditCollisionKeepsCommittedAndSavesEdit(t *testing.T) {
 	kept, _ := r["edit_kept"].(Reply)
 	msg, _ := kept["message"].(string)
 	fix, _ := kept["fix"].(string)
-	if !strings.Contains(msg, filepath.Base(files[0])) || !strings.Contains(msg, "## Goal") || !strings.HasPrefix(fix, "hug task ") {
+	// The first 80 columns carry what matters: a line is cut at the screen's edge.
+	if head := []rune(msg); len(head) < 80 || !strings.HasPrefix(msg, "your edit is kept in "+filepath.Base(files[0])+": Goal was changed meanwhile") || len([]rune("your edit is kept in "+filepath.Base(files[0])+": Goal was changed meanwhile")) > 80 || !strings.HasPrefix(fix, "hug task ") {
 		t.Fatalf("the reply does not name both and a fix: %v", r)
 	}
 }
@@ -282,18 +283,45 @@ func TestTUIEditorCloseKeepsWhatOthersWroteMeanwhile(t *testing.T) {
 
 // A file that holds what was never committed when the editor opens it (written
 // by hand, or by an older hug) keeps that too: it is the editor's side, not
-// something others deleted.
+// something others deleted. The writer meanwhile commits only the committed
+// file (git, not hug: hug's own commit would commit the hand-written text too,
+// and the test would pass with a wrong base).
 func TestEditOfAFileWithUncommittedTextKeepsItAndWhatOthersWrote(t *testing.T) {
 	t.Parallel()
 	a, id := editBoard(t)
 	rawEdit(t, a, id, "## Purpose\nP", "## Purpose\nP written by hand")
 	h := openHeld(t, a, id, "Goal as written.", "Goal as edited.")
-	execute(t, a, "note", id, "note written while the editor was open")
+	dir := filepath.Join(a.Cwd, ".hug", "tasks")
+	var rel string
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && d.Name() == id+".md" {
+			rel, _ = filepath.Rel(dir, p)
+		}
+		return nil
+	})
+	if rel == "" {
+		t.Fatal("task file not found")
+	}
+	dirty, err := os.ReadFile(filepath.Join(dir, rel))
+	if err != nil {
+		t.Fatal(err)
+	}
+	committed := git(t, dir, "show", "HEAD:"+filepath.ToSlash(rel))
+	if strings.Contains(committed, "written by hand") {
+		t.Fatal("the hand-written text is committed already")
+	}
+	other := strings.Replace(committed, "## Details\nD", "## Details\nD written by others", 1)
+	if other == committed {
+		t.Fatal("the others' change changed nothing")
+	}
+	os.WriteFile(filepath.Join(dir, rel), []byte(other+"\n"), 0o644)
+	git(t, dir, "commit", "-q", "-am", "others", "--no-verify")
+	os.WriteFile(filepath.Join(dir, rel), dirty, 0o644) // the editor still holds its copy
 	if _, e := h.close(t); e != nil {
 		t.Fatalf("edit: %v", e)
 	}
 	out := shownTask(t, a, id)
-	for _, want := range []string{"Goal as edited.", "P written by hand", "note written while the editor was open"} {
+	for _, want := range []string{"Goal as edited.", "P written by hand", "D written by others"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("%q is gone:\n%s", want, out)
 		}

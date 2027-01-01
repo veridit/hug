@@ -167,9 +167,24 @@ func (a *App) keepEdit(s *session, before task.Task, edited, committed []byte, c
 	}
 	return &editKept{
 		OperationError: OperationError{
-			Problem: before.ID + ": the same lines were changed while the editor was open (" + strings.Join(collided, ", ") + "): the committed text stays, your edit is saved as " + name + " in the task's folder",
+			// What he needs first: a line is cut at the screen's edge.
+			Problem: "your edit is kept in " + name + ": " + changedMeanwhile(collided) + "; the committed text of " + before.ID + " stays, the file is in its folder",
 			Fix:     "hug task edit " + before.ID,
 		},
 		File: name,
 	}, nil
+}
+
+// changedMeanwhile says which parts both sides changed: "Goal was changed
+// meanwhile", "Goal, Details were changed meanwhile".
+func changedMeanwhile(fields []string) string {
+	var names []string
+	for _, f := range fields {
+		names = append(names, strings.TrimPrefix(f, "## "))
+	}
+	verb := " was"
+	if len(names) > 1 {
+		verb = " were"
+	}
+	return strings.Join(names, ", ") + verb + " changed meanwhile"
 }
