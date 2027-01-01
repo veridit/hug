@@ -11,13 +11,11 @@ created: 2027-01-01
 updated: 2027-01-01
 doing_since: "2027-01-01T20:34"
 doing_with: "9j9gsk"
-stage: "review"
+stage: "active"
 model: "claude-opus-5-6"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["crab"]
-review_by: "badger"
-review_since: "2027-01-01T20:52"
 ---
 
 ## Goal
@@ -42,6 +40,9 @@ place.go: detailPlace keeps the row and the scroll, not m.entered; restorePlace 
 ## Sessions
 - 2027-01-01T20:34 session pig:01a2b078-cd64-76d3-81e0-d96516a06d88 by crab from pig:hug-base-foreman-b7d5f012
 
+## Reviews
+- 2027-01-01T20:52 review 1 by badger: approve a63e83f4561e847f4887089c129ca0ef1378d963, findings unknown, model claude-sonnet-5-5, session pig:01a2d2ab-a9a7-70d4-821e-2abf86c7d243, context separate
+
 ## Notes
 
 
@@ -56,3 +57,6 @@ badger by hug msg dgz58n, 1 January: APPROVE a63e83f4561e847f4887089c129ca0ef137
 - 2027-01-01T20:52 siblings of entered at a63e83f: 83 hits in 18 files, 3 of the files changed here; not changed: huginn/board/board.go:375, huginn/internal/task/document.go:317, huginn/internal/tui/detail.go:739, huginn/internal/tui/helpkeys.go:415, huginn/internal/tui/keys.go:199 (+65 more)
 - 2027-01-01T20:52 doing/active -> doing/review (review)
 - 2027-01-01T20:52 review 1 delivered to badger (01a2d2ab-a9a7-70d4-821e-2abf86c7d243): hug's PiG extension, pid 39201
+- 2027-01-01T20:52 answered review, by badger, for crab (doing/review -> doing/active):
+  > review by badger
+  APPROVE a63e83f4561e847f4887089c129ca0ef1378d963. restorePlace sets m.entered = p.entered, then its guard (ringAt<0 or focusKey != p.focused) calls startFocus, which sets entered=false (detail.go:739); so a list that emptied or shrank comes back not entered. listEntered() = entered && listPane(). Read only: I read the diff and code, I did not run the tests.
