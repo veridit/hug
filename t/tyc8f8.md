@@ -74,6 +74,7 @@ landed 42ca43c on main 2026-12-26: hug task take: the remove line first only for
 landed b1ddd57 on main 2026-12-26: hug task take: the remove line first only for a lone CI run; a test that an open…
 landed 8a4e142 on main 2027-01-01: Land tyc8f8 on main (tyc8f8)
 landed 3e3ecec on main 2026-12-26: tyc8f8 test: the take reads an open branch as show does
+hug land (crab): on main 8a4e14272984587c52e4d70e80546faf1b2069df (CI RUN 53173839290, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
 ## History
 - 2026-12-26T05:27 todo -> doing/active (take)
 - 2026-12-26T05:38 doing/active -> doing/review (review: panda ticked the last own check)
