@@ -70,7 +70,7 @@ func (p *teamPanel) Render(w int) []string {
 		}
 		return nil
 	}
-	return piginbox.PanelRows(rows, self, role, w, time.Now())
+	return piginbox.PanelRows(rows, self, role, w)
 }
 
 // HandleInput is never called: the overlay does not take the keys.
@@ -94,7 +94,7 @@ func (p *teamPanel) redraw() {
 	}
 }
 
-// apply is one draw's reads: it keeps ctx for the timer's and F2's draws,
+// apply is one draw's reads: it keeps ctx for the timer's and /team-panel's draws,
 // does what the decision says about the overlay and redraws it. It reports
 // whether the panel now stands in for the widgets.
 func (p *teamPanel) apply(ctx sdk.Context, self string, r piginbox.PanelRead) (hides bool) {
@@ -214,7 +214,7 @@ func (p *teamPanel) install(e *sdk.Extension) {
 		return nil, nil
 	})
 	e.OnEvent("session_start", func(sdk.Context, map[string]any) (any, error) {
-		p.state.Fold()
+		p.state.Reset()
 		p.redraw()
 		return nil, nil
 	})

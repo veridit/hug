@@ -22,11 +22,11 @@ func TestPanelRowsFrameAt87WithOneAndTwoMembers(t *testing.T) {
 	sheep := Icon("sheep") + " sheep  r6ksdf 0/5  enter-palette-runs-marked  #tui  waits on a CI run"
 	panda := Icon("panda") + " panda  m31gkd 1/4  open-editor-does-not"
 	crab := Icon("crab") + " crab · foreman"
-	got := PanelRows(frameRows()[:1], "crab", "foreman", 87, time.Now())
+	got := PanelRows(frameRows()[:1], "crab", "foreman", 87)
 	if want := []string{crab, sheep, rule(87)}; strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("one member:\ngot  %q\nwant %q", got, want)
 	}
-	got = PanelRows(frameRows(), "crab", "foreman", 87, time.Now())
+	got = PanelRows(frameRows(), "crab", "foreman", 87)
 	if want := []string{crab, sheep, panda, rule(87)}; strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("two members:\ngot  %q\nwant %q", got, want)
 	}
@@ -35,13 +35,13 @@ func TestPanelRowsFrameAt87WithOneAndTwoMembers(t *testing.T) {
 // 0rj6k2 check 6: narrow, the tags go first, then the slug; a name, an id and
 // a count never; no line is wider than the width, and a part is whole or gone.
 func TestPanelRowsTagsThenSlugGiveWayNamesIdsCountsNever(t *testing.T) {
-	got := PanelRows(frameRows(), "crab", "foreman", 70, time.Now())
+	got := PanelRows(frameRows(), "crab", "foreman", 70)
 	all := strings.Join(got, "\n")
 	if !strings.Contains(all, "enter-palette-runs-marked") || strings.Contains(all, "#tui") {
 		t.Errorf("at 70 the tags go and the slug stays:\n%s", all)
 	}
 	for _, w := range []int{60, 45, 30, 20} {
-		got := PanelRows(frameRows(), "crab", "foreman", w, time.Now())
+		got := PanelRows(frameRows(), "crab", "foreman", w)
 		all := strings.Join(got, "\n")
 		if w == 60 && (strings.Contains(all, "#tui") || strings.Contains(all, "enter-palette")) {
 			t.Errorf("at 60 the tags and the slug give way:\n%s", all)
@@ -66,11 +66,11 @@ func TestPanelRowsFiveMembersThreeRowsAndMoreAloneOneRow(t *testing.T) {
 	for _, n := range []string{"a1", "b2", "c3", "d4", "e5"} {
 		rows = append(rows, Row{Name: n, Task: "t" + n, Total: 2, Slug: "slug-" + n})
 	}
-	got := PanelRows(rows, "crab", "foreman", 87, time.Now())
+	got := PanelRows(rows, "crab", "foreman", 87)
 	if len(got) != 6 || got[4] != "+2 more" || got[5] != rule(87) || !strings.Contains(got[3], "c3") {
 		t.Errorf("five members:\n%q", got)
 	}
-	got = PanelRows(nil, "crab", "foreman", 87, time.Now())
+	got = PanelRows(nil, "crab", "foreman", 87)
 	if want := []string{Icon("crab") + " crab · foreman", rule(87)}; strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("alone: got %q want %q", got, want)
 	}
@@ -79,7 +79,7 @@ func TestPanelRowsFiveMembersThreeRowsAndMoreAloneOneRow(t *testing.T) {
 // More than two tags: the first two.
 func TestPanelRowsShowTheFirstTwoTags(t *testing.T) {
 	rows := []Row{{Name: "sheep", Task: "r6ksdf", Total: 1, Slug: "s", Tags: []string{"tui", "plan", "bug"}}}
-	all := strings.Join(PanelRows(rows, "crab", "foreman", 87, time.Now()), "\n")
+	all := strings.Join(PanelRows(rows, "crab", "foreman", 87), "\n")
 	if !strings.Contains(all, "#tui #plan") || strings.Contains(all, "#bug") {
 		t.Errorf("tags:\n%s", all)
 	}
@@ -133,7 +133,7 @@ func TestPanelStateF2FoldsTheRows(t *testing.T) {
 // is one row, in the rows and in the list.
 func TestAMemberNamedTwiceIsOneRow(t *testing.T) {
 	r := Row{Name: "badger", Task: "ayvw9p", Total: 2, Slug: "x"}
-	got := PanelRows([]Row{r, r}, "crab", "foreman", 87, time.Now())
+	got := PanelRows([]Row{r, r}, "crab", "foreman", 87)
 	if len(got) != 3 {
 		t.Errorf("rows: %q", got)
 	}

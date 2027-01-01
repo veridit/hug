@@ -158,7 +158,7 @@ func PanelFolded(rows []Row, self, role string, width int) string {
 	return ""
 }
 
-// PanelOpen is the list F2 opens: this session on the first row, then one row
+// PanelOpen is the list /team-panel opens: this session on the first row, then one row
 // per member other than self, the waiting first, a waiting member showing its
 // wait instead of its check, at most a third of the screen's height in all
 // (height 0: 24 rows), the last row "+N more" when members are left out.
@@ -254,7 +254,7 @@ func waitWords(wait string) string {
 // in columns. When narrow the tags go first, then the slug, then the wait,
 // the same for every row so the columns stay; a name, an id and a count
 // never. A part is whole or left out.
-func PanelRows(rows []Row, self, role string, width int, now time.Time) []string {
+func PanelRows(rows []Row, self, role string, width int) []string {
 	out := []string{Truncate(selfPart(self, role, true), width)}
 	others := panelOthers(rows, self)
 	const most = 3
@@ -367,7 +367,7 @@ func (p *PanelState) Open() bool {
 	return p.open
 }
 
-// Toggle is F2 and /team-panel: it returns whether the panel is open now.
+// Toggle is /team-panel, the list: it returns whether the panel is open now.
 func (p *PanelState) Toggle() bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
