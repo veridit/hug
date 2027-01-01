@@ -67,6 +67,7 @@ check 5: at f412a9889: TestEditingKeysInTheBoxInEachForm alt-left/right in ESC b
 hug land (crab): step: replayed f412a9889ce108f3dfb4416883499f4b2e624805 as 33e6eb1ffc74a766c516ea7e2dbc5370d24b680d onto origin/main 4a4be6694cf29cec0b9ff82701ee21ad94451deb
 hug land (crab): step: pushed 8b00f182f22aec1d2341cdc39587360304d8aa99 to ci/d45avf-tyc8f8-vj1wrm-7df33r-land
 hug land (crab): step: CI run 53173839290 on 8b00f182f22aec1d2341cdc39587360304d8aa99
+hug land (crab): step: local green 8b00f182f22aec1d2341cdc39587360304d8aa99 extras
 ## History
 - 2026-11-22T23:10 todo -> todo/design (ask)
 - 2026-11-25T11:16 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
