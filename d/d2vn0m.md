@@ -4,7 +4,7 @@ title: "A refused take names everything that stands in the way at once"
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["badger"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2027-01-01
