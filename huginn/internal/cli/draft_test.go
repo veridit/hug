@@ -50,9 +50,7 @@ func TestEditReturnsAtOnceWithTheDraftPath(t *testing.T) {
 	execute(t, a, "note", id, "a note that belongs to the board")
 	execute(t, a, "check", id, "1", "a tick that belongs to the board")
 	p := draftPath(t, a, id, "alice")
-	if want := filepath.Join(a.Cwd, ".hug", "drafts", "alice", id+".md"); p != want {
-		t.Fatalf("draft path %s, want %s", p, want)
-	}
+	sameFile(t, p, filepath.Join(a.Cwd, ".hug", "drafts", "alice", id+".md"))
 	b, err := os.ReadFile(p)
 	if err != nil {
 		t.Fatal(err)
@@ -324,8 +322,27 @@ func TestEditWithoutATerminalPrintsThePathFirst(t *testing.T) {
 		t.Fatalf("edit: %d\n%s", code, out)
 	}
 	want := filepath.Join(a.Cwd, ".hug", "drafts", "alice", id+".md")
-	if first := strings.SplitN(out, "\n", 2)[0]; first != want {
+	first := strings.SplitN(out, "\n", 2)[0]
+	if filepath.Base(first) != filepath.Base(want) {
 		t.Fatalf("the first line of the reply is %q, want the path %q; reply:\n%s", first, want, out)
+	}
+	sameFile(t, first, want)
+}
+
+// sameFile fails unless a and b name one file: a temp dir may be spelled
+// C:\Users\runneradmin or C:\Users\RUNNER~1, the same folder.
+func sameFile(t *testing.T, a, b string) {
+	t.Helper()
+	ia, err := os.Stat(a)
+	if err != nil {
+		t.Fatalf("%s: %v", a, err)
+	}
+	ib, err := os.Stat(b)
+	if err != nil {
+		t.Fatalf("%s: %v", b, err)
+	}
+	if !os.SameFile(ia, ib) {
+		t.Fatalf("%s and %s are not the same file", a, b)
 	}
 }
 
