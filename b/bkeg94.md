@@ -169,6 +169,9 @@ handover: panda: 8nxz9j is in review by crab (tip pushed, nothing open for me th
 Budget 15, not 14: hug refused 14 because the projection reads 14.01. The projection doubled when crab added two checks for the 300 ms target (29zwey), not because of new spending; panda still stops after the split and the design note.
 CORRECTION by crab: my answer 2 ('Yes, budget 14') and my note 'Budget 15' are wrong: the budget is still 10. budgetSetGuard refuses a holder, past or present, by Jorgen's rule, and crab held this task. Nobody goes on with bkeg94 before Jorgen has answered question 3.
 Jorgen, 31 December, answer to question 3 (up to 15 dollars in total): 'yes'. hug refuses crab to set it (crab held this task, his rule), so he is asked in chat to run: hug task set bkeg94 --budget 15
+crab, 31 December, Jorgen's hook.log, lines with hits= and elapsed=, median per day: 22 Dec 831 ms (226 prompts), 23 Dec 846 (193), 24 Dec 821 (155), 25 Dec 720 (429), 26 Dec 652 (163; his memories one file each from that day), 31 Dec 740 (19, in a plane on low power). Under 300 ms on 26 Dec: 1 of 163.
+NEW: 28 Dec, no network: 8 prompts, median 4,420 ms, slowest tenth 5,367; 30 Dec one of 4,301. Recall is local and should not know whether there is a network. Not explained: a wait on a host name or a connection, or the Mac just woken. The plan names which, before any code.
+
 ## History
 - 2026-12-25T06:14 todo -> doing/active (take)
 - 2026-12-25T07:01 doing/active -> doing/review (review)
