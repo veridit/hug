@@ -55,6 +55,7 @@ check 3: TestLsInOneProjectNamesOnlyItsOwnMembers / TestStopOfAMemberOfAnotherPr
 check 4: TestLsInOneProjectNamesOnlyItsOwnMembers / TestStopOfAMemberOfAnotherProjectRefusesSaysWhereAndEndsNothing / TestLsAndStopInAWorktreeSeeTheRepositorysMembers / TestOutsideEveryProjectStopRefusesAndLsListsAllWithTheirProject: ok at 880519693d08883efb76f8e7b90dfb0f688a8c3f
 hug land (crab): step: replayed 880519693d08883efb76f8e7b90dfb0f688a8c3f as 1e0afd0b42349c7ae9161ac8d3d2203c689c0fef onto origin/main 80fe05423f49a7e89b6c6555280e022950ed6fca
 hug land (crab): step: pushed 1e0afd0b42349c7ae9161ac8d3d2203c689c0fef to ci/8ppt3y-land
+hug land (crab): step: CI run 53205874705 on 1e0afd0b42349c7ae9161ac8d3d2203c689c0fef
 ## History
 - 2027-01-01T22:13 todo -> doing/active (take)
 - 2027-01-01T22:33 doing/active -> doing/review (review: sheep ticked the last own check)
