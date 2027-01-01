@@ -52,7 +52,7 @@ Fix: where the last word names a row (link, unlink, goto, dep, parent, epic), En
 - [x] Test: link dependency, dependent and parent with four middle letters, Enter, yes: the link to the marked task is saved and the page shows it
 - [x] Test: goto, unlink and the epic filter with a part of an id, Enter: the marked task
 - [x] Test: two rows match, arrow to the second, Enter: the second runs, not the first and not the letters
-- [ ] Test: no row matches: it says so, no confirm line; free text rows run as typed
+- [x] Test: no row matches: it says so, no confirm line; free text rows run as typed
 - [ ] Live: the first check in the built hug tui, with the capture
 
 ## Sessions
@@ -80,6 +80,7 @@ crab: attempt 1 of run 53122484583 was no red test: windows 2/8 was cut at the j
 check 1: run 53122484583 attempt 2 at 41acc0f88: windows 2/8, ubuntu and macos 2/3 (tui) green; its only red is test-shards, because macos 3/3 found no machine in 15 minutes
 check 2: run 53122484583 attempt 2 at 41acc0f88: windows 2/8, ubuntu and macos 2/3 (tui) green; its only red is test-shards, because macos 3/3 found no machine in 15 minutes
 check 3: run 53122484583 attempt 2 at 41acc0f88: windows 2/8, ubuntu and macos 2/3 (tui) green; its only red is test-shards, because macos 3/3 found no machine in 15 minutes
+check 4: run 53122484583 attempt 2 at 41acc0f88: windows 2/8, ubuntu and macos 2/3 (tui) green; its only red is test-shards, because macos 3/3 found no machine in 15 minutes
 ## History
 - 2027-01-01T02:06 todo -> doing/active (take)
 - 2027-01-01T02:09 doing/active -> doing/waiting (wait)
