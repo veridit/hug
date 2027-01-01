@@ -31,5 +31,6 @@ palette id completion palette.go:365 (HasPrefix on id); ysct15 makes ids match a
 - [ ] test: 'link dependency cost est' offers z64afg (title 'Tasks carry a cost estimate…')
 - [ ] test: / in the link step opens the task search; Enter on a hit fills the id
 - [ ] @jhf: links a task found by its title
+- [ ] Test: an id that matches only a closed task says so in the no-choices line: 'hd74ct is done: a dependency is an open task', and a typed id that matches nothing says 'no task has xyz in its id'
 
 ## Notes
