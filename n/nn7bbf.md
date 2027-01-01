@@ -1,0 +1,34 @@
+---
+id: nn7bbf
+title: "hug team run: choose the model of each role, and keep the choice"
+state: todo
+type: feature
+priority: ""
+assignee: []
+labels: []
+rank: "zzzzzzzzzzzz"
+created: 2026-12-31
+updated: 2026-12-31
+---
+
+## Goal
+Jorgen sets which model a role starts with, once, from the start menu or one command.
+
+## Purpose
+Jorgen, 31 December, on the start menu (ygjs8g): 'It looks pretty good, but how do I adjust the default model?' It showed deepseek/deepseek-v4-pro, pig's own default, for every role, while this team runs on Claude. hug team run foreman typed as it is would start the foreman on it.
+
+## Principle
+The choice belongs to the board's role, not to pig's default, which is for his own pig sessions. A flag still wins. Setting a model never changes the role's instructions.
+
+## Details
+Measured on v2701.0.0: front matter model: in .hug/team/ROLE.md works and the menu then says 'the role's own'. But for every role except foreman that file REPLACES hug's text (team.go rawTexts), so a file with only a model gives a member with no instructions. Nothing says so. Proposed: m in the menu on a role opens a list of pig's models, Enter keeps it; hug team set ROLE --model M [--thinking L] does the same; kept in hug.toml as [team.ROLE], on the board's branch, so it holds on every machine. hug team run says the model before it starts.
+
+## Depends on
+
+## Acceptance
+- [ ] Tmux test: m on a role, a model chosen, and the next hug team run shows it as the role's own and starts with it
+- [ ] Test: hug team set ROLE --model M writes the same, a model pig does not have is refused with a fix: line
+- [ ] Test: a ROLE.md with only front matter keeps hug's own text for the role
+- [ ] Test: the flag wins over the board, the board over pig's default, for each built-in role and foreman
+
+## Notes
