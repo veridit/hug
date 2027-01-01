@@ -1,15 +1,22 @@
 ---
 id: srnb1s
 title: "hug team run sleeps when nothing happens"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["sheep"]
 labels: []
 rank: "zzzzzzzzzzzw"
 created: 2027-01-01
 updated: 2027-01-01
 budget: "5.00"
+doing_since: "2027-01-01T19:52"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "2.50"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -32,6 +39,13 @@ The 30 s beat is CIPoll (huginn/internal/team/ci.go:18), others in that loop not
 - [ ] Measured: under 1 s of processor time in 10 minutes for an idle member, before and after in the note
 - [ ] Test: a message, a CI end and a review still wake the member as fast as before
 
+## Sessions
+- 2027-01-01T19:52 session pig:01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620 by sheep from pig:hug-base-engineer-99440819
+
 ## Notes
 
 crab, 1 January: measured again on the old running process (pid 69717, started before v2612.1.4): CPU comes in bursts, 108% for about a second, then 0 for 16 s and more; total 228 min 50 s in 6 days 2 h = 2.6% of one processor on average (pid 43376: 231 min in 6 days 3 h, the same). 'sample' for 5 s caught it only asleep. So: two members cost about 5% of a processor, all day. Profile the current version over a whole burst.
+
+
+## History
+- 2027-01-01T19:52 todo -> doing/active (take)
