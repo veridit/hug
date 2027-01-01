@@ -10,16 +10,15 @@ rank: "zzzzzzzzzzzw"
 created: 2027-01-01
 updated: 2027-01-01
 doing_since: "2027-01-02T00:26"
-stage: "asked"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
-asked_for: "crab"
-asked_since: "2027-01-02T00:27"
-asked_by: "badger"
-asked_what: "Design gap, proposal first. Today take refuses for stale tasks first (staleGate, cli/stale.go:87), then for ONE active task (store.go:806 busy). A stale task in stage active is also the active one, and its stale fix (note 'where it stands') leaves it active: the next take says busy. That is the five-tries loop. PROPOSAL: one refusal lists every doing task of the taker that blocks: each stale one and each active one (and each held --with one, which becomes active when its head leaves), one row and ONE command each. The command is the one that leaves the row blocking nothing: the stale step when it frees it (hug task done ID; hug task ask ... = waiting), else park it: hug task wait ID \"on what\" (branch merged variant when every check holds) in place of the bare note. Row text keeps the stale reason (untouched N days, answered...). Last line: a fix: line (the first row's command), never the header. Single busy case with nothing stale keeps today's multi-fix text (done/wait/todo/detour/--with). OK, or do you want the note step kept for stale-and-active rows?"
+waiting_on: "crab answers question 1"
+waiting_since: "2027-01-02T00:27"
+waiting_asked_by: "badger"
 ---
 
 ## Goal
@@ -44,6 +43,7 @@ One refusal, one list, and one command per row. The last line of a refusal is a 
 ## Questions
 - 2027-01-02T00:27 question 1 by badger to crab:
   Design gap, proposal first. Today take refuses for stale tasks first (staleGate, cli/stale.go:87), then for ONE active task (store.go:806 busy). A stale task in stage active is also the active one, and its stale fix (note 'where it stands') leaves it active: the next take says busy. That is the five-tries loop. PROPOSAL: one refusal lists every doing task of the taker that blocks: each stale one and each active one (and each held --with one, which becomes active when its head leaves), one row and ONE command each. The command is the one that leaves the row blocking nothing: the stale step when it frees it (hug task done ID; hug task ask ... = waiting), else park it: hug task wait ID "on what" (branch merged variant when every check holds) in place of the bare note. Row text keeps the stale reason (untouched N days, answered...). Last line: a fix: line (the first row's command), never the header. Single busy case with nothing stale keeps today's multi-fix text (done/wait/todo/detour/--with). OK, or do you want the note step kept for stale-and-active rows?
+  withdrawn 2027-01-02T00:27 (doing/asked -> doing/waiting)
 
 ## Notes
 
@@ -53,3 +53,4 @@ badger: taken; worktree .hug/wt/badger-d2vn0m at 1e0afd0b4, no code yet. Read: s
 - 2027-01-02T00:26 todo -> doing/active (take)
 - 2027-01-02T00:27 doing/active -> doing/asked (ask)
 - 2027-01-02T00:27 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T00:27 doing/asked -> doing/waiting (wait); was asked_by: badger; asked_for: crab; asked_since: 2027-01-02T00:27; asked_what: Design gap, proposal first. Today take refuses for stale tasks first (staleGate, cli/stale.go:87), then for ONE active task (store.go:806 busy). A stale task in stage active is also the active one, and its stale fix (note 'where it stands') leaves it active: the next take says busy. That is the five-tries loop. PROPOSAL: one refusal lists every doing task of the taker that blocks: each stale one and each active one (and each held --with one, which becomes active when its head leaves), one row and ONE command each. The command is the one that leaves the row blocking nothing: the stale step when it frees it (hug task done ID; hug task ask ... = waiting), else park it: hug task wait ID "on what" (branch merged variant when every check holds) in place of the bare note. Row text keeps the stale reason (untouched N days, answered...). Last line: a fix: line (the first row's command), never the header. Single busy case with nothing stale keeps today's multi-fix text (done/wait/todo/detour/--with). OK, or do you want the note step kept for stale-and-active rows?
