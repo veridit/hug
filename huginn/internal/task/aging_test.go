@@ -164,7 +164,7 @@ func TestWaitSinceFromHistory(t *testing.T) {
 	for _, tk := range all(t, s) {
 		got[tk.ID] = tk
 	}
-	for id, want := range map[string]string{"aaaaaa": day(30) + "T00:00Z", "bbbbbb": day(30) + "T00:00Z", "cccccc": at(12), "dddddd": day(30) + "T00:00Z"} {
+	for id, want := range map[string]string{"aaaaaa": day(30) + "T00:00", "bbbbbb": day(30) + "T00:00", "cccccc": at(12), "dddddd": day(30) + "T00:00"} {
 		if got[id].WaitSince != want {
 			t.Errorf("%s waits since %q, want %q", id, got[id].WaitSince, want)
 		}
@@ -186,7 +186,7 @@ func TestMoveByHandKeepsTheWait(t *testing.T) {
 		t.Fatal(e)
 	}
 	b, raw := load(t, s, "bbbbbb")
-	if b.WaitSince != day(30)+"T00:00Z" || strings.Contains(raw, "moved by hand") || strings.Contains(raw, "History") {
+	if b.WaitSince != day(30)+"T00:00" || strings.Contains(raw, "moved by hand") || strings.Contains(raw, "History") {
 		t.Fatalf("bbbbbb waits since %q after a move; file:\n%s\nbefore:\n%s", b.WaitSince, raw, before)
 	}
 }

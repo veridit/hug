@@ -3,6 +3,7 @@ package stamp
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 )
@@ -10,6 +11,9 @@ import (
 // The shapes /etc/localtime takes: macOS's own link, Linux's, a relative
 // one, a bare name, and a plain file (a copied zone file or none).
 func TestZoneReadsTheRealLinkShapes(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no /etc/localtime link: Zone is time.Local there (CI run 53209768139)")
+	}
 	t.Setenv("TZ", "")
 	dir := t.TempDir()
 	link := filepath.Join(dir, "localtime")

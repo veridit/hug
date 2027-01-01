@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -97,6 +98,9 @@ func TestOldZonelessStampReadsAsToday(t *testing.T) {
 // changes (the link /etc/localtime, which Go reads once), and writes the
 // same stamp either way.
 func TestZoneFollowsTheMachineWhileTheProcessRuns(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no /etc/localtime link: Zone is time.Local there (CI run 53209768139)")
+	}
 	t.Setenv("TZ", "")
 	dir := t.TempDir()
 	link := filepath.Join(dir, "localtime")
@@ -165,7 +169,7 @@ func TestTakenAtOrdersByMomentWithOldAndNewStamps(t *testing.T) {
 	if old.TakenAt == "" || newer.TakenAt == "" {
 		t.Fatalf("a take line was not read: %q %q", old.TakenAt, newer.TakenAt)
 	}
-	if !(newer.TakenAt < old.TakenAt) {
+	if !(StampCmp(newer.TakenAt, old.TakenAt) < 0) {
 		t.Fatalf("18:30Z must sort before 19:30Z: %q vs %q", newer.TakenAt, old.TakenAt)
 	}
 }
@@ -179,5 +183,21 @@ func TestHandoverLineShowsTheZoneOfTheMachine(t *testing.T) {
 		if got := (Handover{From: "a", To: "b", Seen: seen}).Line(); !strings.Contains(got, "2027-01-01 "+want+")") {
 			t.Errorf("%s: %q lacks %s", zone, got, want)
 		}
+	}
+}
+
+// What the cache keeps must not depend on the zone of the process that parsed
+// the file (CI run 53209768139: TestSchemaFingerprint differed between the
+// zone here and UTC): readWaiting stores the stamps as written.
+func TestReadWaitingDoesNotDependOnTheZone(t *testing.T) {
+	read := func(zone string) Task {
+		t.Setenv("TZ", zone)
+		tk := Task{Created: "2027-01-01"}
+		readWaiting(&tk, []string{"- 2027-01-01T14:30 todo -> doing/active (take)", "- 2027-01-02T09:00Z doing -> todo/ready (give back)"})
+		return tk
+	}
+	a, b := read("Europe/Oslo"), read("America/New_York")
+	if a.WaitSince != b.WaitSince || a.TakenAt != b.TakenAt || a.TakenWaited != b.TakenWaited {
+		t.Errorf("Oslo %q %q %d, New York %q %q %d", a.WaitSince, a.TakenAt, a.TakenWaited, b.WaitSince, b.TakenAt, b.TakenWaited)
 	}
 }

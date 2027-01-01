@@ -16,13 +16,11 @@ import (
 // compares text, not moments. Stamps are compared with StampCmp or
 // StampBefore. This reads the sources of huginn/internal and fails on an
 // ordering operator with a stamp on either side: a selector named like a
-// stamp field, or a variable named like one. TakenAt and WaitSince are
-// normalised when read (NormStamp), so their text order is their time order
-// and they are allowed; so is a line that says "// stamps: text order" for a
+// stamp field, or a variable named like one. A line that says "// stamps: text order" for a
 // comparison that is text on purpose.
 var stampNames = map[string]bool{
 	"At": true, "ApprovedAt": true, "Since": true, "reqAt": true, "askedAt": true,
-	"Created": true, "Updated": true, "DoingSince": true, "ReviewSince": true,
+	"Created": true, "TakenAt": true, "WaitSince": true, "Updated": true, "DoingSince": true, "ReviewSince": true,
 }
 
 func TestStampsAreNotComparedAsText(t *testing.T) {

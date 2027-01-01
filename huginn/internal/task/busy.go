@@ -50,7 +50,7 @@ func activeSkipping(name, except string, ts []Task, handed func(Task) bool) (Tas
 		if st := Stage(t, ts); (st != "active" && st != "landing") || (handed != nil && handed(t)) {
 			continue
 		}
-		if !found || t.TakenAt < best.TakenAt {
+		if !found || StampBefore(t.TakenAt, best.TakenAt) {
 			best, found = t, true
 		}
 	}

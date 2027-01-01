@@ -108,17 +108,23 @@ var (
 // readWaiting fills WaitSince, TakenAt and TakenWaited from the file's
 // created day and History: the clock restarts at a give back and a reopen; a take records how long the task had waited.
 func readWaiting(t *Task, history []string) {
+	// What is cached stays as written: a zoneless stamp is read in the zone
+	// of the reader (Zone), so no value here depends on the zone of the
+	// process that parsed the file (ss51aj); compare with StampCmp.
 	since, ok := agingStamp(t.Created)
 	if ok {
-		t.WaitSince = StampText(since)
+		t.WaitSince = strings.Trim(strings.TrimSpace(t.Created), `"'`)
+		if len(t.WaitSince) == len("2006-01-02") {
+			t.WaitSince += "T00:00"
+		}
 	}
 	for _, l := range history {
 		l = strings.TrimRight(l, "\r\n")
 		if m := restartLine().FindStringSubmatch(l); m != nil {
-			t.WaitSince = NormStamp(m[1])
+			t.WaitSince = m[1]
 			since, ok = agingStamp(m[1])
 		} else if m := takeLine().FindStringSubmatch(l); m != nil {
-			t.TakenAt, t.TakenWaited = NormStamp(m[1]), 0
+			t.TakenAt, t.TakenWaited = m[1], 0
 			if at, good := agingStamp(m[1]); ok && good && at.After(since) {
 				t.TakenWaited = int(at.Sub(since) / time.Minute)
 			}
@@ -142,8 +148,8 @@ func Lift(ts []Task, a Aging, now time.Time, eligible func(Task) bool) (Task, in
 		}
 	}
 	sort.SliceStable(taken, func(i, j int) bool {
-		if taken[i].TakenAt != taken[j].TakenAt {
-			return taken[i].TakenAt > taken[j].TakenAt
+		if c := StampCmp(taken[i].TakenAt, taken[j].TakenAt); c != 0 {
+			return c > 0
 		}
 		return taken[i].ID < taken[j].ID
 	})

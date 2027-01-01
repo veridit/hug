@@ -1084,7 +1084,7 @@ func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
 			if ts[i].State != "doing" || ts[j].State != "doing" {
 				return ts[i].State == "doing" && ts[j].State != "doing"
 			}
-			return ts[i].TakenAt < ts[j].TakenAt
+			return StampBefore(ts[i].TakenAt, ts[j].TakenAt)
 		})
 	}
 	// My doing tasks in stage waiting are not work now (4tycwd, crab
