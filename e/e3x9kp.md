@@ -11,12 +11,14 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "3.00"
 doing_since: "2027-01-01T19:02"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2027-01-01T19:05"
 ---
 
 ## Goal
@@ -44,7 +46,7 @@ Code: where hug team run resumes after a run (huginn/internal/team, 'could not w
 ## Acceptance
 - [x] Test: a member with A parked on a run and B active: the run ends, the member gets one message with the task, the run and its result, and B stays active
 - [x] Test: the foreman gets no message in that case; it does when the member is gone
-- [ ] Test: with no other task active the parked task is resumed as today
+- [x] Test: with no other task active the parked task is resumed as today
 
 ## Sessions
 - 2027-01-01T19:02 session pig:01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620 by sheep from pig:hug-base-engineer-99440819
@@ -54,5 +56,7 @@ Code: where hug team run resumes after a run (huginn/internal/team, 'could not w
 
 check 1: TestTeamCIWakeOfAParkedTaskWhileTheMemberIsOnAnotherTask (huginn/run/ciwake_test.go) at 0c5936d7b: one message with run, result, 'finish or park B, then hug task resume A', B stays active; red at c5eae1346: 'the wake failed though the member is on x6my16: hug task resume d67fzb: exit 3: not taking ... one ticket in doing at a time'; green: go test ./huginn/run -run TestTeamCI ok 6.4 s
 check 2: TestRunTellsTheCoordinatorNothingOfAWakeThatWorked (team/ci_test.go) green; the failed-wake case is the existing TestRunTellsTheCoordinatorOnceOfAWakeThatFailed; in run: the wake returns nil on a busy refusal so nothing is told
+check 3: TestTeamCIWakeWithNothingElseActiveResumesAndTellsAsBefore green (stage active after the wake, one message, no advice); the earlier TestTeamCIHooks* stay green
 ## History
 - 2027-01-01T19:02 todo -> doing/active (take)
+- 2027-01-01T19:05 doing/active -> doing/review (review: sheep ticked the last own check)
