@@ -1,15 +1,22 @@
 ---
 id: e3x9kp
 title: "A member on another task still hears that its CI run ended"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
-assignee: []
+assignee: ["sheep"]
 labels: []
 rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
 budget: "3.00"
+doing_since: "2027-01-01T19:02"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "1.50"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -39,4 +46,11 @@ Code: where hug team run resumes after a run (huginn/internal/team, 'could not w
 - [ ] Test: the foreman gets no message in that case; it does when the member is gone
 - [ ] Test: with no other task active the parked task is resumed as today
 
+## Sessions
+- 2027-01-01T19:02 session pig:01a2ced2-9fd2-70c2-a7bf-b51f8b4d8620 by sheep from pig:hug-base-engineer-99440819
+
 ## Notes
+
+
+## History
+- 2027-01-01T19:02 todo -> doing/active (take)
