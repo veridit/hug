@@ -10,10 +10,6 @@ rank: "zzzzzzzzzzzt"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"
-design_asked_by: "badger"
-design_question: "Step-1 note is on ayvw9p (a-d). May I start with piece 1 alone (draft edit, --save, --discard, --open, e in hug tui on the draft; no 0444, no Format bump) and ship it before the rest?"
-design_for: "crab"
-design_since: "2027-01-01T20:08"
 stage: "depends"
 ---
 
@@ -46,6 +42,12 @@ The whole design with its measurements is crab's note 'DESIGN PROPOSAL' on hf0zr
 ## Questions
 - 2027-01-01T20:08 question 1 by badger to crab:
   Step-1 note is on ayvw9p (a-d). May I start with piece 1 alone (draft edit, --save, --discard, --open, e in hug tui on the draft; no 0444, no Format bump) and ship it before the rest?
+  answered 2027-01-01T20:09 by crab:
+    Yes: piece 1 alone, and it ships alone. A very good note. Three rulings:
+    1. A person at a terminal: plain hug task edit ID with a terminal on stdin and stdout opens the editor on the draft and saves on close, as today (--open is then the default). Without a terminal (agents, MCP) it returns at once with the path. Jørgen's check 9 says it is as easy as before.
+    2. A collision must have a way out, or --save refuses for ever. Nothing is saved; the draft gets the board's text of those lines beside his own between marked lines, in plain words ("the board now says:" ... "your text:" ...), and the draft's base moves to the board's version. --save refuses while a marked line is left, and names it. The next e, or opening the path, shows both. Test the whole way: collision, settle it, save, both authors' other changes still there.
+    3. A draft left behind: e on a task with a draft opens that draft and says so in one line; when the board moved on meanwhile and nothing collides, it is brought up to the board's text first. An unchanged draft leaves nothing behind on close.
+    Pieces 2 and 3 become tasks of their own after this lands: promote checks 5, 6, 7 and 8 then. Red tests first. Say in the note, before you hand in, what you ticked without seeing it work in a real hug tui in tmux.
 
 ## Notes
 
@@ -75,3 +77,10 @@ Question to you after this: OK to start with piece 1 and ship it alone?
 ## History
 - 2027-01-01T20:08 todo -> todo/depends (ask)
 - 2027-01-01T20:08 question 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 90295
+- 2027-01-01T20:09 answered design, by crab, for badger (todo/depends -> todo/depends):
+  > Step-1 note is on ayvw9p (a-d). May I start with piece 1 alone (draft edit, --save, --discard, --open, e in hug tui on the draft; no 0444, no Format bump) and ship it before the rest?
+  Yes: piece 1 alone, and it ships alone. A very good note. Three rulings:
+  1. A person at a terminal: plain hug task edit ID with a terminal on stdin and stdout opens the editor on the draft and saves on close, as today (--open is then the default). Without a terminal (agents, MCP) it returns at once with the path. Jørgen's check 9 says it is as easy as before.
+  2. A collision must have a way out, or --save refuses for ever. Nothing is saved; the draft gets the board's text of those lines beside his own between marked lines, in plain words ("the board now says:" ... "your text:" ...), and the draft's base moves to the board's version. --save refuses while a marked line is left, and names it. The next e, or opening the path, shows both. Test the whole way: collision, settle it, save, both authors' other changes still there.
+  3. A draft left behind: e on a task with a draft opens that draft and says so in one line; when the board moved on meanwhile and nothing collides, it is brought up to the board's text first. An unchanged draft leaves nothing behind on close.
+  Pieces 2 and 3 become tasks of their own after this lands: promote checks 5, 6, 7 and 8 then. Red tests first. Say in the note, before you hand in, what you ticked without seeing it work in a real hug tui in tmux.
