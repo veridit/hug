@@ -4,7 +4,7 @@ title: "hug team ls and stop see only their own project's members"
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["sheep"]
 labels: ["team"]
 rank: "000000000001"
 created: 2027-01-01
