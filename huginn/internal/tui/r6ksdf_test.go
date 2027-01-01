@@ -1,11 +1,13 @@
 package tui
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // r6ksdf (Jørgen, 1 January, ysct15 request 3): Enter in the palette runs the
@@ -16,17 +18,19 @@ import (
 // prefix of it and that no other id of the board holds.
 func middle4(t *testing.T, m model, id string) string {
 	t.Helper()
-	part := id[1:5]
-	n := 0
-	for _, v := range m.all {
-		if strings.Contains(strings.ToLower(v.ID), strings.ToLower(part)) {
-			n++
+	for _, part := range []string{id[1:5], id[2:6]} { // neither is a prefix
+		n := 0
+		for _, v := range m.all {
+			if strings.Contains(strings.ToLower(v.ID), strings.ToLower(part)) {
+				n++
+			}
+		}
+		if n == 1 {
+			return part
 		}
 	}
-	if n != 1 {
-		t.Skipf("%s is in %d ids of the board: rerun (the ids are random)", part, n)
-	}
-	return part
+	t.Fatalf("%s: both middle parts are in another id of the board", id)
+	return ""
 }
 
 // enterOn types line in the palette, goes down downs rows, and presses Enter.
@@ -130,6 +134,14 @@ func TestEnterOnASlugAliasOrNoneRunsAsTyped(t *testing.T) {
 func TestEnterRunsTheSecondRowWhenTheSecondIsMarked(t *testing.T) {
 	t.Parallel()
 	m, ids := linkBoard(t)
+	// Thirty more tasks: among 37 ids two always share a letter, so the
+	// test always runs (no skip left to chance).
+	for i := 0; i < 30; i++ {
+		if _, err := m.store.New(task.NewOptions{Title: fmt.Sprintf("More %d", i), Goal: "g", Acceptance: []string{"a check"}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m.refresh(m.detailPath)
 	// a letter that the palette offers two link dependency rows for
 	offered := func(part string) []completion {
 		var out []completion
@@ -149,7 +161,7 @@ func TestEnterRunsTheSecondRowWhenTheSecondIsMarked(t *testing.T) {
 		}
 	}
 	if part == "" {
-		t.Skip("no letter is in two offered ids")
+		t.Fatal("no letter is in two offered ids, with 37 tasks on the board")
 	}
 	second := strings.TrimPrefix(rows[1].value, "link dependency ")
 	m = enterOn(m, "link dependency "+part, 1)
