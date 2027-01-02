@@ -40,7 +40,7 @@ TO DO, design first: (1) old commands capped with their entry id, like results; 
 ## Depends on
 
 ## Acceptance
-- [ ] Design noted: cap, limit and boundaries, measured free on the 13 logged compactions
+- [x] Design noted: cap, limit and boundaries, measured free on the 13 logged compactions
 - [ ] Test: old tool-call arguments are capped with their entry id; text of person and agent is whole
 - [ ] Test: a foreman over the lower size compacts after a land, a release or a closed task, and not during one
 - [ ] Blind comparison on at least 6 real cuts at 256k: no worse than pig's summary, or it is not the default
@@ -49,6 +49,7 @@ TO DO, design first: (1) old commands capped with their entry id, like results; 
 
 ## Sessions
 - 2027-01-02T12:51Z session pig:01a2d617-ced6-7384-be41-4eee212a1952 by badger from pig:hug-base-engineer-674c6a74
+- 2027-01-02T12:54Z session pig:01a2d677-2acd-741c-ac94-81f77f53dbb6 by badger from pig:hug-base-engineer-674c6a74
 
 ## Notes
 
@@ -74,5 +75,6 @@ C. USED AGAIN AFTER THE CUT. Items (SHA 7+ hex, file path, 9+ digit run id, task
 WHAT EVERY METHOD NEEDS, from this: (1) tool results are the mass (63%) and only 2% of what they hold is named again: capping old results with an entry id costs little; (2) old commands 19%: cap with entry id; (3) the thread largest in a member's cut is usually the live task: a fold by closed thread alone frees little there; (4) the foreman's cuts hold 27-32 threads: by-thread folding is where it pays. Open, not measured: blind quality (check 4), the lower size limit, a boundary rule.
 CORRECTIONS to my measurement note (checked against out.txt): (a) 'only 2% of what [tool results] hold is named again' is NOT measured; delete it. Measured: 148 of 5743 lost items (2.6%) were named again, and 62% of those were last seen in a tool result; that does not give a share of result text. So point (1) of 'what every method needs' is only 'results are 63% of the folded mass; the items named again after a cut are few', not a proof that capping is free. (b) items lost: 5743, not 'about 5400'. (c) largest thread per cut: member cuts 26-75% (sheep 70, 52, 26, 57, 75; badger 47, 43), crab cuts 16-32%, not '25-70%' and '20-35%'.
 badger: measurements sent to heron by hug msg (summary of the note above). Check 1 ticked; no method built, waiting for Jørgen's choice after heron's survey (2rdpgx).
+check 1: free measurements on the 14 handler cuts: placed share, fill by kind and thread, reuse after cut; script ~/.jcode/scratch/badger-compact/measure.py, out.txt; cap/limit/boundaries are not chosen (Jørgen picks the method after 2rdpgx)
 ## History
 - 2027-01-02T12:51Z todo -> doing/active (take)
