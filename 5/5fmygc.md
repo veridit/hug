@@ -12,11 +12,13 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "3.00"
 doing_since: "2027-01-02T13:17Z"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_since: "2027-01-02T13:26Z"
+review_by: "crab"
 ---
 
 ## Goal
@@ -53,3 +55,4 @@ WHAT HUG COULD HAVE SEEN for 20 min: a live file whose run has no pig child for 
 - 2027-01-02T13:17Z todo -> doing/active (take)
 - 2027-01-02T13:25Z siblings asked
 - 2027-01-02T13:26Z siblings of Getpid at 86ffb71: 124 hits in 53 files, 2 of the files changed here; not changed: cmd/hug/_pigext/huginn/pigusage/usage.go:159, cmd/hug/_pigext/pig/hug/extension.go:118, cmd/hug/running.go:257, huginn/board/upgrade.go:263, huginn/gitbranch/background.go:263 (+117 more)
+- 2027-01-02T13:26Z doing/active -> doing/review (review)
