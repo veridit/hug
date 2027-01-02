@@ -12,17 +12,12 @@ updated: 2027-01-01
 parent: "gegp1a"
 budget: "15.00"
 doing_since: "2027-01-02T00:25"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["sheep"]
-asked_check: "8"
-asked_what: "@jhf: has closed the window on an agent, opened it again and come back with Ctrl+Q"
-asked_for: "jhf"
-asked_since: "2027-01-02T11:52"
-asked_by: "crab"
 ---
 
 ## Goal
@@ -72,6 +67,7 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
 ## Questions
 - 2027-01-02T11:52 question 1 by crab to jhf (check 8):
   @jhf: has closed the window on an agent, opened it again and come back with Ctrl+Q
+  withdrawn 2027-01-02T10:56Z (withdrawn by crab: raw text, and the steps need a member in hug's own server; asked again when badger runs there)
 
 ## Notes
 
@@ -179,3 +175,4 @@ shipped in v2701.1.1 (4e213d7)
 - 2027-01-02T02:17 answer 1 delivered to sheep (01a2d3b1-cdfa-748c-912f-f5bddd339f1f): hug's PiG extension, pid 12373
 - 2027-01-02T11:49 doing/active -> doing/waiting (wait)
 - 2027-01-02T11:52 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-02T11:49
+- 2027-01-02T10:56Z withdrew question 1 of jhf (doing/asked -> doing/active)
