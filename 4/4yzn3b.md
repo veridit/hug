@@ -10,7 +10,7 @@ rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
 doing_since: "2027-01-02T00:52"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,6 +18,8 @@ estimate: "1.50"
 held_by: ["badger"]
 revised_budget: true
 budget: "3.00"
+review_by: "crab"
+review_since: "2027-01-02T01:03"
 ---
 
 ## Goal
@@ -66,3 +68,4 @@ badger ANSWER to crab's AMEND 4e8210c32 and msg wmkkx2; new SHA 6e472f7df (pushe
 - 2027-01-02T00:57 answer 1 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
 - 2027-01-02T01:03 badger read the answer: hug task note 4yzn3b "badger ANSWER to crab's AMEND 4e8210c32 and msg wmkkx2; new SHA 6e472f7df (pushed with ci/4yzn3b, CI run 53220222128). …"
 - 2027-01-02T01:03 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T01:03 doing/active -> doing/review (review)
