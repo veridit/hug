@@ -115,7 +115,7 @@ func TestSlashInTheLinkStepSearchesTitles(t *testing.T) {
 	bySearch := press(m, "enter")
 	byID = press(byID, "enter")
 	for name, v := range map[string]model{"search": bySearch, "id": byID} {
-		if s := ansi.Strip(v.View()); !strings.Contains(s, "--add "+hit+"? Enter yes · Esc no") {
+		if s := ansi.Strip(v.View()); !strings.Contains(s, " needs "+hit+" (Tasks carry") {
 			t.Errorf("%s: no confirm line naming %s:\n%s", name, hit, s)
 		}
 	}
@@ -166,7 +166,7 @@ func TestEnterAfterTitleWordsRunsTheMarkedRow(t *testing.T) {
 	m = openTitleLink(m, ids, "cost est")
 	m = press(m, "enter")
 	hit := ids["Tasks carry a cost estimate and a budget"]
-	if s := ansi.Strip(m.View()); !strings.Contains(s, "--add "+hit+"? Enter yes · Esc no") {
+	if s := ansi.Strip(m.View()); !strings.Contains(s, " needs "+hit+" (Tasks carry") {
 		t.Fatalf("no confirm line naming %s:\n%s", hit, s)
 	}
 }

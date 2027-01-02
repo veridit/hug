@@ -2,8 +2,11 @@ package tui
 
 import (
 	"slices"
+	"sort"
 	"strings"
 	"sync"
+
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -225,7 +228,75 @@ func (m model) titleHits(words string) []string {
 			out = append(out, v.ID)
 		}
 	}
+	// The title that holds the typed text as it stands first, then the titles
+	// that hold all its words, then the search's own order (2vjb3c).
+	titles := make(map[string]string, len(m.all))
+	for _, v := range m.all {
+		titles[v.ID] = strings.ToLower(v.Title)
+	}
+	phrase := strings.ToLower(strings.Join(strings.Fields(words), " "))
+	tier := func(id string) int {
+		t := strings.Join(strings.Fields(titles[id]), " ")
+		if strings.Contains(t, phrase) {
+			return 0
+		}
+		for _, w := range strings.Fields(phrase) {
+			if !strings.Contains(t, w) {
+				return 2
+			}
+		}
+		return 1
+	}
+	sort.SliceStable(out, func(i, j int) bool { return tier(out[i]) < tier(out[j]) })
 	return out
+}
+
+// titleOf is the title of the task ref names (an id), "" when none.
+func (m model) titleOf(ref string) string {
+	for _, v := range m.all {
+		if strings.EqualFold(v.ID, ref) {
+			return oneLine(v.Title)
+		}
+	}
+	return ""
+}
+
+// runSentence says a link command in a person's words (2vjb3c): the task he
+// picked carries its title, the second part is cut to fit room cells, never
+// the ids. ok is false for a command this does not know.
+func (m model) runSentence(args []string, room int) (string, bool) {
+	with := func(before, id, after string) string {
+		title := m.titleOf(id)
+		if title == "" {
+			return before + id + after
+		}
+		avail := room - ansi.StringWidth(before+id+" ()"+after)
+		if r := []rune(title); len(r) > avail {
+			if avail < 2 {
+				return before + id + after
+			}
+			title = string(r[:avail-1]) + "…"
+		}
+		return before + id + " (" + title + ")" + after
+	}
+	subject, _ := m.subject()
+	switch {
+	case len(args) == 4 && args[0] == "dep" && (args[2] == "--add" || args[2] == "--remove"):
+		verb := " needs "
+		if args[2] == "--remove" {
+			verb = " no longer needs "
+		}
+		if strings.EqualFold(args[1], subject.ID) || subject.ID == "" {
+			return with(args[1]+verb, args[3], ""), true
+		}
+		return with("", args[1], verb+args[3]), true
+	case len(args) == 4 && args[0] == "set" && args[2] == "--parent":
+		if args[3] == "none" {
+			return "take " + args[1] + " out of its epic", true
+		}
+		return with("put "+args[1]+" in the epic ", args[3], ""), true
+	}
+	return "", false
 }
 
 // searchMemo remembers the index's ranking of the last words asked (2vjb3c):

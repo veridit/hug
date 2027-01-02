@@ -1675,6 +1675,10 @@ func (m model) confirmLine() string {
 		// The command itself, as the CLI takes it (05r3pg): what runs is
 		// what an agent would type.
 		question = "Run " + oneLine(shellLine(m.pendingArgs))
+		// A link in his words, with the title of the task he picked (2vjb3c).
+		if w, ok := m.runSentence(m.pendingArgs, m.width-2-ansi.StringWidth("? Enter yes · Esc no")); ok {
+			question = w
+		}
 	case m.confirm == removeFileKey:
 		question = "remove " + oneLine(m.pendingValue)
 	case m.confirm == "n":
