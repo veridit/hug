@@ -82,8 +82,8 @@ func keptFlags(f flags, names ...string) []string {
 		}
 		v := f.get(n)
 		switch n {
-		case "top":
-			out = append(out, "--top")
+		case "top", "after-release":
+			out = append(out, "--"+n)
 		default:
 			out = append(out, "--"+n, shellWord(v))
 		}

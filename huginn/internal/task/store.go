@@ -140,8 +140,12 @@ type Store struct {
 	// World is what waits are checked against for this board: the checkout's
 	// branches and tags and the machine's load (v7yz67). Each task this
 	// Store returns carries it; nil: the date and the load only.
-	World          func() cond.State
-	DepsMode       string
+	World    func() cond.State
+	DepsMode string
+	// Installed is the version of the hug that runs (vX.Y.Z; "dev" or ""
+	// cannot tell): a release asks its person checks only once this has it
+	// (8ae6df).
+	Installed      string
 	AcceptanceMode string
 	Refresh        func() ([]Task, error)
 	// RefreshWritten, when set, is Refresh after this Store wrote the task

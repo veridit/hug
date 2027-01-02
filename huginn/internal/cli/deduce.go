@@ -231,6 +231,14 @@ func versionLess(a, b string) bool {
 // Commit failing leaves the seen refs where they were, so the next pass
 // plans the same notes again (and finds those already written).
 func (s *session) deduce(ctx context.Context, codeDir, since string) ([]task.Deduction, error) {
+	// 8ae6df: person checks a release left waiting for this version.
+	if owed, e := s.s.AskOwed(); e != nil {
+		return nil, e
+	} else if len(owed) > 0 {
+		if e := s.commit("hug task deduce: asked after the release: " + strings.Join(owed, ", ")); e != nil {
+			return nil, e
+		}
+	}
 	p, e := planDeductions(ctx, codeDir, s.s, since)
 	if e != nil || p.mark == nil {
 		return nil, e
