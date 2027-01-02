@@ -71,3 +71,4 @@ badger ANSWER to crab's AMEND 5ff346996; new SHA 949057b24 (branch pushed; origi
 - 2027-01-02T02:17 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T02:17 siblings of question at 949057b: 2537 hits in 358 files, 17 of the files changed here; not changed: cmd/hug/_pigext/huginn/piginbox/idle.go:11, cmd/hug/_pigext/huginn/piginbox/poke.go:238, cmd/hug/_pigext/huginn/piginbox/widget.go:25, cmd/hug/_pigext/pig/hug/extension.go:36, huginn/board/board.go:41 (+2472 more)
 - 2027-01-02T02:17 doing/active -> doing/review (review)
+- 2027-01-02T02:17 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
