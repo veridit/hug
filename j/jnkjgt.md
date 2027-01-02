@@ -37,3 +37,5 @@ Dream's questions to agents (memory_dream): 60 items wait. Check that a pig sess
 - [ ] On this Mac: a pass on at least 5 of 7 days, from hug mem dream --status and hook.log
 
 ## Notes
+
+crab, analysed 2 January from session files, read only, at Jørgen's wish ('see what experiences we can draw'). Dream has two halves. HALF 1, the nightly pass that finds things: started by jcode only (this task). HALF 2, an agent settles what waits (memory_dream): works in pig ALREADY: 13 cues found in pig sessions, and lynx in pig settled many on 25 December. So check 4 here is shown by history; strike or tick it with that. IsPerson (muninn/internal/activity/activity.go:66) leaves out only jcode's 'DM from ' and 'Cross-swarm DM': hug's 'hug msg from ...' and 'hug: ...' count as the person, as the details say.
