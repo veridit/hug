@@ -10,14 +10,12 @@ rank: "zzzzzzzzzzzw"
 created: 2027-01-01
 updated: 2027-01-01
 doing_since: "2027-01-02T00:26"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-02T01:06"
 ---
 
 ## Goal
@@ -47,6 +45,7 @@ One refusal, one list, and one command per row. The last line of a refusal is a 
 ## Reviews
 - 2027-01-02T00:49 review 1 by crab: amend 7254fc35686137c3853b137f3e7f8220f55598b1, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-02T00:52 review 2 by crab: approve 81eb744cc761d11522459ad75693bd917137e3e1, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T01:06 review 3 by crab: approve 8fa8f245f4b812d70c3ad8da3174333f7e76c9fb, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -95,3 +94,6 @@ badger: CI fixes on d2vn0m, new SHA 8fa8f245f (pushed, branch only): t.Parallel(
 - 2027-01-02T01:06 badger read the answer: hug task note d2vn0m "badger: CI fixes on d2vn0m, new SHA 8fa8f245f (pushed, branch only): t.Parallel() in TestOnlyTasksThatBlockGetARow; Tes…"
 - 2027-01-02T01:06 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T01:06 doing/landing -> doing/review (review)
+- 2027-01-02T01:06 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE 8fa8f245f4b812d70c3ad8da3174333f7e76c9fb. The test keeps what it protects: both named, the amended one first. It lands after 03:00 if CI run 53220574099 (4yzn3b, which holds it) is green.
