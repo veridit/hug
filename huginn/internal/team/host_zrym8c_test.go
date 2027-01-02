@@ -75,13 +75,14 @@ func newHostRig(t *testing.T) *hostRig {
 	failBuild := "if [ -n \"$HUG_TEST_FAILBUILD\" ]; then T=" + q(tmux) + "; $T -S " + sock + " set-hook -g client-attached \"run-shell '$T -S " + sock + " wait-for -S attached-build'\"; " +
 		"[ \"$($T -S " + sock + " display -p -t $TMUX_PANE '#{session_attached}')\" = 0 ] && $T -S " + sock + " wait-for attached-build; exit 1; fi\n"
 	pig := "#!/bin/sh\ncase \" $* \" in *\" -p \"*) " + failBuild + "exit 0;; esac\nname=\"\"\nwhile [ $# -gt 0 ]; do [ \"$1\" = --name ] && name=$2; shift; done\n" +
-		"env > \"$HUG_TEST_OUT/env-$name\"\necho $$ > \"$HUG_TEST_OUT/pid-$name\"\n" +
+		"env > \"$HUG_TEST_OUT/env-$name\"\necho $$ > \"$HUG_TEST_OUT/pid-$name\"\necho READY-$name\n" +
 		"[ -n \"$HUG_TEST_TMUXARGS\" ] && " + q(tmux) + " $HUG_TEST_TMUXARGS wait-for -S up-$name\n" +
 		"while read l; do echo \"got $l\"; [ -n \"$HUG_TEST_TMUXARGS\" ] && " + q(tmux) + " $HUG_TEST_TMUXARGS wait-for -S got-$name; done\n"
 	os.WriteFile(filepath.Join(h.bin, "pig"), []byte(pig), 0o755)
 	os.MkdirAll(filepath.Join(dir, "out"), 0o755)
 	t.Cleanup(func() {
-		// End every pane's process group first: a run that is only hung up
+		exec.Command(tmux, "-L", h.outLabel, "kill-server").Run() // the windows first: see below
+		// End every pane's process group: a run that is only hung up
 		// would still be writing into the folder the TempDir cleanup removes.
 		if out, err := exec.Command(tmux, "-L", h.hugLabel, "list-panes", "-a", "-F", "#{pane_pid}").Output(); err == nil {
 			for _, f := range strings.Fields(string(out)) {
@@ -90,7 +91,9 @@ func newHostRig(t *testing.T) *hostRig {
 				}
 			}
 		}
-		for _, label := range []string{h.hugLabel, h.outLabel} {
+		// The windows first: a window's hug that outlives the server it is attached
+		// to would write its exit file into the folder being removed.
+		for _, label := range []string{h.outLabel, h.hugLabel} {
 			sock, _ := exec.Command(tmux, "-L", label, "display-message", "-p", "#{socket_path}").Output()
 			exec.Command(tmux, "-L", label, "kill-server").Run()
 			if p := strings.TrimSpace(string(sock)); p != "" {
@@ -143,7 +146,9 @@ func (h *hostRig) starterEnv(extra ...string) []string {
 
 // terminal starts `hug team ARGS` in a window of the outer server, with env as
 // its whole environment. The window's shell signals done-N when the process
-// ends or its window is closed, and leaves its exit status in exit-N.
+// ends or its window is closed, and leaves its exit status in exit-N (a closed
+// window leaves none: a shell that only traps HUP would go on and write it into
+// the folder the cleanup is removing).
 type window struct {
 	h       *hostRig
 	id      string
@@ -162,10 +167,15 @@ func (h *hostRig) terminal(env []string, args ...string) *window {
 		words = append(words, q(a))
 	}
 	exit := filepath.Join(h.dir, "exit-"+id)
-	script := "trap " + q(q(h.tmux)+" -L "+h.outLabel+" wait-for -S done-"+id) + " EXIT HUP; cd " + q(h.repo) + "; " + strings.Join(words, " ") + "; echo $? > " + q(exit)
-	if out, err := h.tm(h.outLabel, "new-session", "-d", "-s", "w"+id, "-x", "100", "-y", "30", "sh -c "+q(script)); err != nil {
+	script := "trap " + q(q(h.tmux)+" -L "+h.outLabel+" wait-for -S done-"+id) + " EXIT; trap 'exit 129' HUP; cd " + q(h.repo) + "; " + strings.Join(words, " ") + "; echo $? > " + q(exit)
+	if out, err := h.tm(h.outLabel, "new-session", "-d", "-s", "w"+id, "-x", "100", "-y", "30", "sh -c "+q("read go; "+script)); err != nil {
 		h.t.Fatalf("outer terminal: %v %s", err, out)
 	}
+	// drawn-N is signalled when the window has shown a member's screen (READY-):
+	// the attached client has its terminal in raw mode then, and keys sent
+	// sooner can be lost. The pipe is set before the script starts.
+	h.tm(h.outLabel, "pipe-pane", "-O", "-t", "w"+id, "grep -q READY- ; "+q(h.tmux)+" -L "+h.outLabel+" wait-for -S drawn-"+id)
+	h.tm(h.outLabel, "send-keys", "-t", "w"+id, "Enter")
 	return &window{h: h, id: id, session: "w" + id}
 }
 
@@ -173,6 +183,9 @@ func (w *window) exit() string {
 	b, _ := os.ReadFile(filepath.Join(w.h.dir, "exit-"+w.id))
 	return strings.TrimSpace(string(b))
 }
+
+// ready waits until the window has drawn a member's screen.
+func (w *window) ready() { w.h.waitShowing(w, "drawn-"+w.id) }
 
 func (w *window) keys(hex ...string) {
 	w.h.t.Helper()
@@ -277,6 +290,7 @@ func TestCtrlQDetachesAndTheSettingMovesIt(t *testing.T) {
 			h.wait(h.outLabel, "done-"+w.id)
 			w = h.terminal(h.starterEnv(), "run", "maple")
 			h.wait(h.outLabel, "attached")
+			w.ready()
 			w.keys("0a") // a first line proves the keys reach the member before the key under test is sent
 			h.wait(h.outLabel, "got-maple")
 			w.keys(tc.keys...)
@@ -300,6 +314,7 @@ func TestCtrlQDetachesAndTheSettingMovesIt(t *testing.T) {
 		h.wait(h.outLabel, "done-"+w.id)
 		w = h.terminal(h.starterEnv(), "run", "oak")
 		h.wait(h.outLabel, "attached")
+		w.ready()
 		w.keys("0a") // a first line proves the keys reach the member
 		h.wait(h.outLabel, "got-oak")
 		w.keys("11", "0a")          // Ctrl+Q is now the member's: it reads the line
@@ -472,7 +487,7 @@ func TestTheEnvFileOfARunThatNeverReadsItIsRemoved(t *testing.T) {
 	os.MkdirAll(fake, 0o755)
 	// a tmux that starts `sleep 600` in place of the run (the inner hug never
 	// starts) and puts the test's attached hook on the new server
-	wrapper := "#!/bin/bash\nargs=(\"$@\")\nfor a in \"$@\"; do if [ \"$a\" = new-session ]; then args[$((${#args[@]}-1))]='sleep 600'; fi; done\n" +
+	wrapper := "#!/bin/bash\nargs=(\"$@\")\nfor a in \"$@\"; do if [ \"$a\" = new-session ]; then args[$((${#args[@]}-1))]='echo READY-never; sleep 600'; fi; done\n" +
 		q(h.tmux) + " \"${args[@]}\" || exit $?\n" +
 		"for a in \"$@\"; do if [ \"$a\" = new-session ]; then " + q(h.tmux) + " -L " + h.hugLabel + " set-hook -g client-attached " + q(h.attachedHook()) + "; fi; done\n"
 	os.WriteFile(filepath.Join(fake, "tmux"), []byte(wrapper), 0o755)
@@ -483,6 +498,7 @@ func TestTheEnvFileOfARunThatNeverReadsItIsRemoved(t *testing.T) {
 	if left, _ := os.ReadDir(envDir); len(left) != 1 {
 		t.Fatalf("while the run waits to read it the starter's environment is one file in %s, has %d", envDir, len(left))
 	}
+	w.ready()
 	w.keys("11")
 	h.waitShowing(w, "done-"+w.id)
 	if left, _ := os.ReadDir(envDir); len(left) != 0 {
