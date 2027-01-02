@@ -1,0 +1,1 @@
+- A member that fails at once no longer leaves its window hanging on a dead screen: a client that attaches to a pane that has just died is let go of (wavzj5).
