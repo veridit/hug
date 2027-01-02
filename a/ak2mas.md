@@ -117,3 +117,4 @@ DESIGN as built vs the approved plan: (1) the resume marker is its own file (HUG
   4. 'pig did not start on its session' is said for any error, also when the resumed pig ran three hours and then fell. Say what is known: 'NAME's pig ended with an error (ERR); its session is LOG'.
   5. 'you were restarted on hug %s' is filled before takeOver and names the OLD version. Leave the version out.
   Then a try in real pig in the rig: restart from a plain window, and the foreman for itself. Nothing live.
+- 2027-01-02T14:27Z answer 1 delivered to sheep (01a2d6a5-504d-7507-9d75-a335c882dd38): hug's PiG extension, pid 47861
