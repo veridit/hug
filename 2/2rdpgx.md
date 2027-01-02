@@ -47,7 +47,7 @@ RESULT: docs/research/compaction.md: first half a page a busy person can read (w
 ## Acceptance
 - [x] docs/research/compaction.md covers the seven kinds, each claim with a link or a file and line
 - [x] At least 15 reports of people's own experience, with date and link, grouped by what they say
-- [ ] His idea of the aimed fork is priced from real numbers and compared with a fresh summarizer
+- [x] His idea of the aimed fork is priced from real numbers and compared with a fresh summarizer
 - [ ] Two or three mixes laid out in plain words, each with what speaks against it
 - [ ] @jhf: has chosen what hug tries first
 
@@ -76,6 +76,7 @@ E. WEB FINDINGS (web_search works, returns an 'answer' with sources; dates into 
 STILL TO DO: (1) fetch and read the E sources above for exact numbers and quotes; gather at least 15 personal reports (have ~10 already listed) with date, link, and group them by what they say (lost instructions, lost the last prompt, /clear preferred, clearing caused stale edits, auto-compact at the worst moment, loops after compaction, cost); (2) verify Amp's reversal; (3) compute the fork-vs-fresh table per real row (D) and state the conditions; (4) write docs/research/compaction.md: half page verdict (what works / disappoints / unknown), one table (7 strategies x how it works, when, whole, who writes, cost, people say, measured, fit), a section per strategy, where sources disagree (Amp left handoff vs Jørgen's own interest in handoff; JetBrains masking-as-good vs OpenCode #59321; Factory vs vendors), then 2-3 mixes for a foreman and for an engineer with what must be true, what speaks against each, and how the 13 logged sessions (jfhtt5's 13 logged compactions, ~/.pig/agent/hug/compactions.jsonl; zf0eq4 forks in ~/.jcode/scratch/panda/forks and truth/*.json, frozen sha256 in zf0eq4 note) could test it; (5) check 1-4 with file:line evidence; check 5 is Jørgen's; msg crab once with the verdict and where the file is.
 check 1: docs/research/compaction.md at 67765d665 on branch 2rdpgx: sections 1-7 (## 1 ... ## 7), each claim with URL or path:line; table after the half page
 check 2: 16 reports with date, link and thread comment count, grouped in 5 groups: section 'Reports of people's own experience (16)' at 67765d665
+check 3: section 2: priced per real row from 48 compactions >=250k (script ~/.jcode/scratch/heron-2rdpgx/fork_vs_fresh.py): sonnet median fresh $0.323 vs warm fork $0.085 vs cold $0.596; all 48 sum $45.33 paid vs $13.55 warm; 45 of 49 within 300 s of last assistant message (gaps.py)
 ## History
 - 2027-01-02T12:48Z todo -> doing/active (take)
 - 2027-01-02T12:51Z handover by heron
