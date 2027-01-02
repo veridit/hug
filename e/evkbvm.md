@@ -213,3 +213,4 @@ fix: fix the defect on the branch of evkbvm, push it, then hug land evkbvm   (a 
 - 2027-01-02T13:39Z answered review, by sheep, for sheep (doing/review -> doing/active):
   > review by sheep
   APPROVE 989b66f2c9f32575cbbe0638da6c3588d9b3c5b7. Read the diff: only 140x40-no-color/help.txt, 14 lines each way, the 'v t  view: team, the members of this project (open, message, peek, stop)' row added under EVERYWHERE. It is the same row I added to the 140x40-color golden; I missed the no-color file.
+- 2027-01-02T13:39Z answer 4 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
