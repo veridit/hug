@@ -35,7 +35,7 @@ huginn/internal/team/picker.go:41 isTerminal asks for os.ModeCharDevice, which /
 
 ## Acceptance
 - [x] Test: with /dev/null as input and output nothing is hosted, and the exit code is the run's own
-- [ ] Guard: no ModeCharDevice as a question for a terminal in the tree
+- [x] Guard: no ModeCharDevice as a question for a terminal in the tree
 - [ ] Test: a dead session in hug's server that nobody is attached to is removed by the next hug team run, after its last screen could be read for a day
 
 ## Sessions
@@ -45,5 +45,6 @@ huginn/internal/team/picker.go:41 isTerminal asks for os.ModeCharDevice, which /
 
 
 check 1: TestDevNullIsNoTerminal (team/kbtgaf_test.go): os.Stdin/Stdout = /dev/null, defaultIsTerminal() must be false; with the old ModeCharDevice body it fails 'input and output on /dev/null counted as a terminal'. Fix picker.go: isTerminal = term.IsTerminal on both. Green. Not done: hug team run ... </dev/null >/dev/null end to end (the function is the only ask; hostRun, twin and picker all call it).
+check 2: internal/repocheck TestNoCharDeviceModeIsAskedForATerminal: read every tracked non-test .go and fails on 'ModeCharDevice'. Red before the fix: 'huginn/internal/team/picker.go:41 asks os.ModeCharDevice ... fix: term.IsTerminal(f.Fd())'; green after; whole repocheck ok (6.3 s).
 ## History
 - 2027-01-02T13:39Z todo -> doing/active (take)
