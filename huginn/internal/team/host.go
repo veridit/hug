@@ -114,6 +114,10 @@ func (c Config) hostRun(role string, errOut io.Writer) (code int, done bool) {
 			return code, true
 		}
 	}
+	// A member that runs elsewhere is not started a second time (skc0rw).
+	if code, refused := c.refuseTwin(role, errOut); refused {
+		return code, true
+	}
 	// What Run refuses before it starts anything is said by Run in this window,
 	// in full: no server and no environment file are made for it.
 	if _, _, err := c.resolve(role); err != nil {
