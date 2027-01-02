@@ -12,15 +12,12 @@ updated: 2027-01-01
 parent: "gegp1a"
 budget: "15.00"
 doing_since: "2027-01-02T00:25"
-stage: "waiting"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["sheep"]
-waiting_on: "CI run 53223541959"
-waiting_since: "2027-01-02T01:33"
-waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -123,3 +120,4 @@ CI run 53223541959 still tells about the rest; push the next ci/ only with these
 - 2027-01-02T01:00 doing/active -> doing/waiting (wait)
 - 2027-01-02T01:17 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53219825411; waiting_since: 2027-01-02T01:00
 - 2027-01-02T01:33 doing/active -> doing/waiting (wait)
+- 2027-01-02T01:52 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53223541959; waiting_since: 2027-01-02T01:33
