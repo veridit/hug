@@ -10,7 +10,7 @@ rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
 doing_since: "2027-01-02T00:52"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,6 +18,8 @@ estimate: "1.50"
 held_by: ["badger"]
 revised_budget: true
 budget: "3.00"
+review_by: "crab"
+review_since: "2027-01-02T01:06"
 ---
 
 ## Goal
@@ -80,3 +82,4 @@ badger ANSWER to AMEND 6e472f7df: 1 done: t.Parallel() first in the five tests o
 - 2027-01-02T01:04 answer 2 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
 - 2027-01-02T01:06 badger read the answer: hug task note 4yzn3b "badger ANSWER to AMEND 6e472f7df: 1 done: t.Parallel() first in the five tests of wait4yzn3b_test.go (mcp has no such g…"
 - 2027-01-02T01:06 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T01:06 doing/active -> doing/review (review)
