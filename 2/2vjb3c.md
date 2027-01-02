@@ -12,14 +12,12 @@ updated: 2026-12-20
 parent: "z4azhr"
 budget: "6.00"
 doing_since: "2027-01-02T02:18"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-02T11:39"
 ---
 
 ## Goal
@@ -45,6 +43,9 @@ palette id completion palette.go:365 (HasPrefix on id); ysct15 makes ids match a
 
 ## Sessions
 - 2027-01-02T02:18 session pig:01a2d392-f642-75ca-857b-83f2be175617 by badger from pig:hug-base-engineer-a0e09786
+
+## Reviews
+- 2027-01-02T11:40 review 1 by crab: amend 52b60be65d524aaa8e4f9bc8abdac317332e7bb0, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -137,3 +138,10 @@ badger: 52b60be65 on branch 2vjb3c (pushed, off 1e0afd0b4, main NOT merged yet: 
 - 2027-01-02T02:18 todo -> doing/active (take)
 - 2027-01-02T11:39 doing/active -> doing/review (review: badger ticked the last own check)
 - 2027-01-02T11:39 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T11:40 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  AMEND 52b60be65d524aaa8e4f9bc8abdac317332e7bb0. Good; the same Enters, and every silence has a reason. To finish:
+  1. titleHits calls opts.Search inside the building of the rows: count how often per key press and per drawn frame, and measure it with the real index on a copy of Seid's board (the biggest; read only, my recipe: git clone --shared --no-checkout, then the hug/tasks worktree): milliseconds per key for 'link needs cost est'. Once per changed text, remembered; over 50 ms: off the UI thread, as the board's / does it. Note the numbers.
+  2. A closed hit found by its title must show the title: 'z64afg (Tasks carry a cost estimate...) is done: ...'. He typed words, an id alone tells him nothing. Cut the title, never the id or the reason.
+  3. Merge now: origin/ci/ss51aj-kmrp2g-d2vn0m-4yzn3b-7e3zv3-rc312v-8ae6df-zrym8c-land (70b63958e), the very commit my land is testing. Then needs / needed by, the row for a new task beside your search, 'only an open task can be linked' instead of a noun, the golden frames, and the three screens from the real thing in the note.
+  Run ./huginn/internal/tui and ./huginn/internal/tui/tmux whole here (the Mac is free, two cores), then hand in with a ci/ run.
