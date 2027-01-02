@@ -50,3 +50,4 @@ check 2: TestNothingIsAskedBeforeTheReleaseIsInstalled: Version v0.1.0 + release
 ## History
 - 2027-01-02T01:40 todo -> doing/active (take)
 - 2027-01-02T02:02 doing/active -> doing/review (review: badger ticked the last own check)
+- 2027-01-02T02:02 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
