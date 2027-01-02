@@ -120,6 +120,9 @@ type Options struct {
 	// Progress, when set, says how many task files the refresh has read
 	// of how many: a first start counts them on screen (vnyz8z).
 	Progress func() (read, total int)
+	// Team, when set, is the TEAM page's source (evkbvm): who runs in this
+	// project, and opening, messaging, peeking at and stopping one.
+	Team TeamSource
 }
 
 func Run(ctx context.Context, store *task.Store, opts Options) error {
