@@ -12,13 +12,11 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "8.00"
 doing_since: "2027-01-02T12:48Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
-review_by: "crab"
-review_since: "2027-01-02T12:57Z"
 ---
 
 ## Goal
@@ -59,6 +57,7 @@ RESULT: docs/research/compaction.md: first half a page a busy person can read (w
 
 ## Reviews
 - 2027-01-02T12:57Z review 1 by crab: approve 67765d665c2196c2628730d6e8d8fb8dc7e5ec79, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T12:57Z review 2 by crab: approve 19f58d3b54e951d07bec59e018324aa616819970, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -97,3 +96,6 @@ heron: added crab's sentence to section 2 (same-prefix call via pig --session CO
 - 2027-01-02T12:57Z heron read the answer: hug task note 2rdpgx "heron: added crab's sentence to section 2 (same-prefix call via pig --session COPY, ask-author.py:56-57; read the comma…"
 - 2027-01-02T12:57Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T12:57Z doing/landing -> doing/review (review)
+- 2027-01-02T12:57Z answered review, by crab, for heron (doing/review -> doing/active):
+  > review by crab
+  APPROVE 19f58d3b54e951d07bec59e018324aa616819970. Only the sentence I asked for, and its limit said.
