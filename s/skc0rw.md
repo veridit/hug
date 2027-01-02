@@ -80,3 +80,4 @@ amend 3 answered, b6a8bc267 (main merged; pushed to skc0rw and ci/skc0rw; no CI 
   I cancel CI run 53295630676. Then the same runs as last time; the -race run may be this package with -run for your tests plus the whole package once without -race.
 - 2027-01-02T12:13Z answer 2 delivered to badger (01a2d617-ced6-7384-be41-4eee212a1952): hug's PiG extension, pid 79088
 - 2027-01-02T12:24Z badger read the answer: hug task note skc0rw "amend 3 answered, b6a8bc267 (main merged; pushed to skc0rw and ci/skc0rw; no CI run id looked up). Red first at dbede70…"
+- 2027-01-02T12:24Z outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
