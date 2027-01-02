@@ -17,15 +17,8 @@ func (c Config) twinOf(names ...string) *Live {
 	// Not this process's own file (a run that replaced itself with the
 	// installed hug keeps its pid, b5xz4c), not another repository's, and
 	// under one of names.
-	var self map[int]bool
 	couldBe := func(l Live) bool {
-		if !c.here(l.Board) || !slices.Contains(names, l.Name) {
-			return false
-		}
-		if self == nil {
-			self = c.ownRuns()
-		}
-		return !self[l.Pid]
+		return c.here(l.Board) && l.Pid != os.Getpid() && slices.Contains(names, l.Name)
 	}
 	// Only a file that could be a twin's starts the judgment, which also
 	// removes the stale files it finds: a start under a free name sweeps nothing.
@@ -45,25 +38,28 @@ func (c Config) twinOf(names ...string) *Live {
 	return nil
 }
 
-// ownRuns are this process's pid and its ancestors': the run that forks the
-// next session of a member is that member (hug's own fork, and a fork typed by
-// the member's pig, a child of the run).
-func (c Config) ownRuns() map[int]bool {
-	self := map[int]bool{os.Getpid(): true}
+// descends says whether this process runs under pid: a member's pig, or a
+// command of its shell, asking for its own name again.
+func (c Config) descends(pid int) bool {
 	ppid := map[int]int{}
 	if ps, err := c.procs(); err == nil {
 		for _, p := range ps {
 			ppid[p.Pid] = p.Ppid
 		}
 	}
-	for p := os.Getpid(); len(self) < 64; {
+	seen := map[int]bool{}
+	for p := os.Getpid(); !seen[p]; {
+		seen[p] = true
 		pp, ok := ppid[p]
-		if !ok || pp <= 1 || self[pp] {
-			break
+		if !ok || pp <= 1 {
+			return false
 		}
-		self[pp], p = true, pp
+		if pp == pid {
+			return true
+		}
+		p = pp
 	}
-	return self
+	return false
 }
 
 // twinError says where the member runs. Nothing running is ended by hug team
@@ -78,6 +74,9 @@ func twinError(l *Live, terminal, itself bool) error {
 	}
 	where += ")"
 	fix := "hug msg send " + n + ` "your text"`
+	if itself { // asked of its own pig: writing to itself is no step
+		fix = "hug task next"
+	}
 	if l.Pane != "" && l.Socket != "" {
 		where = "in another window (tmux pane " + l.Pane + ")"
 		if terminal {
@@ -108,7 +107,7 @@ func (c Config) refuseTwin(role string, errOut io.Writer) (code int, refused boo
 		names[0] = rc.Name
 	}
 	if l := c.twinOf(names...); l != nil {
-		fmt.Fprintln(errOut, twinError(l, isTerminal(), false))
+		fmt.Fprintln(errOut, twinError(l, isTerminal(), c.descends(l.Pid)))
 		return 1, true
 	}
 	return 0, false

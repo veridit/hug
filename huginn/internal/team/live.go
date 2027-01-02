@@ -301,7 +301,7 @@ func (c Config) register(role string) (Config, func(), error) {
 	defer unlock()
 	// Under the lock: a run that started between Main's check and here is a twin too.
 	if l := c.twinOf(c.Name); l != nil {
-		return c, nil, twinError(l, isTerminal(), false)
+		return c, nil, twinError(l, isTerminal(), c.descends(l.Pid))
 	}
 	picked := false
 	if c.Name == "" {
