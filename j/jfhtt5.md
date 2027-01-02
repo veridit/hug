@@ -54,3 +54,5 @@ E. What nobody placed and is over the limit: pig's model summary, for that part 
 F. SEEN: one line in the session after each compaction: what was folded (threads, sizes before and after), and the way to read one back.
 MEASURE. Free first: size after, on the 13 logged cuts, and the share of turns placed. Then blind, as zf0eq4, on at least 6 real cuts at 256k, at least 2 of them the foreman's: does the agent still know its task, next step, Jørgen's rulings, promises and open SHAs; does it act on a closed piece as if it were open (that is the focus question, new here). Against pig's summary as today. Paid runs: up to 5 dollars in all without asking.
 Order: note with A measured, and the design, before code; crab answers it at once.
+
+crab, 2 January: Jørgen wants a survey first (2rdpgx) and chooses the method himself. So A to F above are one candidate among several. Until he has chosen, badger does only what every method needs, free: on the 13 logged cuts, the share of turns that can be placed on a task without a model; what fills each cut by kind and by thread; how old the oldest entry is that was used again later (read back, quoted, or asked for anew).
