@@ -41,3 +41,19 @@ func TestTwoQuestionsInRunningTextAreStillTwo(t *testing.T) {
 		}
 	}
 }
+
+// crab's review of cbd8b585b: when every numbered item holds a question mark
+// of its own (outside code and quotes) they are questions, whatever the first
+// line says.
+func TestEveryItemAQuestionIsSeveralWhateverTheFirstLineSays(t *testing.T) {
+	t.Parallel()
+	q := "Can you settle these three?\n\n1. Shall I ship it today?\n2. Shall the key be Ctrl+Q?\n3. May I spend 30 dollars?"
+	if qs := severalQuestions(q); len(qs) != 3 {
+		t.Errorf("%d questions %q, want 3", len(qs), qs)
+	}
+	// A question mark inside code or quotes is not the item's own.
+	steps := "Does it work?\n\n1. Type `:link x?`\n2. The line says \"Add this link?\"\n3. Press Enter, or Esc"
+	if qs := severalQuestions(steps); qs != nil {
+		t.Errorf("steps whose marks are in code and quotes: %d questions %q, want one", len(qs), qs)
+	}
+}
