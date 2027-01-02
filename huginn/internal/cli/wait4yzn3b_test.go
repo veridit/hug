@@ -11,6 +11,7 @@ import (
 // question back without a word (d2vn0m question 1, 2 January), and the
 // answer was refused. Refuse and say why; only ask --withdraw withdraws.
 func TestWaitWithAnOpenQuestionIsRefusedAndTheAnswerArrives(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no", "--name", "Jørgen H. Fjeld")
 	id := newStaleTask(t, a, "Asks", "built")
@@ -42,6 +43,7 @@ func TestWaitWithAnOpenQuestionIsRefusedAndTheAnswerArrives(t *testing.T) {
 
 // A wait with no question open is unchanged.
 func TestWaitWithNoQuestionStillWaits(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	id := newStaleTask(t, a, "Waits", "built")
 	execute(t, a, "take", id, "--as", "crab", "--model", "m")
@@ -56,6 +58,7 @@ func TestWaitWithNoQuestionStillWaits(t *testing.T) {
 // crab, review of 4e8210c32: a task asked before q2adr8 has asked_* fields
 // and no ## Questions section; a wait must refuse on it too.
 func TestWaitOverAnOldFormQuestionIsRefused(t *testing.T) {
+	t.Parallel()
 	a := boardApp(t)
 	execute(t, a, "people", "add", "jhf", "jorgen@veridit.no", "--name", "Jørgen H. Fjeld")
 	id := newStaleTask(t, a, "Asks old", "built")
@@ -93,6 +96,7 @@ func TestWaitOverAnOldFormQuestionIsRefused(t *testing.T) {
 // crab, review of 4e8210c32: resume, set --state todo and drop may withdraw
 // a question, but say so, one line per open question, in text and JSON.
 func TestLeavingAskedSaysEachWithdrawnQuestion(t *testing.T) {
+	t.Parallel()
 	steps := map[string][]string{"resume": {"resume"}, "set-todo": {"set", "--state", "todo"}, "drop": {"drop"}}
 	for name, step := range steps {
 		a := boardApp(t)
@@ -133,6 +137,7 @@ func TestLeavingAskedSaysEachWithdrawnQuestion(t *testing.T) {
 
 // A task with no open question prints nothing new on the same steps.
 func TestLeavingWithoutAQuestionSaysNothingOfWithdrawing(t *testing.T) {
+	t.Parallel()
 	for name, step := range map[string][]string{"resume": {"resume"}, "set-todo": {"set", "--state", "todo"}, "drop": {"drop"}} {
 		a := boardApp(t)
 		id := newStaleTask(t, a, "Waits", "built")
