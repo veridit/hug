@@ -108,7 +108,8 @@ func (c Config) hostRun(role string, errOut io.Writer) (code int, done bool) {
 			continue
 		}
 		// Opening a member is asked of a person: with no terminal it is today's answer.
-		if mine, _ := c.liveOf(n); mine != nil && mine.Pane != "" && socketIsHugs(mine.Socket, label) && pidAlive(mine.Pid) && isTerminal() {
+		// Not this run itself: a takeover keeps the pid and its live file (5fmygc).
+		if mine, _ := c.liveOf(n); mine != nil && mine.Pid != os.Getpid() && mine.Pane != "" && socketIsHugs(mine.Socket, label) && pidAlive(mine.Pid) && isTerminal() {
 			fmt.Fprintf(c.Out, "hug team run: %s is running; opening it (%s brings you back, and it keeps running)\n", n, keyWords(c.detachKey()))
 			code, _ = c.attach(tmuxBin, label, mine.Pane, n)
 			return code, true
