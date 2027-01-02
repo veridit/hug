@@ -68,8 +68,8 @@ landed b4cb312 on main 2027-01-02: skc0rw: the fix: line ends nobody; fork refus
 landed dbede70 on main 2027-01-02: Test: a member's own pig cannot start its name again (skc0rw, red)
 landed b6a8bc2 on main 2027-01-02: skc0rw: only the run's own pid is no twin; a member's own pig is told hug task…
 landed 3ef2795 on main 2027-01-02: Land skc0rw on main (skc0rw)
-Reflection (unanswered, 2027-01-02, badger)
 shipped in v2701.1.2 (888f68f)
+Reflection (open, 2027-01-02, badger): nothing misled me. One gap: 'scripts/pretest' tests the committed HEAD, not the worktree; my first run tested my red-test commit and failed for it (I lost one 5-minute run). A line in its usage would have saved that.
 ## History
 - 2027-01-02T11:10Z todo -> doing/active (take)
 - 2027-01-02T11:40Z doing/active -> doing/review (review: badger ticked the last own check)
