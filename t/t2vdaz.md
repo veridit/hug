@@ -179,3 +179,4 @@ check 4: Note 'heron design FINAL' (first line: E' by crab's rule; steps 1-5 wit
 - 2027-01-02T13:58Z doing/active -> doing/asked (ask)
 - 2027-01-02T14:01Z withdrew question 1 of jhf (doing/asked -> doing/active)
 - 2027-01-02T14:15Z doing/active -> doing/review (review: heron ticked the last own check)
+- 2027-01-02T14:15Z review 1 not delivered to crab: crab's jcode session session_crab_1793783281662_44ffaee927a8a9d5 is closed
