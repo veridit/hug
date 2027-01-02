@@ -68,7 +68,13 @@ func newHostRig(t *testing.T) *hostRig {
 	}
 	// The stand-in pig: a build (-p) ends at once; a member writes its
 	// environment and pid, says it is up on a tmux channel, and answers lines.
-	pig := "#!/bin/sh\ncase \" $* \" in *\" -p \"*) exit 0;; esac\nname=\"\"\nwhile [ $# -gt 0 ]; do [ \"$1\" = --name ] && name=$2; shift; done\n" +
+	// HUG_TEST_FAILBUILD: the base build waits until a client is attached to hug's
+	// server (hook first, then a look, so no order of events loses it), then fails:
+	// the run ends with a failure while the window is on it.
+	sock := "${TMUX%%,*}"
+	failBuild := "if [ -n \"$HUG_TEST_FAILBUILD\" ]; then T=" + q(tmux) + "; $T -S " + sock + " set-hook -g client-attached \"run-shell '$T -S " + sock + " wait-for -S attached-build'\"; " +
+		"[ \"$($T -S " + sock + " display -p -t $TMUX_PANE '#{session_attached}')\" = 0 ] && $T -S " + sock + " wait-for attached-build; exit 1; fi\n"
+	pig := "#!/bin/sh\ncase \" $* \" in *\" -p \"*) " + failBuild + "exit 0;; esac\nname=\"\"\nwhile [ $# -gt 0 ]; do [ \"$1\" = --name ] && name=$2; shift; done\n" +
 		"env > \"$HUG_TEST_OUT/env-$name\"\necho $$ > \"$HUG_TEST_OUT/pid-$name\"\n" +
 		"[ -n \"$HUG_TEST_TMUXARGS\" ] && " + q(tmux) + " $HUG_TEST_TMUXARGS wait-for -S up-$name\n" +
 		"while read l; do echo \"got $l\"; [ -n \"$HUG_TEST_TMUXARGS\" ] && " + q(tmux) + " $HUG_TEST_TMUXARGS wait-for -S got-$name; done\n"
@@ -122,7 +128,9 @@ func (h *hostRig) waitShowing(w *window, channel string) {
 	defer cancel()
 	if out, err := exec.CommandContext(ctx, h.tmux, "-L", h.outLabel, "wait-for", channel).CombinedOutput(); err != nil {
 		scr, _ := h.tm(h.outLabel, "capture-pane", "-p", "-t", w.session)
-		h.t.Fatalf("waiting for %s: %v %s\nthe window shows:\n%s", channel, err, out, scr)
+		in, _ := h.tm(h.hugLabel, "list-panes", "-a", "-F", "#{session_name} dead=#{pane_dead} status=#{pane_dead_status} clients=#{session_attached}")
+		inner, _ := h.tm(h.hugLabel, "capture-pane", "-p", "-t", "run-0")
+		h.t.Fatalf("waiting for %s: %v %s\nthe window shows:\n%s\nhug's server: %s\n%s", channel, err, out, scr, in, inner)
 	}
 }
 
@@ -364,7 +372,17 @@ func TestRunWithNoTmuxOrInsideAnotherTmuxRunsInItsOwnWindow(t *testing.T) {
 		line string // what hug says, "" none
 	}{
 		{"inside another tmux", func(h *hostRig) string { return h.bin + ":" + filepath.Dir(h.tmux) + ":/usr/bin:/bin" }, ""},
-		{"no tmux on PATH", func(h *hostRig) string { return h.bin + ":/usr/bin:/bin" }, "tmux"},
+		{"no tmux on PATH", func(h *hostRig) string {
+			// /usr/bin holds a tmux on Linux CI: a folder of links to what the run needs
+			only := filepath.Join(h.dir, "notmux")
+			os.MkdirAll(only, 0o755)
+			for _, tool := range []string{"git", "sh", "env", "ps", "uname", "cat", "sed", "tr", "head", "sleep", "bash"} {
+				if p, err := exec.LookPath(tool); err == nil {
+					os.Symlink(p, filepath.Join(only, tool))
+				}
+			}
+			return h.bin + ":" + only
+		}, "tmux"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := newHostRig(t)
@@ -425,4 +443,111 @@ func TestRunWithNoTerminalRunsInThisProcess(t *testing.T) {
 	if out, err := h.tm(h.hugLabel, "list-sessions"); err == nil {
 		t.Fatalf("hug started its own tmux server with no terminal: %s", out)
 	}
+}
+
+// A run that fails while the window is on it brings the window back to the
+// shell by itself, with the run's status and its last screen: the pane is kept
+// by remain-on-exit, and a hook detaches the client (zrym8c, crab's point 1).
+func TestAFailingRunBringsTheWindowBackWithoutAKey(t *testing.T) {
+	t.Parallel()
+	h := newHostRig(t)
+	w := h.terminal(h.starterEnv("HUG_TEST_FAILBUILD=1"), "run", "engineer", "--name", "boom")
+	h.waitShowing(w, "done-"+w.id)
+	if got := w.exit(); got == "" || got == "0" {
+		scr, _ := h.tm(h.outLabel, "capture-pane", "-p", "-t", w.session)
+		t.Fatalf("hug team run of a run that refused (its base build failed once attached) exited %q; the window shows:\n%s", got, scr)
+	}
+	if got := h.panes(); len(got) != 0 {
+		t.Fatalf("the dead pane should be closed, hug's server has %q", got)
+	}
+}
+
+// The environment file holds keys: a run that never reads it (here the server
+// starts something else) leaves none behind once attach returns, and a start
+// removes the ones older than a minute (crab's point 2).
+func TestTheEnvFileOfARunThatNeverReadsItIsRemoved(t *testing.T) {
+	t.Parallel()
+	h := newHostRig(t)
+	fake := filepath.Join(h.dir, "fake")
+	os.MkdirAll(fake, 0o755)
+	// a tmux that starts `sleep 600` in place of the run (the inner hug never
+	// starts) and puts the test's attached hook on the new server
+	wrapper := "#!/bin/bash\nargs=(\"$@\")\nfor a in \"$@\"; do if [ \"$a\" = new-session ]; then args[$((${#args[@]}-1))]='sleep 600'; fi; done\n" +
+		q(h.tmux) + " \"${args[@]}\" || exit $?\n" +
+		"for a in \"$@\"; do if [ \"$a\" = new-session ]; then " + q(h.tmux) + " -L " + h.hugLabel + " set-hook -g client-attached " + q(h.attachedHook()) + "; fi; done\n"
+	os.WriteFile(filepath.Join(fake, "tmux"), []byte(wrapper), 0o755)
+	envDir := filepath.Join(h.dir, "hughome", "data", "team", "env")
+	env := h.starterEnv("PATH=" + fake + ":" + h.bin + ":/usr/bin:/bin")
+	w := h.terminal(env, "run", "engineer", "--name", "maple")
+	h.wait(h.outLabel, "attached")
+	if left, _ := os.ReadDir(envDir); len(left) != 1 {
+		t.Fatalf("while the run waits to read it the starter's environment is one file in %s, has %d", envDir, len(left))
+	}
+	w.keys("11")
+	h.waitShowing(w, "done-"+w.id)
+	if left, _ := os.ReadDir(envDir); len(left) != 0 {
+		t.Fatalf("attach returned and the run never read its environment file; %d file(s) stay in %s", len(left), envDir)
+	}
+}
+
+func TestAStartRemovesEnvFilesOlderThanAMinute(t *testing.T) {
+	t.Parallel()
+	h := newHostRig(t)
+	envDir := filepath.Join(h.dir, "hughome", "data", "team", "env")
+	os.MkdirAll(envDir, 0o700)
+	old, fresh := filepath.Join(envDir, "e-old"), filepath.Join(envDir, "e-fresh")
+	os.WriteFile(old, []byte("K=v"), 0o600)
+	os.WriteFile(fresh, []byte("K=v"), 0o600)
+	when := time.Now().Add(-2 * time.Minute)
+	os.Chtimes(old, when, when)
+	h.startHosted("maple")
+	if _, err := os.Stat(old); err == nil {
+		t.Error("an environment file two minutes old stays after a start")
+	}
+	if _, err := os.Stat(fresh); err != nil {
+		t.Errorf("an environment file just written was removed by a start: %v", err)
+	}
+}
+
+// A member that runs is opened before the question whether this window may
+// host (crab's point 3). With no terminal it is not attached: today's answer.
+func TestOpeningARunningMemberWithNoTerminalDoesNotAttach(t *testing.T) {
+	t.Parallel()
+	h := newHostRig(t)
+	w := h.startHosted("maple")
+	w.close()
+	h.wait(h.outLabel, "done-"+w.id)
+	h.tm(h.hugLabel, "set-hook", "-g", "client-attached", h.attachedHook())
+	cmd := exec.Command(h.hug, "team", "run", "maple")
+	cmd.Dir, cmd.Env = h.repo, h.starterEnv()
+	cmd.Stdin = strings.NewReader("")
+	out, err := cmd.CombinedOutput()
+	if strings.Contains(string(out), "opening it") {
+		t.Fatalf("with no terminal hug team run maple opened the running member:\n%s", out)
+	}
+	if err == nil {
+		t.Fatalf("with no terminal hug team run maple of a running member should answer as today (refuse, with a fix: line), it exited 0:\n%s", out)
+	}
+	if !strings.Contains(string(out), "fix:") {
+		t.Fatalf("today's answer ends with a fix: line:\n%s", out)
+	}
+	if got := h.panes(); len(got) != 1 {
+		t.Fatalf("panes after the refusal: %q", got)
+	}
+}
+
+// Inside a pane (of hug's own server here: the only one tmux refuses to nest
+// in) a running member is opened too, with TMUX unset for the attach.
+func TestOpeningARunningMemberFromInsideAHugPaneAttaches(t *testing.T) {
+	t.Parallel()
+	h := newHostRig(t)
+	w := h.startHosted("maple")
+	w.close()
+	h.wait(h.outLabel, "done-"+w.id)
+	h.tm(h.hugLabel, "set-hook", "-g", "client-attached", h.attachedHook())
+	sock, _ := h.tm(h.hugLabel, "display-message", "-p", "#{socket_path}")
+	w2 := h.terminal(h.starterEnv("TMUX="+sock+",1,0", "TMUX_PANE=%0"), "run", "maple")
+	h.waitShowing(w2, "attached")
+	w2.close()
+	h.wait(h.outLabel, "done-"+w2.id)
 }
