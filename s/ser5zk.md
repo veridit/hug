@@ -6,7 +6,7 @@ type: feature
 priority: "medium"
 assignee: ["sheep"]
 labels: ["pig", "tui"]
-rank: "zzzzzzzzzzzz"
+rank: "zzzzzzzzzzzs"
 created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"

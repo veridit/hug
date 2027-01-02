@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["panda"]
 labels: ["team"]
-rank: "zzzzzzzzzzxr"
+rank: "zzzzzzzzzzv8"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "4.00"

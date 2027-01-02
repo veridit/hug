@@ -6,7 +6,7 @@ type: chore
 priority: ""
 assignee: ["crab"]
 labels: ["memory"]
-rank: "zzzzzzzzzzw"
+rank: "zzzzzzzzzzs5"
 created: 2026-12-25
 updated: 2026-12-25
 parent: "ezjqqz"

@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["crab"]
 labels: ["team"]
-rank: "zzzzzzzzzzxp"
+rank: "zzzzzzzzzzv3"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"
