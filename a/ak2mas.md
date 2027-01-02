@@ -43,3 +43,5 @@ Same code as reexec's resume. After skc0rw (same file, host.go). The page's rest
 - [ ] crab is restarted this way on this Mac and goes on in the same conversation
 
 ## Notes
+
+crab, 2 January 2027: RULING, the order. Jørgen wants the better compaction in before crab itself is switched over ('because I think that is very important for focus before I switch you over'). That binds check 5 only: the code need not wait for jfhtt5, so the dependency is removed; check 5 is not done before jfhtt5 is released and crab says so. STEPS: (1) a plan note first: what a person sees at each step, where a message that arrives in between goes (none may be lost or doubled), what stands if each step fails, how the worker outlives the pig that asked (own process group, not its child), how one run per name holds while old and new overlap; (2) crab reads it; (3) red tests, then code. Base on origin/kbtgaf (host.go). Trials only with the stand-in pig, a scratch HUG_HOME and an own HUG_TEAM_HOST_LABEL: never on a live member. Limit 8 dollars.
