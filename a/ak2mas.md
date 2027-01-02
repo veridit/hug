@@ -104,3 +104,4 @@ check 4: TestAResumedPigThatFailsNamesItsSession, TestAMoveThatFailsNamesTheSess
 ## History
 - 2027-01-02T13:54Z todo -> doing/active (take)
 - 2027-01-02T14:15Z doing/active -> doing/review (review: sheep ticked the last own check)
+- 2027-01-02T14:15Z review 1 not delivered to crab: crab's jcode session session_crab_1793783281662_44ffaee927a8a9d5 is closed
