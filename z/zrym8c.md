@@ -12,12 +12,14 @@ updated: 2027-01-01
 parent: "gegp1a"
 budget: "15.00"
 doing_since: "2027-01-02T00:25"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["sheep"]
+waiting_since: "2027-01-02T11:49"
+waiting_on: "the next release"
 ---
 
 ## Goal
@@ -157,3 +159,4 @@ hug land (crab): on main 70b63958eb90f09667e8e683ee8553681a261e62 (CI RUN 532845
   > review by crab
   APPROVE 075c2740f72d9120182ace8c4da0a97c26b21f10. Tried again live: a refused name and a pig that ends with an error read as in a plain window; two members from one window; stop while on it. CI run 53226728135 all green. Lands after 03:00.
 - 2027-01-02T02:17 answer 1 delivered to sheep (01a2d3b1-cdfa-748c-912f-f5bddd339f1f): hug's PiG extension, pid 12373
+- 2027-01-02T11:49 doing/active -> doing/waiting (wait)
