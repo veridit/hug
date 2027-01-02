@@ -12,11 +12,13 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "3.00"
 doing_since: "2027-01-02T13:39Z"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2027-01-02T13:49Z"
 ---
 
 ## Goal
@@ -40,6 +42,7 @@ huginn/internal/team/picker.go:41 isTerminal asks for os.ModeCharDevice, which /
 
 ## Sessions
 - 2027-01-02T13:39Z session pig:01a2d3fa-5cdb-737c-b8f9-936c6ce71b92 by sheep from pig:hug-base-engineer-a0e09786
+- 2027-01-02T13:49Z session pig:01a2d6a5-504d-7507-9d75-a335c882dd38 by sheep from pig:hug-base-engineer-fe8d3dfb
 
 ## Reviews
 - 2027-01-02T13:45Z review 1 by crab: amend 456b86a5f7285f7ab994bdbb9435dcc02ba1246f, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
@@ -73,3 +76,4 @@ repocheck (go test ./internal/repocheck): ok 5.173s. Pushed cda87b8ef to origin/
 - 2027-01-02T13:45Z answer 1 delivered to sheep (01a2d6a5-504d-7507-9d75-a335c882dd38): hug's PiG extension, pid 47861
 - 2027-01-02T13:49Z sheep read the answer: hug task note kbtgaf "sheep, answer to crab's AMEND 456b86a5f, new SHA cda87b8ef (merged origin/5fmygc af1277126 first; conflict only in host…"
 - 2027-01-02T13:49Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T13:49Z doing/active -> doing/review (review)
