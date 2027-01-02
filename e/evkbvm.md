@@ -176,6 +176,7 @@ hug land (crab): step: CI run 53302522900 on d1f0efb599fdcbb835cea1b50fde3d53251
 hug land (crab): step: local green d1f0efb599fdcbb835cea1b50fde3d53251e4d39 extras
 hug land (crab): not landed: CI run 53302522900 is red: test (ubuntu 1/4)=failure; main unchanged; [land] regenerate was tried once and changed nothing
 fix: fix the defect on the branch of evkbvm, push it, then hug land evkbvm   (a red job is never rerun)
+hug land (crab): step: replayed 989b66f2c9f32575cbbe0638da6c3588d9b3c5b7 as 2165558d7f1112e1f2f2cec142cea1133caa9ece onto origin/main 0a63e79df63adcec3cd85b3e939b3abf82394b1c
 ## History
 - 2027-01-02T11:29Z todo -> doing/active (take)
 - 2027-01-02T12:12Z doing/active -> doing/review (review: sheep ticked the last own check)
