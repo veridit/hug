@@ -12,11 +12,13 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "8.00"
 doing_since: "2027-01-02T12:48Z"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
+review_by: "crab"
+review_since: "2027-01-02T12:57Z"
 ---
 
 ## Goal
@@ -94,3 +96,4 @@ heron: added crab's sentence to section 2 (same-prefix call via pig --session CO
 - 2027-01-02T12:57Z answer 1 delivered to heron (01a2d674-9d6a-73bd-991c-6f283ca2c50e): hug's PiG extension, pid 92944
 - 2027-01-02T12:57Z heron read the answer: hug task note 2rdpgx "heron: added crab's sentence to section 2 (same-prefix call via pig --session COPY, ask-author.py:56-57; read the comma…"
 - 2027-01-02T12:57Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T12:57Z doing/landing -> doing/review (review)
