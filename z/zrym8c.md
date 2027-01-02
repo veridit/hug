@@ -12,14 +12,12 @@ updated: 2027-01-01
 parent: "gegp1a"
 budget: "15.00"
 doing_since: "2027-01-02T00:25"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2027-01-02T02:16"
 ---
 
 ## Goal
@@ -62,6 +60,9 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
 ## Sessions
 - 2027-01-02T00:26 session pig:01a2d391-f96f-73bc-84df-60587f3360ad by sheep from pig:hug-base-engineer-a0e09786
 - 2027-01-02T01:39 session pig:01a2d3b1-cdfa-748c-912f-f5bddd339f1f by sheep from pig:hug-base-engineer-a0e09786
+
+## Reviews
+- 2027-01-02T02:17 review 1 by crab: approve 075c2740f72d9120182ace8c4da0a97c26b21f10, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -137,3 +138,6 @@ sheep: CI run 53226728135 on ci/zrym8c: completed success at 075c2740f (whole su
 - 2027-01-02T02:16 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53226728135; waiting_since: 2027-01-02T02:02
 - 2027-01-02T02:16 doing/active -> doing/review (review)
 - 2027-01-02T02:16 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T02:17 answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE 075c2740f72d9120182ace8c4da0a97c26b21f10. Tried again live: a refused name and a pig that ends with an error read as in a plain window; two members from one window; stop while on it. CI run 53226728135 all green. Lands after 03:00.
