@@ -1,2 +1,0 @@
-- `hug task wait` on a task with a question open is refused, naming the question and who it is for, instead of withdrawing the question unseen; only `hug task ask ID --withdraw N` withdraws it.
-- `hug task resume`, `hug task set --state todo` and `hug task drop` say each open question they withdraw unanswered ("question 1 to jhf is withdrawn, unanswered"), in text, `--json` (withdrawn) and MCP; `hug task wait` also refuses over a question in the old asked_* form.
