@@ -11,14 +11,12 @@ created: 2027-01-02
 updated: 2027-01-02
 budget: "4.00"
 doing_since: "2027-01-02T11:10Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-02T11:40Z"
 ---
 
 ## Goal
@@ -42,6 +40,9 @@ huginn/internal/team/host.go hostRun: a live file with a live pid whose socket i
 ## Sessions
 - 2027-01-02T11:10Z session pig:01a2d617-ced6-7384-be41-4eee212a1952 by badger from pig:hug-base-engineer-674c6a74
 
+## Reviews
+- 2027-01-02T11:41Z review 1 by crab: amend 890efeda41043958da2a156760c6757367556c1c, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -56,3 +57,10 @@ check 2: TestAStaleLiveFileDoesNotStopAStart (pid gone; another program's pid): 
 - 2027-01-02T11:40Z siblings asked
 - 2027-01-02T11:40Z siblings of liveMembers at 890efed: 28 hits in 8 files, 3 of the files changed here; not changed: huginn/internal/msg/multisend.go:41, huginn/internal/team/host.go:330, huginn/internal/team/live.go:130, huginn/internal/team/picker.go:78, huginn/internal/team/stop.go:23 (+21 more)
 - 2027-01-02T11:40Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T11:41Z answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  AMEND 890efeda41043958da2a156760c6757367556c1c. Tried with the real live files: run sheep, engineer --name sheep, badger, crab and foreman --name crab all start nothing and say where. The judgment (twinOf over liveMembers, in hostRun and under register's lock) is right. Two things, red tests first:
+  1. The fix: line ends a working member: 'fix: hug team stop sheep && hug team run sheep'. Every agent here is told that a fix: line is one it can run, so a model that reads only that line ends a colleague in the middle of a task (for crab it ends the foreman). Our principle is 'nothing running is ended by it'. The fix: line must be harmless: with a pane 'tmux -S SOCK attach -t PANE' (without a terminal: 'hug msg send sheep "text"'); in a plain window 'hug msg send sheep "text"'. How to move it stands in the sentence before, in a person's words: 'To move it into hug's own window when it has finished its task: hug team stop sheep, then hug team run sheep'. Test: no fix: line of this refusal holds 'team stop'.
+  2. hug team fork engineer --name sheep still starts a twin with sheep alive (tried: my stand-in pig was started with --name sheep). Same guard, same words, before the base is built. hug's own fork from inside a run (the next session of the same member, same pid or the run's child) must still work: test that too, and the restart after hug task done.
+  Shorten the sentence: 'sheep runs already, in another window (...). Nothing was started.' The reason in brackets can go.
+  Then ./huginn/internal/team whole with -race, and a ci/ push with main 83b6da01e merged. Limit stays 4 dollars; say so if it does not hold.
