@@ -1,0 +1,34 @@
+---
+id: 5fmygc
+title: "After an upgrade a team member opens itself instead of going on"
+state: todo
+type: bug
+priority: "high"
+assignee: []
+labels: ["team"]
+rank: "zzzzzzzzzzzz"
+created: 2027-01-02
+updated: 2027-01-02
+---
+
+## Goal
+A member that moves to the installed hug between two sessions starts its next session, also in hug's own window.
+
+## Purpose
+2 January 2027: badger stood still from 13:59 and heron from 14:02, both 'is running; opening it', until crab looked at 14:20. Every upgrade does this to every member in hug's window.
+
+## Principle
+Tested through a real takeover in a real tmux pane, as it broke.
+
+## Details
+CAUSE, read by crab on main: takeOver (reexec.go) replaces the process with 'hug team run ROLE --name NAME ...', same pid. hostRun (host.go, 'A member that already runs in hug's server is opened', the loop over name and role) asks liveOf(n), finds its OWN live file, its own pid, its own pane, and attaches a tmux client to the pane it runs in. twinOf (twin.go) has the exemption l.Pid != os.Getpid(); this loop has not. Seen: 'hug team run: badger moves from hug v2701.1.1 to the installed hug v2701.1.2 for its next session', then 'badger is running; opening it', ps: tmux -L hug attach-session -t %0 as child of the run.
+ALSO: nobody was told for 20 minutes: both counted as live. Say in a note what hug could have seen (a live run with no pig under it for over a minute) and file it if it is more than a few lines.
+
+## Depends on
+
+## Acceptance
+- [ ] Red test: a hosted run that is replaced by another version starts its next session and attaches nothing
+- [ ] Live: two built versions in a scratch hug home with a stand-in pig, one takeover in hug's tmux, in the note
+- [ ] Members really go on at the next release, seen by crab
+
+## Notes
