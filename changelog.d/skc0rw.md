@@ -1,0 +1,1 @@
+- hug team run NAME, or hug team run ROLE --name NAME, for a member that already runs in another tmux or a plain window no longer starts a second run under the name: it says where the member runs (tmux -S SOCKET attach -t PANE, or its pid and terminal) and ends with the fix: line hug team stop NAME && hug team run NAME.

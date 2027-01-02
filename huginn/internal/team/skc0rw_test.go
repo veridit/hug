@@ -115,3 +115,49 @@ func TestAStaleLiveFileDoesNotStopAStart(t *testing.T) {
 		})
 	}
 }
+
+// skc0rw: the two places that judge a name are each tested on their own, so
+// that neither hides the other: hostRun, which answers before any tmux server
+// or window is made, and register, which decides under the lock.
+func TestHostRunAndRegisterRefuseANameThatLives(t *testing.T) {
+	hostDisabled = false // the seam of the Main tests; this test is not parallel
+	t.Cleanup(func() { hostDisabled = true })
+	r := newStopRig(t)
+	a := startMember(t, r.dir, "ant")
+	r.live("ant", a.run, "%1")
+	c := r.c
+	c.Name = "ant"
+	var errOut strings.Builder
+	code, done := c.hostRun("engineer", &errOut)
+	if !done || code == 0 || !strings.Contains(errOut.String(), "ant runs already") || !strings.Contains(errOut.String(), "tmux -S /tmp/sock attach -t %1") {
+		t.Errorf("hostRun with ant alive: code=%d done=%v said %q", code, done, errOut.String())
+	}
+	_, _, err := c.register("engineer")
+	if err == nil || !strings.Contains(err.Error(), "ant runs already") || !strings.Contains(err.Error(), "\nfix: ") {
+		t.Errorf("register with ant alive: %v", err)
+	}
+	if n := len(c.liveFiles()); n != 1 {
+		t.Errorf("%d live files after the refusals, want ant's alone", n)
+	}
+}
+
+// skc0rw: this process's own file (a run that replaced itself with the
+// installed hug keeps its pid, b5xz4c) and another repository's run of the
+// same name are not twins.
+func TestOwnFileAndAnotherRepositorysRunAreNoTwin(t *testing.T) {
+	r := newStopRig(t)
+	r.c.Procs = procsOf(map[int]string{
+		os.Getpid():  "/opt/bin/hug team run engineer --name ant",
+		os.Getppid(): "/opt/bin/hug team run engineer --name bee",
+	})
+	r.live("ant", os.Getpid(), "")
+	other := r.c
+	other.Board = filepath.Join(r.dir, "elsewhere", ".git")
+	b, _ := json.Marshal(Live{Pid: os.Getppid(), Role: "engineer", Board: other.Board})
+	if err := os.WriteFile(filepath.Join(r.c.liveDir(), "bee.json"), b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if l := r.c.twinOf("ant", "bee"); l != nil {
+		t.Errorf("twinOf says %s (pid %d) is a twin", l.Name, l.Pid)
+	}
+}
