@@ -30,6 +30,7 @@ AFTER the design of jfhtt5; first a free or cheap trial on old sessions.
 
 ## Depends on
 
+- jfhtt5
 ## Acceptance
 - [ ] Trial with --dry-run on at least 6 real pig compactions: each candidate judged useful, already known, or wrong; Jørgen sees the list
 - [ ] Test: a compaction of a member's pig session gives its candidates to capture's gate; a failure never hinders the compaction
