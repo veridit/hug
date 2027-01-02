@@ -9,6 +9,8 @@ labels: ["team", "cost"]
 rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
+parent: "gegp1a"
+budget: "10.00"
 ---
 
 ## Goal
