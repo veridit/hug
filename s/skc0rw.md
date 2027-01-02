@@ -84,3 +84,4 @@ amend 3 answered, b6a8bc267 (main merged; pushed to skc0rw and ci/skc0rw; no CI 
 - 2027-01-02T12:24Z badger read the answer: hug task note skc0rw "amend 3 answered, b6a8bc267 (main merged; pushed to skc0rw and ci/skc0rw; no CI run id looked up). Red first at dbede70…"
 - 2027-01-02T12:24Z outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T12:24Z doing/active -> doing/review (review)
+- 2027-01-02T12:24Z review 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
