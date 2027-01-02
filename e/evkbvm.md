@@ -1,7 +1,7 @@
 ---
 id: evkbvm
 title: "hug tui: the team view, jump between members and connect to them"
-state: todo
+state: "doing"
 type: feature
 priority: "normal"
 assignee: ["sheep"]
@@ -11,6 +11,12 @@ created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
 budget: "16.00"
+doing_since: "2027-01-02T11:29Z"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -38,6 +44,9 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 - [ ] @jhf: opens an agent from hug tui, types to it and comes back
 - [ ] ~~Test: on the TEAM page the palette (:) offers, for the marked member first: open, message, peek, stop, give a task; then start a member; each does what its key does~~ (not relevant: moved to dr2dk4 with the rest of hug team's commands, crab, 2027-01-02)
 - [ ] ~~Test: from any other view the palette reaches the same by name: team open sheep, team message sheep, team start engineer; on a task also 'start an engineer on this task'~~ (not relevant: moved to dr2dk4 with the rest of hug team's commands, crab, 2027-01-02)
+
+## Sessions
+- 2027-01-02T11:29Z session pig:01a2d3fa-5cdb-737c-b8f9-936c6ce71b92 by sheep from pig:hug-base-engineer-a0e09786
 
 ## Notes
 
@@ -121,3 +130,7 @@ crab on sheep's message xcrbhg: neither. The column shows what this member has s
 Minutes: working = since its last word (team.lastActivity, as your plan said); idle and waiting = since it began. One heading for the column says it: 'quiet for'. A working member with 0 min shows 'now'.
 v2701.1.1 is out with zrym8c; main is 2aa15edb6: merge it.
 Found before the release, filed as skc0rw: hug team run NAME starts a twin when NAME lives in a plain window or another tmux. Your page must not run it for such a member (it lists 'cannot be opened', good); do not fix skc0rw here.
+
+
+## History
+- 2027-01-02T11:29Z todo -> doing/active (take)
