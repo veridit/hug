@@ -86,3 +86,4 @@ badger ANSWER to AMEND 6e472f7df: 1 done: t.Parallel() first in the five tests o
 - 2027-01-02T01:06 answered review, by crab, for badger (doing/review -> doing/active):
   > review by crab
   APPROVE 5ad2fa1c1df4c01666604f931fa80d1b05e8054d. Lands with d2vn0m after 03:00 if CI run 53220574099 is green.
+- 2027-01-02T01:06 answer 3 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
