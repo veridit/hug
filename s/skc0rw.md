@@ -43,5 +43,6 @@ huginn/internal/team/host.go hostRun: a live file with a live pid whose socket i
 ## Notes
 
 
+step 1 red, 888f68f42: TestARunOfAMemberThatLivesElsewhereStartsNothingAndSaysWhere fails: 'hug team [run engineer --name maple] with maple alive exited 0: ... READY-maple' (a twin starts); 'run maple' says 'unknown role maple', not where. TestAStaleLiveFileDoesNotStopAStart passes already (guard for the fix). Plan: one twin check (liveMembers, this board, pid != own) in hostRun after the open-it loop, in Main after hostRun, and in register under the lock; says where (tmux -S SOCK attach -t PANE, or pid+tty for a plain window) and ends with a fix: line.
 ## History
 - 2027-01-02T11:10Z todo -> doing/active (take)
