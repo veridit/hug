@@ -4,11 +4,12 @@ title: "After a release the person is asked with steps, and only when he has the
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["badger"]
 labels: []
 rank: "zzzzzzzzzzzu"
 created: 2027-01-01
 updated: 2027-01-01
+budget: "4.00"
 ---
 
 ## Goal
