@@ -1,0 +1,24 @@
+HUG · repo · team   60/60 tasks · ! 2 broken · 35 advice
+view: overview  list  board  !lint  team           │ todo 8 · doing 15 (1 needs)
+filter: none · sort: rank
+TEAM · nobody runs
+  No member runs in this project.
+  Start one:  hug team run engineer   (Ctrl+Q brings you back here)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+All tasks · : filters and commands
+Enter open (Ctrl+Q back) · message · Space peek · stop · : cmd · ? help

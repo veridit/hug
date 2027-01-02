@@ -1,5 +1,5 @@
 HUG · repo · filter   8/60 tasks · ! 2 broken · 35 advice
-view: overview  list  board  !lint                                                         │ todo 8 · doing 0 · needs 0 · done 0 · dropped 0
+view: overview  list  board  !lint  team                                                   │ todo 8 · doing 0 · needs 0 · done 0 · dropped 0
 filter: [state:todo ×] ⌫ last · F clear · sort: rank
 FILTER · type · counts include your other filters
 type
