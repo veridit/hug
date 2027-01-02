@@ -52,3 +52,4 @@ badger HAND-IN 8ae6df 5ff346996, branch pushed, off 1e0afd0b4. Design (mine, say
 - 2027-01-02T01:40 todo -> doing/active (take)
 - 2027-01-02T02:02 doing/active -> doing/review (review: badger ticked the last own check)
 - 2027-01-02T02:02 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T02:02 siblings asked
