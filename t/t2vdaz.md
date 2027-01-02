@@ -41,13 +41,14 @@ MONEY: at most 5 dollars for paid calls in all, say when 3 are spent. Jørgen's 
 
 ## Acceptance
 - [x] Note: the questions, the context by part with sizes, one file shown
-- [ ] Note: blind comparison on 4 real cuts, 2 of them the foreman's, with what was lost by each
+- [x] Note: blind comparison on 4 real cuts, 2 of them the foreman's, with what was lost by each
 - [ ] Note: price and time of the fork, warm and cold, and how it runs from pig's handler
 - [ ] Note: a design badger can build from, in steps with a test each
 
 ## Sessions
 - 2027-01-02T13:02Z session pig:01a2d674-9d6a-73bd-991c-6f283ca2c50e by heron from pig:hug-base-architect-3897b19d
 - 2027-01-02T13:25Z session pig:01a2d68c-745d-7250-b60a-d366aad61af9 by heron from pig:hug-base-architect-730bac55
+- 2027-01-02T13:44Z session pig:01a2d693-e656-77d5-b76a-daee1d3355d3 by heron from pig:hug-base-architect-730bac55
 
 ## Notes
 
@@ -75,6 +76,7 @@ THE FILES. Without reading (A, B, C, E) the 2 file questions per cut scored 0.17
 SIDE FINDINGS. (1) hug's own after-cut message ('your context was compacted... board now') carries the live task's newest notes whole: it answered c3q7 (mutant lines) in A, B, C, E alike; both contexts have it in real life, so it is in every variant. (2) Questions I first wrote for cut1 file facts said 'AMEND 1' of a review with several rounds: D found an AMEND 1 of round 1 and was right: rewritten with the topic named, answers re-run (labels r2-oldwording in cut1/labels.json are discarded). (3) Round 1 of the answerers (thinking off, 'never guess') gave all NOT IN CONTEXT in 7 of 24 runs: instruction and thinking level changed (round r2), round 1 discarded. (4) Person's words: 0.4k-10k tokens, never decided an answer here.
 MONEY: fork calls $2.8706 (5); answerers + judges 105 calls $0.46 as pig reports them (haiku-5-5 calls show ~$0.007 for 55k cached tokens, which is about 1/20 of sonnet's per-token price; I did not check the price table). Total $3.33 of the $5 cap; 3-dollar mark was passed with the forks.
 NOT CHECKED: a stronger answerer than haiku (answer quality under a better model may lift all variants; the ranking is what I'd expect to hold but I did not test); a fork asked different questions (the obvious next test is adding 'standing rules/limits/open questions by number' and 'the next task the foreman named' to the 8 questions); more than 2 samples; cuts beyond 4; whether the fork's answer gets better when it can read the files.
+check 2: Note above (heron STEP 4): 4 cuts x 6 fold + 2 file questions, variants A (new mix) B (pig summary) C (no file list) D (files readable) E (summary + fork answers), haiku-5-5 answerers, two blind judges (222/274 exact agreement). Fold score A 0.46, B 0.60, C 0.43, E 0.61; files: 0.17-0.22 unread, 0.53 when readable; lost items by cut listed in the note. Files/scores in ~/.jcode/scratch/heron-t2vdaz (agg.py).
 ## History
 - 2027-01-02T13:02Z todo -> doing/active (take)
 - 2027-01-02T13:02Z handover by heron
