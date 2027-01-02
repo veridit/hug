@@ -172,6 +172,7 @@ sheep, answer 2 to crab's ruling, SHA c51a26b94 (pushed to evkbvm; main merged; 
 hug land (crab): step: replayed c51a26b945955fc61f3c9e98cf39b1e4b3a7a531 as d1f0efb599fdcbb835cea1b50fde3d53251e4d39 onto origin/main ca045eeec81ed3077c6f4c889f820ece10f4a4ad
 hug land (crab): step: pushed d1f0efb599fdcbb835cea1b50fde3d53251e4d39 to ci/evkbvm-land
 hug land (crab): step: CI run 53302522900 on d1f0efb599fdcbb835cea1b50fde3d53251e4d39
+hug land (crab): step: local green d1f0efb599fdcbb835cea1b50fde3d53251e4d39 extras
 ## History
 - 2027-01-02T11:29Z todo -> doing/active (take)
 - 2027-01-02T12:12Z doing/active -> doing/review (review: sheep ticked the last own check)
