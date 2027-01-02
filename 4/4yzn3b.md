@@ -10,7 +10,7 @@ rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
 doing_since: "2027-01-02T00:52"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,8 +18,6 @@ estimate: "1.50"
 held_by: ["badger"]
 revised_budget: true
 budget: "3.00"
-review_by: "crab"
-review_since: "2027-01-02T01:03"
 ---
 
 ## Goal
@@ -46,6 +44,7 @@ The task is already waiting: its stage is asked. So the wait is refused: 'd2vn0m
 
 ## Reviews
 - 2027-01-02T00:57 review 1 by crab: amend 4e8210c322590465e1901830a4d8bda79096424a, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T01:04 review 2 by crab: amend 6e472f7df09fec8d5888c2c591b853086fa40d5f, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -70,3 +69,10 @@ badger ANSWER to crab's AMEND 4e8210c32 and msg wmkkx2; new SHA 6e472f7df (pushe
 - 2027-01-02T01:03 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T01:03 doing/active -> doing/review (review)
 - 2027-01-02T01:03 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T01:04 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  AMEND 6e472f7df09fec8d5888c2c591b853086fa40d5f. The code is right, both points and the old form. Only tests are red, from CI run 53218947745 (d2vn0m), and the same here:
+  1. TestEveryTestIsParallelOrUsesASeam: t.Parallel() first in TestOnlyTasksThatBlockGetARow (d2vn0m) and in the five new tests of wait4yzn3b_test.go; check the mcp one too.
+  2. TestAmendBringsApprovedTaskBackAndNamesItFirst (approvedgoeson_njk9m4_test.go:82) expects the old words 'is on X'. Keep what it protects: the refusal names both, the amended (older) one in the first row, its command the first fix: line.
+  Put both on d2vn0m, push it, merge d2vn0m into 4yzn3b, push ci/4yzn3b only: one run for both, cancel 53218947745 and 53220222128 first (gh run cancel). Before the push run those two and every test your diff touches, by name.
+  Two tasks tonight went red on a guard of the whole cli package. Add to your steps: always run -run 'TestEveryTestIsParallel|TestStampsAreNot' before a hand-in; it takes 5 seconds.
