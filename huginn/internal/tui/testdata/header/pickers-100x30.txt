@@ -1,10 +1,10 @@
 == filter at 100x30
 HUG · filter   45/60 tasks · ! 2 broken · 35 advice                                                 
-view: overview  list  board  !lint              │ todo 8 · doing 15 (1 depends) · depends 7 · done 0
+view: overview  list  board  !lint     │ todo 8 · doing 15 (1 needs) · needs 7 · done 0 · dropped 15
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                               
 FILTER · a letter picks a field · j/k and Enter · ! not · Esc back                                  
 filter: state:!done                                                                                 
-> s  state     todo, doing, depends, done, dropped                                                  
+> s  state     todo, doing, needs, done, dropped                                                    
   t  type      feature, bug, chore, spike, docs                                                     
   p  priority  critical, high, medium, low                                                          
   l  tag       one tag                                                                              
@@ -27,11 +27,11 @@ filter: state:!done
                                                                                                     
                                                                                                     
                                                                                                     
-state=!done · F clears · ! lint finding · depends = a dependency is not done                        
+state=!done · F clears · ! lint finding · needs = another task must be done first                   
 j/k ↑↓ pick · Enter add chip · ! not · type narrow · Esc back · ? help                              
 == sort at 100x30
 HUG · sort   45/60 tasks · ! 2 broken · 35 advice                                                   
-view: overview  list  board  !lint              │ todo 8 · doing 15 (1 depends) · depends 7 · done 0
+view: overview  list  board  !lint     │ todo 8 · doing 15 (1 needs) · needs 7 · done 0 · dropped 15
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                               
 SORT · a letter adds a field (then by), again flips it · j/k and Space · Enter applies · Esc back   
 now: rank (board order)                                                                             
@@ -40,7 +40,7 @@ new: nothing picked yet, Enter or r gives rank
   c  current column mark one with H/L first                                                         
   p  priority  critical first                                                                       
   t  type      feature, bug, chore, spike, docs                                                     
-  s  state     todo, doing, depends, done, dropped                                                  
+  s  state     todo, doing, needs, done, dropped                                                    
   u  updated   newest first                                                                         
   d  created   date created, newest first                                                           
   a  assignee  a to z, unassigned last                                                              
@@ -58,11 +58,11 @@ new: nothing picked yet, Enter or r gives rank
                                                                                                     
                                                                                                     
                                                                                                     
-state=!done · F clears · ! lint finding · depends = a dependency is not done                        
+state=!done · F clears · ! lint finding · needs = another task must be done first                   
 j/k ↑↓ pick · Space add / flip · Enter apply · ⌫ remove last · Esc keep order · ? help              
 == sort p, then j j at 100x30
 HUG · sort   45/60 tasks · ! 2 broken · 35 advice                                                   
-view: overview  list  board  !lint              │ todo 8 · doing 15 (1 depends) · depends 7 · done 0
+view: overview  list  board  !lint     │ todo 8 · doing 15 (1 needs) · needs 7 · done 0 · dropped 15
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                               
 SORT · a letter adds a field (then by), again flips it · j/k and Space · Enter applies · Esc back   
 now: rank (board order)                                                                             
@@ -71,7 +71,7 @@ new: priority ↓
   c  current column mark one with H/L first                                                         
   p  priority  1 ↓ critical first                                                                   
   t  type      feature, bug, chore, spike, docs                                                     
-> s  state     todo, doing, depends, done, dropped                                                  
+> s  state     todo, doing, needs, done, dropped                                                    
   u  updated   newest first                                                                         
   d  created   date created, newest first                                                           
   a  assignee  a to z, unassigned last                                                              
@@ -89,11 +89,11 @@ new: priority ↓
                                                                                                     
                                                                                                     
                                                                                                     
-state=!done · F clears · ! lint finding · depends = a dependency is not done                        
+state=!done · F clears · ! lint finding · needs = another task must be done first                   
 j/k ↑↓ pick · Space add / flip · Enter apply · ⌫ remove last · Esc keep order · ? help              
 == filter ? at 100x30
 HUG · help   45/60 tasks · ! 2 broken · 35 advice                                                   
-view: overview  list  board  !lint              │ todo 8 · doing 15 (1 depends) · depends 7 · done 0
+view: overview  list  board  !lint     │ todo 8 · doing 15 (1 needs) · needs 7 · done 0 · dropped 15
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                               
 IN THE FILTER PICKER                                                                                
 j/k ↑↓  pick                                                                                        
@@ -120,11 +120,11 @@ ctrl-c  quit
                                                                                                     
                                                                                                     
                                                                                                     
-state=!done · F clears · ! lint finding · depends = a dependency is not done                        
+state=!done · F clears · ! lint finding · needs = another task must be done first                   
 / find · j/k scroll · </> ends · PgUp/PgDn page · Esc back · ? close                                
 == sort ? at 100x30
 HUG · help   45/60 tasks · ! 2 broken · 35 advice                                                   
-view: overview  list  board  !lint              │ todo 8 · doing 15 (1 depends) · depends 7 · done 0
+view: overview  list  board  !lint     │ todo 8 · doing 15 (1 needs) · needs 7 · done 0 · dropped 15
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                               
 IN THE SORT PICKER                                                                                  
 j/k ↑↓     pick                                                                                     
@@ -151,5 +151,5 @@ ctrl-c  quit
                                                                                                     
                                                                                                     
                                                                                                     
-state=!done · F clears · ! lint finding · depends = a dependency is not done                        
+state=!done · F clears · ! lint finding · needs = another task must be done first                   
 / find · j/k scroll · </> ends · PgUp/PgDn page · Esc back · ? close                                

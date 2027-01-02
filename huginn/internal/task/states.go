@@ -271,6 +271,32 @@ func NodeFields() map[string][]string {
 	return out
 }
 
+// StageLabel is the stage word a person reads: "depends" is shown as
+// "needs" (kmrp2g); the file, --json and lint codes keep "depends".
+func StageLabel(stage string) string {
+	if stage == "depends" {
+		return "needs"
+	}
+	return stage
+}
+
+// StageWord is the stored word for a typed stage: "needs" is "depends";
+// "depends" typed before still works.
+func StageWord(word string) string {
+	if word == "needs" {
+		return "depends"
+	}
+	return word
+}
+
+func stageLabels(names []string) []string {
+	out := make([]string, len(names))
+	for i, n := range names {
+		out[i] = StageLabel(n)
+	}
+	return out
+}
+
 // StatesText is the tree as hug task states prints it: each node, what it
 // means and who sets it, its fields indented under it, then the
 // transitions.
@@ -289,7 +315,7 @@ func StatesText() string {
 			field("      ", f)
 		}
 		for _, g := range s.Stages {
-			fmt.Fprintf(&b, "  %-18s %s (set by %s)\n", g.Name, g.Means, g.SetBy)
+			fmt.Fprintf(&b, "  %-18s %s (set by %s)\n", StageLabel(g.Name), g.Means, g.SetBy)
 			for _, f := range g.Fields {
 				field("      ", f)
 			}
@@ -300,8 +326,8 @@ func StatesText() string {
 		fmt.Fprintf(&b, "  %-14s -> %-14s %s\n", t.From, t.To, t.Command)
 	}
 	if s, _ := StateNode("todo"); len(s.Stages) > 0 {
-		b.WriteString("\nwhen several todo stages hold, the first wins: " + strings.Join(StageNames("todo"), ", ") + "\n")
-		b.WriteString("when several doing stages hold, the first wins: " + strings.Join(DoingOrder, ", ") + "\n")
+		b.WriteString("\nwhen several todo stages hold, the first wins: " + strings.Join(stageLabels(StageNames("todo")), ", ") + "\n")
+		b.WriteString("when several doing stages hold, the first wins: " + strings.Join(stageLabels(DoingOrder), ", ") + "\n")
 		b.WriteString("a stage holds while its fields are set (deferred_reason, design_question, review_by or review_since,\nwaiting_on), or, for hug's stages, while its condition holds; leaving a node moves its fields to ## History\n")
 	}
 	return b.String()

@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
+
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // v68n82 (Jørgen 2026-11-20 12:33Z, request 1, screen-1332.ans): each
@@ -163,7 +165,7 @@ func viewSections(t *testing.T, m model) (cols [][]string, names [][]string) {
 				col = append(col, string(r[from:min(len(r), from+width)]))
 			}
 			cols = append(cols, col)
-			names = append(names, []string{strings.ToUpper(boardStates[first+c])})
+			names = append(names, []string{strings.ToUpper(task.StageLabel(boardStates[first+c]))})
 		}
 		return cols, names
 	}

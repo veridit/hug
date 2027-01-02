@@ -127,7 +127,7 @@ func TestOneColourPerMeaning(t *testing.T) {
 	// Check 6: depends in its calm colour, never red, in the count line,
 	// the row's stage word, its opened note and the board's DEPENDS
 	// heading; red stays on broken lint alone.
-	if l := line("(1 depends)"); !strings.Contains(l, calm) || strings.Contains(l, red) {
+	if l := line("(1 needs)"); !strings.Contains(l, calm) || strings.Contains(l, red) {
 		t.Errorf("the count line's depends is not calm %s: %q", calm, l)
 	}
 	if l := line("dddddd"); !strings.Contains(l, calm) || strings.Contains(l, red) {
@@ -160,15 +160,15 @@ func TestOneColourPerMeaning(t *testing.T) {
 	found := false
 	for _, l := range board {
 		plain := ansi.Strip(l)
-		if at := strings.Index(plain, "DEPENDS ["); at >= 0 {
+		if at := strings.Index(plain, "NEEDS ["); at >= 0 {
 			found = true
-			if !strings.Contains(l, calm+"mDEPENDS [") { // on its titled rule (v68n82)
-				t.Errorf("the DEPENDS heading is not calm %s: %q", calm, l)
+			if !strings.Contains(l, calm+"mNEEDS [") { // on its titled rule (v68n82)
+				t.Errorf("the NEEDS heading is not calm %s: %q", calm, l)
 			}
 		}
 	}
 	if !found {
-		t.Errorf("no DEPENDS heading on the board:\n%s", ansi.Strip(m.View()))
+		t.Errorf("no NEEDS heading on the board:\n%s", ansi.Strip(m.View()))
 	}
 	// The golden at 140 in colour (zhvkmj check 6): the overview and the
 	// board with their colour codes, readable (ESC as \e), reviewed.

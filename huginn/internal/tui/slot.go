@@ -246,7 +246,7 @@ func (m model) paneCrumb() string {
 		title, _, _ := strings.Cut(overviewSections[min(max(m.pane, 0), len(overviewSections)-1)], " · ")
 		return title
 	case "board":
-		return strings.ToUpper(boardStates[min(max(m.pane, 0), len(boardStates)-1)])
+		return strings.ToUpper(task.StageLabel(boardStates[min(max(m.pane, 0), len(boardStates)-1)]))
 	}
 	return m.chipText()
 }

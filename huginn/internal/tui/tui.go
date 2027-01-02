@@ -1553,12 +1553,12 @@ func (m *model) openNew() tea.Cmd {
 		if t.Parent != "" {
 			m.newParent = t.Parent
 		}
-		m.input.Prompt = "new child of " + m.newParent + ": "
+		m.input.Prompt = "new task in this epic: "
 		if t.Parent != "" {
 			// Two levels stay: a task in an epic relates to the new one by a
 			// dependency, not a third level (w5bgjj).
 			m.newWaiter = t.ID
-			m.input.Prompt = m.epicPrompt("new task "+t.ID+" waits for, in the same epic (", t.Parent, "): ")
+			m.input.Prompt = "new task that this one needs: "
 		}
 	}
 	return cmd
@@ -2448,7 +2448,7 @@ func (m model) updateInput(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if k == "tab" && m.prompt == "new title" && m.newWaiter != "" {
 		// Drops the link, keeps the epic (w5bgjj): a plain task in it.
 		m.newWaiter = ""
-		m.input.Prompt = m.epicPrompt("new task in epic (", m.newParent, "): ")
+		m.input.Prompt = "new task: "
 		return m, nil
 	}
 	if k == "tab" && m.prompt == "new title" && m.newParent != "" {

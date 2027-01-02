@@ -15,7 +15,7 @@ var filterFields = []struct{ letter, name string }{{"s", "state"}, {"t", "type"}
 // filterHints say what each filter field picks, as the sort picker's
 // hints do (ahejza: both panels look alike).
 var filterHints = map[string]string{
-	"state": "todo, doing, depends, done, dropped", "type": "feature, bug, chore, spike, docs",
+	"state": "todo, doing, needs, done, dropped", "type": "feature, bug, chore, spike, docs",
 	"priority": "critical, high, medium, low", "tag": "one tag",
 	"assignee": "a person or agent, or (unassigned)", "epic": "an epic's children",
 }
@@ -95,6 +95,12 @@ func (m *model) writeFilter(name, value string) {
 	}
 }
 func (m *model) setFilter(name, value string) {
+	if name == "state" { // kmrp2g: typed needs is the stored depends
+		base, not := task.Not(value)
+		if value = task.StageWord(base); not {
+			value = "!" + value
+		}
+	}
 	if name == "state" && m.defaultShown {
 		m.retireDefault() // the reader's own state filter replaces the list's
 	}
@@ -196,7 +202,7 @@ func (m model) filterBar() string {
 		case "priority":
 			style = m.styles.priority[value]
 		}
-		chips = append(chips, style.Bold(true).Render("["+c.field+":"+oneLine(c.value)+" ×]"))
+		chips = append(chips, style.Bold(true).Render("["+c.field+":"+oneLine(chipValue(c))+" ×]"))
 	}
 	if m.query != "" && !m.results && m.prompt != "/" {
 		chips = append(chips, m.styles.accent.Render("[/ "+oneLine(m.query)+"]"))
@@ -316,11 +322,33 @@ func (m model) updateFilter(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	m.completion = 0
 	return m, cmd
 }
+// chipValue is a chip's value as a person reads it: the state depends is
+// read as needs (kmrp2g); the filter keeps the stored word.
+func chipValue(c filterChip) string {
+	if c.field != "state" {
+		return c.value
+	}
+	base, not := task.Not(c.value)
+	if base = task.StageLabel(base); not {
+		return "!" + base
+	}
+	return base
+}
+
+// stateLabel is v, a typed or stored state value, as the state list words
+// it: depends as needs; other fields are as typed.
+func stateLabel(v, field string) string {
+	if field != "state" {
+		return v
+	}
+	return task.StageLabel(v)
+}
+
 func (m model) filterText() string {
 	now := "none"
 	var set []string
 	for _, c := range m.chips {
-		set = append(set, c.field+":"+oneLine(c.value))
+		set = append(set, c.field+":"+oneLine(chipValue(c)))
 	}
 	if len(set) > 0 {
 		now = strings.Join(set, " ")

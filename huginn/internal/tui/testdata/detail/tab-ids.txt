@@ -15,8 +15,8 @@ Builds on task:LINKED and task:zzzzzz.
 ACCEPTANCE ○1                                                                   
 · ☐ 1. a                                                                        
                                                                                 
-DEPENDENCIES                                                                    
-· └ DEP___ Dep [done]                                                           
+NEEDS                                                                           
+· └ Dep [done] DEP___                                                           
                                                                                 
 LINKS                                                                           
 · ├ LINKED Linked [todo]                                                        
@@ -56,8 +56,8 @@ Builds on task:LINKED and task:zzzzzz.
 ACCEPTANCE ○1                                                                                                                               
 · ☐ 1. a                                                                                                                                    
                                                                                                                                             
-DEPENDENCIES                                                                                                                                
-· └ DEP___ Dep [done]                                                                                                                       
+NEEDS                                                                                                                                       
+· └ Dep [done] DEP___                                                                                                                       
                                                                                                                                             
 LINKS                                                                                                                                       
 · ├ LINKED Linked [todo]                                                                                                                    

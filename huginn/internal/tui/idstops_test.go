@@ -182,7 +182,7 @@ func TestTabCyclesEveryIDInReadingOrder(t *testing.T) {
 	// link, the NOTES heading, the note's id, the HISTORY heading, then
 	// wraps to the epic, right above the title (y5hkqc), the page, and the
 	// stage's id under the title (zpywwm).
-	marks := []string{"> └ " + ids["Dep"], "> ├ " + ids["Linked"], "waits on ▸" + ids["Noted"] + " and zzzzzz", ids["Epic"] + "▸", "waiting on after ▸" + ids["Blocker"]}
+	marks := []string{"> └ Dep [done] " + ids["Dep"], "> ├ " + ids["Linked"], "waits on ▸" + ids["Noted"] + " and zzzzzz", ids["Epic"] + "▸", "waiting on after ▸" + ids["Blocker"]}
 	for i, mark := range marks {
 		m = press(m, "tab")
 		if i == 2 {

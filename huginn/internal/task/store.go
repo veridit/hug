@@ -831,7 +831,7 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 				fixes := []string{way, "hug task dep " + d.Task.ID + " --remove " + first.ID}
 				return Result{}, &Error{Kind: "blocked", ID: d.Task.ID, Dependencies: blocked, Fix: fixes[0], Fixes: fixes}
 			}
-			warnings = append(warnings, "open dependencies")
+			warnings = append(warnings, "it needs a task that is not done")
 		}
 		// A stated condition (16dxsr) holds back starting; one about the
 		// board (a task or group closed) also holds back done, as a

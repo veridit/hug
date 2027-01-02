@@ -15,7 +15,7 @@ import (
 )
 
 // d3br33 in a real terminal at 80x24: on a task's page, scrolled, N opens
-// 'new child of ID: '; a title and two Enters (prompt, confirm) make the task
+// 'new task in this epic: '; a title and two Enters (prompt, confirm) make the task
 // with that parent, in a repo whose file says so; Esc comes back to the page
 // N was pressed on, scrolled as it was.
 func TestTmuxNewChildFromATaskPage(t *testing.T) {
@@ -120,20 +120,20 @@ func TestTmuxNewChildFromATaskPage(t *testing.T) {
 	// The page opens on its checks, scrolled (the ↑ above the title).
 	wait("page", []string{"Task 1 of", "↑"})
 	send("N")
-	goldenFile(t, filepath.Join(testdataDir, "d3br33", "prompt-child.txt"), wait("prompt", []string{"new child of 000001: "}))
+	goldenFile(t, filepath.Join(testdataDir, "d3br33", "prompt-child.txt"), wait("prompt", []string{"new task in this epic: "}))
 	send("Tab")
-	goldenFile(t, filepath.Join(testdataDir, "d3br33", "prompt-plain.txt"), wait("plain", []string{"new title "}, "new child of"))
+	goldenFile(t, filepath.Join(testdataDir, "d3br33", "prompt-plain.txt"), wait("plain", []string{"new title "}, "new task in this epic"))
 	escape(t, screen, send)
 	// Opening a prompt shifts the page by a row and closing it does not
 	// shift it back (seen: 39% before, 42% with the prompt open), so the page
 	// N is pressed on for the real run is the one settled after this Esc.
 	page := wait("closed", []string{"Task 1 of"}, "new title")
 	send("N")
-	wait("prompt again", []string{"new child of 000001: "})
+	wait("prompt again", []string{"new task in this epic: "})
 	send("Tmux child", "Enter")
 	wait("confirm", []string{"Tmux child"})
 	send("Enter")
-	wait("created", []string{"Tmux child"}, "new child of", "Confirm")
+	wait("created", []string{"Tmux child"}, "new task in this epic", "Confirm")
 	file := strings.TrimSpace(run("grep", "-rl", "--include=*.md", "title: \"Tmux child\"", tasks))
 	if got := strings.TrimSpace(run("grep", "^parent:", file)); strings.Trim(strings.TrimPrefix(got, "parent:"), " \"") != "000001" {
 		t.Fatalf("%s: %q, want parent: 000001", file, got)

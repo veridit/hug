@@ -11,12 +11,28 @@ import (
 // looks for, over the commands that exist: set --parent and dep
 // --add/--remove. No new store path and no new key.
 
+// linkKind is the kind a typed word names: needs and needed-by are the words
+// of kmrp2g; dependency and dependent, typed before, still mean the same.
+func linkKind(w string) string {
+	switch w {
+	case "needs", "dependency":
+		return "dependency"
+	case "needed-by", "dependent":
+		return "dependent"
+	}
+	return w
+}
+
 // linkKinds are link's choices: the word typed, what it does.
 var linkKinds = []struct{ name, desc string }{
 	{"parent", "as child of (parent)"},
-	{"dependency", "as its dependency"},
-	{"dependent", "as depending on it"},
+	{"needs", "as a task it needs"},
+	{"needed-by", "as a task that needs it"},
 }
+
+// oldWord is the word typed before kmrp2g for each new one: its prefix is
+// still completed, to the new word.
+var oldWord = map[string]string{"needs": "dependency", "needed-by": "dependent"}
 
 func (m model) taskTitle(id string) string {
 	for _, v := range m.all {
@@ -74,13 +90,13 @@ func linkSub(m model, t task.Task, rest string) []completion {
 	if !hasID {
 		var out []completion
 		for _, k := range linkKinds {
-			if strings.HasPrefix(k.name, kind) && (k.name != "parent" || len(task.Children(t, m.all)) == 0) {
+			if (strings.HasPrefix(k.name, kind) || kind != "" && linkKind(k.name) != k.name && strings.HasPrefix(oldWord[k.name], kind)) && (k.name != "parent" || len(task.Children(t, m.all)) == 0) {
 				out = append(out, completion{value: "link " + k.name + " ", description: k.desc, branch: true})
 			}
 		}
 		return out
 	}
-	return m.idRows("link "+kind+" ", strings.TrimLeft(typed, " "), m.linkTargets(kind, t), nil, m.taskTitle)
+	return m.idRows("link "+kind+" ", strings.TrimLeft(typed, " "), m.linkTargets(linkKind(kind), t), nil, m.taskTitle)
 }
 
 func linkArgs(m model, t task.Task, rest string) []string {
@@ -89,7 +105,7 @@ func linkArgs(m model, t task.Task, rest string) []string {
 	if id == "" {
 		return nil
 	}
-	switch kind {
+	switch linkKind(kind) {
 	case "parent":
 		return []string{"set", t.ID, "--parent", id}
 	case "dependency":
@@ -108,11 +124,11 @@ func (m model) unlinkTargets(t task.Task) []string {
 		out = append(out, "parent "+t.Parent)
 	}
 	for _, d := range t.Dependencies {
-		out = append(out, "dependency "+d.Ref)
+		out = append(out, "needs "+d.Ref)
 	}
 	for _, v := range m.all {
 		if v.ID != t.ID && dependsOn(v, t.ID) {
-			out = append(out, "dependent "+v.ID)
+			out = append(out, "needed-by "+v.ID)
 		}
 	}
 	// The focused link first (ggy459), the others in the order above.
@@ -135,7 +151,7 @@ func unlinkArgs(m model, t task.Task, rest string) []string {
 	if id == "" {
 		return nil
 	}
-	switch kind {
+	switch linkKind(kind) {
 	case "parent":
 		return []string{"set", t.ID, "--parent", "none"}
 	case "dependency":
@@ -147,7 +163,7 @@ func unlinkArgs(m model, t task.Task, rest string) []string {
 }
 
 var linkItems = []ctxItem{
-	{name: "link", verb: "set", desc: "Link it: as child of, its dependency, depending on it", arg: "how", avail: always, sub: linkSub, args: linkArgs},
-	{name: "unlink", verb: "set", desc: "Unlink its parent or a dependency", arg: "which",
+	{name: "link", verb: "set", desc: "Link it: as child of, a task it needs, a task that needs it", arg: "how", avail: always, sub: linkSub, args: linkArgs},
+	{name: "unlink", verb: "set", desc: "Unlink its parent or a task it needs", arg: "which",
 		avail: func(m model, t task.Task) bool { return len(m.unlinkTargets(t)) > 0 }, sub: unlinkSub, args: unlinkArgs},
 }

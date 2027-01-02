@@ -120,9 +120,9 @@ func TestTmuxNFromTheOverviewOpensTheNewTask(t *testing.T) {
 	send("Tmux fresh", "Enter")
 	wait("confirm", []string{"Tmux fresh"})
 	send("Enter")
-	wait("page", []string{"overview › NEXT UP", "no dependencies"}, "new title", "Confirm")
+	wait("page", []string{"overview › NEXT UP", "needs no task"}, "new title", "Confirm")
 	escape(t, screen, send)
-	rows := wait("rows", []string{"Tmux fresh"}, "no dependencies")
+	rows := wait("rows", []string{"Tmux fresh"}, "needs no task")
 	cursor := ""
 	for _, l := range strings.Split(rows, "\n") {
 		if strings.HasPrefix(l, "> ") {
@@ -135,7 +135,7 @@ func TestTmuxNFromTheOverviewOpensTheNewTask(t *testing.T) {
 }
 
 // w5bgjj in a real terminal at 80x24: on the page of a task inside an epic, N
-// says 'new task ID waits for, in the same epic (EPIC short title…): '; a title and two Enters make a
+// says 'new task that this one needs: '; a title and two Enters make a
 // task in the epic that the page's task depends on; Esc comes back to the page,
 // which lists it.
 func TestTmuxNOnAnEpicChildMakesATaskItWaitsFor(t *testing.T) {
@@ -240,25 +240,25 @@ func TestTmuxNOnAnEpicChildMakesATaskItWaitsFor(t *testing.T) {
 	send("#", "000002", "Enter")
 	wait("page", []string{"000002", "ACCEPTANCE"}, "new title")
 	send("N")
-	goldenFile(t, filepath.Join(testdataDir, "hahr3c", "prompt-waits.txt"), wait("prompt", []string{"new task 000002 waits for, in the same epic (000001 "}))
+	goldenFile(t, filepath.Join(testdataDir, "hahr3c", "prompt-waits.txt"), wait("prompt", []string{"new task that this one needs: "}))
 	send("Tmux needed", "Enter")
 	wait("confirm", []string{"Tmux needed"})
 	send("Enter")
-	wait("created", []string{"Tmux needed"}, "waits for, in the same epic", "Confirm")
+	wait("created", []string{"Tmux needed"}, "new task that this one needs", "Confirm")
 	file := strings.TrimSpace(run("grep", "-rl", "--include=*.md", "title: \"Tmux needed\"", tasks))
 	if got := strings.TrimSpace(run("grep", "^parent:", file)); strings.Trim(strings.TrimPrefix(got, "parent:"), " \"") != "000001" {
 		t.Fatalf("%s: %q, want parent: 000001", file, got)
 	}
 	escape(t, screen, send)
-	// The page names what it now waits for: its stage line 'depends on ID'
-	// at 80x24, where the DEPENDENCIES list sits below the fold since the
+	// The page names what it now waits for: its stage line 'needs ID'
+	// at 80x24, where the NEEDS list sits below the fold since the
 	// epic line (y5hkqc) took a header row; the model test checks the list.
 	// Wait on that line itself (354mbd): the new task's own page also holds
 	// '000002' (needed by 000002) and ACCEPTANCE, so a wait on those
 	// captured before the page changed.
 	id := strings.TrimSuffix(filepath.Base(file), ".md")
-	back := wait("back", []string{"000002", "ACCEPTANCE", "depends on " + id}, "Tmux needed (new")
-	if !strings.Contains(back, "depends on "+id) {
+	back := wait("back", []string{"000002", "ACCEPTANCE", "needs " + id}, "Tmux needed (new")
+	if !strings.Contains(back, "needs "+id) {
 		t.Fatalf("the page does not say it depends on the new task %s:\n%s", id, back)
 	}
 }

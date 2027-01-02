@@ -3108,12 +3108,12 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		}
 		if ds, ok := t["dependency_details"].([]task.DependencyDetail); ok {
 			for _, d := range ds {
-				fmt.Fprintf(a.Out, "dependency: %s  %s  [%s]  %s\n", d.ID, d.Title, task.DependencyStatus(d), d.Path)
+				fmt.Fprintf(a.Out, "needs: %s  %s  [%s]  %s\n", d.ID, d.Title, task.DependencyStatus(d), d.Path)
 			}
 		}
 		if ds, ok := t["dependent_details"].([]task.DependencyDetail); ok {
 			for _, d := range ds {
-				fmt.Fprintf(a.Out, "dependent: %s  %s  [%s]  %s\n", d.ID, d.Title, d.State, d.Path)
+				fmt.Fprintf(a.Out, "needed by: %s  %s  [%s]  %s\n", d.ID, d.Title, d.State, d.Path)
 			}
 		}
 		if ws, ok := t["waits"].([]task.WaitDetail); ok {
@@ -3464,7 +3464,7 @@ func stageLine(t Reply) string {
 		}
 		return line
 	}
-	return stage
+	return task.StageLabel(stage)
 }
 
 // tagsOf is a task row's tags (its labels) as text, without the plan's own

@@ -86,7 +86,7 @@ func friendlyAge(d time.Duration) string {
 // on you; a wait on a thing or on someone else dim, the rest dim
 // (zhvkmj, crab 02:52).
 func (m model) stageWord(t task.Task, word string, width int) string {
-	return m.stageStyle(t, word).Render(fit(word, width))
+	return m.stageStyle(t, word).Render(fit(task.StageLabel(word), width))
 }
 
 // stageStyle is the colour stageWord gives word; a closed task's state
