@@ -31,6 +31,7 @@ A SHARING LINK gives a stranger's agent a voice in the team: what it may read an
 
 ## Depends on
 
+- 3da8n0
 ## Acceptance
 - [ ] Design note: both roads, what a link may do and how it is taken back; Jørgen chooses
 - [ ] Road 1 tried in one cloud session: a task read and a note written from there
