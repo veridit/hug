@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: []
 labels: ["tui", "team"]
-rank: "zzzzzzzzzzz7"
+rank: "zzzzzzzzzzz6"
 created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"

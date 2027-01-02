@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: ["badger"]
 labels: ["team", "cost"]
-rank: "zzzzzzzzzzzb"
+rank: "zzzzzzzzzzz9"
 created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
