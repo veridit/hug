@@ -35,7 +35,7 @@ ALSO: nobody was told for 20 minutes: both counted as live. Say in a note what h
 ## Depends on
 
 ## Acceptance
-- [ ] Red test: a hosted run that is replaced by another version starts its next session and attaches nothing
+- [x] Red test: a hosted run that is replaced by another version starts its next session and attaches nothing
 - [ ] Live: two built versions in a scratch hug home with a stand-in pig, one takeover in hug's tmux, in the note
 - [ ] Members really go on at the next release, seen by crab
 
@@ -45,5 +45,6 @@ ALSO: nobody was told for 20 minutes: both counted as live. Say in a note what h
 ## Notes
 
 
+check 1: Red: TestARunDoesNotOpenItselfAfterATakeover (ygjs8g_test.go) failed at 44548a220: 'a run opened its own pane: hug team run: badger is running; opening it (Ctrl+Q brings you back, and it keeps running)'. Fix host.go: 'mine.Pid != os.Getpid()' in the hostRun loop. Green: go test -run 'TestARunDoesNotOpenItself|Opening|Takeover' ok; whole huginn/internal/team ok (62 s) after merging main. Mutant = the fix removed = the red run.
 ## History
 - 2027-01-02T13:17Z todo -> doing/active (take)
