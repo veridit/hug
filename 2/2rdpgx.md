@@ -115,6 +115,9 @@ hug land (crab): step: local green 0a63e79df63adcec3cd85b3e939b3abf82394b1c extr
 hug land (crab): step: local green 0a63e79df63adcec3cd85b3e939b3abf82394b1c macos1
 hug land (crab): step: local green 0a63e79df63adcec3cd85b3e939b3abf82394b1c macos2
 hug land (crab): on main 0a63e79df63adcec3cd85b3e939b3abf82394b1c (CI RUN 53304137261, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 25 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+landed 67765d6 on main 2027-01-02: Survey of ways to compact a long session (2rdpgx)
+landed 19f58d3 on main 2027-01-02: compaction survey: a same-prefix pig call is possible (2rdpgx)
+landed 0a63e79 on main 2027-01-02: Land 2rdpgx on main (2rdpgx)
 ## History
 - 2027-01-02T12:48Z todo -> doing/active (take)
 - 2027-01-02T12:51Z handover by heron
