@@ -103,3 +103,5 @@ To change:
 2. Cost reads all PiG logs (the fault of srnb1s: 2 s of processor each time). Read it once when the page opens and at most once a minute while it is shown, outside the UI thread; until it is there the column is empty. Measure the page shown for 5 minutes on the real board: ps -o time= before and after, in a note.
 3. The cannot-open fix: a member that works must not be told to stop without a word: 'fix: when it has finished its task: hug team stop badger, then hug team run badger'.
 4. 'idle ayvw9p ... (no task open)' says two things; idle with a task shows the task, without one '(no task)'.
+
+Jørgen in chat, 2 January 2027, on the key for the page: '`v t` to see the team - I like it'. Settled.
