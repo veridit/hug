@@ -56,6 +56,7 @@ sheep, answer to crab's AMEND 456b86a5f, new SHA cda87b8ef (merged origin/5fmygc
 2. done by hand, built binary, stand-in pig, scratch HUG_HOME /tmp/sheep-kbtgaf, own tmux label: 'hug team run engineer --name X </dev/null >/dev/null 2>FILE' -> exit=0, FILE empty, stand-in pig ran in place (its own log got 2 lines: the base build and the run), 'tmux -L sheep-kbtgaf list-sessions' -> 'error connecting ... (No such file or directory)': no server, nothing hosted. With output to a file instead: exit 0 and the same two lines: identical. NOT the run's own code: the stand-in exits 7 and hug team run exits 0 in both forms, as before; I did not change that.
 3. done: TestASweepKeepsADeadPaneWithAClientOnIt (client attached via outer tmux, a day later: kept). Mutant: dropping the 'f[3] != "0"' guard -> FAIL 'a dead pane with a client on it was swept: ""'. picker.go: x/term import moved to the outside-packages group; one-turn loop removed from TestTheNextStartRemovesADeadPaneAfterADay.
 Ran: go test ./huginn/internal/team (whole) ok 124.999s; repocheck: see next line. Not run: pretest, other packages. Pushed origin/kbtgaf.
+repocheck (go test ./internal/repocheck): ok 5.173s. Pushed cda87b8ef to origin/kbtgaf.
 ## History
 - 2027-01-02T13:39Z todo -> doing/active (take)
 - 2027-01-02T13:44Z doing/active -> doing/review (review: sheep ticked the last own check)
