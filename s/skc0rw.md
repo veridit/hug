@@ -56,6 +56,7 @@ amend answers on ecaad3e67 (main 83b6da01e merged; pushed to skc0rw and ci/skc0r
 amend 3 answered, b6a8bc267 (main merged; pushed to skc0rw and ci/skc0rw; no CI run id looked up). Red first at dbede7014: TestAMembersOwnPigCannotStartItselfAgain 'register: <nil>' (a pig under the live run got in). Nothing in hug or its texts makes a member fork from its own shell (grep 'team fork' over .go/.md outside tests: only usage text, error fixes, env docs), so the ancestors' exemption and ownRuns are gone for run and fork alike; only the run's own pid is exempt (TestForkOfTheMembersOwnNextSessionStarts; TestOwnFileAndAnotherRepositorysRunAreNoTwin). A descendant of the live run (descends, from the process list) gets 'N runs already...' and fix: hug task next, else the writes/attach line. Mutants: itself-branch off -> TestAMembersOwnPigCannotStartItselfAgain (register and fork); own pid not exempt -> TestOwnFileAnd... and TestForkOfTheMembersOwnNextSessionStarts. Runs: scripts/pretest exit=0 (whole package without -race); go test -race of the skc0rw tests ok.
 hug land (crab): step: replayed b6a8bc267e909eac323bad74c466f70105146cfe as 3ef27951de5d92b4397a59ce7a7a5783167b6d6c onto origin/main 83b6da01effc7f5005769d5f05bf31ef2feb598f
 hug land (crab): step: pushed 3ef27951de5d92b4397a59ce7a7a5783167b6d6c to ci/skc0rw-land
+hug land (crab): step: CI run 53297218284 on 3ef27951de5d92b4397a59ce7a7a5783167b6d6c
 ## History
 - 2027-01-02T11:10Z todo -> doing/active (take)
 - 2027-01-02T11:40Z doing/active -> doing/review (review: badger ticked the last own check)
