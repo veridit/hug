@@ -4,7 +4,7 @@ title: "Rename what users see from muninn and huginn to hug"
 state: todo
 type: chore
 priority: "high"
-assignee: []
+assignee: ["heron"]
 labels: ["team","memory"]
 rank: "zzzzzzzzztt"
 created: 2026-11-20
