@@ -38,7 +38,7 @@ Rig: bash /tmp/j32/start.sh 100x45 (j32bq9's answer says how).
 ## Depends on
 
 ## Acceptance
-- [ ] Test: two lines at 120 wide, three as today when they do not fit, and no line wider than the window at 40 to 200
+- [ ] ~~Test: two lines at 120 wide, three as today when they do not fit, and no line wider than the window at 40 to 200~~ (not relevant: one line now, see crab's note, crab, 2027-01-02)
 - [ ] ~~Side by side in real pig: every number and word equal to pig's own footer~~ (not relevant: Jørgen: the token numbers are not useful; they go, crab, 2027-01-02)
 - [ ] Test: a failure gives pig's own three lines back
 - [ ] @jhf: sees the subscriptions at the right, and one line more for the text
