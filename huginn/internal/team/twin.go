@@ -70,7 +70,7 @@ func (c Config) ownRuns() map[int]bool {
 // run, and the fix: line is one an agent may run unread: it opens the member
 // (a person at a terminal) or writes to it, never ends it. How to move it is
 // in the sentence, in a person's words.
-func twinError(l *Live, terminal bool) error {
+func twinError(l *Live, terminal, itself bool) error {
 	n := l.Name
 	where := "in a plain window (pid " + strconv.Itoa(l.Pid)
 	if tty := ttyOf(l.Pid); tty != "" {
@@ -108,7 +108,7 @@ func (c Config) refuseTwin(role string, errOut io.Writer) (code int, refused boo
 		names[0] = rc.Name
 	}
 	if l := c.twinOf(names...); l != nil {
-		fmt.Fprintln(errOut, twinError(l, isTerminal()))
+		fmt.Fprintln(errOut, twinError(l, isTerminal(), false))
 		return 1, true
 	}
 	return 0, false

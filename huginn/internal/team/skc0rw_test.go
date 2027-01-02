@@ -178,7 +178,7 @@ func TestTheFixLineOfARefusalNeverStopsAMember(t *testing.T) {
 		{Live{Name: "sheep", Pid: 1, Pane: "%3", Socket: "/tmp/tmux-1/team"}, false, `fix: hug msg send sheep "your text"`},
 		{Live{Name: "sheep", Pid: 1}, true, `fix: hug msg send sheep "your text"`},
 	} {
-		msg := twinError(&tc.l, tc.terminal).Error()
+		msg := twinError(&tc.l, tc.terminal, false).Error()
 		lines := strings.Split(msg, "\n")
 		if got := lines[len(lines)-1]; got != tc.fix || strings.Contains(got, "team stop") {
 			t.Errorf("%+v: fix line %q, want %q", tc, got, tc.fix)
@@ -220,25 +220,44 @@ func TestForkOfAMemberThatLivesStartsNothing(t *testing.T) {
 }
 
 // skc0rw amend, 2: the member's own next session is no twin: its run's own
-// process (Run forks in-process: the restart after hug task done, a handover),
-// or a fork typed by its pig, a child of the run.
+// process forks it (Run forks in-process: the restart after hug task done, a
+// handover), and a re-exec keeps the pid.
 func TestForkOfTheMembersOwnNextSessionStarts(t *testing.T) {
+	r := forkRig(t, os.Getpid(), []Proc{{Pid: os.Getpid(), Ppid: 1, Args: strings.Fields(antRun)}})
+	if err := r.c.Fork("engineer"); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.exec) != 1 {
+		t.Fatalf("forks: %v", r.exec)
+	}
+}
+
+// skc0rw amend 3: a member's pig, a child of its run, types hug team run or
+// hug team fork under its own name (tried on a scratch board: a second maple
+// started inside the first). Nothing starts; it is told it runs already, and
+// its fix: line is the next step of a member, not writing to itself.
+func TestAMembersOwnPigCannotStartItselfAgain(t *testing.T) {
 	ppid := os.Getppid()
-	for name, tc := range map[string]struct {
-		pid   int
-		procs []Proc
-	}{
-		"the run itself": {os.Getpid(), []Proc{{Pid: os.Getpid(), Ppid: 1, Args: strings.Fields(antRun)}}},
-		"a child of it":  {ppid, []Proc{{Pid: os.Getpid(), Ppid: ppid + 1, Args: []string{"hug", "team", "fork"}}, {Pid: ppid + 1, Ppid: ppid, Args: []string{"sh", "-c", "hug team fork"}}, {Pid: ppid, Ppid: 1, Args: strings.Fields(antRun)}}},
+	procs := []Proc{
+		{Pid: os.Getpid(), Ppid: ppid + 1, Args: []string{"hug", "team", "run"}},
+		{Pid: ppid + 1, Ppid: ppid, Args: []string{"sh", "-c", "hug team run engineer --name ant"}},
+		{Pid: ppid, Ppid: 1, Args: strings.Fields(antRun)},
+	}
+	r := forkRig(t, ppid, procs)
+	for name, do := range map[string]func() error{
+		"register": func() error { _, _, err := r.c.register("engineer"); return err },
+		"fork":     func() error { return r.c.Fork("engineer") },
 	} {
-		t.Run(name, func(t *testing.T) {
-			r := forkRig(t, tc.pid, tc.procs)
-			if err := r.c.Fork("engineer"); err != nil {
-				t.Fatal(err)
-			}
-			if len(r.exec) != 1 {
-				t.Fatalf("forks: %v", r.exec)
-			}
-		})
+		err := do()
+		if err == nil || !strings.Contains(err.Error(), "ant runs already") {
+			t.Fatalf("%s: %v", name, err)
+		}
+		lines := strings.Split(err.Error(), "\n")
+		if got := lines[len(lines)-1]; got != "fix: hug task next" {
+			t.Errorf("%s: fix line %q, want %q", name, got, "fix: hug task next")
+		}
+	}
+	if len(r.exec) != 0 {
+		t.Fatalf("a pig was started: %v", r.exec)
 	}
 }
