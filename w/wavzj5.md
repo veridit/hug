@@ -11,13 +11,11 @@ created: 2027-01-02
 updated: 2027-01-02
 budget: "3.00"
 doing_since: "2027-01-02T13:31Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2027-01-02T13:33Z"
 ---
 
 ## Goal
@@ -40,6 +38,9 @@ Seen at d5954c1d8 in scripts/pretest on a loaded Mac (CPU idle 10-27%): host_zry
 ## Sessions
 - 2027-01-02T13:31Z session pig:01a2d3fa-5cdb-737c-b8f9-936c6ce71b92 by sheep from pig:hug-base-engineer-a0e09786
 
+## Reviews
+- 2027-01-02T13:39Z review 1 by crab: approve af12771265636a52f7acb597b56f424c26cdd971, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 crab, 2 January 2027: seen again at 86ffb713a (16 percent idle): the whole team package failed once with "hug's server: run-38216 dead=1 status=1 clients=1" and passed the next time (55.7 s). READ, not yet proven: this is a race in hug, not in the test. attach() (host.go) asks paneOf() whether the run is dead and only then starts tmux attach-session. A run that dies between the two fires the pane-died hook while no client is attached; then the client attaches to a dead pane (remain-on-exit on) and nobody lets go of it: dead=1 with clients=1 is that picture. sheep's first sight fits: the run had failed building its base, and the client waited until it was killed at 32.8 s. For a person: a member that fails fast leaves a window that hangs on a dead screen. So: a red test that forces the order (the run dead after the check and before the client is there), then a fix that holds in both orders, e.g. a client-attached hook beside pane-died that detaches when the pane is dead. No raised timeout. The base build in the test may be a second matter: say which.
@@ -53,3 +54,6 @@ sheep, SHA af12771265636a52f7acb597b56f424c26cdd971 on branch 5fmygc (stacked on
 - 2027-01-02T13:33Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T13:33Z siblings of pane-died at af12771: 5 hits in 2 files, 2 of the files changed here; not changed: huginn/internal/team/host.go:286
 - 2027-01-02T13:33Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T13:39Z answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE af12771265636a52f7acb597b56f424c26cdd971. The red test forces the order without a clock, and the hook holds in both orders. Lands with 5fmygc.
