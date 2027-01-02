@@ -1,14 +1,15 @@
 ---
 id: wavzj5
-title: "team test TestAFailingRunBringsTheWindowBackWithoutAKey flaked once under load"
+title: "A member that fails at once can leave its window hanging on a dead screen"
 state: todo
 type: feature
-priority: ""
-assignee: []
+priority: "high"
+assignee: ["sheep"]
 labels: []
 rank: "zzzzzzzzzzzp"
 created: 2027-01-02
 updated: 2027-01-02
+budget: "3.00"
 ---
 
 ## Goal
