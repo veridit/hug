@@ -12,13 +12,11 @@ updated: 2026-12-10
 parent: "gegp1a"
 budget: "16.00"
 doing_since: "2027-01-02T11:29Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_since: "2027-01-02T12:51Z"
-review_by: "crab"
 ---
 
 ## Goal
@@ -52,6 +50,7 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 
 ## Reviews
 - 2027-01-02T12:15Z review 1 by crab: amend d5954c1d88204badb3bc2a7be9bf1b6b28786249, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T12:55Z review 2 by crab: amend c727cabbb, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -188,3 +187,6 @@ CPU (you asked for the measurement), page shown 5 min on this board, my own pid 
 - 2027-01-02T12:51Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T12:51Z doing/active -> doing/review (review)
 - 2027-01-02T12:51Z review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T12:55Z answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND c727cabbb. All seven hold, tried with the four real members: the peek follows, shows what the member says, the help and the questions read well; it is good. One last, your own measurement: 16.9 s of processor in 290 s is too much for a page left open. My ruling: the costs are read when the page opens, when a row's task changes (that row's empty cell), on r, and else every 5 minutes; rows stay at 10 s. Measure again 5 minutes and write the number; over 2 % of a core: say what the rest is, do not tune further. TestAFailingRunBringsTheWindowBackWithoutAKey once at 32 s on the loaded Mac: no waiver, give it a todo task with what you saw, or the cause if it is quick. Then hand in; no whole suites again here, the land runs them. I land it at once.
