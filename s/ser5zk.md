@@ -45,6 +45,7 @@ Rig: bash /tmp/j32/start.sh 100x45 (j32bq9's answer says how).
 - [ ] ~~Test: one line at 160 wide, two at 110, never wider than the window at 40 to 200~~ (not relevant: his window is 101 wide: see crab's newest note, crab, 2027-01-02)
 - [ ] Side by side in real pig: model, thinking, branch and context tokens equal pig's own
 - [ ] Test: the context is counted against the size hug compacts at, and yellow 30k before it
+- [ ] Test: one line at 101 wide with the four subscriptions, two at 80, never wider than the window at 20 to 200
 
 ## Notes
 
