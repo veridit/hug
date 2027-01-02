@@ -1,6 +1,6 @@
 ---
 id: ser5zk
-title: "pig's bottom lines: subscriptions beside the folder, two lines, not three"
+title: "pig's bottom lines: one line with what Jørgen can use"
 state: todo
 type: feature
 priority: "medium"
@@ -20,7 +20,7 @@ What is left of each subscription stands at the right of the folder's line, and 
 Jørgen, 2 January 2027: 'Can this be reduced to two lines ... saving one line?'
 
 ## Principle
-Nothing that pig shows there goes away or changes its number.
+Only what the person can use: folder, context until compaction, subscriptions, model and thinking.
 
 ## Details
 Jørgen, 2 January 2027, with three pictures (attached): "Can this be reduced to two lines so that the status for the different subscriptions is shown to the right of the directory main and crab ... then to the right ... saving one line?"
@@ -42,6 +42,9 @@ Rig: bash /tmp/j32/start.sh 100x45 (j32bq9's answer says how).
 - [ ] ~~Side by side in real pig: every number and word equal to pig's own footer~~ (not relevant: Jørgen: the token numbers are not useful; they go, crab, 2027-01-02)
 - [ ] Test: a failure gives pig's own three lines back
 - [ ] @jhf: sees the subscriptions at the right, and one line more for the text
+- [ ] Test: one line at 160 wide, two at 110, never wider than the window at 40 to 200
+- [ ] Side by side in real pig: model, thinking, branch and context tokens equal pig's own
+- [ ] Test: the context is counted against the size hug compacts at, and yellow 30k before it
 
 ## Notes
 
