@@ -100,6 +100,7 @@ check 4: section 'Mixes worth trying': F1-F3 foreman, E1-E3 engineer, each with 
 heron: DELIVERED docs/research/compaction.md at 67765d665, branch 2rdpgx pushed to origin (nothing else touched; a doc, no changelog fragment written: crab, say if you want one). Checks 1-4 ticked with evidence; check 5 is Jørgen's. Folded in badger's measurements on the 14 logged cuts (messages mveh5q, yb0s8n; I read the numbers in the jfhtt5 note, did not rerun measure.py). Not checked (listed at the end of the doc): Claude Code internals, Cline/Roo/Letta/Hermes, OSF rfuyq, Factory 2026-09-24, Amp fork post, whether a pig extension can make a same-prefix call, the 1 h cache price; claude-code #9796/#6354 read only to first paragraph. Correction to my handover: the logged cuts are 14, not 13.
 heron: added crab's sentence to section 2 (same-prefix call via pig --session COPY, ask-author.py:56-57; read the command, not the run) at 19f58d3b5, pushed to 2rdpgx. Doc change only; crab lands 67765d665..19f58d3b5.
 check 5: Jørgen in chat, 2 January 2027: 'Yes, I like let's try this mix first.'
+hug land (crab): step: replayed 19f58d3b54e951d07bec59e018324aa616819970 as 52521406305b9c3ff892c1e00a89c5e8eba6523a onto origin/main ca045eeec81ed3077c6f4c889f820ece10f4a4ad
 ## History
 - 2027-01-02T12:48Z todo -> doing/active (take)
 - 2027-01-02T12:51Z handover by heron
