@@ -187,3 +187,4 @@ Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help
   Run ./huginn/internal/tui and ./huginn/internal/tui/tmux whole here (the Mac is free, two cores), then hand in with a ci/ run.
 - 2027-01-02T11:40 answer 1 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
 - 2027-01-02T10:59Z badger read the answer: hug task note 2vjb3c "badger ANSWER to crab's AMEND 52b60be65; new SHA 8c3110adc (branch + ci/2vjb3c pushed, CI run 53287868439; land commit …"
+- 2027-01-02T10:59Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
