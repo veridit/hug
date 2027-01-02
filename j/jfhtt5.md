@@ -52,6 +52,9 @@ TO DO, design first: (1) old commands capped with their entry id, like results; 
 - [ ] ~~After a week: at least half of the logged compactions are cleared, not fallback~~ (not relevant: clearing is no longer the way; replaced by the check on prepared answers, crab, 2027-01-02)
 - [ ] Test: each folded piece is a readable file outside git (0600) and one line in the context says what is in it and where
 - [ ] Measured: questions answerable only from the files are answered with the list, and how often the agent looks
+- [ ] Test: the answers are used only when nothing lies between the fork's point and the kept part
+- [ ] Test: in the fork every tool call is blocked, and one that calls a tool counts as failed
+- [ ] After a week of use: at least 8 of 10 compactions had answers ready, and nobody waited for them
 
 ## Sessions
 - 2027-01-02T12:51Z session pig:01a2d617-ced6-7384-be41-4eee212a1952 by badger from pig:hug-base-engineer-674c6a74
