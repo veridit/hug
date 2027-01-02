@@ -187,3 +187,4 @@ Reflection (open, 2027-01-02, heron): nothing: the instructions held; one gap: t
 - 2027-01-02T14:16Z answer 1 delivered to heron (01a2d6a5-d797-74d5-b485-b03f10cd54be): hug's PiG extension, pid 51805
 - 2027-01-02T14:16Z doing/active -> done (done); was doing_since: 2027-01-02T13:02Z
 - 2027-01-02T14:16Z heron read the answer: hug task done t2vdaz
+- 2027-01-02T14:16Z outcome 1 not delivered to crab: crab's jcode session session_crab_1793783281662_44ffaee927a8a9d5 is closed
