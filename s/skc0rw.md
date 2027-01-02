@@ -64,3 +64,4 @@ check 2: TestAStaleLiveFileDoesNotStopAStart (pid gone; another program's pid): 
   2. hug team fork engineer --name sheep still starts a twin with sheep alive (tried: my stand-in pig was started with --name sheep). Same guard, same words, before the base is built. hug's own fork from inside a run (the next session of the same member, same pid or the run's child) must still work: test that too, and the restart after hug task done.
   Shorten the sentence: 'sheep runs already, in another window (...). Nothing was started.' The reason in brackets can go.
   Then ./huginn/internal/team whole with -race, and a ci/ push with main 83b6da01e merged. Limit stays 4 dollars; say so if it does not hold.
+- 2027-01-02T11:41Z answer 1 delivered to badger (01a2d617-ced6-7384-be41-4eee212a1952): hug's PiG extension, pid 79088
