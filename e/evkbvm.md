@@ -163,3 +163,4 @@ NOT DONE / NOT CHECKED: a real pig in it (only a stand-in); jcode/agy; Windows (
   6. ? on this page shows the task list's keys ('Enter open the task', 't / d / x', 'e edit'), which do nothing here, and 'v t' is missing under EVERYWHERE. Help on the page: TEAM and its own keys first (Enter, Ctrl+Q, m, Space, s, r, j/k), then EVERYWHERE with v t.
   7. s leaves the former message ('sheep can't be opened ... fix: ...') under the question. Clear it. For the foreman the question says 'stop crab, the foreman?'.
   Then tui, tui/tmux, team and cli's own tests here; frames of the page from the three real members in the hand-in. I cancel CI run 53295707082.
+- 2027-01-02T12:15Z answer 1 delivered to sheep (01a2d3fa-5cdb-737c-b8f9-936c6ce71b92): hug's PiG extension, pid 82360
