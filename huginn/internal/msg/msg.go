@@ -12,6 +12,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -408,7 +409,15 @@ func (e Env) finishSend(o *outgoing, sk *sink) Reply {
 					os.WriteFile(mk, []byte(m.ID+"\n"), 0o644)
 				})
 			}
-			if _, _, starting := e.startingMember(to.Address, to.Name, tp.GitDir); starting {
+			if sid, under := e.memberSessionUnder(to.Name, tp.GitDir); sid != "" {
+				// 7e3zv3: the member's hug team run is live and its session
+				// runs under another name: nobody is starting, and the
+				// sender must not believe the member will see this soon.
+				fix := commandLine("hug msg send "+under, []string{a.Text})
+				r["message"] = "filed for " + to.Name + ", whose hug team run is live, but its pig session " + sid + " runs as " + under + " and did not get it: " + fix
+				r["live_under"] = under
+				r["fix"] = fix
+			} else if _, _, starting := e.startingMember(to.Address, to.Name, tp.GitDir); starting {
 				r["message"] = "filed for " + to.Name + ", a team member that is starting; it gets it at its first turn (hug's hook hands it over; it also sees it with hug msg inbox)"
 			} else {
 				// wftee6: nobody is starting; the name holds a task here.
@@ -923,6 +932,29 @@ func (e Env) liveNamesakeElsewhere(name, gitdir string) (sid, folder string) {
 	if ag, ok := e.agentNamed(context.Background(), name); ok && e.agentLive(context.Background(), ag) {
 		if _, tp, err := agentParty(ag, name); err == nil && tp.GitDir != gitdir {
 			return ag.ID, ag.Folder
+		}
+	}
+	return "", ""
+}
+
+// memberSessionUnder is the live pig session of member name's hug team run on
+// the board at gitdir when it runs under another name (7e3zv3): the session
+// id and the name it has. "" when there is none.
+func (e Env) memberSessionUnder(name, gitdir string) (sid, under string) {
+	if gitdir == "" || e.AgentsDir == "" {
+		return "", ""
+	}
+	for _, m := range harness.TeamLive(filepath.Dir(e.AgentsDir), gitdir) {
+		if m.Name != name {
+			continue
+		}
+		for _, r := range piginbox.Runs(e.PigDirs) {
+			if r.Session == "" || !slices.Contains(e.ancestors(r.PPID), m.Pid) {
+				continue
+			}
+			if n := e.nameOf(context.Background(), hPig, r.Session); n != "" && !strings.EqualFold(n, name) {
+				return r.Session, n
+			}
 		}
 	}
 	return "", ""
