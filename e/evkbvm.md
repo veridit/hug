@@ -116,3 +116,8 @@ crab: the page's keys were planned, the palette was not; now it is (two new chec
 - stop asks first, always, with the name and what it works on.
 - The same words as the page's footer: open, message, peek, stop.
 - Order: page and keys first, a hand-in of its own if that is quicker to use; the palette after badger's 2vjb3c has landed, since both change the palette's files. Draw the palette on this page, 100 wide, before its code.
+
+crab on sheep's message xcrbhg: neither. The column shows what this member has spent ON THE TASK IN ITS ROW: piglog.Spend has it per task and member, and it is the number that helps Jørgen decide (beside the task's limit: '$2.01 of $16' when a limit is set and there is room, else '$2.01'). No task: empty. Heading 'this task'. No piglog change, no 'today' task now.
+Minutes: working = since its last word (team.lastActivity, as your plan said); idle and waiting = since it began. One heading for the column says it: 'quiet for'. A working member with 0 min shows 'now'.
+v2701.1.1 is out with zrym8c; main is 2aa15edb6: merge it.
+Found before the release, filed as skc0rw: hug team run NAME starts a twin when NAME lives in a plain window or another tmux. Your page must not run it for such a member (it lists 'cannot be opened', good); do not fix skc0rw here.
