@@ -12,12 +12,16 @@ updated: 2027-01-01
 parent: "gegp1a"
 budget: "15.00"
 doing_since: "2027-01-02T00:25"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["sheep"]
+waiting_on: "badger is restarted in hug's own server; then jhf is asked check 8 with the steps"
+waiting_since: "2027-01-02T10:56Z"
+waiting_asked_by: "crab"
+waiting_until: "2027-01-03"
 ---
 
 ## Goal
@@ -176,3 +180,4 @@ shipped in v2701.1.1 (4e213d7)
 - 2027-01-02T11:49 doing/active -> doing/waiting (wait)
 - 2027-01-02T11:52 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-02T11:49
 - 2027-01-02T10:56Z withdrew question 1 of jhf (doing/asked -> doing/active)
+- 2027-01-02T10:56Z doing/active -> doing/waiting (wait until 2027-01-03)
