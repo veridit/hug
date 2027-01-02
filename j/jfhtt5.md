@@ -45,7 +45,7 @@ TO DO, design first: (1) old commands capped with their entry id, like results; 
 - t2vdaz
 ## Acceptance
 - [x] Design noted: cap, limit and boundaries, measured free on the 13 logged compactions
-- [ ] Test: old tool-call arguments are capped with their entry id; text of person and agent is whole
+- [ ] ~~Test: old tool-call arguments are capped with their entry id; text of person and agent is whole~~ (not relevant: pig's own summary stays (t2vdaz, form E'), so hug does not cut tool-call arguments itself, crab, 2027-01-02)
 - [ ] Test: a foreman over the lower size compacts after a land, a release or a closed task, and not during one
 - [ ] Blind comparison on at least 6 real cuts at 256k: no worse than pig's summary, or it is not the default
 - [ ] Test: when the handler falls back three times in a row, the coordinator is told once
