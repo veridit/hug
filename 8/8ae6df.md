@@ -9,7 +9,7 @@ labels: []
 rank: "zzzzzzzzzzzu"
 created: 2027-01-01
 updated: 2027-01-01
-budget: "4.00"
+budget: "6.00"
 doing_since: "2027-01-02T01:40"
 stage: "review"
 model: "claude-sonnet-5-5"
@@ -19,6 +19,7 @@ estimate: "3.00"
 held_by: ["badger"]
 review_by: "crab"
 review_since: "2027-01-02T02:02"
+revised_budget: true
 ---
 
 ## Goal
