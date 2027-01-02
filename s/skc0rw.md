@@ -4,11 +4,12 @@ title: "hug team run NAME never starts a second of a member that lives"
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["badger"]
 labels: ["team"]
 rank: "zzzzzzzzzzzy"
 created: 2027-01-02
 updated: 2027-01-02
+budget: "4.00"
 ---
 
 ## Goal
