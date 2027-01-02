@@ -461,3 +461,25 @@ func TestForemanRefusalAndPickerLineShareTheirWording(t *testing.T) {
 		})
 	}
 }
+
+// 5fmygc: a run replaced by another version (takeOver keeps the pid) finds its
+// own live file. It is not "a member that already runs": it attaches nothing.
+func TestARunDoesNotOpenItselfAfterATakeover(t *testing.T) {
+	if _, err := exec.LookPath("tmux"); err != nil {
+		t.Skip("no tmux")
+	}
+	r := newRig(t)
+	hostDisabled = false // this test is not parallel
+	t.Cleanup(func() { hostDisabled = true })
+	setHook(t, &isTerminal, func() bool { return true })
+	r.c.HostLabel = "hug5fmygc-none"
+	os.MkdirAll(r.c.liveDir(), 0o755)
+	raw, _ := json.Marshal(Live{Name: "badger", Pid: os.Getpid(), Role: "engineer", Board: r.c.Board, Started: "2030-01-02T03:04:00Z", Pane: "%0", Socket: "/tmp/tmux-1/" + r.c.HostLabel})
+	os.WriteFile(r.c.livePath("badger"), raw, 0o644)
+	var out bytes.Buffer
+	r.c.Out, r.c.Name = &out, "badger"
+	r.c.hostRun("engineer", io.Discard)
+	if strings.Contains(out.String(), "opening it") {
+		t.Fatalf("a run opened its own pane:\n%s", out.String())
+	}
+}
