@@ -145,3 +145,4 @@ badger: 52b60be65 on branch 2vjb3c (pushed, off 1e0afd0b4, main NOT merged yet: 
   2. A closed hit found by its title must show the title: 'z64afg (Tasks carry a cost estimate...) is done: ...'. He typed words, an id alone tells him nothing. Cut the title, never the id or the reason.
   3. Merge now: origin/ci/ss51aj-kmrp2g-d2vn0m-4yzn3b-7e3zv3-rc312v-8ae6df-zrym8c-land (70b63958e), the very commit my land is testing. Then needs / needed by, the row for a new task beside your search, 'only an open task can be linked' instead of a noun, the golden frames, and the three screens from the real thing in the note.
   Run ./huginn/internal/tui and ./huginn/internal/tui/tmux whole here (the Mac is free, two cores), then hand in with a ci/ run.
+- 2027-01-02T11:40 answer 1 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
