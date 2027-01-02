@@ -137,8 +137,10 @@ summary of a small new span and I did not investigate it.
 
 **What must be true.**
 - *Same prefix.* The fork needs the session's own system prompt, tools and model, or there is no cache hit.
-  pig's summarizer does not (cache read 0 of 55). Whether a pig extension on `session_before_compact` can
-  make such a call I did not check.
+  pig's summarizer does not (cache read 0 of 55). A same-prefix call from pig is possible: 0kk336's `ask-author.py:56-57` runs
+  `pig --mode json -ne -ns -nc -nt --session COPY -p QUESTION` on a copy of the session and read 122,986-282,478
+  tokens from the cache at 1.8-3.4 cents (crab's review; I read the command at those lines, not the run).
+  Whether a pig extension on `session_before_compact` can do the same I did not check.
 - *Warm cache.* Anthropic's default cache life is 5 minutes (the usage records also carry a 1-hour write
   field; not priced here). Of 49 compactions of 250k+, 45 came within 300 s of the last assistant message,
   48 within an hour, one after 155,369 s (about 43 hours). A foreman waiting on a long task is the cold case:
@@ -331,6 +333,6 @@ threshold matters once). Nothing to build.
 Claude Code's own compaction (closed source; no source read, only user reports); Cline, Roo, Hermes,
 OpenClaw, Letta/MemGPT, the Context Folding and AgentFold papers, OSF rfuyq, Factory's 2026-09-24 article,
 Amp's "stick a fork in it", the date of Amp's rebuilt CLI; the body text of claude-code #9796 and #6354
-beyond their first paragraph and titles; whether a pig extension can make a same-prefix call; whether the
+beyond their first paragraph and titles; whether a pig extension (not the CLI copy above) can make a same-prefix call; whether the
 jfhtt5 14 logged cuts are among my 48 rows; the 1-hour cache price. Prices are the ones in
 atbme8's note, not re-read from a provider.
