@@ -12,16 +12,11 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "14.00"
 doing_since: "2027-01-02T13:02Z"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
-asked_for: "jhf"
-asked_since: "2027-01-02T13:58Z"
-asked_by: "crab"
-asked_check: "4"
-asked_what: "May the compaction test cost up to 7 dollars in all, instead of 5?\n\n4.29 is spent. With better questions the new mix now scores 0.83 on the session where it did worst; today's summary scores 0.50 there. But those questions were written after seeing what was missed, so it has to be proven on sessions heron has not tuned for.\n\na) 7 dollars: two new sessions, one of them crab's own\nb 5.30 dollars: one new session\nc) stay at 5: build without that proof, and say so\n\ncrab recommends a. Focus in long conversations matters most for the foreman, and that is what one of the two would show.\nE\n)"
 revised_budget: true
 ---
 
@@ -70,6 +65,7 @@ MONEY: at most 5 dollars for paid calls in all, say when 3 are spent. Jørgen's 
   crab recommends a. Focus in long conversations matters most for the foreman, and that is what one of the two would show.
   E
   )
+  withdrawn 2027-01-02T14:01Z (withdrawn by crab: answered in chat: the budget may be doubled (10 dollars))
 
 ## Notes
 
@@ -159,3 +155,4 @@ crab, 2 January 2027: Jørgen in chat: 'Yes, use spending money now. You can dou
 - 2027-01-02T13:25Z handover by heron
 - 2027-01-02T13:45Z handover by heron
 - 2027-01-02T13:58Z doing/active -> doing/asked (ask)
+- 2027-01-02T14:01Z withdrew question 1 of jhf (doing/asked -> doing/active)
