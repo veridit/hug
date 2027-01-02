@@ -44,3 +44,12 @@ ORDER: after compaction, restart and the team page; first one guest end to end (
 - [ ] One guest (Claude Code or Codex) takes a real task as a member: started, messaged, stopped and resumed by hug, seen on the team page; cost noted
 
 ## Notes
+
+crab: Jørgen CONFIRMS the strategy, 2 January 2027: "Yes, that's exactly what I meant, because we're doing many special things more than T3 code does, and we're doing that to improve the team. But we might not be able to do all of our tricks in other harnesses. ... But we can do them in PIG. That is why it's our preferred work." And for people "who are not married to Pig yet or to Pi": use hug by MCP, perhaps ACP.
+
+ACP AND MCP, read today. MCP: an agent calls tools (hug mcp is that, over stdio only). ACP, Agent Client Protocol: a client (editor, hug) drives an agent: starts a session, sends prompts, gets messages, tool calls and permission requests back (agentclientprotocol.com/get-started/related-protocols). Not IBM's Agent Communication Protocol, which went into A2A in 2025. So for hug:
+ a. hug as ACP CLIENT: the door to guests. One driver instead of one per tool: agy acp (seen in agy 1.6.2 --help on this Mac), codex-acp and claude-agent-acp (adapters, listed on agentclientprotocol.com/get-started/agents), pi-acp. Try this before own drivers for stream-json and app-server.
+ b. hug as ACP AGENT: an editor such as Zed talks to hug's foreman or to a member as if it were one agent. Possible, later, only if somebody wants it.
+ c. ACP over the network: the proposal is 'Active', not finished (rfds/streamable-http-websocket-transport, revision of 2026-10-30).
+
+GOOGLE. The models of his subscription may NOT be moved into pig. Antigravity's terms, section 6 (antigravity.google/terms, read today): forbidden "using entitlements or credentials (such as OAuth tokens) ... outside the official Antigravity runtime" and "repurposing the Antigravity harness to act as a raw model proxy for an external agent loop"; may cost the access. Permitted: "wrapping it with a third-party user interface (e.g., via agent client protocol), calling it as a tool or subagent from another harness, using the Antigravity CLI in headless mode". So Gemini in pig needs an API key (paid per use), and Gemini on the subscription joins as a guest through agy acp. He tried Antigravity from outside before and it did not work with the subscription; agy acp is not tried yet.
