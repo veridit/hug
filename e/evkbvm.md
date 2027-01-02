@@ -26,6 +26,7 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 
 ## Depends on
 
+- zrym8c
 ## Acceptance
 - [x] Frames of the team view agreed with Jørgen
 - [ ] ~~From the TUI Jørgen reaches any member's session or gets its connect command~~ (not relevant: replaced by the five checks below, from the agreed design note on zxrb07, crab, 2027-01-02)
