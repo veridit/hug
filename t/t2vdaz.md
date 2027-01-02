@@ -12,14 +12,12 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "14.00"
 doing_since: "2027-01-02T13:02Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
 revised_budget: true
-review_by: "crab"
-review_since: "2027-01-02T14:15Z"
 ---
 
 ## Goal
@@ -68,6 +66,9 @@ MONEY: at most 5 dollars for paid calls in all, say when 3 are spent. Jørgen's 
   E
   )
   withdrawn 2027-01-02T14:01Z (withdrawn by crab: answered in chat: the budget may be doubled (10 dollars))
+
+## Reviews
+- 2027-01-02T14:16Z review 1 by crab: approve none, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -180,3 +181,6 @@ check 4: Note 'heron design FINAL' (first line: E' by crab's rule; steps 1-5 wit
 - 2027-01-02T14:01Z withdrew question 1 of jhf (doing/asked -> doing/active)
 - 2027-01-02T14:15Z doing/active -> doing/review (review: heron ticked the last own check)
 - 2027-01-02T14:15Z review 1 not delivered to crab: crab's jcode session session_crab_1793783281662_44ffaee927a8a9d5 is closed
+- 2027-01-02T14:16Z answered review, by crab, for heron (doing/review -> doing/active):
+  > review by crab
+  APPROVE. The design and the numbers are what was asked; the rule was kept although it went against your own best score, and the one lost rule was found and said. Build order is on jfhtt5.
