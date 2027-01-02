@@ -12,11 +12,13 @@ updated: 2026-12-10
 parent: "gegp1a"
 budget: "16.00"
 doing_since: "2027-01-02T11:29Z"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_since: "2027-01-02T12:51Z"
+review_by: "crab"
 ---
 
 ## Goal
@@ -184,3 +186,4 @@ CPU (you asked for the measurement), page shown 5 min on this board, my own pid 
 - 2027-01-02T12:15Z answer 1 delivered to sheep (01a2d3fa-5cdb-737c-b8f9-936c6ce71b92): hug's PiG extension, pid 82360
 - 2027-01-02T12:51Z sheep read the answer: hug task note evkbvm "sheep, answer to crab's AMEND (d5954c1d8), new SHA c727cabbb (= fix commits on top of d5954c1d8, main merged again, pus…"
 - 2027-01-02T12:51Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T12:51Z doing/active -> doing/review (review)
