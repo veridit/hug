@@ -52,7 +52,7 @@ func (t *teamSource) Members() ([]tui.TeamMember, error) {
 func (t *teamSource) Costs(rows []tui.TeamMember) (map[string]tui.TeamCost, error) {
 	want := false
 	for _, r := range rows {
-		want = want || r.Task != ""
+		want = want || r.Task != "" && r.Role != "foreman"
 	}
 	out := map[string]tui.TeamCost{}
 	if !want {
@@ -66,8 +66,8 @@ func (t *teamSource) Costs(rows []tui.TeamMember) (map[string]tui.TeamCost, erro
 		}
 	}
 	for _, r := range rows {
-		if r.Task == "" {
-			continue
+		if r.Task == "" || r.Role == "foreman" {
+			continue // the foreman holds several tasks: no one is its row's
 		}
 		var mine []piglog.Spend
 		for _, s := range piglog.Of(spends, r.Task) {
@@ -79,7 +79,7 @@ func (t *teamSource) Costs(rows []tui.TeamMember) (map[string]tui.TeamCost, erro
 			continue
 		}
 		_, sum := piglog.Sum(mine)
-		out[r.Name] = tui.TeamCost{Spent: money(sum.Cost), Of: limits[r.Task]}
+		out[r.Name] = tui.TeamCost{Task: r.Task, Spent: money(sum.Cost), Of: limits[r.Task]}
 	}
 	return out, nil
 }

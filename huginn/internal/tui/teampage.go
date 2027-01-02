@@ -166,6 +166,12 @@ func (m model) teamCostsCmd() tea.Cmd {
 	}
 }
 
+// teamPeekArm reads the peek now and arms its next read: one chain per seq.
+func (m model) teamPeekArm() tea.Cmd {
+	gen, seq := m.team.gen, m.team.peekSeq
+	return tea.Batch(m.teamPeekCmd(), teamAfter(teamPeekEvery, func() tea.Msg { return teamTickMsg{gen: gen, seq: seq, peek: true} }))
+}
+
 func (m model) teamPeekCmd() tea.Cmd {
 	src, gen, seq, name := m.opts.Team, m.team.gen, m.team.peekSeq, m.team.peekName
 	return func() tea.Msg {
@@ -187,6 +193,14 @@ func (m model) teamStep(msg tea.Msg) (model, tea.Cmd, bool) {
 		}
 		m.team.err, m.team.rows, m.team.loaded = "", msg.rows, true
 		m.teamKeepCursor()
+		if m.team.peekOpen {
+			// The member under the peek went away, or has no pane now: the reading ends.
+			open := false
+			for _, r := range m.team.rows {
+				open = open || r.Name == m.team.peekName && r.Peekable
+			}
+			m.team.peekOpen = open
+		}
 		if m.team.costsDue {
 			m.team.costsDue, m.team.costsAt = false, now()
 			return m, m.teamCostsCmd(), true
@@ -352,10 +366,16 @@ func (m model) teamKey(msg tea.KeyMsg) (model, tea.Cmd, bool) {
 			i = max(0, min(len(m.team.rows)-1, i+step))
 			m.team.sel = m.team.rows[i].Name
 			if m.team.peekOpen {
-				m.team.peekName = m.team.sel
+				// The peek follows the cursor; the old chain ends with its seq,
+				// and a member with no pane ends the reading.
 				m.team.peekSeq++
-				m.team.peekText = ""
-				return m, m.teamPeekCmd(), true
+				if r := m.team.rows[i]; !r.Peekable {
+					m.team.peekOpen = false
+					m.message = "no screen to show: " + r.Name + " is not in a tmux pane"
+					return m, nil, true
+				}
+				m.team.peekName, m.team.peekText = m.team.sel, ""
+				return m, m.teamPeekArm(), true
 			}
 		}
 		return m, nil, true
@@ -392,8 +412,12 @@ func (m model) teamKey(msg tea.KeyMsg) (model, tea.Cmd, bool) {
 		return m, m.input.Focus(), true
 	case "s":
 		m.team.mode, m.team.target = teamAsking, r.Name
+		m.message = ""
 		q := "stop " + r.Name
-		if r.Task != "" {
+		switch {
+		case r.Role == "foreman":
+			q += ", the foreman"
+		case r.Task != "":
 			q += ", at work on " + r.Task
 		}
 		m.team.asking = q + "? Enter stops it · any other key cancels"
@@ -409,8 +433,7 @@ func (m model) teamKey(msg tea.KeyMsg) (model, tea.Cmd, bool) {
 		}
 		m.team.peekOpen, m.team.peekName, m.team.peekText, m.team.peekErr = true, r.Name, "", ""
 		m.team.peekSeq++
-		gen, seq := m.team.gen, m.team.peekSeq
-		return m, tea.Batch(m.teamPeekCmd(), teamAfter(teamPeekEvery, func() tea.Msg { return teamTickMsg{gen: gen, seq: seq, peek: true} })), true
+		return m, m.teamPeekArm(), true
 	}
 	return m, nil, true
 }
@@ -476,7 +499,7 @@ func (m model) teamText() string {
 	// "$2.01 of $16" when a limit is set and the text keeps room; else "$2.01".
 	wide := costW
 	for _, r := range rows {
-		wide = max(wide, ansi.StringWidth(m.teamCostText(r.Name, true)))
+		wide = max(wide, ansi.StringWidth(m.teamCostText(r, true)))
 	}
 	withLimit := wide > costW && w-fixed-(1+minsW+2+wide) >= 30
 	if withLimit {
@@ -490,26 +513,34 @@ func (m model) teamText() string {
 		if r.Name == m.team.sel || (m.team.sel == "" && r == rows[0]) {
 			cur = "> "
 		}
-		text := r.Reason
-		if r.State != "waiting" || text == "" {
-			switch {
-			case r.Task == "":
-				text = "(no task)"
-			case r.Title == "":
-				text = r.Task
-			default:
-				text = r.Task + " " + ansi.Truncate(r.Title, max(room-ansi.StringWidth(r.Task)-1, 0), "…")
+		var text string
+		switch {
+		case r.Role == "foreman":
+			text = "runs the board" // it holds several tasks: none is its row
+		case r.State == "waiting" && r.Reason != "" && r.Task != "":
+			// The task first, as in the other rows; its title where there is room.
+			text = r.Task + " " + r.Reason
+			if left := room - ansi.StringWidth(text) - 3; r.Title != "" && left >= 12 {
+				text += " · " + ansi.Truncate(r.Title, left, "…")
 			}
+		case r.State == "waiting" && r.Reason != "":
+			text = r.Reason
+		case r.Task == "":
+			text = "(no task)"
+		case r.Title == "":
+			text = r.Task
+		default:
+			text = r.Task + " " + ansi.Truncate(r.Title, max(room-ansi.StringWidth(r.Task)-1, 0), "…")
 		}
 		text = ansi.Truncate(text, room, "…")
 		line := cur + padTo(r.Icon, 2) + " " + padTo(r.Name, nameW) + " " + padTo(r.State, stateW) + " " +
-			padTo(text, room) + " " + padLeft(teamMinutes(r.Since), minsW) + "  " + padLeft(m.teamCostText(r.Name, withLimit), costW)
+			padTo(text, room) + " " + padLeft(teamMinutes(r.Since), minsW) + "  " + padLeft(m.teamCostText(r, withLimit), costW)
 		if cur == "> " {
 			line = m.styles.accent.Render(fit(line, w))
 		}
 		out = append(out, fit(line, w))
 		if m.team.peekOpen && m.team.peekName == r.Name {
-			out = append(out, m.teamPeekLines(r.Name)...)
+			out = append(out, m.teamPeekLines(r.Name, max(teamPeekLines, m.bodyHeight()-(2+len(rows)+1)))...)
 		}
 	}
 	switch {
@@ -523,10 +554,10 @@ func (m model) teamText() string {
 
 // teamCostText is what member name has spent on the task in its row, with
 // the task's limit when asked: "" until the costs are read, and for no task.
-func (m model) teamCostText(name string, limit bool) string {
-	c := m.team.costs[name]
-	if c.Spent == "" {
-		return ""
+func (m model) teamCostText(r TeamMember, limit bool) string {
+	c := m.team.costs[r.Name]
+	if c.Spent == "" || r.Task == "" || c.Task != r.Task || r.Role == "foreman" {
+		return "" // read for another task, or the foreman's: nothing beside this row
 	}
 	if limit && c.Of != "" {
 		return c.Spent + " of " + c.Of
@@ -534,11 +565,11 @@ func (m model) teamCostText(name string, limit bool) string {
 	return c.Spent
 }
 
-func (m model) teamPeekLines(name string) []string {
+func (m model) teamPeekLines(name string, n int) []string {
 	w := m.width
-	title := fmt.Sprintf("  ── %s · last %d lines, as of %s ", name, teamPeekLines, m.team.peekAt.Format("15:04:05"))
+	title := fmt.Sprintf("  ── %s · its screen, as of %s ", name, m.team.peekAt.Format("15:04:05"))
 	if m.team.peekAt.IsZero() {
-		title = fmt.Sprintf("  ── %s · last %d lines ", name, teamPeekLines)
+		title = fmt.Sprintf("  ── %s · its screen ", name)
 	}
 	rule := title + strings.Repeat("─", max(w-ansi.StringWidth(title), 0))
 	out := []string{m.styles.dim.Render(fit(rule, w))}
@@ -546,11 +577,28 @@ func (m model) teamPeekLines(name string) []string {
 		return append(out, "  "+m.team.peekErr)
 	}
 	lines := strings.Split(strings.TrimRight(ansi.Strip(m.team.peekText), "\n "), "\n")
-	if len(lines) > teamPeekLines {
-		lines = lines[len(lines)-teamPeekLines:]
+	if len(lines) > n {
+		lines = lines[len(lines)-n:]
 	}
 	for _, l := range lines {
 		out = append(out, "  "+fit(strings.TrimRight(l, " "), max(w-2, 1)))
 	}
 	return out
+}
+
+// teamHelp is the ? screen on the page: its own keys first.
+func (m model) teamHelp() helpSection {
+	back := "Ctrl+Q"
+	if m.opts.Team != nil {
+		back = m.opts.Team.Back()
+	}
+	return helpSection{"TEAM · the members of this project", []helpRow{
+		row("j/k ↑/↓", "move between members", "j", "k", "up", "down"),
+		row("Enter", "open the member's own screen, the whole terminal; "+back+" brings you back to this row and it runs on", "enter"),
+		row(back, "in a member's screen: back to this page (the member keeps running)"),
+		row("m", "message the member (hug msg send); Enter sends, Esc cancels", "m"),
+		row("Space", "peek: what its screen shows now, read every 2 s; Space or Esc closes", " "),
+		row("s", "stop that member (asks first; Enter stops it)", "s"),
+		row("r", "read the list again (it also reads every 10 s while shown)", "r"),
+	}}
 }
