@@ -1,0 +1,44 @@
+---
+id: ser5zk
+title: "pig's bottom lines: subscriptions beside the folder, two lines, not three"
+state: todo
+type: feature
+priority: "medium"
+assignee: []
+labels: ["pig", "tui"]
+rank: "zzzzzzzzzzzz"
+created: 2027-01-02
+updated: 2027-01-02
+---
+
+## Goal
+What is left of each subscription stands at the right of the folder's line, and the window gets a line back.
+
+## Purpose
+Jørgen, 2 January 2027: 'Can this be reduced to two lines ... saving one line?'
+
+## Principle
+Nothing that pig shows there goes away or changes its number.
+
+## Details
+Jørgen, 2 January 2027, with three pictures (attached): "Can this be reduced to two lines so that the status for the different subscriptions is shown to the right of the directory main and crab ... then to the right ... saving one line?"
+Today pig draws three lines:
+  ~/Projects/hug (main) • crab
+  ↑1.7M ↓1.1M R220M W5.5M CH99.1% $99.408 (sub) 18.9%/1.0M (auto)            (anthropic) claude-opus-5-6 • high
+  Claude ▲11/79% · GPT 0/1% · Kimi ▲0/52% · DeepSeek $93
+Wanted, the subscriptions at the right edge as the model is on the line below:
+  ~/Projects/hug (main) • crab                     Claude ▲11/79% · GPT 0/1% · Kimi ▲0/52% · DeepSeek $93
+  ↑1.7M ↓1.1M R220M W5.5M CH99.1% $99.408 (sub) 18.9%/1.0M (auto)            (anthropic) claude-opus-5-6 • high
+READ: pig puts every ctx.SetStatus (pig/hug/usage.go:102, 169) on a line of its own; that place cannot be changed. hug can draw the whole footer: ctx.SetFooterRenderer(func(width int) []string) (SDK surface.go:224), with FooterData() (branch, the other extensions' statuses), GetContextUsage(), the session's entries for the totals. So hug then also draws what pig draws now: every number there must be the same as pig's own, to the digit, checked side by side in the rig; nothing may vanish ((sub), (auto), CH, the thinking level).
+Rules: when the two do not fit on one line with two cells between them, three lines as today. A line never wider than the window: pig exits on one that is. Other extensions' statuses keep a line of their own below. Anything that fails: pig's own footer (SetFooter nil) and SetStatus as today. Members and foreman alike. The cost of drawing: no read of the session file at each frame.
+Rig: bash /tmp/j32/start.sh 100x45 (j32bq9's answer says how).
+
+## Depends on
+
+## Acceptance
+- [ ] Test: two lines at 120 wide, three as today when they do not fit, and no line wider than the window at 40 to 200
+- [ ] Side by side in real pig: every number and word equal to pig's own footer
+- [ ] Test: a failure gives pig's own three lines back
+- [ ] @jhf: sees the subscriptions at the right, and one line more for the text
+
+## Notes

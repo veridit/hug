@@ -6,7 +6,7 @@ type: feature
 priority: "medium"
 assignee: []
 labels: ["team", "cost"]
-rank: "zzzzzzzzzzzy"
+rank: "zzzzzzzzzzzx"
 created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"

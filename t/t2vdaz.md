@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["heron"]
 labels: ["team", "pig"]
-rank: "zzzzzzzzzzzk"
+rank: "zzzzzzzzzzzj"
 created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
