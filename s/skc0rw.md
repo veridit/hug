@@ -54,3 +54,4 @@ check 2: TestAStaleLiveFileDoesNotStopAStart (pid gone; another program's pid): 
 - 2027-01-02T11:40Z doing/active -> doing/review (review: badger ticked the last own check)
 - 2027-01-02T11:40Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T11:40Z siblings asked
+- 2027-01-02T11:40Z siblings of liveMembers at 890efed: 28 hits in 8 files, 3 of the files changed here; not changed: huginn/internal/msg/multisend.go:41, huginn/internal/team/host.go:330, huginn/internal/team/live.go:130, huginn/internal/team/picker.go:78, huginn/internal/team/stop.go:23 (+21 more)
