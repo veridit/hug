@@ -69,6 +69,7 @@ func TestLandWaitsOnReleaseForPersonChecks(t *testing.T) {
 	f.peopleBoard()
 	f.released()
 	p, _ := f.taskChecks("Person", "p.txt", "built", personCheck)
+	execute(t, f.a, "note", p, "question for check 2: Does it work for you?\n  1. Open hug tui\n  2. Look at the page", "--as", "crab")
 	o, _ := f.taskChecks("Own", "o.txt", "built", "a tmux test drives it")
 	n, _ := f.taskChecks("None", "n.txt", "built")
 	for _, id := range []string{p, o, n} {
@@ -102,6 +103,7 @@ func TestReleaseEndsLandWaitAndAsksPerson(t *testing.T) {
 	f.peopleBoard()
 	f.released()
 	p, _ := f.taskChecks("Person", "p.txt", "built", personCheck)
+	execute(t, f.a, "note", p, "question for check 2: Does it work for you?\n  1. Open hug tui\n  2. Look at the page", "--as", "crab")
 	if code, out := f.land(p); code != 0 {
 		t.Fatalf("land: exit %d\n%s", code, out)
 	}
@@ -124,6 +126,7 @@ func TestLandAsksPersonAtOnceWhenRepoDoesNotRelease(t *testing.T) {
 	f := newLandFix(t, "")
 	f.peopleBoard()
 	p, _ := f.taskChecks("Person", "p.txt", "built", personCheck)
+	execute(t, f.a, "note", p, "question for check 2: Does it work for you?\n  1. Open hug tui\n  2. Look at the page", "--as", "crab")
 	if code, out := f.land(p); code != 0 {
 		t.Fatalf("land: exit %d\n%s", code, out)
 	}

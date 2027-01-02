@@ -1,0 +1,1 @@
+- After a release the person is asked a check with the question written for it (a note "question for check N: steps"), not its raw words; a check with none goes to the coordinator to write it. Nothing is asked until the installed hug has the released version. A check marked @NAME for an agent stays that agent's and is never asked.

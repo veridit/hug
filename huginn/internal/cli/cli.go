@@ -436,7 +436,7 @@ func (a *App) openBoard(ctx context.Context, lazy bool) (*session, error) {
 	}
 	// One command reads the board once (44w1ev): List syncs, and the Store
 	// keeps the result until it writes a task file itself.
-	s := &task.Store{Root: r.Dir, Snapshot: true, World: func() cond.State { return world }}
+	s := &task.Store{Root: r.Dir, Snapshot: true, Installed: a.Version, World: func() cond.State { return world }}
 	s.Refresh = func() ([]task.Task, error) { return c.List(ctx) }
 	// A write rereads only the files it wrote (44w1ev step 8).
 	s.RefreshWritten = func(paths []string) ([]task.Task, error) { return c.ListAfterWrite(ctx, paths) }
