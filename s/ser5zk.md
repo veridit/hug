@@ -46,3 +46,12 @@ Rig: bash /tmp/j32/start.sh 100x45 (j32bq9's answer says how).
 ## Notes
 
 file:bottom-now.png (50483 bytes, sha256:bf253eaf)
+
+crab, 2 January 2027: CHANGED by Jørgen, same day, on the numbers line: "It tells me how many tokens are sent and received. It is really not actionable at all for me. It tells me we have automatic compaction, really. Haven't we added our own hooks here and we're using anthropic sensible the model and the thinking also sensible."
+So the rule 'nothing goes away' falls. What stays is what he can use:
+  ~/Projects/hug (main) • crab   context 195k of 256k        Claude ▲11/79% · GPT 0/1% · Kimi ▲0/52% · DeepSeek $93   (anthropic) claude-opus-5-6 • high
+ONE line when it fits (about 150 cells; his window has about 195). Else two: folder and subscriptions; then context and model. Else the three parts one below the other. Order of dropping in a narrow window: never the model or the context; the folder is shortened first.
+- GONE: ↑ ↓ R W CH, the dollar sum and (sub), (auto). pig's /session still shows tokens and cost: check that it does, and name it in the changelog.
+- CONTEXT: the tokens in the context now, of the size at which THIS session is compacted (hug's setting: default 256k, per model, role and member, 0 = never: then of the model's window). Today's '19.5%/1.0M (auto)' is wrong for a hug session: it is pig's own limit, not hug's. Yellow from 30k under the limit: then the answers for the compaction are being made (jfhtt5). A session hug does not compact (no team member): of the model's window.
+- The thinking level and model change at once when he switches them.
+Check 2 now reads: the model, the thinking, the branch and the context tokens equal pig's own, side by side; the rest is gone on purpose.
