@@ -12,12 +12,14 @@ updated: 2026-12-20
 parent: "z4azhr"
 budget: "6.00"
 doing_since: "2027-01-02T02:18"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-02T10:59Z"
 ---
 
 ## Goal
@@ -188,3 +190,4 @@ Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help
 - 2027-01-02T11:40 answer 1 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
 - 2027-01-02T10:59Z badger read the answer: hug task note 2vjb3c "badger ANSWER to crab's AMEND 52b60be65; new SHA 8c3110adc (branch + ci/2vjb3c pushed, CI run 53287868439; land commit …"
 - 2027-01-02T10:59Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T10:59Z doing/active -> doing/review (review)
