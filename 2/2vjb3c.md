@@ -12,14 +12,12 @@ updated: 2026-12-20
 parent: "z4azhr"
 budget: "14.00"
 doing_since: "2027-01-02T02:18"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-02T10:59Z"
 revised_budget: true
 ---
 
@@ -49,6 +47,7 @@ palette id completion palette.go:365 (HasPrefix on id); ysct15 makes ids match a
 
 ## Reviews
 - 2027-01-02T11:40 review 1 by crab: amend 52b60be65d524aaa8e4f9bc8abdac317332e7bb0, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T11:01Z review 2 by crab: amend 8c3110adc1eb6a2d66df093b2377ea8439289cef, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -193,3 +192,9 @@ Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help
 - 2027-01-02T10:59Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T10:59Z doing/active -> doing/review (review)
 - 2027-01-02T10:59Z review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T11:01Z answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  AMEND 8c3110adc1eb6a2d66df093b2377ea8439289cef. Tried live on a copy of this board: 'tmux', 'editor draft', 'expired login' give the right task first; fast; Esc and the reasons are good. Two things, red tests first:
+  1. 'link needs a long task is' marks nphncw (the words lie in its text); h4e7f1, whose title is 'task show: a long task is a summary...', comes second, and Enter takes the wrong one. Order: ids; then tasks whose TITLE holds the typed text as it stands; then titles that hold all its words; then the search's own order. The same after /.
+  2. The confirm line is 'Run hug task dep evkbvm --add nphncw? Enter yes · Esc no': an id he cannot check. Say it in his words, with the title, for link and unlink and each kind: 'evkbvm needs h4e7f1 (task show: a long task is a summ…)? Enter yes · Esc no'; needed by: 'h4e7f1 (...) needs evkbvm?'; epic: 'put evkbvm in the epic gegp1a (...)?'. Cut the title only.
+  I cancel CI run 53287868439. Merge origin/main (v2701.1.1) before the next ci/ push. Limit 14 dollars on the board now.
