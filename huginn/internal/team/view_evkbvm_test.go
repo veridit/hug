@@ -256,3 +256,42 @@ func TestBackWordsFollowTheSetting(t *testing.T) {
 		t.Errorf("C-e: %q", got)
 	}
 }
+
+func TestAWorkingMemberIsQuietSinceItsLastWordInItsSessionLog(t *testing.T) {
+	r := newViewRig(t)
+	r.member("wren", "", "")
+	r.doing("wren", activeTask)
+	log := filepath.Join(t.TempDir(), "session.jsonl")
+	at := time.Date(2027, 1, 2, 9, 30, 0, 0, time.UTC)
+	os.WriteFile(log, []byte(`{"type":"message","timestamp":"`+at.Format(time.RFC3339Nano)+`"}`+"\n"), 0o644)
+	old := SessionLogOf
+	t.Cleanup(func() { SessionLogOf = old })
+	SessionLogOf = func(name string) string {
+		if name == "wren" {
+			return log
+		}
+		return ""
+	}
+	if row := r.rows()["wren"]; !row.Since.Equal(at) || row.State != "working" {
+		t.Errorf("row = %+v, want working since %v", row, at)
+	}
+	SessionLogOf = nil
+	if row := r.rows()["wren"]; !row.Since.IsZero() {
+		t.Errorf("no log is known: Since = %v, want none", row.Since)
+	}
+}
+
+func TestAWaitingMemberIsQuietSinceTheWaitBeganWhateverItsLogSays(t *testing.T) {
+	r := newViewRig(t)
+	r.member("wren", "", "")
+	r.doing("wren", `{"id":"evkbvm","title":"t","stage":"waiting","assignee":["wren"],"acceptance":[],"waiting":{"on":"CI run 53","since":"2027-01-02T09:10"}}`)
+	log := filepath.Join(t.TempDir(), "session.jsonl")
+	os.WriteFile(log, []byte(`{"type":"message","timestamp":"2027-01-02T09:59:00Z"}`+"\n"), 0o644)
+	old := SessionLogOf
+	t.Cleanup(func() { SessionLogOf = old })
+	SessionLogOf = func(string) string { return log }
+	want := time.Date(2027, 1, 2, 9, 10, 0, 0, time.Local)
+	if row := r.rows()["wren"]; !row.Since.Equal(want) {
+		t.Errorf("Since = %v, want the wait's %v", row.Since, want)
+	}
+}

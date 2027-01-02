@@ -24,6 +24,10 @@ type Row struct {
 	Peekable         bool
 }
 
+// SessionLogOf is the session log of member name, for its last word; hug sets
+// it (huginn/run). nil or "": none is known.
+var SessionLogOf func(name string) string
+
 // tmuxBin is the tmux binary, "" when there is none.
 func (c Config) tmuxBin() string {
 	if c.Tmux != "" {
@@ -56,6 +60,10 @@ func (c Config) Rows() ([]Row, error) {
 						r.State, r.Reason, r.Since = "waiting", row.Wait, row.Since
 					} else {
 						r.State = "working"
+						if SessionLogOf != nil {
+							// Quiet since its last word: the newest entry of its session log.
+							r.Since = lastActivity(SessionLogOf(l.Name))
+						}
 					}
 				}
 			}
