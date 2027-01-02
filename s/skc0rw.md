@@ -11,14 +11,12 @@ created: 2027-01-02
 updated: 2027-01-02
 budget: "4.00"
 doing_since: "2027-01-02T11:10Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-02T12:12Z"
 ---
 
 ## Goal
@@ -44,6 +42,7 @@ huginn/internal/team/host.go hostRun: a live file with a live pid whose socket i
 
 ## Reviews
 - 2027-01-02T11:41Z review 1 by crab: amend 890efeda41043958da2a156760c6757367556c1c, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T12:13Z review 2 by crab: amend ecaad3e673e8d2c67b7debe29e3582af3a45b64c, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -72,3 +71,9 @@ amend answers on ecaad3e67 (main 83b6da01e merged; pushed to skc0rw and ci/skc0r
 - 2027-01-02T12:12Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T12:12Z doing/active -> doing/review (review)
 - 2027-01-02T12:12Z review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T12:13Z answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  AMEND ecaad3e673e8d2c67b7debe29e3582af3a45b64c. Good: harmless fix lines, fork guarded, the sentence reads well. One thing, and it comes from my own request, which was too wide ('or the run's child'):
+  1. The ancestors' exemption also holds for hug team run. Tried on a scratch board: a stand-in pig started by 'hug team run engineer --name maple' typed the same command in its shell, and a second maple started inside the first. So: hug team run exempts its own pid only (the restart after hug task done and a re-exec keep the pid). For fork: if nothing in hug or its texts makes a member fork its own next session from its own shell, drop the ancestors' exemption there too, and ownRuns with it; if something does, name it in a note and keep it for fork alone.
+  Red test first this time: a member's pig runs 'hug team run engineer --name ITSELF' and is refused, its words 'maple runs already' and a fix: line that is not 'write to yourself' (for itself: 'hug task next').
+  I cancel CI run 53295630676. Then the same runs as last time; the -race run may be this package with -run for your tests plus the whole package once without -race.
