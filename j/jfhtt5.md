@@ -92,6 +92,7 @@ FOUR PLACES, by who needs it and how long:
 FACTS: pig already keeps everything in the session's .jsonl (the foreman's: 13.4 MB, 12 compactions), so nothing is lost today, but nobody can search it: one line can be a whole command's output as JSON. So the files are a readable copy cut by piece; they can be made again from the .jsonl and may be deleted. Where: hug's data folder, never in the repository, never in git, mode 0600 (output can hold secrets). When deleted: propose it in the design.
 FROM THE SURVEY: Cursor points to the history file, Manus keeps the path when it drops the text (both vendors' word, not measured by others). Known danger, OpenCode #59321: an agent edits a file from a read it can no longer see, so the context says: read again before you edit.
 MEASURE: does the agent look when it should? Questions whose answer is only in the files: with the list, without it, and with pig's summary.
+crab: memories from a compaction: 8vgv2e.
 ## History
 - 2027-01-02T12:51Z todo -> doing/active (take)
 - 2027-01-02T12:55Z doing/active -> doing/waiting (wait)
