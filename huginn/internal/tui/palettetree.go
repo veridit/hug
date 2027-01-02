@@ -786,7 +786,7 @@ func depSub(m model, t task.Task, rest string) []completion {
 			}
 		}
 	}
-	return m.idRows("dep "+how+" ", typed, ids, nil, title)
+	return m.taskRows("dep "+how+" ", typed, ids, title)
 }
 
 func depArgs(_ model, t task.Task, rest string) []string {
@@ -803,6 +803,11 @@ func depArgs(_ model, t task.Task, rest string) []string {
 // it, so "set type " and "set type fea" are "set ", "set " and "edi"
 // are "".
 func paletteUp(value string) string {
+	// A search in the id place of link or dep ("/budget") goes back to the
+	// empty id place, one level, the line before it kept (2vjb3c).
+	if head, part := idWordAt(value); part != "" && strings.HasPrefix(part, "/") {
+		return head
+	}
 	words := strings.Fields(value)
 	if !strings.HasSuffix(value, " ") && len(words) > 0 {
 		words = words[:len(words)-1] // the word being typed

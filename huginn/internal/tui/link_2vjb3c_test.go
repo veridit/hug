@@ -70,6 +70,9 @@ func TestLinkTitleRowsFollowTheBoardsRanking(t *testing.T) {
 	t.Parallel()
 	var byPath func(string) string
 	search := func(q string) ([]string, error) {
+		if !strings.HasPrefix(q, "cost") {
+			return nil, nil
+		}
 		return []string{byPath("Cost estimate in the footer of hug tui"), byPath("Tasks carry a cost estimate and a budget")}, nil
 	}
 	m, ids := titleLinkBoard(t, search)
@@ -93,16 +96,35 @@ func TestLinkTitleRowsFollowTheBoardsRanking(t *testing.T) {
 func TestSlashInTheLinkStepSearchesTitles(t *testing.T) {
 	t.Parallel()
 	m, ids := titleLinkBoard(t, nil)
+	m0 := m
 	m = openTitleLink(m, ids, "/budget")
 	got := titleLinkRows(m, "dependency")
 	want := []string{ids["Tasks carry a cost estimate and a budget"], ids["Budget warning before a take is refused"]}
 	if strings.Join(got, " ") != strings.Join(want, " ") {
 		t.Fatalf("rows after / = %v, want %v", got, want)
 	}
-	m = press(m, "enter")
-	line := m.input.Value()
-	if !strings.Contains(line, ids["Tasks carry a cost estimate and a budget"]) || strings.Contains(line, "/") {
-		t.Fatalf("Enter on a hit left %q in the line, want the id filled", line)
+	// Enter does the same as on an id row (crab's ruling 1): the confirm line
+	// names the whole id, and one more Enter runs it.
+	hit := ids["Tasks carry a cost estimate and a budget"]
+	byID := openTitleLink(m0, ids, hit[:4])
+	bySearch := press(m, "enter")
+	byID = press(byID, "enter")
+	for name, v := range map[string]model{"search": bySearch, "id": byID} {
+		if s := ansi.Strip(v.View()); !strings.Contains(s, "--add "+hit+"? Enter yes · Esc no") {
+			t.Errorf("%s: no confirm line naming %s:\n%s", name, hit, s)
+		}
+	}
+}
+
+// 2vjb3c (crab's ruling 3): Esc in the search goes one level back with the id
+// place empty; the line before it is kept.
+func TestEscInTheLinkSearchEmptiesTheIdPlace(t *testing.T) {
+	t.Parallel()
+	m, ids := titleLinkBoard(t, nil)
+	m = openTitleLink(m, ids, "/budget")
+	m = press(m, "esc")
+	if got := m.input.Value(); got != "link dependency " || m.prompt == "" {
+		t.Fatalf("after Esc the line is %q (prompt %q), want %q", got, m.prompt, "link dependency ")
 	}
 }
 
@@ -116,11 +138,24 @@ func TestNoChoicesLineSaysWhyInTheLinkStep(t *testing.T) {
 		t.Errorf("a closed task's id:\n%s", s)
 	}
 	m2 := openTitleLink(m, ids, "xyz")
-	if s := ansi.Strip(m2.View()); !strings.Contains(s, "no task has xyz in its id") {
+	if s := ansi.Strip(m2.View()); !strings.Contains(s, "no open task matches xyz") {
 		t.Errorf("nothing matches:\n%s", s)
 	}
 	m3 := openTitleLink(m, ids, "/zebra")
-	if s := ansi.Strip(m3.View()); !strings.Contains(s, "no task has zebra in its id or title") {
+	if s := ansi.Strip(m3.View()); !strings.Contains(s, "no open task matches zebra") {
 		t.Errorf("/ finds nothing:\n%s", s)
+	}
+}
+
+// 2vjb3c: words typed for a link reach the confirm line as they reach it for
+// an id: Enter runs the marked row, not the letters typed.
+func TestEnterAfterTitleWordsRunsTheMarkedRow(t *testing.T) {
+	t.Parallel()
+	m, ids := titleLinkBoard(t, nil)
+	m = openTitleLink(m, ids, "cost est")
+	m = press(m, "enter")
+	hit := ids["Tasks carry a cost estimate and a budget"]
+	if s := ansi.Strip(m.View()); !strings.Contains(s, "--add "+hit+"? Enter yes · Esc no") {
+		t.Fatalf("no confirm line naming %s:\n%s", hit, s)
 	}
 }

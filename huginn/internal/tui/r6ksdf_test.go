@@ -121,7 +121,9 @@ func TestEnterOnASlugAliasOrNoneRunsAsTyped(t *testing.T) {
 		t.Errorf("goto TASK-9001 (an alias): the page shows %v (detail %v), want %s; message %q", tk.ID, a.detail, ids["Free"], a.message)
 	}
 	l := enterOn(m, "link dependency "+slug, 0)
-	if want := []string{"dep", ids["Alpha"], "--add", slug}; l.confirm != runKey || !slices.Equal(l.pendingArgs, want) {
+	// 2vjb3c: the slug is also a word of the title, so the link step lists the
+	// task and Enter runs its row: the same task, named by its id.
+	if want := []string{"dep", ids["Alpha"], "--add", ids["Free"]}; l.confirm != runKey || !slices.Equal(l.pendingArgs, want) {
 		t.Errorf("link dependency %s: Enter asks %q %v (message %q), want %v", slug, l.confirm, l.pendingArgs, l.message, want)
 	}
 	n := enterOn(openID(t, m, ids["Kid"]), "set parent none", 0)

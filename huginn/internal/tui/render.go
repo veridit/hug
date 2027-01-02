@@ -1049,7 +1049,7 @@ func (m model) paletteLines(n int) []string {
 	lines := []string{rule, m.input.View()}
 	cs := m.completions()
 	if len(cs) == 0 {
-		lines = append(lines, m.styles.dim.Render("  no choices: Esc goes up a level; "+m.helpKey()+" shows help"))
+		lines = append(lines, m.styles.dim.Render("  "+m.noChoicesLine()))
 	}
 	subject, _ := m.subject()
 	heading := func(group string) string {

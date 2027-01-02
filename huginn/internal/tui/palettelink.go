@@ -80,7 +80,7 @@ func linkSub(m model, t task.Task, rest string) []completion {
 		}
 		return out
 	}
-	return m.idRows("link "+kind+" ", strings.TrimLeft(typed, " "), m.linkTargets(kind, t), nil, m.taskTitle)
+	return m.taskRows("link "+kind+" ", strings.TrimLeft(typed, " "), m.linkTargets(kind, t), m.taskTitle)
 }
 
 func linkArgs(m model, t task.Task, rest string) []string {
@@ -150,4 +150,90 @@ var linkItems = []ctxItem{
 	{name: "link", verb: "set", desc: "Link it: as child of, its dependency, depending on it", arg: "how", avail: always, sub: linkSub, args: linkArgs},
 	{name: "unlink", verb: "set", desc: "Unlink its parent or a dependency", arg: "which",
 		avail: func(m model, t task.Task) bool { return len(m.unlinkTargets(t)) > 0 }, sub: unlinkSub, args: unlinkArgs},
+}
+
+// taskRows are the rows of a step that names a task (2vjb3c): the ids that
+// hold what is typed (idRows: prefix first, then inside), then the tasks whose
+// title words the board's / search finds, in its order. A "/" first is the
+// search alone. ids are the tasks the step may name.
+func (m model) taskRows(prefix, typed string, ids []string, desc func(string) string) []completion {
+	var rows []completion
+	words := strings.TrimSpace(strings.TrimPrefix(typed, "/"))
+	if !strings.HasPrefix(typed, "/") {
+		rows = m.idRows(prefix, typed, ids, nil, desc)
+	}
+	if words == "" {
+		return rows
+	}
+	have := map[string]bool{}
+	for _, r := range rows {
+		have[strings.TrimPrefix(r.value, prefix)] = true
+	}
+	allowed := map[string]bool{}
+	for _, id := range ids {
+		allowed[id] = true
+	}
+	for _, id := range m.titleHits(words) {
+		if allowed[id] && !have[id] {
+			c := completion{value: prefix + id}
+			if desc != nil {
+				c.description = desc(id)
+			}
+			rows = append(rows, c)
+		}
+	}
+	return rows
+}
+
+// titleHits are the ids of the tasks the board's / search finds for words,
+// in its order: the index's ranking first, then the substring matches in
+// board order (applyFilter).
+func (m model) titleHits(words string) []string {
+	var out []string
+	seen := map[string]bool{}
+	if m.opts.Search != nil {
+		if paths, e := m.opts.Search(words); e == nil {
+			for _, p := range paths {
+				for _, v := range m.all {
+					if v.Path == p && !seen[v.ID] {
+						seen[v.ID] = true
+						out = append(out, v.ID)
+					}
+				}
+			}
+		}
+	}
+	for _, v := range m.all {
+		if !seen[v.ID] && searchMatches(v, words) {
+			seen[v.ID] = true
+			out = append(out, v.ID)
+		}
+	}
+	return out
+}
+
+// noChoicesLine is the palette's line when it lists nothing. In the step that
+// names a task it says why: the id is a closed task, or no task has it (2vjb3c).
+func (m model) noChoicesLine() string {
+	tail := "Esc goes up a level; " + m.helpKey() + " shows help"
+	head, part := idWordAt(m.input.Value())
+	words := strings.Fields(head)
+	noun := ""
+	switch {
+	case len(words) == 2 && words[0] == "link":
+		noun = words[1]
+	case len(words) == 2 && words[0] == "dep":
+		noun = "dependency"
+	}
+	q := strings.TrimSpace(strings.TrimPrefix(part, "/"))
+	if noun == "" || q == "" {
+		return "no choices: " + tail
+	}
+	lq := strings.ToLower(q)
+	for _, v := range m.all {
+		if !notClosed(v) && (strings.Contains(strings.ToLower(v.ID), lq) || searchMatches(v, q)) {
+			return v.ID + " is " + v.State + ": a " + noun + " is an open task. " + tail
+		}
+	}
+	return "no open task matches " + q + ". " + tail
 }
