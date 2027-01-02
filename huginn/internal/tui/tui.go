@@ -242,6 +242,7 @@ type model struct {
 	broken          map[string]bool   // paths with a broken finding (pbh9xq)
 	stages          map[string]string // task.Stage by path, per load (46ek1f)
 	visibleGen      int               // bumped on every write of visible (46ek1f)
+	linkMemo        *searchMemo       // the index's ranking of the link step's words (2vjb3c)
 	panes           *paneMemo         // paneIndices by visibleGen and view (46ek1f)
 	page            *pageMemo         // a task page's sections, ids and markdown (1tjq11)
 	board           int64             // which load m.all is from: boardSerial (1tjq11)
@@ -809,7 +810,7 @@ func newModelCtx(ctx context.Context, s *task.Store, o Options) model {
 	// Wherever you can type, the cursor blinks (q3sh69, Jørgen's rule;
 	// qpp30y had only the box's move): the focus sign is still then.
 	input.Cursor.SetMode(cursor.CursorBlink)
-	m := model{store: s, opts: o, width: 100, height: 30, view: "overview", column: -1, input: input, answerBox: newAnswerBox(), closes: &closeLog{}, ages: &ageLog{}, deliveries: &deliveryQueue{}, commits: &committer{}, panes: &paneMemo{forYou: -1}, page: newPageMemo(), defaultOn: true,
+	m := model{store: s, opts: o, width: 100, height: 30, view: "overview", column: -1, input: input, answerBox: newAnswerBox(), closes: &closeLog{}, ages: &ageLog{}, deliveries: &deliveryQueue{}, commits: &committer{}, panes: &paneMemo{forYou: -1}, linkMemo: &searchMemo{}, page: newPageMemo(), defaultOn: true,
 		viewport: viewport.New(100, 24), helpViewport: viewport.New(100, 24), helpModel: help.New(), styles: newTheme()}
 	styleAnswerCursor(&m.answerBox, m.styles.cursor)
 	styleInputCursor(&m.input, m.styles.cursor)

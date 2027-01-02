@@ -1049,7 +1049,7 @@ func (m model) paletteLines(n int) []string {
 	lines := []string{rule, m.input.View()}
 	cs := m.completions()
 	if len(cs) == 0 {
-		lines = append(lines, m.styles.dim.Render("  no choices: Esc goes up a level; "+m.helpKey()+" shows help"))
+		lines = append(lines, m.styles.dim.Render("  "+m.noChoicesLine()))
 	}
 	subject, _ := m.subject()
 	heading := func(group string) string {
@@ -1147,12 +1147,20 @@ func (m model) paletteFooter() string {
 		}
 	}
 	// The longest line that fits the width, never a cut one (ysct15).
-	for _, line := range []string{
+	lines := []string{
 		lead + whose + " · type to narrow · › has more choices: Enter shows them",
 		lead + whose + " · › has more choices: Enter shows them",
 		lead + whose + " · › more: Enter",
 		lead + " · › more: Enter",
-	} {
+	}
+	// In the step that names a task the / is offered first (2vjb3c).
+	if w := strings.Fields(strings.TrimLeft(unfilter(m.input.Value()), " ")); len(w) >= 2 && (w[0] == "link" || w[0] == "dep") && !strings.Contains(m.input.Value(), " /") {
+		lines = append([]string{
+			lead + whose + " · / searches titles · › has more choices: Enter shows them",
+			lead + whose + " · / searches titles",
+		}, lines...)
+	}
+	for _, line := range lines {
 		if ansi.StringWidth(line) <= m.width {
 			return line
 		}
@@ -1669,6 +1677,10 @@ func (m model) confirmLine() string {
 		// The command itself, as the CLI takes it (05r3pg): what runs is
 		// what an agent would type.
 		question = "Run " + oneLine(shellLine(m.pendingArgs))
+		// A link in his words, with the title of the task he picked (2vjb3c).
+		if w, ok := m.runSentence(m.pendingArgs, m.width-2-ansi.StringWidth("? Enter yes · Esc no")); ok {
+			question = w
+		}
 	case m.confirm == removeFileKey:
 		question = "remove " + oneLine(m.pendingValue)
 	case m.confirm == "n":
