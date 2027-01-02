@@ -538,10 +538,9 @@ func TestARunThatEndsShowsItsLastScreenWhateverItsStatus(t *testing.T) {
 			if !strings.Contains(scr, "no key for this model") {
 				t.Errorf("the window should show the run's last line; it shows:\n%s", scr)
 			}
-			for _, bad := range []string{"[exited]", "Pane is dead"} {
-				if strings.Contains(scr, bad) {
-					t.Errorf("the window shows %q:\n%s", bad, scr)
-				}
+			// (the test's own outer window adds one "Pane is dead" line for hug's end)
+			if strings.Contains(scr, "[exited]") || strings.Contains(scr, "[detached") || strings.Count(scr, "Pane is dead") > 1 {
+				t.Errorf("the window shows tmux's own words:\n%s", scr)
 			}
 			if got := h.panes(); len(got) != 0 {
 				t.Errorf("the ended run's pane should be closed, hug's server has %q", got)
@@ -568,6 +567,9 @@ func TestARefusedNameIsSaidInFullBeforeAnyServer(t *testing.T) {
 	}
 	if out, err := h.tm(h.hugLabel, "list-sessions"); err == nil {
 		t.Errorf("a refusal started hug's tmux server: %s", out)
+	}
+	if _, err := os.Stat(filepath.Join(h.dir, "hughome", "data", "team", "tmux.conf")); err == nil {
+		t.Errorf("a refusal wrote hug's tmux config: the outer hug began to host before it refused")
 	}
 	if left, _ := os.ReadDir(filepath.Join(h.dir, "hughome", "data", "team", "env")); len(left) != 0 {
 		t.Errorf("a refusal left %d environment file(s)", len(left))

@@ -63,7 +63,7 @@ func hostConf(key, tmuxBin, label string) string {
 		"set -g status off\nset -g prefix None\nset -g mouse off\nset -g escape-time 0\n" +
 		"set -g extended-keys always\nset -g extended-keys-format csi-u\n" +
 		"set -g terminal-features '*:extkeys:RGB:focus:clipboard'\nset -g window-size latest\n" +
-		"set -g remain-on-exit failed\nset -g default-shell /bin/sh\n" +
+		"set -g remain-on-exit on\nset -g default-shell /bin/sh\n" +
 		"bind -n " + key + " detach-client\n" + died
 }
 
@@ -109,9 +109,21 @@ func (c Config) hostRun(role string, errOut io.Writer) (code int, done bool) {
 		}
 		// Opening a member is asked of a person: with no terminal it is today's answer.
 		if mine, _ := c.liveOf(n); mine != nil && mine.Pane != "" && socketIsHugs(mine.Socket, label) && pidAlive(mine.Pid) && isTerminal() {
-			fmt.Fprintf(c.Out, "hug team run: %s is running; opening it (%s brings you back, and it keeps running)\n", n, c.detachKey())
-			return c.attach(tmuxBin, label, mine.Pane, n), true
+			fmt.Fprintf(c.Out, "hug team run: %s is running; opening it (%s brings you back, and it keeps running)\n", n, keyWords(c.detachKey()))
+			code, _ = c.attach(tmuxBin, label, mine.Pane, n)
+			return code, true
 		}
+	}
+	// What Run refuses before it starts anything is said by Run in this window,
+	// in full: no server and no environment file are made for it.
+	if _, _, err := c.resolve(role); err != nil {
+		return 0, false
+	}
+	if c.Pig == "" {
+		return 0, false
+	}
+	if fi, err := os.Stat(c.Cwd); err != nil || !fi.IsDir() {
+		return 0, false
 	}
 	if !hostable(runtime.GOOS, lookErr == nil, isTerminal(), os.Getenv("TMUX"), label) {
 		switch {
@@ -133,8 +145,10 @@ func (c Config) hostRun(role string, errOut io.Writer) (code int, done bool) {
 		fmt.Fprintf(c.Out, "hug team run: could not start hug's tmux server (%v), so the member runs in this window and ends with it\n", err)
 		return 0, false
 	}
-	code = c.attach(tmuxBin, label, session, name)
-	os.Remove(envFile) // a run that read it removed it; one that never did must not leave keys
+	code, gone := c.attach(tmuxBin, label, session, name)
+	if gone {
+		os.Remove(envFile) // the run read it and removed it, or it never will: keys must not stay
+	} // a run still alive may not have read it yet (a loaded Mac): it and the next start's sweep own the file
 	return code, true
 }
 
@@ -228,8 +242,9 @@ func sweepEnvFiles(dir string) {
 
 // attach puts this terminal on target (a session or a pane of hug's server)
 // and returns what hug team run returns: tmux's status when the client left,
-// or the member's own status when its run ended while attached.
-func (c Config) attach(tmuxBin, label, target, name string) int {
+// or the member's own status when its run ended while attached. gone says the
+// run is over (its pane is dead or closed), not merely detached from.
+func (c Config) attach(tmuxBin, label, target, name string) (code int, gone bool) {
 	paneOf := func() (id, dead, status string) {
 		out, err := c.tmuxCmd(tmuxBin, label, "list-panes", "-t", target, "-F", "#{pane_id} #{pane_dead} #{pane_dead_status}").Output()
 		if err != nil {
@@ -255,28 +270,54 @@ func (c Config) attach(tmuxBin, label, target, name string) int {
 	if _, dead, _ := paneOf(); dead != "1" { // a run already dead shows nothing to attach to
 		err = cmd.Run()
 	}
-	if _, dead, status := paneOf(); dead == "1" {
-		// The run ended with a failure while attached: its last screen is
-		// kept by remain-on-exit; show it here and close the pane.
-		if out, e := c.tmuxCmd(tmuxBin, label, "capture-pane", "-p", "-t", pane).Output(); e == nil {
-			fmt.Fprint(c.Out, strings.TrimRight(string(out), " \n")+"\n")
+	_, dead, status := paneOf()
+	switch {
+	case dead == "1":
+		// The run ended while attached, with any status: remain-on-exit kept its
+		// last screen and the pane-died hook let go of the client. Show the
+		// screen and hug's lines as a plain window would, and close the pane.
+		fmt.Fprint(c.Out, "\x1b[1A\x1b[2K") // tmux's own "[detached ...]" line
+		if out, e := c.tmuxCmd(tmuxBin, label, "capture-pane", "-p", "-J", "-S", "-", "-t", pane).Output(); e == nil {
+			fmt.Fprint(c.Out, lastScreen(string(out)))
 		}
 		c.tmuxCmd(tmuxBin, label, "kill-pane", "-t", pane).Run()
 		n, _ := strconv.Atoi(status)
-		return n
-	} else if pane != "" && dead == "0" {
+		return n, true
+	case pane != "" && dead == "0":
 		// Detached, the member goes on: replace tmux's own line by one of hug's.
 		fmt.Fprint(c.Out, "\x1b[1A\x1b[2K")
 		fmt.Fprintf(c.Out, "hug team run: %s keeps running; hug team run %s opens it again\n", c.memberOfPane(label, pane, name), c.memberOfPane(label, pane, name))
+		gone = false
+	default:
+		gone = true
 	}
 	if ee, ok := err.(*exec.ExitError); ok {
-		return ee.ExitCode()
+		return ee.ExitCode(), gone
 	}
 	if err != nil {
 		fmt.Fprintf(c.Out, "hug team run: cannot attach: %v\n", err)
-		return 1
+		return 1, gone
 	}
-	return 0
+	return 0, gone
+}
+
+// lastScreen is what a dead pane's capture says, less tmux's own "Pane is
+// dead" line and the blank lines around it, and at most the last 200 lines.
+func lastScreen(capture string) string {
+	var keep []string
+	for _, l := range strings.Split(capture, "\n") {
+		if !strings.HasPrefix(l, "Pane is dead (") {
+			keep = append(keep, strings.TrimRight(l, " "))
+		}
+	}
+	text := strings.Trim(strings.Join(keep, "\n"), "\n")
+	if lines := strings.Split(text, "\n"); len(lines) > 200 {
+		text = strings.Join(lines[len(lines)-200:], "\n")
+	}
+	if text == "" {
+		return ""
+	}
+	return text + "\n"
 }
 
 // memberOfPane is the name of the member whose run lives in pane of hug's
