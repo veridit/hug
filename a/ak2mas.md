@@ -42,7 +42,7 @@ Same code as reexec's resume. After skc0rw (same file, host.go). The page's rest
 
 - skc0rw
 ## Acceptance
-- [ ] Test: hug team restart NAME from a plain window: the same session id goes on in hug's tmux server, with the installed hug, exactly one run of the name
+- [x] Test: hug team restart NAME from a plain window: the same session id goes on in hug's tmux server, with the installed hug, exactly one run of the name
 - [ ] Test: a foreman restarts itself: its turn ends first, and its next turn comes in the same session
 - [ ] Test: hug team run NAME of a member that does not run resumes its last session; --new starts fresh
 - [ ] Test: a start that fails says which session it was and the command that opens it
@@ -95,5 +95,6 @@ The dependency on kbtgaf is removed (it is approved and lands): take the task. R
 
 
 sheep: step 1 red tests committed on ak2mas (SHA f2ffcfce0), all of crab's 4 points in tests: older run (TestRestartOfARunThatCannotRestartItselfChangesNothingButTheRecord), foreman resume, done beats resume, --session refusals, resume table (fresh on finished/other task/--new), failed move/pig names session+command. Red: go vet ./huginn/piginbox -> 'undefined: LeaveResume'; ./huginn/internal/team -> 'undefined: piginbox.ResumeEnv'. DESIGN CHANGE I found (please note): a foreman's pig is told NO HUG_TEAM_RESTART (foreman_test.go TestForemanDoneInItsSessionRestartsNothing), so a resume cannot ride on that marker or a done would end the foreman. The resume marker is its own file/var: HUG_TEAM_RESUME -> DataDir/team/resume/NAME, same Restart JSON with resume:true; extension ends pig for either; Run takes the done marker first (it wins, resume file removed). hug team restart leaves it only when no done marker stands. Still to come after the code: the tmux rig tests for checks 1 and 2.
+check 1: TestRestartMovesARunOfAPlainWindowIntoHugsServer (host_ak2mas_test.go, real tmux, stand-in pig, own label): plain run (stdin a pipe) -> hug team restart -> pig ended -> window told 'maple runs on in hug's own window'; second pig start has --session LOG, no --fork; one live pane; new live file, new pid, run is the installed hug path. -count=6 ok. Also TestRestartInHugsServerKeepsTheRunAndItsPane (same pid/pane). SHA d8531acfe
 ## History
 - 2027-01-02T13:54Z todo -> doing/active (take)
