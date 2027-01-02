@@ -36,6 +36,7 @@ After 2vjb3c (palette files) and evkbvm (the page). Draw it 100 wide before the 
 ## Depends on
 
 - evkbvm
+- 2vjb3c
 ## Acceptance
 - [ ] Test: a table of every hug team command and flag names its key or palette row, or why it has none; a new command without an entry fails the test
 - [ ] Test: on the TEAM page the palette offers the marked member's commands first: open, message, peek, give a task, restart, stop; then start
