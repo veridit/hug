@@ -1,20 +1,20 @@
 ---
 id: jfhtt5
-title: "Compaction by clearing is used, and comes where a piece of work ends"
+title: "Compaction by piece of work: closed pieces fold to a line, what is in hand stays"
 state: todo
 type: bug
-priority: ""
-assignee: []
+priority: "high"
+assignee: ["badger"]
 labels: ["team", "cost"]
 rank: "zzzzzzzzzzzx"
 created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
-budget: "10.00"
+budget: "15.00"
 ---
 
 ## Goal
-A long pig session loses less: old output and commands are cleared without a model, at a point where a piece of work ended.
+After a compaction a long session holds what it works on now; finished pieces are one line that points to the board.
 
 ## Purpose
 Measured 2 January 2027: the clearing of q5t0yh gave up 13 of 13 times, so every compaction was pig's own summary, in the middle of whatever went on.
