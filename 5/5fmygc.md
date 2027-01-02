@@ -56,3 +56,4 @@ WHAT HUG COULD HAVE SEEN for 20 min: a live file whose run has no pig child for 
 - 2027-01-02T13:25Z siblings asked
 - 2027-01-02T13:26Z siblings of Getpid at 86ffb71: 124 hits in 53 files, 2 of the files changed here; not changed: cmd/hug/_pigext/huginn/pigusage/usage.go:159, cmd/hug/_pigext/pig/hug/extension.go:118, cmd/hug/running.go:257, huginn/board/upgrade.go:263, huginn/gitbranch/background.go:263 (+117 more)
 - 2027-01-02T13:26Z doing/active -> doing/review (review)
+- 2027-01-02T13:26Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
