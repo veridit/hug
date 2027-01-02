@@ -6,7 +6,7 @@ type: bug
 priority: "high"
 assignee: []
 labels: ["memory", "team"]
-rank: "zzzzzzzzzzzy"
+rank: "zzzzzzzzzzzx"
 created: 2027-01-02
 updated: 2027-01-02
 ---
