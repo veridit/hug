@@ -3,12 +3,14 @@ id: ak2mas
 title: "hug team restart NAME: the same session goes on, in hug's own window"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
+parent: "gegp1a"
+budget: "8.00"
 ---
 
 ## Goal
