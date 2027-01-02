@@ -4,11 +4,13 @@ title: "pig's bottom lines: subscriptions beside the folder, two lines, not thre
 state: todo
 type: feature
 priority: "medium"
-assignee: []
+assignee: ["sheep"]
 labels: ["pig", "tui"]
 rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
+parent: "gegp1a"
+budget: "3.00"
 ---
 
 ## Goal
