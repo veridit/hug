@@ -80,6 +80,7 @@ var Known = []Var{
 	{"HUG_TEAM_DETACH_KEY", UserSet, "C-q", "a tmux key name: the key that leaves a member of hug team run running and brings this window back to the shell (zrym8c); default C-q, Ctrl+Q"},
 	{"HUG_TEST_OUT", Test, "", "a folder: the stand-in pig of the hug team run host tests writes its environment and pid there (zrym8c)"},
 	{"HUG_TEST_TMUXARGS", Test, "", "tmux arguments (-L LABEL): the stand-in pig of the host tests signals a tmux wait-for channel there (zrym8c)"},
+	{"HUG_TEST_FAILBUILD", Test, "", "set: the stand-in pig's base build fails once a client is attached to hug's tmux server (zrym8c)"},
 	{"HUG_TEAM_PROFILE", UserSet, "/tmp/team.prof", "a file: hug team run writes a CPU profile (go tool pprof FILE) of its own work there while it runs, ended when it ends (srnb1s); unset: no profile"},
 	{"HUG_TEAM_IDLE", Internal, "", "hug team run sets it to the marker file hug's PiG extension leaves at the end of a turn that nothing follows, when the member has a doing task in stage active (no wait, question or review); a new turn removes it, and when it has stood for 5 minutes hug team run tells the coordinator once. Without it the extension leaves no marker"},
 	{TUIState, Internal, "", "the TUI's reload hand-off file"},
