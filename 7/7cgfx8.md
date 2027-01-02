@@ -38,7 +38,7 @@ ORDER: after compaction, restart and the team page; first one guest end to end (
 ## Depends on
 
 ## Acceptance
-- [ ] @jhf: this is the strategy he means
+- [x] @jhf: this is the strategy he means
 - [ ] README.md and AGENTS.md say it in a few plain lines, with a table of what works where, each cell tried
 - [ ] A foreman run from another tool than pig is told once what it lacks; not refused
 - [ ] One guest (Claude Code or Codex) takes a real task as a member: started, messaged, stopped and resumed by hug, seen on the team page; cost noted
@@ -53,3 +53,5 @@ ACP AND MCP, read today. MCP: an agent calls tools (hug mcp is that, over stdio 
  c. ACP over the network: the proposal is 'Active', not finished (rfds/streamable-http-websocket-transport, revision of 2026-10-30).
 
 GOOGLE. The models of his subscription may NOT be moved into pig. Antigravity's terms, section 6 (antigravity.google/terms, read today): forbidden "using entitlements or credentials (such as OAuth tokens) ... outside the official Antigravity runtime" and "repurposing the Antigravity harness to act as a raw model proxy for an external agent loop"; may cost the access. Permitted: "wrapping it with a third-party user interface (e.g., via agent client protocol), calling it as a tool or subagent from another harness, using the Antigravity CLI in headless mode". So Gemini in pig needs an API key (paid per use), and Gemini on the subscription joins as a guest through agy acp. He tried Antigravity from outside before and it did not work with the subscription; agy acp is not tried yet.
+
+check 1: Jørgen in chat, 2 January 2027: 'Yes, that's exactly what I meant'
