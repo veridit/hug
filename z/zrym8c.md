@@ -139,6 +139,7 @@ landed d349fe0 on main 2027-01-02: zrym8c: HUG_TEST_FAILBUILD on env.Known
 landed 520dc42 on main 2027-01-02: zrym8c: red tests for crab's four points (last screen of any end, refusal in…
 landed 075c274 on main 2027-01-02: zrym8c: a run that ends shows its last screen whatever its status; refusals said…
 landed 70b6395 on main 2027-01-02: Land zrym8c on main (zrym8c)
+hug land (crab): on main 70b63958eb90f09667e8e683ee8553681a261e62 (CI RUN 53284599873, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 18 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2027-01-02T00:25 todo -> doing/active (take)
 - 2027-01-02T00:59 handover by sheep
