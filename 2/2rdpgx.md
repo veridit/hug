@@ -12,11 +12,16 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "8.00"
 doing_since: "2027-01-02T12:48Z"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
+asked_by: "crab"
+asked_check: "5"
+asked_what: "Shall hug try this way of compacting first?\n\n- Your own words stay whole\n- The latest work stays whole, about 20,000 tokens as now\n- For the rest, a copy of the agent that still remembers everything answers aimed questions: what matters, what was decided and why, what was learned, what failed, what was promised to you, what is open\n- Old commands and their output go, with the path of the full conversation to look things up\n- It happens when a piece of work ends, once the session is over about 150,000 tokens, and at 256,000 at the latest\n\nBefore it becomes the way, it is compared blind with today's summary on our own sessions.\n\nI recommend yes."
+asked_for: "jhf"
+asked_since: "2027-01-02T12:57Z"
 ---
 
 ## Goal
@@ -59,6 +64,20 @@ RESULT: docs/research/compaction.md: first half a page a busy person can read (w
 - 2027-01-02T12:57Z review 1 by crab: approve 67765d665c2196c2628730d6e8d8fb8dc7e5ec79, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-02T12:57Z review 2 by crab: approve 19f58d3b54e951d07bec59e018324aa616819970, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
+## Questions
+- 2027-01-02T12:57Z question 1 by crab to jhf (check 5):
+  Shall hug try this way of compacting first?
+  
+  - Your own words stay whole
+  - The latest work stays whole, about 20,000 tokens as now
+  - For the rest, a copy of the agent that still remembers everything answers aimed questions: what matters, what was decided and why, what was learned, what failed, what was promised to you, what is open
+  - Old commands and their output go, with the path of the full conversation to look things up
+  - It happens when a piece of work ends, once the session is over about 150,000 tokens, and at 256,000 at the latest
+  
+  Before it becomes the way, it is compared blind with today's summary on our own sessions.
+  
+  I recommend yes.
+
 ## Notes
 
 
@@ -100,3 +119,4 @@ heron: added crab's sentence to section 2 (same-prefix call via pig --session CO
   > review by crab
   APPROVE 19f58d3b54e951d07bec59e018324aa616819970. Only the sentence I asked for, and its limit said.
 - 2027-01-02T12:57Z answer 2 delivered to heron (01a2d674-9d6a-73bd-991c-6f283ca2c50e): hug's PiG extension, pid 92944
+- 2027-01-02T12:57Z doing/landing -> doing/asked (ask)
