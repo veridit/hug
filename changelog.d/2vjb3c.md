@@ -1,0 +1,1 @@
+- In hug tui, the link step finds a task by words of its title as well as by its id (ids first, then the board's own search order), `/` there searches the tasks by the board's search, Esc goes back to the empty id place, and the no-choices line says when the id is a closed task or nothing matches.

@@ -36,10 +36,12 @@ func idWordAt(value string) (head, part string) {
 	default:
 		return "", ""
 	}
-	if len(words) != need+1 {
+	// A link or dep names the task by id or by words of its title (2vjb3c):
+	// everything after the kind is what is typed.
+	if len(words) != need+1 && !(len(words) > need && (words[0] == "link" || words[0] == "dep")) {
 		return "", ""
 	}
-	return strings.Join(words[:need], " ") + " ", words[need]
+	return strings.Join(words[:need], " ") + " ", strings.Join(words[need:], " ")
 }
 
 // enterOnMarkedRow makes the typed line the marked row's when the line ends
