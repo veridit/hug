@@ -3,6 +3,7 @@ package task
 import (
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -122,6 +123,21 @@ func (s *Store) WaitUntil(ref, on, until, by string) (Result, error) {
 			fix = "hug task wait " + id + " --until " + until + ` "why"`
 		}
 		return Result{}, usageErr(id, "wait needs what it waits on", fix)
+	}
+	// A question open on the task is not taken back by a wait (4yzn3b):
+	// the task already waits for its answer. Only ask --withdraw withdraws.
+	if d.Task.State == "doing" {
+		q, held := legacyQuestion(d.Task)
+		if qs := OpenQuestions(d.Task); len(qs) > 0 {
+			q, held = qs[0], true
+		}
+		if held {
+			fixes := []string{"hug task show " + id, "hug task ask " + id + " --withdraw " + strconv.Itoa(q.N) + ` --reason "why"`}
+			if len(d.Task.Questions) == 0 { // the old form has no number to withdraw
+				fixes[1] = "hug task resume " + id
+			}
+			return Result{}, &Error{Kind: "usage", ID: id, Value: id + " already waits: question " + strconv.Itoa(q.N) + " is open to " + q.To + "; a wait would withdraw it unseen and its answer would be refused", Fix: fixes[0], Fixes: fixes}
+		}
 	}
 	// A question to a person is asked, never waited on (agxqax): "owner:
 	// check 4 ..." as a wait is in nobody's ASKED.

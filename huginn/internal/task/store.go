@@ -33,6 +33,9 @@ type Result struct {
 	// the person asked ticked the check it is about), so it goes to the
 	// coordinator as an answer does (gmzd87).
 	Answered bool `json:"answered,omitempty"`
+	// Withdrawn: the questions this write withdrew unanswered, one line each
+	// (4yzn3b): resume, set --state and drop leave asked.
+	Withdrawn []string `json:"withdrawn,omitempty"`
 	// Outcome: this write was the asker's first after an answer, so it is
 	// that answer's outcome, which goes to the coordinator too (41hhgn
 	// check 11).
@@ -345,9 +348,9 @@ func (s *Store) finish(d *Document, changed bool) (Result, error) {
 		if e := s.refreshWritten(d.Task.Path); e != nil {
 			return Result{}, e
 		}
-		return Result{Task: d.Task, Changed: changed, Next: NextOf(d, s.Root, s.Actor), Outcome: outcome}, nil
+		return Result{Task: d.Task, Changed: changed, Next: NextOf(d, s.Root, s.Actor), Outcome: outcome, Withdrawn: d.Withdrawn}, nil
 	}
-	return Result{Task: d.Task, Changed: changed, Next: NextOf(d, s.Root, s.Actor)}, nil
+	return Result{Task: d.Task, Changed: changed, Next: NextOf(d, s.Root, s.Actor), Withdrawn: d.Withdrawn}, nil
 }
 func safeGroup(g string) error {
 	if filepath.IsAbs(g) || g == ".." || strings.HasPrefix(filepath.Clean(g), ".."+string(filepath.Separator)) || strings.Contains(g, "\\") {
