@@ -133,7 +133,6 @@ func (m model) teamSync(cmd tea.Cmd) (model, tea.Cmd) {
 		cmd = tea.Batch(cmd, m.teamRead(), m.teamCostsCmd(), m.teamTick())
 	case !m.teamShown() && m.team.on:
 		m.team.on = false
-		m.team.gen++
 		m.team.peekOpen = false
 		m.team.mode = teamIdle
 	}

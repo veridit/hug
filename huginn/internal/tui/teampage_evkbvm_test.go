@@ -295,7 +295,7 @@ func TestEnterOpensTheMemberAndTheReturnKeepsTheRow(t *testing.T) {
 		t.Fatalf("Enter returned %T, want tea.execMsg (the terminal is given away as for the editor)", msg)
 	}
 	// The member runs on; the list comes back in another order.
-	f.members[0], f.members[2] = f.members[2], f.members[0]
+	f.members[0], f.members[1] = f.members[1], f.members[0] // crab stays last; the others swap
 	before := f.memberReads
 	m = teamFeed(t, m, func() tea.Msg { return teamOpenedMsg{name: "crab"} })
 	if f.memberReads != before+1 {
@@ -461,6 +461,12 @@ func TestTheRowsAreReadEveryTenSecondsWhileShownAndNeverElse(t *testing.T) {
 	if f.memberReads <= base {
 		t.Errorf("entering the page did not read the list")
 	}
+	// The wait of the first showing dies: two chains of reads would run.
+	base, armed = f.memberReads, len(*ticks)
+	fire()
+	if f.memberReads != base || len(*ticks) != armed {
+		t.Errorf("a wait of an earlier showing read %d times and armed %d", f.memberReads-base, len(*ticks)-armed)
+	}
 }
 
 func TestTheCostsAreReadOnceAMinuteAtMost(t *testing.T) {
@@ -565,5 +571,21 @@ func TestNothingIsReadWhenThePageWasNeverShown(t *testing.T) {
 	m = teamStep(t, m, "v", "l", "j", "v", "b")
 	if f.memberReads+f.costReads+f.peekReads != 0 {
 		t.Errorf("reads without the page: %d %d %d", f.memberReads, f.costReads, f.peekReads)
+	}
+}
+
+func TestTheCursorDoesNotComeBackToAMemberThatWentAway(t *testing.T) {
+	f := threeMembers()
+	m := teamStep(t, teamModel(t, f), "v", "t", "j", "j") // crab
+	all := f.members
+	f.members = all[:2]
+	m = teamStep(t, m, "r")
+	if row := teamRow(t, m, "sheep"); !strings.HasPrefix(row, "> ") {
+		t.Fatalf("crab left: the cursor is not on the first row: %q", row)
+	}
+	f.members = all
+	m = teamStep(t, m, "r")
+	if row := teamRow(t, m, "crab"); strings.HasPrefix(row, "> ") {
+		t.Errorf("crab came back and took the cursor: %q", row)
 	}
 }
