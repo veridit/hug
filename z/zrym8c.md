@@ -50,7 +50,6 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
 ## Depends on
 
 - 8ppt3y
-- when ci run 53219825411 finished
 ## Acceptance
 - [x] Test (internal/tmuxtest, a stand-in pig): hug team run starts the member in hug's own server and attaches; killing the attached client leaves the member running
 - [x] Test: hug team run NAME of a running member attaches to it and starts no second one
