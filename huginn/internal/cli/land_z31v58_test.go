@@ -269,3 +269,19 @@ func TestDoneWithoutOriginMainCloses(t *testing.T) {
 		t.Fatalf("done with no origin/main: exit %d\n%s", code, out)
 	}
 }
+
+// 8ae6df: a task not shipped yet is told to the coordinator with the command
+// that writes the question for the release.
+func TestLandWithoutAQuestionNamesAfterRelease(t *testing.T) {
+	t.Parallel()
+	f := newLandFix(t, "")
+	f.peopleBoard()
+	p, _ := f.taskChecks("Person", "p.txt", "built", personCheck)
+	if code, out := f.land(p); code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	st := stateOf(t, f.a, p)
+	if st.Fields["asked_for"] != "crab" || !strings.Contains(st.Fields["asked_what"], "hug task ask "+p+" --to jhf --check 2 --after-release") {
+		t.Fatalf("%s: asked_for %q asked_what %q", p, st.Fields["asked_for"], st.Fields["asked_what"])
+	}
+}
