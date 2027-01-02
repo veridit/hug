@@ -72,11 +72,14 @@ func newHostRig(t *testing.T) *hostRig {
 	// server (hook first, then a look, so no order of events loses it), then fails:
 	// the run ends with a failure while the window is on it.
 	sock := "${TMUX%%,*}"
-	failBuild := "if [ -n \"$HUG_TEST_FAILBUILD\" ]; then T=" + q(tmux) + "; $T -S " + sock + " set-hook -g client-attached \"run-shell '$T -S " + sock + " wait-for -S attached-build'\"; " +
-		"[ \"$($T -S " + sock + " display -p -t $TMUX_PANE '#{session_attached}')\" = 0 ] && $T -S " + sock + " wait-for attached-build; exit 1; fi\n"
+	waitAttached := "T=" + q(tmux) + "; $T -S " + sock + " set-hook -g client-attached \"run-shell '$T -S " + sock + " wait-for -S attached-build'\"; " +
+		"[ \"$($T -S " + sock + " display -p -t $TMUX_PANE '#{session_attached}')\" = 0 ] && $T -S " + sock + " wait-for attached-build\n"
+	failBuild := "if [ -n \"$HUG_TEST_FAILBUILD\" ]; then " + strings.TrimSuffix(waitAttached, "\n") + "; exit 1; fi\n"
+	// HUG_TEST_ENDS=N: the member says it has no key and ends with N once a client is attached
+	ends := "if [ -n \"$HUG_TEST_ENDS\" ]; then " + strings.TrimSuffix(waitAttached, "\n") + "; echo 'no key for this model'; exit $HUG_TEST_ENDS; fi\n"
 	pig := "#!/bin/sh\ncase \" $* \" in *\" -p \"*) " + failBuild + "exit 0;; esac\nname=\"\"\nwhile [ $# -gt 0 ]; do [ \"$1\" = --name ] && name=$2; shift; done\n" +
 		"env > \"$HUG_TEST_OUT/env-$name\"\necho $$ > \"$HUG_TEST_OUT/pid-$name\"\necho READY-$name\n" +
-		"[ -n \"$HUG_TEST_TMUXARGS\" ] && " + q(tmux) + " $HUG_TEST_TMUXARGS wait-for -S up-$name\n" +
+		"[ -n \"$HUG_TEST_TMUXARGS\" ] && " + q(tmux) + " $HUG_TEST_TMUXARGS wait-for -S up-$name\n" + ends +
 		"while read l; do echo \"got $l\"; [ -n \"$HUG_TEST_TMUXARGS\" ] && " + q(tmux) + " $HUG_TEST_TMUXARGS wait-for -S got-$name; done\n"
 	os.WriteFile(filepath.Join(h.bin, "pig"), []byte(pig), 0o755)
 	os.MkdirAll(filepath.Join(dir, "out"), 0o755)
@@ -301,6 +304,9 @@ func TestCtrlQDetachesAndTheSettingMovesIt(t *testing.T) {
 			if !h.alive("maple") {
 				t.Fatal("detaching stopped maple")
 			}
+			if scr, _ := h.tm(h.outLabel, "capture-pane", "-p", "-S", "-", "-t", w.session); tc.name == "byte" && !strings.Contains(scr, "Ctrl+Q brings you back") {
+				t.Fatalf("the opening line names the key as a person types it (Ctrl+Q); the window shows:\n%s", scr)
+			}
 		})
 	}
 	t.Run("moved", func(t *testing.T) {
@@ -477,32 +483,104 @@ func TestAFailingRunBringsTheWindowBackWithoutAKey(t *testing.T) {
 	}
 }
 
-// The environment file holds keys: a run that never reads it (here the server
-// starts something else) leaves none behind once attach returns, and a start
-// removes the ones older than a minute (crab's point 2).
-func TestTheEnvFileOfARunThatNeverReadsItIsRemoved(t *testing.T) {
+// The environment file holds keys. A run that never reads it (here the server
+// starts something else in its place) leaves none behind once the run is gone;
+// while the run still lives and may yet start, attach leaves the file to it and
+// to the sweep of the next start (crab's points 2 and 4).
+func TestTheEnvFileOfARunThatNeverReadsItGoesWithTheRun(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name, instead string
+		keys          bool // Ctrl+Q after the run is up
+		left          int  // files left in the folder when attach returned
+	}{{"run gone", "exit 1", false, 0}, {"run alive", "sleep 600", true, 1}} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHostRig(t)
+			fake := filepath.Join(h.dir, "fake")
+			os.MkdirAll(fake, 0o755)
+			// a tmux that starts something else in place of the run (the inner hug
+			// never starts) and puts the test's attached hook on the new server
+			wrapper := "#!/bin/bash\nargs=(\"$@\")\nfor a in \"$@\"; do if [ \"$a\" = new-session ]; then args[$((${#args[@]}-1))]='echo READY-never; " + tc.instead + "'; fi; done\n" +
+				q(h.tmux) + " \"${args[@]}\" || exit $?\n" +
+				"for a in \"$@\"; do if [ \"$a\" = new-session ]; then " + q(h.tmux) + " -L " + h.hugLabel + " set-hook -g client-attached " + q(h.attachedHook()) + "; fi; done\n"
+			os.WriteFile(filepath.Join(fake, "tmux"), []byte(wrapper), 0o755)
+			envDir := filepath.Join(h.dir, "hughome", "data", "team", "env")
+			env := h.starterEnv("PATH=" + fake + ":" + h.bin + ":/usr/bin:/bin")
+			w := h.terminal(env, "run", "engineer", "--name", "maple")
+			if tc.keys {
+				h.wait(h.outLabel, "attached")
+				if left, _ := os.ReadDir(envDir); len(left) != 1 {
+					t.Fatalf("while the run waits to read it the starter's environment is one file in %s, has %d", envDir, len(left))
+				}
+				w.ready()
+				w.keys("11")
+			}
+			h.waitShowing(w, "done-"+w.id)
+			if left, _ := os.ReadDir(envDir); len(left) != tc.left {
+				t.Fatalf("%s: attach returned; %d file(s) in %s, want %d", tc.name, len(left), envDir, tc.left)
+			}
+		})
+	}
+}
+
+// A run that ends while the window is on it, whatever its status, leaves its
+// last screen and hug's own lines in the window, as a plain window would; no
+// "[exited]", no tmux "Pane is dead" line (crab's point 1). pig ending with 4
+// is a run hug answers with 0.
+func TestARunThatEndsShowsItsLastScreenWhateverItsStatus(t *testing.T) {
+	t.Parallel()
+	for _, status := range []string{"0", "4"} {
+		t.Run("pig status "+status, func(t *testing.T) {
+			h := newHostRig(t)
+			w := h.terminal(h.starterEnv("HUG_TEST_ENDS="+status), "run", "engineer", "--name", "maple")
+			h.waitShowing(w, "done-"+w.id)
+			scr, _ := h.tm(h.outLabel, "capture-pane", "-p", "-S", "-", "-t", w.session)
+			if !strings.Contains(scr, "no key for this model") {
+				t.Errorf("the window should show the run's last line; it shows:\n%s", scr)
+			}
+			for _, bad := range []string{"[exited]", "Pane is dead"} {
+				if strings.Contains(scr, bad) {
+					t.Errorf("the window shows %q:\n%s", bad, scr)
+				}
+			}
+			if got := h.panes(); len(got) != 0 {
+				t.Errorf("the ended run's pane should be closed, hug's server has %q", got)
+			}
+		})
+	}
+}
+
+// A refusal that needs no run is said by the outer hug, in full, before any
+// server or environment file is made (crab's point 2).
+func TestARefusedNameIsSaidInFullBeforeAnyServer(t *testing.T) {
 	t.Parallel()
 	h := newHostRig(t)
-	fake := filepath.Join(h.dir, "fake")
-	os.MkdirAll(fake, 0o755)
-	// a tmux that starts `sleep 600` in place of the run (the inner hug never
-	// starts) and puts the test's attached hook on the new server
-	wrapper := "#!/bin/bash\nargs=(\"$@\")\nfor a in \"$@\"; do if [ \"$a\" = new-session ]; then args[$((${#args[@]}-1))]='echo READY-never; sleep 600'; fi; done\n" +
-		q(h.tmux) + " \"${args[@]}\" || exit $?\n" +
-		"for a in \"$@\"; do if [ \"$a\" = new-session ]; then " + q(h.tmux) + " -L " + h.hugLabel + " set-hook -g client-attached " + q(h.attachedHook()) + "; fi; done\n"
-	os.WriteFile(filepath.Join(fake, "tmux"), []byte(wrapper), 0o755)
-	envDir := filepath.Join(h.dir, "hughome", "data", "team", "env")
-	env := h.starterEnv("PATH=" + fake + ":" + h.bin + ":/usr/bin:/bin")
-	w := h.terminal(env, "run", "engineer", "--name", "maple")
-	h.wait(h.outLabel, "attached")
-	if left, _ := os.ReadDir(envDir); len(left) != 1 {
-		t.Fatalf("while the run waits to read it the starter's environment is one file in %s, has %d", envDir, len(left))
-	}
-	w.ready()
-	w.keys("11")
+	w := h.terminal(h.starterEnv(), "run", "nosuch")
 	h.waitShowing(w, "done-"+w.id)
-	if left, _ := os.ReadDir(envDir); len(left) != 0 {
-		t.Fatalf("attach returned and the run never read its environment file; %d file(s) stay in %s", len(left), envDir)
+	scr, _ := h.tm(h.outLabel, "capture-pane", "-p", "-S", "-", "-t", w.session)
+	for _, want := range []string{"unknown role nosuch", "fix: hug team fork"} {
+		if !strings.Contains(scr, want) {
+			t.Errorf("the window should say %q; it shows:\n%s", want, scr)
+		}
+	}
+	if w.exit() == "0" || w.exit() == "" {
+		t.Errorf("a refusal exits with a failure, got %q", w.exit())
+	}
+	if out, err := h.tm(h.hugLabel, "list-sessions"); err == nil {
+		t.Errorf("a refusal started hug's tmux server: %s", out)
+	}
+	if left, _ := os.ReadDir(filepath.Join(h.dir, "hughome", "data", "team", "env")); len(left) != 0 {
+		t.Errorf("a refusal left %d environment file(s)", len(left))
+	}
+}
+
+// The key is named as a person types it (crab's point 3).
+func TestTheKeyIsNamedAsAPersonTypesIt(t *testing.T) {
+	t.Parallel()
+	for k, want := range map[string]string{"C-q": "Ctrl+Q", "C-e": "Ctrl+E", "M-x": "Alt+X", "F12": "F12"} {
+		if got := keyWords(k); got != want {
+			t.Errorf("keyWords(%q) = %q, want %q", k, got, want)
+		}
 	}
 }
 

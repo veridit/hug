@@ -327,3 +327,13 @@ func applyEnvFile(args []string) ([]string, error) {
 	}
 	return args, nil
 }
+
+// keyWords names a tmux key as a person types it: C-q is Ctrl+Q.
+func keyWords(k string) string {
+	for _, m := range [][2]string{{"C-", "Ctrl+"}, {"M-", "Alt+"}, {"S-", "Shift+"}} {
+		if rest, ok := strings.CutPrefix(k, m[0]); ok {
+			return m[1] + keyWords(strings.ToUpper(rest[:min(1, len(rest))])+rest[min(1, len(rest)):])
+		}
+	}
+	return k
+}
