@@ -56,7 +56,11 @@ func hostConf(key, tmuxBin, label string) string {
 	// without it does not.
 	died := ""
 	if plainRe.MatchString(tmuxBin) && plainRe.MatchString(label) { // no quoting to get wrong
-		died = "set-hook -g pane-died 'run-shell \"" + tmuxBin + " -L " + label + " detach-client -s #{session_name}\"'\n"
+		died = "set-hook -g pane-died 'run-shell \"" + tmuxBin + " -L " + label + " detach-client -s #{session_name}\"'\n" +
+			// The run may die after hug team run looked and before its client is
+			// there: pane-died then found no client. A client that attaches to a
+			// dead pane is let go of the same way (wavzj5).
+			"set-hook -g client-attached[1] 'if-shell -F \"#{pane_dead}\" \"run-shell \\\"" + tmuxBin + " -L " + label + " detach-client -s #{session_name}\\\"\"'\n"
 	}
 	return "# hug team run's tmux server (zrym8c); hug writes this file again on every start.\n" +
 		"unbind-key -a -T root\n" +
