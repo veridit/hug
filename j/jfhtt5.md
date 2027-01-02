@@ -12,12 +12,15 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "15.00"
 doing_since: "2027-01-02T12:51Z"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "2.00"
 held_by: ["badger"]
+waiting_on: "heron's survey (2rdpgx) and Jørgen's choice"
+waiting_since: "2027-01-02T12:55Z"
+waiting_asked_by: "badger"
 ---
 
 ## Goal
@@ -78,3 +81,4 @@ badger: measurements sent to heron by hug msg (summary of the note above). Check
 check 1: free measurements on the 14 handler cuts: placed share, fill by kind and thread, reuse after cut; script ~/.jcode/scratch/badger-compact/measure.py, out.txt; cap/limit/boundaries are not chosen (Jørgen picks the method after 2rdpgx)
 ## History
 - 2027-01-02T12:51Z todo -> doing/active (take)
+- 2027-01-02T12:55Z doing/active -> doing/waiting (wait)
