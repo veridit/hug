@@ -4,7 +4,7 @@ title: "After an upgrade a team member opens itself instead of going on"
 state: todo
 type: bug
 priority: "high"
-assignee: []
+assignee: ["sheep"]
 labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2027-01-02
