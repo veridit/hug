@@ -9,6 +9,7 @@ labels: ["mem", "pig", "team"]
 rank: "zzzzzzzzzzzy"
 created: 2027-01-02
 updated: 2027-01-02
+parent: "gegp1a"
 ---
 
 ## Goal
