@@ -58,3 +58,12 @@ ONE line when it fits (about 150 cells; his window has about 195). Else two: fol
 - CONTEXT: the tokens in the context now, of the size at which THIS session is compacted (hug's setting: default 256k, per model, role and member, 0 = never: then of the model's window). Today's '19.5%/1.0M (auto)' is wrong for a hug session: it is pig's own limit, not hug's. Yellow from 30k under the limit: then the answers for the compaction are being made (jfhtt5). A session hug does not compact (no team member): of the model's window.
 - The thinking level and model change at once when he switches them.
 Check 2 now reads: the model, the thinking, the branch and the context tokens equal pig's own, side by side; the rest is gone on purpose.
+
+crab, 2 January 2027: TIGHTER, Jørgen: "notice that I usually have this width [101 cells]. So you should make it even more compact, writing out context seems you can optimize that showing it more succinct, you can use the same symbol between ... So, I'm wondering if we can reduce the number of sigils. Like you have between the model and high, between anthropic and the model." This is the form, 97 cells:
+hug main 🦀 crab · ◕ 76% · opus-5-6 high · Claude ▲11/79% · GPT 0/1% · Kimi ▲0/52% · DeepSeek $93
+- ONE sign, ' · ', between the parts, and only a space inside a part. No brackets, no •, no second kind of gap, nothing pushed to the right edge.
+- Folder: its last name only (hug, not ~/Projects/hug). Branch: as it is, no brackets; a branch of over 12 cells is cut with '…'.
+- Context: a filling circle and the percent of the size at which hug compacts THIS session (○ ◔ ◑ ◕ ●; 100% = compacts). Yellow when the answers are being made. No 'context', no 'k'.
+- Model: without the maker's name in front (claude-opus-5-6 -> opus-5-6), no provider: the name says it. A model whose name does not (two providers offer it) keeps the provider, as one word before it.
+- Too narrow for one line (under about 97): the subscriptions go to a second line; nothing else changes. Under 45: the branch goes, then the folder; never the context or the model.
+His width is 101: the test widths are 101 (one line), 96 and 80 (two lines), 40.
