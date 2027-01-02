@@ -9,7 +9,7 @@ labels: []
 rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
-stage: "asked"
+stage: "active"
 budget: "6.00"
 doing_since: "2027-01-01T22:34"
 model: "claude-sonnet-5-5"
@@ -17,11 +17,6 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
-asked_by: "crab"
-asked_check: "5"
-asked_what: "@jhf: has made a task this way and it reads well"
-asked_for: "jhf"
-asked_since: "2027-01-02T11:52"
 ---
 
 ## Goal
@@ -81,6 +76,7 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
     a
 - 2027-01-02T11:52 question 2 by crab to jhf (check 5):
   @jhf: has made a task this way and it reads well
+  withdrawn 2027-01-02T10:56Z (withdrawn by crab: raw text; asked again with steps)
 
 ## Sessions
 - 2027-01-01T22:34 session pig:01a2d2e7-34d1-70fc-a63d-ed85ed274964 by sheep from pig:hug-base-engineer-a12621de
@@ -212,3 +208,4 @@ shipped in v2701.1.1 (a355eb6)
 - 2027-01-02T00:24 answer 3 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
 - 2027-01-02T11:49 doing/active -> doing/waiting (wait)
 - 2027-01-02T11:52 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-02T11:49
+- 2027-01-02T10:56Z withdrew question 2 of jhf (doing/asked -> doing/active)
