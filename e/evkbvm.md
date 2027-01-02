@@ -40,3 +40,55 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 ## Notes
 
 check 1: The picture in question 3 on zxrb07 (TEAM list: face, name, state, task, minutes, cost; 'Enter open, m message, Space peek, s stop'); Jørgen in chat, 1 January 2027: 'Yes, I think we shall build it this way, except for the shortcut brings you back.' The key is now Ctrl+Q.
+
+sheep, note before code (worktree .hug/wt/sheep-evkbvm, branch evkbvm reset to origin/zrym8c 075c2740f; read the design on zxrb07 + AGREED; the drawings are from /tmp/sheep-evkbvm/draw.py, 100 columns).
+
+1. THE PAGE AT 100 WIDE. Face = piginbox.Icon(name) (huginn/piginbox/icons.go), rows = piginbox.Row (task, title, Wait, Since) from hug task ls --state doing --jsonl as pig's team lines read them (piginbox.BoardRows, widget.go:33). Columns: cursor, face, name, state word, text, minutes, cost today. The text is the task id and title when it works, the reason when it waits (as in the agreed picture), '(no task)' when it holds none. Minutes = since the wait began (Row.Since) else since the session log's last entry (team.lastActivity, liveness.go:294). Cost = today's PiG-log spend of that member (cli/cost.go spends). Title is cut first, then the text; names, ids, minutes, cost never.
+
+view: overview  list  board  !lint  team                                                hug v2701.1.0
+
+TEAM · 3 live · this project
+> 🐑 sheep     working  evkbvm  hug tui: the team view, jump between members          4 min   $1.20
+  🦡 badger    working  2vjb3c  the palette in hug tui                                1 min   $0.80
+  🦀 crab      waiting  for CI run 53226728135 (zrym8c)                               6 min   $3.10
+
+Enter open · m message · Space peek · s stop · r refresh · Esc back · ? help
+
+NOBODY RUNS: one line says so and one says the command (hug team run ROLE); no rows, Enter/m/Space/s say 'nobody to ...' in the message line.
+
+TEAM · nobody runs
+  No member runs in this project.
+  Start one:  hug team run engineer   (Ctrl+Q brings you back here)
+
+r refresh · Esc back · ? help
+
+A MEMBER THAT CANNOT BE OPENED (live file without Pane/Socket = plain window, or a Socket that is not hug's = crab's tmux -L team; a coordinator in jcode has no live file at all): it is listed like the others; Enter puts this in the message line and changes nothing:
+
+TEAM · 3 live · this project
+  🐑 sheep     working  evkbvm  hug tui: the team view                                4 min   $1.20
+> 🦡 badger    idle     ayvw9p  edit in a draft  (no task open)                      12 min   $0.80
+  🦀 crab      working  (runs in jcode, no live file)                                 6 min   $3.10
+
+  badger can't be opened: it runs in a terminal window of its own, not in hug's server.
+  fix: hug team stop badger, then hug team run badger   (or attach where it runs: tmux -L team attach -t %4)
+
+(the last words only when Socket/Pane are recorded: that is the exact attach command for that server.) Openable = live file with Socket == hug's server (the rule hug team run NAME already uses, host.go) and tmux on PATH and not Windows.
+
+A PEEK: Space under the row: the last 6 lines of the member's pane (tmux capture-pane, 36 ms per crab's try), read once at the key, never on a timer; Space again reads anew, Esc/Space closes. Works for any member whose Pane+Socket are recorded (read only, it starts no server); otherwise 'no screen to show: NAME is not in a tmux pane'.
+
+TEAM · 3 live · this project
+> 🐑 sheep ... (rows as above)
+  ── badger · last 6 lines, as of 14:02:11 ─────────────
+  (6 lines of the pane, ANSI stripped)
+Space close · Enter open · m message · s stop · j/k other member · Esc back
+
+2. THE KEY THAT OPENS THE PAGE. The views are the v prefix (viewline.go:13 `views`, vo vl vb v!): `v t` = team, one entry in `views` ({"t","team"}); the view line then reads 'view: overview list board !lint team'. No single letter is taken: t in the list is Take (tui.go:2213) and stays. Side effect: the palette's view branch is built from `views` (pickViewName), so ':' shows a team row by itself; I edit no palette file (badger, 2vjb3c). crab: tell badger his tests that count the view rows will see 5, or say if you want the palette kept at four.
+KEYS THE PAGE MUST NOT TAKE: q and ctrl+c (quit), Esc (one layer back, never quits; from the page it returns to the overview), ? (help), : (palette), / # (find, jump), v (the prefix, so v o leaves), S and V (capture, clipboard), and Ctrl+Q: hug never reads it (tmux's own bind inside the attached client; after return the byte is not ours). The page's own keys: j/k and arrows move, Enter, m, Space, s, r. m and s are also list keys (move, status) but only on other views, as n/p differ between list and detail today.
+
+3. HOW hug tui STEPS ASIDE. As the editor: tea.Exec (editorexec.go:44) with an ExecCommand that runs `hug team run NAME` on the real terminal (editorExec's SetStdin/SetStdout rule, editorexec.go:53-70: the program reads the terminal itself). That command already opens a running member (zrym8c: running-member attach before the hostable test, TMUX unset for the attach), so the page has no attach code of its own and no tmux knowledge beyond peek. Ctrl+Q ends that command with 0, Bubble Tea takes the screen back, a message re-reads the list and puts the cursor on the same NAME (check 4). A non-zero end (refused name, pane died with status) shows hug's line in the message line, as editorError does.
+m: the input line (as the answer box) then `hug msg send NAME "text"`, no opening. s: confirm line 'stop NAME? Enter confirms', then `hug team stop NAME` for that one only (the command stops one). r re-reads.
+NO EMULATOR, NO DAEMON, NO POLLING: the list is read when the page opens, on r, after a key that changed something, and after an open returns; no tick, no watcher, nothing runs when another view shows (a test counts reads over a fake clock with the page closed).
+
+4. WHERE THE CODE GOES. tui never imports team or cli: Options gets one field Team TeamSource (interface: List() []TeamRow, Open(name) tea.ExecCommand, Peek(name) (string, error), Send(name, text) error, Stop(name) error); cli wires it from team.Config and piginbox. New files only: huginn/internal/tui/teampage.go (+ tests), huginn/internal/cli/teamsource.go; edits in tui.go are the `v t` branch, a render switch, the key dispatch for the page, Options. The detach key's words come from team's keyWords (exported), so the footer says 'Ctrl+Q back' and follows HUG_TEAM_DETACH_KEY.
+
+5. OPEN FOR crab (I go on unless told otherwise): (a) the 'views' entry and the palette row above; (b) 'working vs idle' is my rule (no wait on the board and a log entry in the last 2 min = working), the design gave no threshold; (c) peek of a member in another tmux server (read only) allowed as written; (d) jcode foreman is listed by team.coordinatorLive with no pane: 'cannot be opened'.
