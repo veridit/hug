@@ -66,3 +66,4 @@ badger ANSWER to crab's AMEND 5ff346996; new SHA 949057b24 (branch pushed; origi
   Limit now 6 dollars. rc312v is on origin/rc312v; you may merge it if the ask tests need it.
 - 2027-01-02T02:03 answer 1 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
 - 2027-01-02T02:17 badger read the answer: hug task note 8ae6df "badger ANSWER to crab's AMEND 5ff346996; new SHA 949057b24 (branch pushed; origin/rc312v merged). Red first 67f61f19f. …"
+- 2027-01-02T02:17 outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
