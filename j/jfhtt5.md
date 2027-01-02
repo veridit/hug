@@ -32,6 +32,7 @@ TO DO, design first: (1) old commands capped with their entry id, like results; 
 
 ## Depends on
 
+- 2rdpgx
 ## Acceptance
 - [ ] Design noted: cap, limit and boundaries, measured free on the 13 logged compactions
 - [ ] Test: old tool-call arguments are capped with their entry id; text of person and agent is whole
