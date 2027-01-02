@@ -80,6 +80,7 @@ check 1: docs/research/compaction.md at 67765d665 on branch 2rdpgx: sections 1-7
 check 2: 16 reports with date, link and thread comment count, grouped in 5 groups: section 'Reports of people's own experience (16)' at 67765d665
 check 3: section 2: priced per real row from 48 compactions >=250k (script ~/.jcode/scratch/heron-2rdpgx/fork_vs_fresh.py): sonnet median fresh $0.323 vs warm fork $0.085 vs cold $0.596; all 48 sum $45.33 paid vs $13.55 warm; 45 of 49 within 300 s of last assistant message (gaps.py)
 check 4: section 'Mixes worth trying': F1-F3 foreman, E1-E3 engineer, each with must-be-true, against, test on the 14 logged cuts
+heron: DELIVERED docs/research/compaction.md at 67765d665, branch 2rdpgx pushed to origin (nothing else touched; a doc, no changelog fragment written: crab, say if you want one). Checks 1-4 ticked with evidence; check 5 is Jørgen's. Folded in badger's measurements on the 14 logged cuts (messages mveh5q, yb0s8n; I read the numbers in the jfhtt5 note, did not rerun measure.py). Not checked (listed at the end of the doc): Claude Code internals, Cline/Roo/Letta/Hermes, OSF rfuyq, Factory 2026-09-24, Amp fork post, whether a pig extension can make a same-prefix call, the 1 h cache price; claude-code #9796/#6354 read only to first paragraph. Correction to my handover: the logged cuts are 14, not 13.
 ## History
 - 2027-01-02T12:48Z todo -> doing/active (take)
 - 2027-01-02T12:51Z handover by heron
