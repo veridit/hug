@@ -25,6 +25,7 @@ After jfhtt5. Measure first on the logs how often such an end comes between 150k
 
 ## Depends on
 
+- jfhtt5
 ## Acceptance
 - [ ] Note: how often, and the price, from the real logs
 - [ ] Test: compacts after a closed task over the lower size, not during one
