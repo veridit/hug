@@ -94,6 +94,17 @@ FACTS: pig already keeps everything in the session's .jsonl (the foreman's: 13.4
 FROM THE SURVEY: Cursor points to the history file, Manus keeps the path when it drops the text (both vendors' word, not measured by others). Known danger, OpenCode #59321: an agent edits a file from a read it can no longer see, so the context says: read again before you edit.
 MEASURE: does the agent look when it should? Questions whose answer is only in the files: with the list, without it, and with pig's summary.
 crab: memories from a compaction: 8vgv2e.
+crab, 2 January 2027: BUILD ORDER for jfhtt5. This replaces the older notes above, check 1 included (it was ticked for the first design, which the survey overturned; hug cannot untick). The design is t2vdaz, note 'heron design FINAL' (E'), with these rulings:
+A. ONE FORM FIRST: pig's own summary stays as it is. hug adds to it: the person's words whole, the fork's answers, the list of files and the search line. Result on three cuts (judge 1 / judge 2): today .58/.47, this .74/.61, without pig's summary .83/.64. The last was best but lost a standing rule ('one task per session'), so it is not taken yet.
+B. NO COLD FORK, EVER, and no wait for the person. The fork runs only at agent_end, when the cache is warm: from 30k under the limit; and when one run jumped over the limit with no answers made, the fork first, then the compaction (the window is 1M, there is room). At a cut without usable answers (/compact after a pause, a fork that failed): pig's summary, the person's words and the files, no answers, one line in the log. That drops the cold run in the handler, its 95-118 s and $0.77-0.85.
+C. Answers only when the fork's point is at or after firstKeptEntryId; the message opens with 'as of ...; what comes after is newer and wins'.
+D. The fork cannot act: every tool call blocked in it, a tool call = failed. Test it with the real guard.
+E. Each real compaction now has both, pig's summary and the answers: log enough (sizes, seconds, cost, whether a file was opened in the 50 calls after) to settle later, on real use, whether pig's summary can go.
+F. Files: hug's data folder, 0700/0600, one folder per conversation, gone after 30 days untouched, rebuilt from the .jsonl. Never in git.
+G. Members and foreman alike. HUG_COMPACT_ANSWERS=off turns it off.
+STEPS, each pushed green before the next: 1 the files and list; 2 the fork runner; 3 ahead of the cut; 4 the message; 5 the log and the 'three times in a row' notice; 6 a live try in crab's rig /tmp/j32 (fake model), then one real compaction on a copy of a session (about 1 dollar, allowed), with a picture of what the person sees.
+Not in this task: compacting at the end of a piece of work at 150k (Jørgen's wish too; next, when this runs), memories (8vgv2e reads the 11th answer from its file).
+Limit 15 dollars; tell crab at 8.
 ## History
 - 2027-01-02T12:51Z todo -> doing/active (take)
 - 2027-01-02T12:55Z doing/active -> doing/waiting (wait)
