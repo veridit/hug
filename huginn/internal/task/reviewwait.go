@@ -42,17 +42,10 @@ func ReviewWaiting(t Task, now time.Time) (ReviewWait, bool) {
 		return ReviewWait{}, false
 	}
 	w := ReviewWait{By: by, Since: strings.TrimSpace(t.Fields["review_since"]), Reminders: t.ReviewReminded}
-	if at, ok := parseStamp(w.Since, now); ok {
+	if at, ok := ParseStamp(w.Since); ok {
 		w.Age = ageText(now.Sub(at))
 	}
 	return w, true
-}
-
-// parseStamp reads a History or field stamp ("2006-01-02T15:04", in the
-// board clock's zone) as a time.
-func parseStamp(s string, now time.Time) (time.Time, bool) {
-	t, err := time.ParseInLocation("2006-01-02T15:04", strings.TrimSpace(s), now.Location())
-	return t, err == nil
 }
 
 // ageText is d as "45m", "3h 5m" or "1d 2h".
@@ -112,7 +105,7 @@ func (s *Store) RemindReview(ref, name string) (int, error) {
 	if last == "" {
 		last = d.Task.Fields["review_since"]
 	}
-	at, ok := parseStamp(last, now)
+	at, ok := ParseStamp(last)
 	if !ok || now.Sub(at) < ReviewRemindEvery {
 		return 0, nil
 	}

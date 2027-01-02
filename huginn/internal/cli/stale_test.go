@@ -93,6 +93,29 @@ func (f staleFixture) staleFixes() map[string]string {
 	}
 }
 
+// takeFixes are the fix: lines a refusal of take for crab gives on staleBoard
+// (d2vn0m): a stale task in hand is parked (a note frees nothing), and
+// fresh, in hand and held with done, has its row too.
+func (f staleFixture) takeFixes() map[string]string {
+	return map[string]string{
+		f.done:     "hug task done " + f.done,
+		f.answered: "hug task wait " + f.answered + ` "on what"`,
+		f.person:   "hug task ask " + f.person + ` --to jhf --check 2 "Jørgen confirms on his board after release"`,
+		f.plain:    "hug task wait " + f.plain + ` "on what"`,
+		f.fresh:    "hug task wait " + f.fresh + ` "on what"`,
+	}
+}
+
+// staleRow says whether out has a row for id that calls it untouched.
+func staleRow(out, id string) bool {
+	for _, l := range strings.Split(out, "\n") {
+		if strings.HasPrefix(l, id+" (") && strings.Contains(l, " untouched ") {
+			return true
+		}
+	}
+	return false
+}
+
 var staleFixLine = regexp.MustCompile(`(?m)^fix: (.*)$`)
 
 // fxd9xd check 1: take is refused with exit 3, the problem says up front
@@ -105,10 +128,10 @@ func TestTakeRefusedWhileHoldingStaleTasks(t *testing.T) {
 		t.Fatalf("take with 4 stale tasks: exit %d, want 3:\n%s", code, out)
 	}
 	first := strings.SplitN(out, "\n", 2)[0]
-	if !strings.Contains(first, "not taking "+f.todo) || !strings.Contains(first, "crab holds 4 doing tasks untouched for 24 hours or more") || !strings.Contains(first, "hug moves none of them") {
+	if !strings.Contains(first, "not taking "+f.todo) || !strings.Contains(first, "crab holds 5 doing tasks in the way of a new one (4 untouched for 24 hours or more)") || !strings.Contains(first, "hug moves none of them") {
 		t.Fatalf("first line does not say what and that hug moves none:\n%s", out)
 	}
-	want := f.staleFixes()
+	want := f.takeFixes()
 	var got []string
 	for _, m := range staleFixLine.FindAllStringSubmatch(out, -1) {
 		got = append(got, m[1])
@@ -128,12 +151,12 @@ func TestTakeRefusedWhileHoldingStaleTasks(t *testing.T) {
 			t.Errorf("no fix: %s\n%s", fix, out)
 		}
 	}
-	for what, id := range map[string]string{"open question": f.asked, "touched today": f.fresh, "wyvern's": f.other} {
+	for what, id := range map[string]string{"open question": f.asked, "wyvern's": f.other} {
 		if strings.Contains(out, id) {
 			t.Errorf("%s task %s listed:\n%s", what, id, out)
 		}
 	}
-	for _, s := range []string{"every check holds", `jhf answered`, `"yes, go ahead"`, "check 2 is jhf's", "or give it back: hug task set " + f.plain + " --state todo"} {
+	for _, s := range []string{"every check holds", `jhf answered`, `"yes, go ahead"`, "check 2 is jhf's", "or give it back: hug task set " + f.plain + " --state todo", "\n" + f.fresh + " (Fresh) is in hand"} {
 		if !strings.Contains(out, s) {
 			t.Errorf("refusal misses %q:\n%s", s, out)
 		}
@@ -159,7 +182,7 @@ func TestTakeRefusedWhileHoldingStaleTasks(t *testing.T) {
 		Fixes   []string `json:"fixes"`
 		Waiting []string `json:"waiting"`
 	}
-	if e := json.Unmarshal([]byte(stdout), &r); e != nil || code != 3 || r.Code != 3 || len(r.Fixes) != 4 || len(r.Waiting) != 4 {
+	if e := json.Unmarshal([]byte(stdout), &r); e != nil || code != 3 || r.Code != 3 || len(r.Fixes) != 5 || len(r.Waiting) != 6 {
 		t.Fatalf("JSON refusal: exit %d %v %+v\n%s", code, e, r, stdout)
 	}
 	// Another taker with no stale task takes as before.
@@ -168,24 +191,26 @@ func TestTakeRefusedWhileHoldingStaleTasks(t *testing.T) {
 	}
 }
 
-// fxd9xd check 1: each step clears its task from the refusal.
+// fxd9xd check 1: each step clears its task from the refusal; what is in
+// hand stays until it is parked (d2vn0m).
 func TestStaleStepsClearTheRefusal(t *testing.T) {
 	f := staleBoard(t)
 	execute(t, f.a, "done", f.done, "--as", "crab", "--model", "m")
-	execute(t, f.a, "note", f.answered, "did what jhf said", "--as", "crab", "--model", "m")
+	execute(t, f.a, "wait", f.answered, "did what jhf said", "--as", "crab", "--model", "m")
 	execute(t, f.a, "ask", f.person, "--to", "jhf", "--check", "2", "Jørgen confirms on his board after release", "--as", "crab", "--model", "m")
 	_, out := runText(f.a, "take", f.todo, "--as", "crab", "--model", "m")
-	if !strings.Contains(out, "crab holds 1 doing task untouched") || !strings.Contains(out, "fix: hug task note "+f.plain) {
-		t.Fatalf("after three steps only %s is left:\n%s", f.plain, out)
+	if !strings.Contains(out, "(1 untouched for 24 hours") || !strings.Contains(out, "fix: hug task wait "+f.plain) {
+		t.Fatalf("after three steps only %s is stale:\n%s", f.plain, out)
 	}
 	for _, id := range []string{f.done, f.answered, f.person} {
 		if strings.Contains(out, "\n"+id+" (") {
 			t.Errorf("%s still listed after its step:\n%s", id, out)
 		}
 	}
-	execute(t, f.a, "note", f.plain, "where it stands", "--as", "crab", "--model", "m")
-	if _, out := runText(f.a, "take", f.todo, "--as", "crab", "--model", "m"); strings.Contains(out, "untouched") {
-		t.Fatalf("every stale task cleared, still refused for them:\n%s", out)
+	execute(t, f.a, "wait", f.plain, "where it stands", "--as", "crab", "--model", "m")
+	execute(t, f.a, "wait", f.fresh, "where it stands", "--as", "crab", "--model", "m")
+	if code, out := runText(f.a, "take", f.todo, "--as", "crab", "--model", "m"); code != 0 {
+		t.Fatalf("every task parked, still refused: exit %d\n%s", code, out)
 	}
 }
 
@@ -207,7 +232,7 @@ func TestStaleClockResetsOnlyByTheHoldersWork(t *testing.T) {
 	}
 	git(t, board, "commit", "-q", "-am", "hug task new zzzzzz")
 	_, out := runText(f.a, "take", f.todo, "--as", "crab", "--model", "m")
-	if !strings.Contains(out, "\n"+f.plain+" (") {
+	if !staleRow(out, f.plain) {
 		t.Fatalf("a commit not naming %s reset its clock:\n%s", f.plain, out)
 	}
 	git(t, f.a.Cwd, "commit", "-q", "--allow-empty", "-m", "work on it ("+f.done+")")
@@ -215,11 +240,11 @@ func TestStaleClockResetsOnlyByTheHoldersWork(t *testing.T) {
 	execute(t, f.a, "note", f.plain, "where it stands", "--as", "crab", "--model", "m")
 	_, out = runText(f.a, "take", f.todo, "--as", "crab", "--model", "m")
 	for what, id := range map[string]string{"main commit naming it": f.done, "check": f.person, "note": f.plain} {
-		if strings.Contains(out, "\n"+id+" (") {
+		if staleRow(out, id) {
 			t.Errorf("a %s did not reset %s:\n%s", what, id, out)
 		}
 	}
-	if !strings.Contains(out, "\n"+f.answered+" (") {
+	if !staleRow(out, f.answered) {
 		t.Errorf("jhf's answer is a person's write, not crab's work: %s should stay stale:\n%s", f.answered, out)
 	}
 }

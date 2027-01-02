@@ -192,12 +192,12 @@ func TestFocusedDependencyIsOfferedFirstToUnlink(t *testing.T) {
 			break
 		}
 	}
-	if first < 0 || cs[first].value != "unlink dependency "+c.Task.ID || m.completion != 0 {
-		t.Fatalf("first TASK row = %+v (completion %d), want 'unlink dependency %s'", cs[first], m.completion, c.Task.ID)
+	if first < 0 || cs[first].value != "unlink needs "+c.Task.ID || m.completion != 0 {
+		t.Fatalf("first TASK row = %+v (completion %d), want 'unlink needs %s'", cs[first], m.completion, c.Task.ID)
 	}
 	m = press(m, "unlink ")
 	rows := m.completions()
-	if len(rows) < 2 || rows[0].value != "unlink dependency "+c.Task.ID {
+	if len(rows) < 2 || rows[0].value != "unlink needs "+c.Task.ID {
 		t.Fatalf("unlink lists %v first, want dependency %s", rows, c.Task.ID)
 	}
 }

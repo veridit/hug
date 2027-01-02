@@ -6,6 +6,8 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/muesli/termenv"
+
+	"github.com/veridit/hug/huginn/internal/task"
 )
 
 // views are the four list views under the v prefix (qh9ep1, header-spec.md
@@ -143,9 +145,9 @@ func (m model) stateCounts() []string {
 	}
 	summary := []string{}
 	for _, s := range boardStates {
-		text := fmt.Sprintf("%s %d", s, counts[s])
+		text := fmt.Sprintf("%s %d", task.StageLabel(s), counts[s])
 		if s == "doing" && doingBlocked > 0 {
-			text += fmt.Sprintf(" (%d depends)", doingBlocked)
+			text += fmt.Sprintf(" (%d needs)", doingBlocked)
 		}
 		summary = append(summary, m.styles.status[s].Render(text))
 	}

@@ -16,13 +16,13 @@ func TestNoteHandoverLeavesItsHistoryLineAndReadHandoverLeavesItsOwn(t *testing.
 	id := newTicket(t, a, "Handed over")
 	execute(t, a, "note", id, "--handover", "state: X; next: Y", "--as", "crab")
 	f := taskFile(t, a, id)
-	if !regexp.MustCompile(`\n- \d{4}-\d\d-\d\dT\d\d:\d\d handover by crab\n`).MatchString(f) || !strings.Contains(f, "\nhandover: state: X; next: Y\n") {
+	if !regexp.MustCompile(`\n- \d{4}-\d\d-\d\dT\d\d:\d\dZ handover by crab\n`).MatchString(f) || !strings.Contains(f, "\nhandover: state: X; next: Y\n") {
 		t.Fatalf("after --handover:\n%s", f)
 	}
 	notes := notesOf(t, a, id)
 	execute(t, a, "note", id, "--read-handover", "--as", "wren")
 	f = taskFile(t, a, id)
-	if !regexp.MustCompile(`\n- \d{4}-\d\d-\d\dT\d\d:\d\d handover read by wren\n`).MatchString(f) {
+	if !regexp.MustCompile(`\n- \d{4}-\d\d-\d\dT\d\d:\d\dZ handover read by wren\n`).MatchString(f) {
 		t.Fatalf("after --read-handover:\n%s", f)
 	}
 	if got := notesOf(t, a, id); got != notes {

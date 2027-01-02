@@ -30,7 +30,7 @@ type sortField struct {
 var sortFields = []sortField{
 	{"p", "priority", "critical first", true},
 	{"t", "type", "feature, bug, chore, spike, docs", false},
-	{"s", "state", "todo, doing, depends, done, dropped", false},
+	{"s", "state", "todo, doing, needs, done, dropped", false},
 	{"u", "updated", "newest first", true},
 	{"d", "created", "date created, newest first", true},
 	{"a", "assignee", "a to z, unassigned last", false},

@@ -69,6 +69,7 @@ func TestLandWaitsOnReleaseForPersonChecks(t *testing.T) {
 	f.peopleBoard()
 	f.released()
 	p, _ := f.taskChecks("Person", "p.txt", "built", personCheck)
+	execute(t, f.a, "note", p, "question for check 2: Does it work for you?\n  1. Open hug tui\n  2. Look at the page", "--as", "crab")
 	o, _ := f.taskChecks("Own", "o.txt", "built", "a tmux test drives it")
 	n, _ := f.taskChecks("None", "n.txt", "built")
 	for _, id := range []string{p, o, n} {
@@ -102,6 +103,7 @@ func TestReleaseEndsLandWaitAndAsksPerson(t *testing.T) {
 	f.peopleBoard()
 	f.released()
 	p, _ := f.taskChecks("Person", "p.txt", "built", personCheck)
+	execute(t, f.a, "note", p, "question for check 2: Does it work for you?\n  1. Open hug tui\n  2. Look at the page", "--as", "crab")
 	if code, out := f.land(p); code != 0 {
 		t.Fatalf("land: exit %d\n%s", code, out)
 	}
@@ -124,6 +126,7 @@ func TestLandAsksPersonAtOnceWhenRepoDoesNotRelease(t *testing.T) {
 	f := newLandFix(t, "")
 	f.peopleBoard()
 	p, _ := f.taskChecks("Person", "p.txt", "built", personCheck)
+	execute(t, f.a, "note", p, "question for check 2: Does it work for you?\n  1. Open hug tui\n  2. Look at the page", "--as", "crab")
 	if code, out := f.land(p); code != 0 {
 		t.Fatalf("land: exit %d\n%s", code, out)
 	}
@@ -264,5 +267,21 @@ func TestDoneWithoutOriginMainCloses(t *testing.T) {
 	execute(t, a, "answer", id, "APPROVE 0123456789 (CI 1 3/3)", "--as", "crab")
 	if code, out := runText(a, "done", id, "--as", "crab"); code != 0 {
 		t.Fatalf("done with no origin/main: exit %d\n%s", code, out)
+	}
+}
+
+// 8ae6df: a task not shipped yet is told to the coordinator with the command
+// that writes the question for the release.
+func TestLandWithoutAQuestionNamesAfterRelease(t *testing.T) {
+	t.Parallel()
+	f := newLandFix(t, "")
+	f.peopleBoard()
+	p, _ := f.taskChecks("Person", "p.txt", "built", personCheck)
+	if code, out := f.land(p); code != 0 {
+		t.Fatalf("land: exit %d\n%s", code, out)
+	}
+	st := stateOf(t, f.a, p)
+	if st.Fields["asked_for"] != "crab" || !strings.Contains(st.Fields["asked_what"], "hug task ask "+p+" --to jhf --check 2 --after-release") {
+		t.Fatalf("%s: asked_for %q asked_what %q", p, st.Fields["asked_for"], st.Fields["asked_what"])
 	}
 }

@@ -89,30 +89,34 @@ func ParseAging(b []byte) (Aging, error) {
 	return a, nil
 }
 
-const agingLayout = "2006-01-02T15:04"
-
 func agingStamp(s string) (time.Time, bool) {
 	s = strings.Trim(strings.TrimSpace(s), `"'`)
-	if t, e := time.ParseInLocation(agingLayout, s, time.Local); e == nil {
+	if t, ok := ParseStamp(s); ok {
 		return t, true
 	}
-	if t, e := time.ParseInLocation("2006-01-02", s, time.Local); e == nil {
+	if t, e := time.ParseInLocation("2006-01-02", s, Zone()); e == nil {
 		return t, true
 	}
 	return time.Time{}, false
 }
 
 var (
-	takeLine    = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d) todo\S* -> doing\S* \(take`)
-	restartLine = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d) (?:doing\S* -> todo\S* \(give back|(?:done|dropped)\S* -> todo\S* \(reopen)`)
+	takeLine    = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d(?:Z|[+-]\d\d:\d\d)?) todo\S* -> doing\S* \(take`)
+	restartLine = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d(?:Z|[+-]\d\d:\d\d)?) (?:doing\S* -> todo\S* \(give back|(?:done|dropped)\S* -> todo\S* \(reopen)`)
 )
 
 // readWaiting fills WaitSince, TakenAt and TakenWaited from the file's
 // created day and History: the clock restarts at a give back and a reopen; a take records how long the task had waited.
 func readWaiting(t *Task, history []string) {
+	// What is cached stays as written: a zoneless stamp is read in the zone
+	// of the reader (Zone), so no value here depends on the zone of the
+	// process that parsed the file (ss51aj); compare with StampCmp.
 	since, ok := agingStamp(t.Created)
 	if ok {
-		t.WaitSince = since.Format(agingLayout)
+		t.WaitSince = strings.Trim(strings.TrimSpace(t.Created), `"'`)
+		if len(t.WaitSince) == len("2006-01-02") {
+			t.WaitSince += "T00:00"
+		}
 	}
 	for _, l := range history {
 		l = strings.TrimRight(l, "\r\n")
@@ -144,8 +148,8 @@ func Lift(ts []Task, a Aging, now time.Time, eligible func(Task) bool) (Task, in
 		}
 	}
 	sort.SliceStable(taken, func(i, j int) bool {
-		if taken[i].TakenAt != taken[j].TakenAt {
-			return taken[i].TakenAt > taken[j].TakenAt
+		if c := StampCmp(taken[i].TakenAt, taken[j].TakenAt); c != 0 {
+			return c > 0
 		}
 		return taken[i].ID < taken[j].ID
 	})

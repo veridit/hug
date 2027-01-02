@@ -265,14 +265,14 @@ func Counting(t Task, tip string, contains func(ancestor, descendant string) boo
 	}
 	if n := len(t.Reviews); n > 0 {
 		r := t.Reviews[n-1]
-		if r.Verdict == "approve" && r.Context == ContextSeparate && !holds(r.By, false) && covers(r.SHA) && (tip != "" || r.At >= since) {
+		if r.Verdict == "approve" && r.Context == ContextSeparate && !holds(r.By, false) && covers(r.SHA) && (tip != "" || StampCmp(r.At, since) >= 0) {
 			return r, true
 		}
-		if r.At >= at {
+		if StampCmp(r.At, at) >= 0 {
 			return ReviewRecord{}, false // the newest answer is the record's
 		}
 	}
-	if by == "" || holds(by, true) || !covers(sha) || (tip == "" && at < since) {
+	if by == "" || holds(by, true) || !covers(sha) || (tip == "" && StampBefore(at, since)) {
 		return ReviewRecord{}, false
 	}
 	if sha == "" {

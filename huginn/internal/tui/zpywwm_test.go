@@ -50,7 +50,7 @@ func TestPageHeaderShowsTheAskedLine(t *testing.T) {
 func TestPageHeaderShowsTheStageLineUnderTheTitle(t *testing.T) {
 	m := statusBoard(t)
 	var golden []string
-	for _, c := range []struct{ id, head string }{{"cccccc", "└ waiting on"}, {"bbbbbb", "└ in review"}, {"dddddd", "└ depends on"}} {
+	for _, c := range []struct{ id, head string }{{"cccccc", "└ waiting on"}, {"bbbbbb", "└ in review"}, {"dddddd", "└ needs"}} {
 		lines := openHeader(t, m, c.id, 100)
 		if last := strings.TrimSpace(lines[len(lines)-1]); !strings.HasPrefix(last, c.head) {
 			t.Fatalf("%s: last header line %q does not start with %q", c.id, last, c.head)

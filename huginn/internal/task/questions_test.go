@@ -61,7 +61,7 @@ func staleByID(t *testing.T, s *Store, who string, last map[string]time.Time) ma
 // is; an unreadable history (nil) says nothing; another holder's task is
 // not listed.
 func TestStaleAfterThreshold(t *testing.T) {
-	start := time.Date(2026, 12, 7, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 7, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	id := newTaskIn(t, s, "Work", "c")
 	other := newTaskIn(t, s, "Other's", "c")
@@ -104,7 +104,7 @@ func TestStaleAfterThreshold(t *testing.T) {
 // review, and a dated wait still ahead are not stale; waiting and depends
 // are (crab's ruling Q1).
 func TestStaleSteps(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	done := newTaskIn(t, s, "All hold", "one")
 	person := newTaskIn(t, s, "Person", "built", "Jørgen confirms on his board after release")
@@ -175,7 +175,7 @@ func changeDeps(s *Store, id, dep string) (Result, error) {
 // within StaleAfter; once all are idle, it is, with its first open child's
 // step.
 func TestStaleEpic(t *testing.T) {
-	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.Local)
+	start := time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC)
 	s, later := staleStore(t, start)
 	epic := newTaskIn(t, s, "Epic", "c")
 	kid := newTaskIn(t, s, "Child", "c")

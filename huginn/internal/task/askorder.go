@@ -33,22 +33,6 @@ type Slot struct {
 
 var placePart = lazy(`^(\S+) (\S+)#(\d+)$`)
 
-// ParseStamp reads a stamp as hug writes it: UTC with a Z, RFC 3339, or
-// local to the minute.
-func ParseStamp(stamp string) (time.Time, bool) {
-	stamp = strings.Trim(strings.TrimSpace(stamp), `"'`)
-	for _, layout := range []string{"2006-01-02T15:04:05Z", time.RFC3339, "2006-01-02T15:04"} {
-		loc := time.Local
-		if strings.HasSuffix(stamp, "Z") || strings.Contains(stamp, "+") {
-			loc = time.UTC
-		}
-		if at, e := time.ParseInLocation(layout, stamp, loc); e == nil {
-			return at, true
-		}
-	}
-	return time.Time{}, false
-}
-
 // SlotFrom is the slot question n of task id holds: the place written on
 // it when it reads, else its own (asked at at).
 func SlotFrom(id, at, place string, n int) Slot {

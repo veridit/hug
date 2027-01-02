@@ -69,7 +69,7 @@ func TestOverviewFirst(t *testing.T) {
 	t.Parallel()
 	m := fixture(t)
 	m = newModel(m.store, m.opts)
-	for _, s := range []string{"HUG · overview", "todo 2", "doing 0", "done 0", "depends 0", "IN PROGRESS", "NEXT UP", "LINT", "Alpha task"} {
+	for _, s := range []string{"HUG · overview", "todo 2", "doing 0", "done 0", "needs 0", "IN PROGRESS", "NEXT UP", "LINT", "Alpha task"} {
 		if !strings.Contains(m.View(), s) {
 			t.Fatalf("missing %q\n%s", s, m.View())
 		}
@@ -291,7 +291,7 @@ func TestDependenciesAndAllSections(t *testing.T) {
 	}
 	m = press(m, "tab", "tab", "enter")
 	text := m.detailText(m.visible[m.cursor])
-	for _, v := range []string{"[todo] open", "Full prose survives", "2026-11-10: created", "History line"} {
+	for _, v := range []string{"Beta task [todo]", " open", "Full prose survives", "2026-11-10: created", "History line"} {
 		if !strings.Contains(text, v) {
 			t.Fatal(text)
 		}

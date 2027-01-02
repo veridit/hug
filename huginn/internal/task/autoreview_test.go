@@ -225,7 +225,7 @@ func TestPersonChecksMark(t *testing.T) {
 		want string
 	}{
 		{"marked for a person", shipped(Acceptance{Text: "@jhf: the page reads well"}), "jhf"},
-		{"marked for an agent", shipped(Acceptance{Text: "@crab: Go's race detector passes"}), "crab"},
+		{"marked for an agent is its own", shipped(Acceptance{Text: "@crab: Go's race detector passes"}), ""},
 		{"marked for the assignee", shipped(Acceptance{Text: "@wolf: jhf confirms the page"}), ""},
 		{"unmarked person check as before", shipped(Acceptance{Text: "jhf confirms the page"}), "jhf"},
 	}

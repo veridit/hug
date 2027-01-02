@@ -51,20 +51,20 @@ func TestPageListsDependents(t *testing.T) {
 	m := open(blocker.ID)
 	tk, _ := m.selected()
 	text := ansi.Strip(m.detailText(tk))
-	if !strings.Contains(text, "needed by "+waiting.ID+" Waiting [todo]") || strings.Contains(text, "no dependencies") {
+	if !strings.Contains(text, "Waiting [todo] "+waiting.ID) || strings.Contains(text, "no dependencies") {
 		t.Fatalf("blocker page:\n%s", text)
 	}
 	golden(t, filepath.Join("testdata", "f8gk0k", "blocker-100x30.txt"), "TestPageListsDependents", shot(m))
 
 	// The waiting task has its dependency, and no dependents block.
 	wt := ansi.Strip(open(waiting.ID).detailText(waiting))
-	if strings.Contains(wt, "needed by") || strings.Contains(wt, "no dependencies") {
+	if strings.Contains(wt, "needed by") || strings.Contains(wt, "needs no task") {
 		t.Fatalf("waiting page:\n%s", wt)
 	}
 
 	m = open(solo.ID)
 	st := ansi.Strip(m.detailText(solo))
-	if !strings.Contains(st, "no dependencies or dependents") {
+	if !strings.Contains(st, "needs no task and is needed by none") {
 		t.Fatalf("solo page:\n%s", st)
 	}
 	golden(t, filepath.Join("testdata", "f8gk0k", "solo-100x30.txt"), "TestPageListsDependents", shot(m))

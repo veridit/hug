@@ -20,7 +20,7 @@ import (
 // it.
 var Now = time.Now
 
-func stamp() string { return Now().Format("2006-01-02T15:04") }
+func stamp() string { return StampText(Now()) }
 
 // RemoveField deletes frontmatter field k (and its continuation lines), if
 // present.
@@ -432,6 +432,11 @@ func severalQuestions(what string) []string {
 	if len(locs) < 2 {
 		return nil
 	}
+	// rc312v: numbered steps laid out on lines of their own under a first
+	// line that already asks the question are steps, whatever they quote.
+	if stepsOfOneQuestion(what, locs) {
+		return nil
+	}
 	var qs []string
 	for i, l := range locs {
 		end := len(what)
@@ -449,6 +454,56 @@ func severalQuestions(what string) []string {
 		return nil
 	}
 	return qs
+}
+
+// stepsOfOneQuestion: every numbered item starts its own line, and the first
+// line holds a question mark outside code and quotation marks (rc312v).
+func stepsOfOneQuestion(what string, locs [][]int) bool {
+	for _, l := range locs {
+		// Only the item's marker stands on its line before the text.
+		line := what[strings.LastIndex(what[:l[1]], "\n")+1 : l[1]]
+		if strings.TrimSpace(line) != strings.TrimSpace(what[l[0]:l[1]]) {
+			return false
+		}
+	}
+	// Every item holding a question mark of its own, outside code and
+	// quotes, is a list of questions, whatever the first line says.
+	every := true
+	for i, l := range locs {
+		end := len(what)
+		if i+1 < len(locs) {
+			end = locs[i+1][0]
+		}
+		every = every && strings.Contains(unquoted(what[l[1]:end]), "?")
+	}
+	if every {
+		return false
+	}
+	// The first line is a lead-in of its own, not the first step.
+	first, _, found := strings.Cut(what, "\n")
+	if !found || len(first) > locs[0][0] {
+		return false
+	}
+	return strings.Contains(unquoted(first), "?")
+}
+
+// unquoted is s without its `code` and "quoted" spans.
+func unquoted(s string) string {
+	var b strings.Builder
+	var in rune
+	for _, r := range s {
+		switch {
+		case in != 0:
+			if r == in {
+				in = 0
+			}
+		case r == '`' || r == '"':
+			in = r
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 // showable checks that name is one of t's files, as a question's picture
@@ -835,7 +890,7 @@ func checkAskedOpen(t Task, check, except int) error {
 			continue
 		}
 		k, c := strconv.Itoa(q.N), strconv.Itoa(check)
-		since := strings.Replace(q.At, "T", " ", 1)
+		since := StampLocal(q.At)
 		return usageErr(t.ID, "question "+k+" already asks check "+c+" (to "+q.To+", since "+since+"): withdraw it and ask again; to put a question first instead, hug task ask order --to "+q.To+" "+t.ID+"#"+k, "hug task ask "+t.ID+" --withdraw "+k)
 	}
 	return nil
@@ -864,9 +919,9 @@ func (s *Store) Withdraw(ref string, n int, by, reason string) (Result, error) {
 	case q.N == 0:
 		return Result{}, usageErr(id, "no question "+strconv.Itoa(n)+" on "+id, "hug task show "+id)
 	case q.Answer != nil:
-		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" was answered at "+strings.Replace(q.Answer.At, "T", " ", 1)+": an answer stays", "hug task show "+id)
+		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" was answered at "+StampLocal(q.Answer.At)+": an answer stays", "hug task show "+id)
 	case q.Withdrawn != nil:
-		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" is already withdrawn ("+strings.Replace(q.Withdrawn.At, "T", " ", 1)+", "+q.Withdrawn.Text+")", PersonWait{For: q.To, What: q.Text, Check: q.Check}.AskCommand(id))
+		return Result{}, usageErr(id, "question "+strconv.Itoa(n)+" on "+id+" is already withdrawn ("+StampLocal(q.Withdrawn.At)+", "+q.Withdrawn.Text+")", PersonWait{For: q.To, What: q.Text, Check: q.Check}.AskCommand(id))
 	}
 	by = strings.TrimSpace(by)
 	coordinator, _ := Coordinator(s.Root)

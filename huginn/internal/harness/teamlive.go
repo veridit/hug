@@ -31,7 +31,10 @@ func AddTeamLive(l *task.Liveness, dataDir, common string, now time.Time) *task.
 
 // TeamMember is a live hug team run of a board: the member's name and the
 // role it was started in.
-type TeamMember struct{ Name, Role string }
+type TeamMember struct {
+	Name, Role string
+	Pid        int // the hug team run
+}
 
 // TeamLive lists the live hug team runs of the board at common (the same
 // files and tests as AddTeamLive), by file name; names and roles lower case.
@@ -65,7 +68,7 @@ func TeamLive(dataDir, common string) []TeamMember {
 		if !Same(f.Pid, at, PIDRunning, ProcStart) {
 			continue
 		}
-		out = append(out, TeamMember{Name: strings.ToLower(name), Role: strings.ToLower(f.Role)})
+		out = append(out, TeamMember{Name: strings.ToLower(name), Role: strings.ToLower(f.Role), Pid: f.Pid})
 	}
 	return out
 }

@@ -210,7 +210,7 @@ func Extension() *sdk.Extension {
 			}
 		}
 		in := q.in
-		in.Row = piginbox.BoardRows(mine, time.Local)[name]
+		in.Row = piginbox.BoardRows(mine, piginbox.Zone())[name]
 		// h89d0c: what hug said, and whether it said anything. A read that
 		// fails is not an empty team: PanelCtl keeps what was shown and asks
 		// for the draw again in 5 s.
@@ -228,7 +228,7 @@ func Extension() *sdk.Extension {
 			}
 		}
 		if read.RowsOK {
-			board := piginbox.BoardRows(all, time.Local)
+			board := piginbox.BoardRows(all, piginbox.Zone())
 			for _, n := range piginbox.LiveNames(live) {
 				r := board[n]
 				r.Name = n

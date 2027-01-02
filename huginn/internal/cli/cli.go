@@ -46,6 +46,7 @@ Use --json with any command. IDs, unique prefixes, slugs and aliases work.
   hug task ls --state todo --label api --mine
   hug task wait k7m2qx "CI run 123"
   hug task ask k7m2qx --to jhf --check 9 "does it read clearly?"
+  hug task ask k7m2qx --to jhf --check 9 --after-release "steps he can follow?"
   hug task request k7m2qx "split check 3 in two"
   hug task move k7m2qx --before p3rt9a
 Every command:
@@ -436,7 +437,7 @@ func (a *App) openBoard(ctx context.Context, lazy bool) (*session, error) {
 	}
 	// One command reads the board once (44w1ev): List syncs, and the Store
 	// keeps the result until it writes a task file itself.
-	s := &task.Store{Root: r.Dir, Snapshot: true, World: func() cond.State { return world }}
+	s := &task.Store{Root: r.Dir, Snapshot: true, Installed: installedFor(r.Root, a.Version), World: func() cond.State { return world }}
 	s.Refresh = func() ([]task.Task, error) { return c.List(ctx) }
 	// A write rereads only the files it wrote (44w1ev step 8).
 	s.RefreshWritten = func(paths []string) ([]task.Task, error) { return c.ListAfterWrite(ctx, paths) }
@@ -733,7 +734,7 @@ var allowedFlags = map[string]string{
 	"strike":      "reason undo as model",
 	"design":      "clear as model for show",
 	"wait":        "as model on show until ci",
-	"ask":         "as model to check show after top withdraw reason",
+	"ask":         "as model to check show after after-release top withdraw reason",
 	"note":        "as model handover read-handover",
 	"check":       "as model",
 	"review":      "as model by show siblings why",
@@ -776,6 +777,7 @@ var boolFlags = []string{
 	"releases",
 	"cost",
 	"top",
+	"after-release",
 	"dry-run",
 	"apply",
 	"machine",
@@ -1070,6 +1072,13 @@ func resultJSON(r task.Result, s *session) (Reply, error) {
 	if len(r.Renamed) > 0 {
 		out["renamed"] = r.Renamed
 		out["renames"] = r.Renames
+	}
+	// Questions the move withdrew unanswered are said, one line each
+	// (4yzn3b), in the message and as a list.
+	if len(r.Withdrawn) > 0 {
+		out["withdrawn"] = r.Withdrawn
+		msg, _ := out["message"].(string)
+		out["message"] = strings.TrimPrefix(msg+"\n"+strings.Join(r.Withdrawn, "\n"), "\n")
 	}
 	return out, nil
 }
@@ -2016,11 +2025,16 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		q.What = text
 		wroteText = text
-		if e = s.denseQuestion("ask", f.args[0], "--to", q.For, text, keptFlags(f, "check", "show", "after", "top")); e != nil {
+		if e = s.denseQuestion("ask", f.args[0], "--to", q.For, text, keptFlags(f, "check", "show", "after", "top", "after-release")); e != nil {
 			return nil, e
 		}
 		if e = s.readyToHand("ask", f.args[0], q.For, false); e != nil {
 			return nil, e
+		}
+		if f.has("after-release") {
+			// 8ae6df: the question the release asks, written now; no stage moves.
+			r, e = s.s.AskAfterRelease(f.args[0], q)
+			break
 		}
 		r, e = s.s.AskAfter(f.args[0], q, strings.TrimSpace(f.get("after")), a.whoTakes(f).assignee())
 	case "resume":
@@ -3050,7 +3064,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 				if json.Unmarshal(b, &r) != nil {
 					continue
 				}
-				head := fmt.Sprintf("request %d by %s, %s", r.N, r.By, strings.Replace(r.At, "T", " ", 1))
+				head := fmt.Sprintf("request %d by %s, %s", r.N, r.By, task.StampLocal(r.At))
 				if r.Open() {
 					head += " (open)"
 				}
@@ -3108,12 +3122,12 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		}
 		if ds, ok := t["dependency_details"].([]task.DependencyDetail); ok {
 			for _, d := range ds {
-				fmt.Fprintf(a.Out, "dependency: %s  %s  [%s]  %s\n", d.ID, d.Title, task.DependencyStatus(d), d.Path)
+				fmt.Fprintf(a.Out, "needs: %s  %s  [%s]  %s\n", d.ID, d.Title, task.DependencyStatus(d), d.Path)
 			}
 		}
 		if ds, ok := t["dependent_details"].([]task.DependencyDetail); ok {
 			for _, d := range ds {
-				fmt.Fprintf(a.Out, "dependent: %s  %s  [%s]  %s\n", d.ID, d.Title, d.State, d.Path)
+				fmt.Fprintf(a.Out, "needed by: %s  %s  [%s]  %s\n", d.ID, d.Title, d.State, d.Path)
 			}
 		}
 		if ws, ok := t["waits"].([]task.WaitDetail); ok {
@@ -3417,7 +3431,7 @@ func stageLine(t Reply) string {
 	}
 	since := func(k string) string {
 		if v := fields[k]; v != "" {
-			return " since " + strings.Replace(v, "T", " ", 1)
+			return " since " + task.StampLocal(v)
 		}
 		return ""
 	}
@@ -3464,7 +3478,7 @@ func stageLine(t Reply) string {
 		}
 		return line
 	}
-	return stage
+	return task.StageLabel(stage)
 }
 
 // tagsOf is a task row's tags (its labels) as text, without the plan's own
@@ -3489,4 +3503,24 @@ func tagsOf(t Reply) []string {
 		}
 	}
 	return out
+}
+
+// installedFor is the version of the hug that runs when the project the board
+// belongs to is hug itself (module github.com/veridit/hug in its go.mod), ""
+// for any other project: its tags have nothing to do with this binary, and
+// its releases are asked at the tag (8ae6df).
+func installedFor(root, version string) string {
+	b, e := os.ReadFile(filepath.Join(root, "go.mod"))
+	if e != nil {
+		return ""
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		if f := strings.Fields(l); len(f) == 2 && f[0] == "module" {
+			if f[1] == "github.com/veridit/hug" {
+				return version
+			}
+			return ""
+		}
+	}
+	return ""
 }

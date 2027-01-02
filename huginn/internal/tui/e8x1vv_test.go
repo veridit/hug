@@ -54,7 +54,7 @@ func TestLinkOffersThreeRows(t *testing.T) {
 	m, _ := linkBoard(t)
 	m = press(m, ":", "link ")
 	scr := screenOf(m)
-	for _, want := range []string{"as child of (parent)", "as its dependency", "as depending on it"} {
+	for _, want := range []string{"as child of (parent)", "as a task it needs", "as a task that needs it"} {
 		if !strings.Contains(scr, want) {
 			t.Errorf("link lacks the row %q:\n%s", want, scr)
 		}
@@ -135,7 +135,7 @@ func TestUnlinkListsTheLinks(t *testing.T) {
 		t.Fatal(err)
 	}
 	m.refresh(m.detailPath)
-	want := []string{"unlink parent " + ids["Epic"], "unlink dependency " + ids["Base"], "unlink dependent " + ids["Needs"]}
+	want := []string{"unlink parent " + ids["Epic"], "unlink needs " + ids["Base"], "unlink needed-by " + ids["Needs"]}
 	if got := rowValues(m, "unlink "); !slices.Equal(got, want) {
 		t.Fatalf("unlink rows %v, want %v", got, want)
 	}

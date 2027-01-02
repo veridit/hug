@@ -24,7 +24,7 @@ ACCEPTANCE ○2
          after the release: open ASKEDQ (or CHECKD): does it read clearly?      
          └ wyvern · 3 min ago · answer                                          
                                                                                 
-no dependencies or dependents                                                   
+needs no task and is needed by none                                             
                                                                                 
 REQUESTS                                                                        
 1. jhf · 3 min ago · resolved                                                   
@@ -33,10 +33,10 @@ REQUESTS
                                                                                 
 ⌄ HISTORY (4)                                                                   
                                                                                 
-• ################ todo -> doing/active (take)                                  
-• ################ doing/active -> doing/asked (ask)                            
-• ################ request 1 by jhf                                             
-• ################ resolved request 1 by crab                                   
+• ################Z todo -> doing/active (take)                                 
+• ################Z doing/active -> doing/asked (ask)                           
+• ################Z request 1 by jhf                                            
+• ################Z resolved request 1 by crab                                  
                                                                                 
                                                                                 
                                                                                 
@@ -85,7 +85,7 @@ ACCEPTANCE ○2
          after the release: open ASKEDQ (or CHECKD): does it read clearly?                                                                  
          └ wyvern · 3 min ago · answer                                                                                                      
                                                                                                                                             
-no dependencies or dependents                                                                                                               
+needs no task and is needed by none                                                                                                         
                                                                                                                                             
 REQUESTS                                                                                                                                    
 1. jhf · 3 min ago · resolved                                                                                                               
@@ -94,10 +94,10 @@ REQUESTS
                                                                                                                                             
 ⌄ HISTORY (4)                                                                                                                               
                                                                                                                                             
-• ################ todo -> doing/active (take)                                                                                              
-• ################ doing/active -> doing/asked (ask)                                                                                        
-• ################ request 1 by jhf                                                                                                         
-• ################ resolved request 1 by crab                                                                                               
+• ################Z todo -> doing/active (take)                                                                                             
+• ################Z doing/active -> doing/asked (ask)                                                                                       
+• ################Z request 1 by jhf                                                                                                        
+• ################Z resolved request 1 by crab                                                                                              
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

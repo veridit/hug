@@ -74,10 +74,10 @@ func TestRequestReceipt(t *testing.T) {
 		t.Fatalf("answered: %+v %q", r, r.Label())
 	}
 	for _, want := range []string{
-		"- 2026-11-17T13:30 request 1 not delivered to crab: no live jcode session named crab\n",
-		"- 2026-11-17T13:30 request 1 delivered to crab (session_crab_1_ab)\n",
-		"- 2026-11-17T13:30 request 1 acknowledged by crab\n",
-		"- 2026-11-17T13:30 request 1 in progress by crab: hug task set " + id + ` --goal "per board"` + "\n",
+		"- 2026-11-17T13:30Z request 1 not delivered to crab: no live jcode session named crab\n",
+		"- 2026-11-17T13:30Z request 1 delivered to crab (session_crab_1_ab)\n",
+		"- 2026-11-17T13:30Z request 1 acknowledged by crab\n",
+		"- 2026-11-17T13:30Z request 1 in progress by crab: hug task set " + id + ` --goal "per board"` + "\n",
 	} {
 		if !strings.Contains(raw, want) {
 			t.Fatalf("History lacks %q:\n%s", want, raw)

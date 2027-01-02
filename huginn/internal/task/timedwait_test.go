@@ -10,7 +10,7 @@ import (
 func setClock(t *testing.T, y int, m time.Month, d int) {
 	t.Helper()
 	old := Now
-	Now = func() time.Time { return time.Date(y, m, d, 9, 0, 0, 0, time.Local) }
+	Now = func() time.Time { return time.Date(y, m, d, 9, 0, 0, 0, time.UTC) }
 	t.Cleanup(func() { Now = old })
 }
 
@@ -74,7 +74,7 @@ func TestWaitUntilWakesOnTheDate(t *testing.T) {
 	if n := strings.Count(raw, "woke: the date 2026-11-24 has come"); n != 1 {
 		t.Fatalf("%d wake lines:\n%s", n, raw)
 	}
-	if !strings.Contains(raw, "doing/waiting -> doing/active (woke: the date 2026-11-24 has come); was waiting_asked_by: kestrel; waiting_on: a week of use, then look again; waiting_since: 2026-11-18T09:00; waiting_until: 2026-11-24") {
+	if !strings.Contains(raw, "doing/waiting -> doing/active (woke: the date 2026-11-24 has come); was waiting_asked_by: kestrel; waiting_on: a week of use, then look again; waiting_since: 2026-11-18T09:00Z; waiting_until: 2026-11-24") {
 		t.Fatalf("wake line:\n%s", raw)
 	}
 	// First in the owner's next, ahead of aaaaaa, which is active and
@@ -143,7 +143,7 @@ func TestAskAfterAsksOnTheDate(t *testing.T) {
 		t.Fatalf("wake: %v %v", r.Changed, e)
 	}
 	tk, raw = load(t, s, a)
-	if node(tk) != "doing/asked" || tk.Fields["asked_what"] != q.What || tk.Fields["asked_for"] != "jhf" || tk.Fields["asked_check"] != "1" || tk.Fields["asked_by"] != "crab" || tk.Fields["asked_since"] != "2026-11-24T09:00" {
+	if node(tk) != "doing/asked" || tk.Fields["asked_what"] != q.What || tk.Fields["asked_for"] != "jhf" || tk.Fields["asked_check"] != "1" || tk.Fields["asked_by"] != "crab" || tk.Fields["asked_since"] != "2026-11-24T09:00Z" {
 		t.Fatalf("on the date: %s %v\n%s", node(tk), tk.Fields, raw)
 	}
 	for k := range tk.Fields {

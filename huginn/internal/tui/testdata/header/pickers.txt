@@ -1,6 +1,6 @@
 FILTER · a letter picks a field · j/k and Enter · ! not · Esc back
 filter: state:!done
-> s  state     todo, doing, depends, done, dropped
+> s  state     todo, doing, needs, done, dropped
   t  type      feature, bug, chore, spike, docs
   p  priority  critical, high, medium, low
   l  tag       one tag
@@ -14,7 +14,7 @@ new: nothing picked yet, Enter or r gives rank
   c  current column mark one with H/L first
   p  priority  critical first
   t  type      feature, bug, chore, spike, docs
-  s  state     todo, doing, depends, done, dropped
+  s  state     todo, doing, needs, done, dropped
   u  updated   newest first
   d  created   date created, newest first
   a  assignee  a to z, unassigned last

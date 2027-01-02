@@ -1,6 +1,6 @@
 == overview at 80
 HUG · overview   7/7 tasks · ! 0 broken                                         
-view: overview  list  board  !lint    │ todo 3 · doing 4 (1 depends) · depends 0
+view: overview  list  board  !lint        │ todo 3 · doing 4 (1 needs) · needs 0
 filter: none · sort: rank                                                       
 ═══ ASKED · for you  [0] · None                                                 
 ═══ IN PROGRESS · assigned to  [1] ─────────────────────────────────────────────
@@ -9,7 +9,7 @@ filter: none · sort: rank
 ═══ WAITING  [4] · all feature · all high                                       
    bbbbbb   Release, then hug setup in seid-l… review    ◑1/2   nautilus        
    cccccc   Warm cache under 50 ms             waiting   ◑1/2   nautilus        
-   dddddd   One set of variable names          depends   ◑1/2   nautilus        
+   dddddd   One set of variable names          needs     ◑1/2   nautilus        
    eeeeee   Tags listed per board              design    ◑1/2   unassigned      
 ═══ NEXT UP · rank order  [2] · all feature · all high                          
    ffffff   Depend on a group or epic                            ready     ◑1/2 
@@ -31,7 +31,7 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == WAITING focused at 80
 HUG · overview   7/7 tasks · ! 0 broken                                         
-view: overview  list  board  !lint    │ todo 3 · doing 4 (1 depends) · depends 0
+view: overview  list  board  !lint        │ todo 3 · doing 4 (1 needs) · needs 0
 filter: none · sort: rank                                                       
 ═══ ASKED · for you  [0] · None                                                 
 ═══ IN PROGRESS · assigned to  [1]                                              
@@ -40,7 +40,7 @@ filter: none · sort: rank
    bbbbbb   Release, then hug setup in seid-l… review    ◑1/2   nautilus        
 >  cccccc   Warm cache under 50 ms             waiting   ◑1/2   nautilus        
             └ waiting on CI run 44063552584                          since 09:41
-   dddddd   One set of variable names          depends   ◑1/2   nautilus        
+   dddddd   One set of variable names          needs     ◑1/2   nautilus        
    eeeeee   Tags listed per board              design    ◑1/2   unassigned      
 ────────────────────────────────────────────────────────────────────────────────
 ═══ NEXT UP · rank order  [2] · all feature · all high                          
@@ -62,14 +62,14 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == list at 80
 HUG · list   7/7 tasks · ! 0 broken                                             
-view: overview  list  board  !lint    │ todo 3 · doing 4 (1 depends) · depends 0
+view: overview  list  board  !lint        │ todo 3 · doing 4 (1 needs) · needs 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                           
 ─── TASKS  [7] · all feature · all high ────────────────────────────────────────
    ID       TITLE                                                STAGE     ✓    
 >  aaaaaa   Status colors: rows and sections share one subtle s… active    ◑1/2 
    bbbbbb   Release, then hug setup in seid-lang                 review    ◑1/2 
    cccccc   Warm cache under 50 ms                               waiting   ◑1/2 
-   dddddd   One set of variable names                            depends   ◑1/2 
+   dddddd   One set of variable names                            needs     ◑1/2 
    eeeeee   Tags listed per board                                design    ◑1/2 
    ffffff   Depend on a group or epic                            ready     ◑1/2 
    gggggg   Answer a question in place                           deferred  ◑1/2 
@@ -89,11 +89,11 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                 
                                                                                 
                                                                                 
-state=!done · F clears · ! lint finding · depends = a dependency is not done    
+state=!done · F clears · ! lint finding                                         
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == overview at 140
 HUG · overview   7/7 tasks · ! 0 broken                                                                                                     
-view: overview  list  board  !lint                                           │ todo 3 · doing 4 (1 depends) · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                               │ todo 3 · doing 4 (1 needs) · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                                                                   
 ═══ ASKED · for you  [0] · None                                                                                                             
 ═══ IN PROGRESS · assigned to  [1] ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -102,7 +102,7 @@ filter: none · sort: rank
 ═══ WAITING  [4] · all feature · all high                                                                                                   
    bbbbbb   Release, then hug setup in seid-lang                                                           review    ◑1/2   nautilus        
    cccccc   Warm cache under 50 ms                                                                         waiting   ◑1/2   nautilus        
-   dddddd   One set of variable names                                                                      depends   ◑1/2   nautilus        
+   dddddd   One set of variable names                                                                      needs     ◑1/2   nautilus        
    eeeeee   Tags listed per board                                                                          design    ◑1/2   unassigned      
 ═══ NEXT UP · rank order  [2] · all feature · all high                                                                                      
    ffffff   Depend on a group or epic                                                                                        ready     ◑1/2 
@@ -124,7 +124,7 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                
 == WAITING focused at 140
 HUG · overview   7/7 tasks · ! 0 broken                                                                                                     
-view: overview  list  board  !lint                                           │ todo 3 · doing 4 (1 depends) · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                               │ todo 3 · doing 4 (1 needs) · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                                                                   
 ═══ ASKED · for you  [0] · None                                                                                                             
 ═══ IN PROGRESS · assigned to  [1]                                                                                                          
@@ -133,7 +133,7 @@ filter: none · sort: rank
    bbbbbb   Release, then hug setup in seid-lang                                                           review    ◑1/2   nautilus        
 >  cccccc   Warm cache under 50 ms                                                                         waiting   ◑1/2   nautilus        
             └ waiting on CI run 44063552584                                                                                      since 09:41
-   dddddd   One set of variable names                                                                      depends   ◑1/2   nautilus        
+   dddddd   One set of variable names                                                                      needs     ◑1/2   nautilus        
    eeeeee   Tags listed per board                                                                          design    ◑1/2   unassigned      
 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ NEXT UP · rank order  [2] · all feature · all high                                                                                      
@@ -155,14 +155,14 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                
 == list at 140
 HUG · list   7/7 tasks · ! 0 broken                                                                                                         
-view: overview  list  board  !lint                                           │ todo 3 · doing 4 (1 depends) · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                               │ todo 3 · doing 4 (1 needs) · needs 0 · done 0 · dropped 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                                       
 ─── TASKS  [7] · all feature · all high ────────────────────────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                                            STAGE     ✓    
 >  aaaaaa   Status colors: rows and sections share one subtle scheme                                                         active    ◑1/2 
    bbbbbb   Release, then hug setup in seid-lang                                                                             review    ◑1/2 
    cccccc   Warm cache under 50 ms                                                                                           waiting   ◑1/2 
-   dddddd   One set of variable names                                                                                        depends   ◑1/2 
+   dddddd   One set of variable names                                                                                        needs     ◑1/2 
    eeeeee   Tags listed per board                                                                                            design    ◑1/2 
    ffffff   Depend on a group or epic                                                                                        ready     ◑1/2 
    gggggg   Answer a question in place                                                                                       deferred  ◑1/2 
@@ -182,5 +182,5 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             
-state=!done · F clears · ! lint finding · depends = a dependency is not done                                                                
+state=!done · F clears · ! lint finding · needs = another task must be done first                                                           
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                

@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	tea "github.com/charmbracelet/bubbletea"
 
+	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/huginn/piginbox"
 )
 
@@ -140,7 +140,7 @@ func (c Config) doingOf(name string) string {
 	if err != nil {
 		return ""
 	}
-	row, ok := piginbox.BoardRows(b, time.Local)[name]
+	row, ok := piginbox.BoardRows(b, task.Zone())[name]
 	if !ok {
 		return "no task"
 	}

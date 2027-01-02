@@ -100,7 +100,7 @@ func TestFocusHintsAreHonest(t *testing.T) {
 					if after.acceptance != before.acceptance+1 {
 						t.Fatalf("j did not step to the next check: %d", after.acceptance)
 					}
-				case "dependency":
+				case "needs":
 					// One dependency: j steps past the end and scrolls.
 					if after.dependency != 0 || after.viewport.YOffset == before.viewport.YOffset {
 						t.Fatalf("j on the last dependency did not scroll")
@@ -243,7 +243,7 @@ func TestFocusHintsAreHonest(t *testing.T) {
 		t.Fatalf("[ did not step back: %d", got.acceptance)
 	}
 	deps := press(m, "l")
-	if !strings.Contains(detailPlain(deps), "DEPENDENCIES · j/k or [ ] step · Enter follows") {
+	if !strings.Contains(detailPlain(deps), "NEEDS · j/k or [ ] step · Enter follows") {
 		t.Fatalf("dependency heading:\n%s", detailPlain(deps))
 	}
 }
@@ -282,7 +282,7 @@ func TestFocusTabCyclesAndHighlightsOneHeading(t *testing.T) {
 				t.Fatalf("acceptance focus: %d marked headings, trail marked %v\n%s", heads, trail, text)
 			}
 		case focusDeps:
-			if heads != 1 || !strings.Contains(text, "▸ DEPENDENCIES") || trail {
+			if heads != 1 || !strings.Contains(text, "▸ NEEDS") || trail {
 				t.Fatalf("dependency focus: %d marked headings, trail marked %v\n%s", heads, trail, text)
 			}
 		case focusPage:

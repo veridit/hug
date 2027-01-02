@@ -21,7 +21,7 @@ p87ngv   Inline marks on a task's text; resolved dialogue moves to a history fil
        (fd0j4p wording)
 · ☐ 10. Jørgen marks a sentence in hug tui, the assignee resolves it, and the ticket reads clearer without a DM
 
-no dependencies or dependents
+needs no task and is needed by none
 
 ▸ FILES ⎘3 · j/k or [ ] step · Space shows · - removes · Enter edits · E folder
 > ⎘ before.md  1.8 KiB  3 d

@@ -4,7 +4,6 @@ import (
 	"context"
 	"strings"
 	"testing"
-	"time"
 )
 
 // 3cxk52: what waits on the foreman: a review by it, a question to it.
@@ -37,12 +36,10 @@ func TestWaitsOnListsAReviewAndAQuestionOldestFirst(t *testing.T) {
 	}
 }
 
-// stamp() writes local time: in a zone four hours from UTC the time read back
-// is the one written, not four hours off.
+// stamp() writes UTC with a Z (ss51aj): in a zone four hours from UTC the
+// time read back is the moment written, not four hours off.
 func TestWaitsOnReadsStampsAsLocalTime(t *testing.T) {
-	old := time.Local
-	time.Local = time.FixedZone("T", -4*3600)
-	defer func() { time.Local = old }()
+	t.Setenv("TZ", "America/New_York")
 	a := boardApp(t)
 	rev := newTicket(t, a, "Needs review")
 	execute(t, a, "take", rev, "--model", "claude-sonnet-5-5", "--as", "wren")
@@ -52,7 +49,7 @@ func TestWaitsOnReadsStampsAsLocalTime(t *testing.T) {
 	if err != nil || len(ws) != 1 {
 		t.Fatalf("%v %+v", err, ws)
 	}
-	got := ws[0].Since.In(time.Local).Format("2006-01-02T15:04")
+	got := ws[0].Since.UTC().Format("2006-01-02T15:04Z")
 	if file := taskFile(t, a, rev); !strings.Contains(file, `review_since: "`+got+`"`) {
 		t.Errorf("WaitsOn says %s in local time, the task's own review_since is another:\n%s", got, file)
 	}
