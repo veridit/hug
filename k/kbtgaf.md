@@ -64,3 +64,4 @@ sheep, SHA 456b86a5f7285f7ab994bdbb9435dcc02ba1246f on branch kbtgaf (from main,
   2. Check 1 says 'nothing is hosted, and the exit code is the run's own'. TestDevNullIsNoTerminal shows only the function. Run it once for real with the stand-in pig and scratch HUG_HOME: hug team run engineer --name X </dev/null >/dev/null 2>FILE; write the exit code and hug's tmux list-sessions in the note.
   3. Small: a test line that a dead pane WITH a client is kept (you say it is untested; the old loop got exactly that wrong). In picker.go put the x/term import in the group with the other outside packages. The loop over []string{"gone"} in the test has one turn: drop it.
   Merge origin/5fmygc first (it changes host.go too; it lands before yours).
+- 2027-01-02T13:45Z answer 1 delivered to sheep (01a2d6a5-504d-7507-9d75-a335c882dd38): hug's PiG extension, pid 47861
