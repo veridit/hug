@@ -16,8 +16,12 @@ func titleLinkBoard(t *testing.T, search func(string) ([]string, error)) (m mode
 	t.Helper()
 	s := &task.Store{Root: t.TempDir()}
 	ids = map[string]string{}
-	for _, title := range []string{"Alpha task", "Tasks carry a cost estimate and a budget", "Cost estimate in the footer of hug tui", "Budget warning before a take is refused", "Closed cost estimate idea", "Unrelated"} {
-		r, err := s.New(task.NewOptions{Title: title, Goal: "G", Acceptance: []string{"c"}})
+	for _, title := range []string{"Alpha task", "Tasks carry a cost estimate and a budget", "Cost estimate in the footer of hug tui", "Budget warning before a take is refused", "Closed cost estimate idea", "Unrelated", "Task show: a long task is a summary of its file", "Is this task a long one", "Prose that only mentions it"} {
+		goal := "G"
+		if title == "Prose that only mentions it" {
+			goal = "a long task is explained here"
+		}
+		r, err := s.New(task.NewOptions{Title: title, Goal: goal, Acceptance: []string{"c"}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -225,4 +229,67 @@ func TestLinkStepScreensGolden(t *testing.T) {
 		b.WriteString("== " + c.name + "\n" + text + "\n")
 	}
 	golden(t, "testdata/link/title.txt", "TestLinkStepScreensGolden", b.String())
+}
+
+// 2vjb3c (crab's amend 1): ids; then tasks whose title holds the typed text as
+// it stands; then titles that hold all its words; then the search's own order.
+// The same after /.
+func TestTitleRowsOrderPhraseThenWordsThenSearch(t *testing.T) {
+	t.Parallel()
+	var all func() []task.Task
+	search := func(q string) ([]string, error) {
+		if !strings.HasPrefix(q, "a long") {
+			return nil, nil
+		}
+		// The index ranks the text that only mentions the words first.
+		var out []string
+		for _, title := range []string{"Prose that only mentions it", "Is this task a long one", "Task show: a long task is a summary of its file"} {
+			for _, x := range all() {
+				if x.Title == title {
+					out = append(out, x.Path)
+				}
+			}
+		}
+		return out, nil
+	}
+	m, ids := titleLinkBoard(t, search)
+	all = func() []task.Task { return m.all }
+	want := []string{ids["Task show: a long task is a summary of its file"], ids["Is this task a long one"], ids["Prose that only mentions it"]}
+	for _, typed := range []string{"a long task is", "/a long task is"} {
+		got := titleLinkRows(openTitleLink(m, ids, typed), "dependency")
+		if strings.Join(got, " ") != strings.Join(want, " ") {
+			t.Errorf("%q: rows = %v, want phrase title, all-words title, then the rest: %v", typed, got, want)
+		}
+	}
+}
+
+// 2vjb3c (crab's amend 2): the confirm line says it in the person's words,
+// with the title of the task he picked; only the title is cut.
+func TestConfirmLineSaysItInWords(t *testing.T) {
+	t.Parallel()
+	m, ids := titleLinkBoard(t, nil)
+	alpha, pick := ids["Alpha task"], ids["Task show: a long task is a summary of its file"]
+	title := "Task show: a long task is a summary of its file"
+	for _, c := range []struct {
+		kind, want string
+		width      int
+	}{
+		{"needs", alpha + " needs " + pick + " (" + title + ")? Enter yes · Esc no", 120},
+		{"needed-by", pick + " (" + title + ") needs " + alpha + "? Enter yes · Esc no", 120},
+		{"parent", "put " + alpha + " in the epic " + pick + " (" + title + ")? Enter yes · Esc no", 120},
+	} {
+		v := m
+		v.width = c.width
+		v = press(v, "/", "Alpha task", "enter", "enter")
+		v = press(v, ":", "link "+c.kind+" "+pick, "enter")
+		if s := ansi.Strip(v.View()); !strings.Contains(s, "▶ "+c.want) {
+			t.Errorf("link %s: the confirm line is not %q:\n%s", c.kind, c.want, s)
+		}
+		if c.kind == "needs" {
+			v.width = 70
+			if s := ansi.Strip(v.View()); !strings.Contains(s, alpha+" needs "+pick+" (Task show: a long") || !strings.Contains(s, "…)? Enter yes · Esc no") {
+				t.Errorf("at 70 columns only the title is cut:\n%s", s)
+			}
+		}
+	}
 }
