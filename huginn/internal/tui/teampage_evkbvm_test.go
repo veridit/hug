@@ -718,17 +718,18 @@ func TestThePeekFillsWhatTheListLeavesFree(t *testing.T) {
 
 func TestAWaitingRowNamesItsTaskFirstAndTheTitleWhereThereIsRoom(t *testing.T) {
 	f := threeMembers()
-	f.members[0] = TeamMember{Name: "sheep", Icon: "🐑", Task: "evkbvm", Title: "hug tui: the team view", State: "waiting", Reason: "in review by crab", Since: f.members[0].Since, Openable: true}
+	f.members[0] = TeamMember{Name: "sheep", Role: "engineer", Icon: "🐑", Task: "evkbvm", Title: "hug tui: the team view", State: "waiting", Reason: "in review by crab", Since: f.members[0].Since, Openable: true}
 	m := teamStep(t, teamModel(t, f), "v", "t")
 	row := teamRow(t, m, "sheep")
-	if !strings.Contains(row, "evkbvm in review by crab · hug tui: the team view") {
+	// j32bq9: the role column takes 9 cells; the title is cut first
+	if !strings.Contains(row, "evkbvm in review by crab · hug tui: the team") {
 		t.Errorf("row: %q", row)
 	}
 	m2 := teamModel(t, f)
 	m2.width = 60
 	m2.resize()
 	m2 = teamStep(t, m2, "v", "t")
-	if row := teamRow(t, m2, "sheep"); !strings.Contains(row, "evkbvm in") || ansi.StringWidth(row) > 60 {
+	if row := teamRow(t, m2, "sheep"); !strings.Contains(row, "evkbvm i") || ansi.StringWidth(row) > 60 {
 		t.Errorf("at 60: %q", row)
 	}
 }
