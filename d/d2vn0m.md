@@ -70,6 +70,13 @@ hug land (crab): step: CI run 53284599873 on 70b63958eb90f09667e8e683ee8553681a2
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 extras
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 macos1
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 macos2
+landed 0c57668 on main 2027-01-02: d2vn0m: red tests: a refused take names every task in the way
+landed 7254fc3 on main 2027-01-02: d2vn0m: a refused take names every stale task and every task in hand, one…
+landed dae4966 on main 2027-01-02: d2vn0m: red test: a long step is printed whole, never cut
+landed 1d0d85a on main 2027-01-02: d2vn0m: commands are never cut; oldest by StampBefore
+landed 81eb744 on main 2027-01-02: d2vn0m: the long-step test compares the trimmed question
+landed 8fa8f24 on main 2027-01-02: d2vn0m: parallel test; the amend test reads the combined refusal
+landed 5d4c6a4 on main 2027-01-02: Land d2vn0m on main (d2vn0m)
 ## History
 - 2027-01-02T00:26 todo -> doing/active (take)
 - 2027-01-02T00:27 doing/active -> doing/asked (ask)

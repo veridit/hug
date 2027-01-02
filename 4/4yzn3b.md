@@ -62,6 +62,12 @@ hug land (crab): step: CI run 53284599873 on 70b63958eb90f09667e8e683ee8553681a2
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 extras
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 macos1
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 macos2
+landed dbf5c41 on main 2027-01-02: 4yzn3b: red tests: wait over an open question is refused
+landed 4e8210c on main 2027-01-02: 4yzn3b: hug task wait never takes an open question back
+landed 49eb9d5 on main 2027-01-02: 4yzn3b: red tests: old-form question, withdrawn lines
+landed 6e472f7 on main 2027-01-02: 4yzn3b: leaving asked says each withdrawn question; wait refuses the old form…
+landed 5ad2fa1 on main 2027-01-02: 4yzn3b: the new tests run in parallel
+landed bbc5831 on main 2027-01-02: Land 4yzn3b on main (4yzn3b)
 ## History
 - 2027-01-02T00:52 todo -> doing/active (take)
 - 2027-01-02T00:57 doing/active -> doing/review (review: badger ticked the last own check)

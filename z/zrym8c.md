@@ -131,6 +131,14 @@ hug land (crab): step: CI run 53284599873 on 70b63958eb90f09667e8e683ee8553681a2
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 extras
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 macos1
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 macos2
+landed 4e213d7 on main 2027-01-02: zrym8c: red tests: hug team run hosts its member in hug's own tmux server
+landed f14ccaa on main 2027-01-02: zrym8c: hug team run hosts its member in hug's own tmux server
+landed 169d15f on main 2027-01-02: zrym8c: no-terminal test, waits show the window, help and changelog fragment
+landed 0d7b99d on main 2027-01-02: zrym8c: a failing run returns the window by itself; env files removed; a running…
+landed d349fe0 on main 2027-01-02: zrym8c: HUG_TEST_FAILBUILD on env.Known
+landed 520dc42 on main 2027-01-02: zrym8c: red tests for crab's four points (last screen of any end, refusal in…
+landed 075c274 on main 2027-01-02: zrym8c: a run that ends shows its last screen whatever its status; refusals said…
+landed 70b6395 on main 2027-01-02: Land zrym8c on main (zrym8c)
 ## History
 - 2027-01-02T00:25 todo -> doing/active (take)
 - 2027-01-02T00:59 handover by sheep

@@ -119,6 +119,21 @@ hug land (crab): step: CI run 53284599873 on 70b63958eb90f09667e8e683ee8553681a2
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 extras
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 macos1
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 macos2
+landed a355eb6 on main 2027-01-01: kmrp2g: tests: one pair of words for a link, needs / needed by (red before the…
+landed d7b71ec on main 2027-01-01: kmrp2g: needs / needed by on the page, the menus, the prompts and hug task show
+landed f270577 on main 2027-01-01: kmrp2g: goldens and old tests rewritten to the new words; the new-task prompt's…
+landed e079452 on main 2027-01-01: kmrp2g: the show test reads needs / needed by
+landed 5e045e5 on main 2027-01-01: kmrp2g: red test: NEEDS and NEEDED BY as two headings, title state id
+landed 1a64f6c on main 2027-01-01: kmrp2g: NEEDS and NEEDED BY as two headings, a row is title, state, id
+landed a317333 on main 2027-01-01: kmrp2g: red tests: a person reads the stage depends as needs; cli words
+landed 7f70cd9 on main 2027-01-01: kmrp2g: red test: the stage depends is shown as needs in the TUI
+landed aef4f66 on main 2027-01-01: kmrp2g: the stage depends is read as needs in the TUI and cli text; typed needs…
+landed 3e3e16b on main 2027-01-01: kmrp2g: red test: it needs no task
+landed 48236e8 on main 2027-01-01: kmrp2g: amend: two headings, the stage depends read as needs, cli words; goldens…
+landed 4f2c537 on main 2027-01-01: kmrp2g: the stage finding keeps the stored word; the old depends command has no…
+landed 9e087b1 on main 2027-01-01: kmrp2g: the write-reply test reads needs / no longer needs
+landed 7aeeac4 on main 2027-01-02: kmrp2g: tmux goldens (TestTmuxGolden and the prompt pages) read needs and the…
+landed 980d8f3 on main 2027-01-02: Land kmrp2g on main (kmrp2g)
 ## History
 - 2027-01-01T20:05 todo -> todo/design (ask)
 - 2027-01-01T15:30 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):

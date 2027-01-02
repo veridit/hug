@@ -103,6 +103,16 @@ hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 extr
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 macos1
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 macos2
 hug land (crab): on main 6833ec8cb6adbf99e6b8f69dee2e853dd2237609 (CI RUN 53284599873, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 18 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+landed e3b4efa on main 2027-01-01: ss51aj: red tests: a stamp is one moment in every zone (checks 2, 3, 4, 6…
+landed 9ebab13 on main 2027-01-01: ss51aj: stamps are written in UTC with a Z and read by one reader in the…
+landed 9575856 on main 2027-01-01: ss51aj: tests in the zone of the fixture
+landed d09c617 on main 2027-01-01: ss51aj: changelog
+landed df2f366 on main 2027-01-01: ss51aj: the draft's merge side stamp is a Z stamp too
+landed c3b224c on main 2027-01-01: ss51aj: red tests: stamps compared by moment (Counting both ways, personAnswer…
+landed 47e0ce1 on main 2027-01-01: ss51aj: amend 1-4: stamps compared by moment (StampCmp), internal/stamp shared…
+landed 5a0d8d5 on main 2027-01-01: ss51aj: piginbox zone test holds the colon form
+landed e65c323 on main 2027-01-01: ss51aj: the cache keeps stamps as written (no zone in a cached value)…
+landed 6833ec8 on main 2027-01-02: Land ss51aj on main (ss51aj)
 ## History
 - 2027-01-01T22:14 todo -> doing/active (take)
 - 2027-01-01T22:16 siblings asked
