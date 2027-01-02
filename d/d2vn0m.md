@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["badger"]
 labels: []
-rank: "zzzzzzzzzzzr"
+rank: "zzzzzzzzzzzp"
 created: 2027-01-01
 updated: 2027-01-01
 model: "claude-sonnet-5-5"
