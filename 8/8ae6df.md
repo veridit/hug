@@ -64,6 +64,7 @@ landed a3aab6a on main 2027-01-02: 8ae6df: merge origin/rc312v
 landed 67f61f1 on main 2027-01-02: 8ae6df: red tests: other projects asked at their tag, ask --after-release
 landed 949057b on main 2027-01-02: 8ae6df: ask --after-release writes the question for the release; the gate counts…
 landed 7ce8dc3 on main 2027-01-02: Land 8ae6df on main (8ae6df)
+hug land (crab): on main 7ce8dc313f6b7370ae32b40c09d73f0e7052e2fe (CI RUN 53284599873, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 18 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2027-01-02T01:40 todo -> doing/active (take)
 - 2027-01-02T02:02 doing/active -> doing/review (review: badger ticked the last own check)
