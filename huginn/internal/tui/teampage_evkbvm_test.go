@@ -19,7 +19,8 @@ import (
 type fakeTeam struct {
 	mu                                sync.Mutex
 	members                           []TeamMember
-	costs                             map[string]string
+	costs                             map[string]TeamCost
+	costRows                          [][]TeamMember
 	peek                              map[string]string
 	memberReads, costReads, peekReads int
 	opened, stopped                   []string
@@ -33,10 +34,11 @@ func (f *fakeTeam) Members() ([]TeamMember, error) {
 	f.memberReads++
 	return append([]TeamMember(nil), f.members...), nil
 }
-func (f *fakeTeam) Costs() (map[string]string, error) {
+func (f *fakeTeam) Costs(rows []TeamMember) (map[string]TeamCost, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.costReads++
+	f.costRows = append(f.costRows, rows)
 	return f.costs, nil
 }
 func (f *fakeTeam) Open(name string) (tea.ExecCommand, error) {
@@ -86,7 +88,7 @@ func threeMembers() *fakeTeam {
 				WhyNot: "badger can't be opened: it runs in a terminal window of its own, not in hug's server.\nfix: when it has finished its task: hug team stop badger, then hug team run badger"},
 			{Name: "crab", Role: "foreman", Icon: "🦀", State: "waiting", Reason: "for CI run 53226728135 (zrym8c)", Since: at(6), Openable: true, Peekable: true},
 		},
-		costs: map[string]string{"sheep": "$1.20", "badger": "$0.80", "crab": "$3.10"},
+		costs: map[string]TeamCost{"sheep": {"$1.20", "$16"}, "badger": {"$0.80", ""}, "crab": {"$3.10", ""}},
 		peek:  map[string]string{"sheep": "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8"},
 	}
 }
@@ -168,7 +170,7 @@ func TestTheTeamPageListsTheMembersAsAgreed(t *testing.T) {
 		t.Fatalf("no heading 'TEAM · 3 live':\n%s", s)
 	}
 	for name, want := range map[string][]string{
-		"sheep":  {"🐑", "sheep", "working", "evkbvm", "hug tui: the team view", "4 min", "$1.20"},
+		"sheep":  {"🐑", "sheep", "working", "evkbvm", "hug tui: the team view", "4 min", "$1.20 of $16"},
 		"badger": {"🦡", "badger", "idle", "2vjb3c", "the palette in hug tui", "12 min", "$0.80"},
 		"crab":   {"🦀", "crab", "waiting", "for CI run 53226728135 (zrym8c)", "6 min", "$3.10"},
 	} {
@@ -206,38 +208,67 @@ func TestAMemberWithNoTaskSaysSoAndAnIdleOneWithATaskShowsIt(t *testing.T) {
 	}
 }
 
-func TestTheCostColumnIsEmptyUntilTheCostsArrive(t *testing.T) {
+func TestTheCostColumnIsEmptyUntilTheCostsArriveAndTheCostsAreAskedForTheRowsTasks(t *testing.T) {
 	f := threeMembers()
 	m := teamModel(t, f)
-	next, cmd := key(m, "v")
-	m = next
-	next, cmd = key(m, "t")
-	m = next
+	m, _ = key(m, "v")
+	m, cmd := key(m, "t")
 	if f.memberReads != 0 || f.costReads != 0 {
 		t.Fatalf("the source was read on the UI thread: members %d, costs %d", f.memberReads, f.costReads)
 	}
-	var later []tea.Msg
+	// The rows first; the costs are asked for once they are known.
+	var costs tea.Cmd
 	for _, c := range flatten(cmd) {
 		msg := c()
 		if msg == nil {
 			continue
 		}
-		if fmt.Sprintf("%T", msg) == "tui.teamCostsMsg" {
-			later = append(later, msg)
-			continue
-		}
-		n, _ := m.Update(msg)
+		n, more := m.Update(msg)
 		m = n.(model)
+		if more != nil {
+			costs = more
+		}
+	}
+	if costs == nil || f.costReads != 0 {
+		t.Fatalf("the rows did not start the costs read (cmd %v), or it ran on the UI thread (%d reads)", costs != nil, f.costReads)
 	}
 	if strings.Contains(teamScreen(m), "$") {
 		t.Errorf("a cost shows before the costs are read:\n%s", teamScreen(m))
 	}
-	if len(later) != 1 {
-		t.Fatalf("want one costs message, got %d", len(later))
+	n, _ := m.Update(costs())
+	m = n.(model)
+	if !strings.Contains(teamScreen(m), "$1.20") {
+		t.Errorf("the cost does not show once read:\n%s", teamScreen(m))
 	}
-	n, _ := m.Update(later[0])
-	if !strings.Contains(teamScreen(n.(model)), "$1.20") {
-		t.Errorf("the cost does not show once read:\n%s", teamScreen(n.(model)))
+	if len(f.costRows) != 1 || len(f.costRows[0]) != 3 || f.costRows[0][0].Task != "evkbvm" {
+		t.Errorf("the costs were not asked for the rows' tasks: %v", f.costRows)
+	}
+}
+
+func TestTheColumnsAreNamedAndAMemberThatWorkedJustNowSaysNow(t *testing.T) {
+	f := threeMembers()
+	f.members[0].Since = time.Date(2026, 11, 17, 9, 53, 0, 0, time.Local) // its last word: this minute
+	m := teamStep(t, teamModel(t, f), "v", "t")
+	s := teamScreen(m)
+	for _, want := range []string{"quiet for", "this task"} {
+		if !strings.Contains(s, want) {
+			t.Errorf("no column heading %q:\n%s", want, s)
+		}
+	}
+	if row := teamRow(t, m, "sheep"); !strings.Contains(row, " now ") {
+		t.Errorf("a member that spoke this minute: %q", row)
+	}
+}
+
+func TestTheLimitShowsOnlyWhereThereIsRoom(t *testing.T) {
+	f := threeMembers()
+	m := teamModel(t, f)
+	m.width = 70
+	m.resize()
+	m = teamStep(t, m, "v", "t")
+	row := teamRow(t, m, "sheep")
+	if !strings.HasSuffix(row, "$1.20") || strings.Contains(row, " of ") {
+		t.Errorf("at 70 columns the limit should give way: %q", row)
 	}
 }
 

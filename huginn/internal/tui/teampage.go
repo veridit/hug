@@ -26,14 +26,19 @@ type TeamMember struct {
 	Peekable bool
 }
 
+// TeamCost is the spending on one member's task: "$2.01", and with a limit
+// set "$2.01 of $16" when the column has room.
+type TeamCost struct{ Spent, Of string }
+
 // TeamSource is where the TEAM page gets its rows and does what its keys ask.
 // Every method but Open and Back may be slow: the page calls them from
 // commands, never from the UI thread. Open only builds the command.
 type TeamSource interface {
 	Members() ([]TeamMember, error)
-	// Costs is each member's spending today as shown ("$1.20"); it reads the
-	// PiG logs, so the page asks at most once a minute.
-	Costs() (map[string]string, error)
+	// Costs is what each member has spent on the task in its row, and that
+	// task's limit; it reads the PiG logs, so the page asks at most once a
+	// minute. rows are the members as last read.
+	Costs(rows []TeamMember) (map[string]TeamCost, error)
 	// Open is the command that gives member name the whole terminal until
 	// its detach key.
 	Open(name string) (tea.ExecCommand, error)
@@ -72,7 +77,8 @@ type teamState struct {
 	rows     []TeamMember
 	loaded   bool
 	err      string
-	costs    map[string]string
+	costs    map[string]TeamCost
+	costsDue bool // the first read of the costs waits for the first rows: they name the tasks
 	costsAt  time.Time
 	sel      string // the name under the cursor
 	peekOpen bool
@@ -93,7 +99,7 @@ type teamRowsMsg struct {
 }
 type teamCostsMsg struct {
 	gen   int
-	costs map[string]string
+	costs map[string]TeamCost
 	err   error
 }
 type teamPeekMsg struct {
@@ -129,8 +135,8 @@ func (m model) teamSync(cmd tea.Cmd) (model, tea.Cmd) {
 		m.team.on = true
 		m.team.gen++
 		m.team.loaded = false
-		m.team.costsAt = now()
-		cmd = tea.Batch(cmd, m.teamRead(), m.teamCostsCmd(), m.teamTick())
+		m.team.costsDue = true
+		cmd = tea.Batch(cmd, m.teamRead(), m.teamTick())
 	case !m.teamShown() && m.team.on:
 		m.team.on = false
 		m.team.peekOpen = false
@@ -153,9 +159,9 @@ func (m model) teamRead() tea.Cmd {
 }
 
 func (m model) teamCostsCmd() tea.Cmd {
-	src, gen := m.opts.Team, m.team.gen
+	src, gen, rows := m.opts.Team, m.team.gen, append([]TeamMember(nil), m.team.rows...)
 	return func() tea.Msg {
-		costs, err := src.Costs()
+		costs, err := src.Costs(rows)
 		return teamCostsMsg{gen: gen, costs: costs, err: err}
 	}
 }
@@ -181,6 +187,10 @@ func (m model) teamStep(msg tea.Msg) (model, tea.Cmd, bool) {
 		}
 		m.team.err, m.team.rows, m.team.loaded = "", msg.rows, true
 		m.teamKeepCursor()
+		if m.team.costsDue {
+			m.team.costsDue, m.team.costsAt = false, now()
+			return m, m.teamCostsCmd(), true
+		}
 		return m, nil, true
 	case teamCostsMsg:
 		if msg.gen == m.team.gen && msg.err == nil {
@@ -413,7 +423,7 @@ func teamMinutes(since time.Time) string {
 	d := now().Sub(since)
 	switch {
 	case d < time.Minute:
-		return "<1 min"
+		return "now"
 	case d < time.Hour:
 		return fmt.Sprintf("%d min", int(d/time.Minute))
 	}
@@ -457,14 +467,24 @@ func (m model) teamText() string {
 			"  Start one:  hug team run engineer   ("+m.opts.Team.Back()+" brings you back here)")
 		return strings.Join(out, "\n")
 	}
-	nameW := 0
+	nameW, costW := 0, len("this task")
 	for _, r := range rows {
 		nameW = max(nameW, ansi.StringWidth(r.Name))
 	}
-	const stateW, minsW, costW = 8, 6, 6
+	const stateW, minsW = 8, 9
 	fixed := 2 + 3 + nameW + 1 + stateW + 1
+	// "$2.01 of $16" when a limit is set and the text keeps room; else "$2.01".
+	wide := costW
+	for _, r := range rows {
+		wide = max(wide, ansi.StringWidth(m.teamCostText(r.Name, true)))
+	}
+	withLimit := wide > costW && w-fixed-(1+minsW+2+wide) >= 30
+	if withLimit {
+		costW = wide
+	}
 	right := 1 + minsW + 2 + costW
 	room := max(w-fixed-right, 1)
+	out = append(out, m.styles.dim.Render(fit(strings.Repeat(" ", fixed)+padTo("", room)+" "+padLeft("quiet for", minsW)+"  "+padLeft("this task", costW), w)))
 	for _, r := range rows {
 		cur := "  "
 		if r.Name == m.team.sel || (m.team.sel == "" && r == rows[0]) {
@@ -482,9 +502,8 @@ func (m model) teamText() string {
 			}
 		}
 		text = ansi.Truncate(text, room, "…")
-		icon := r.Icon
-		line := cur + padTo(icon, 2) + " " + padTo(r.Name, nameW) + " " + padTo(r.State, stateW) + " " +
-			padTo(text, room) + " " + padLeft(teamMinutes(r.Since), minsW) + "  " + padLeft(m.team.costs[r.Name], costW)
+		line := cur + padTo(r.Icon, 2) + " " + padTo(r.Name, nameW) + " " + padTo(r.State, stateW) + " " +
+			padTo(text, room) + " " + padLeft(teamMinutes(r.Since), minsW) + "  " + padLeft(m.teamCostText(r.Name, withLimit), costW)
 		if cur == "> " {
 			line = m.styles.accent.Render(fit(line, w))
 		}
@@ -500,6 +519,19 @@ func (m model) teamText() string {
 		out = append(out, "", "  "+m.team.asking)
 	}
 	return strings.Join(out, "\n")
+}
+
+// teamCostText is what member name has spent on the task in its row, with
+// the task's limit when asked: "" until the costs are read, and for no task.
+func (m model) teamCostText(name string, limit bool) string {
+	c := m.team.costs[name]
+	if c.Spent == "" {
+		return ""
+	}
+	if limit && c.Of != "" {
+		return c.Spent + " of " + c.Of
+	}
+	return c.Spent
 }
 
 func (m model) teamPeekLines(name string) []string {
