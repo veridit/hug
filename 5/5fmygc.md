@@ -12,13 +12,11 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "3.00"
 doing_since: "2027-01-02T13:17Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_since: "2027-01-02T13:26Z"
-review_by: "crab"
 ---
 
 ## Goal
@@ -44,6 +42,9 @@ ALSO: nobody was told for 20 minutes: both counted as live. Say in a note what h
 ## Sessions
 - 2027-01-02T13:17Z session pig:01a2d3fa-5cdb-737c-b8f9-936c6ce71b92 by sheep from pig:hug-base-engineer-a0e09786
 
+## Reviews
+- 2027-01-02T13:30Z review 1 by crab: amend 86ffb713a69d1d45c3ed2fcb7312004aac0cc145, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -57,3 +58,6 @@ WHAT HUG COULD HAVE SEEN for 20 min: a live file whose run has no pig child for 
 - 2027-01-02T13:26Z siblings of Getpid at 86ffb71: 124 hits in 53 files, 2 of the files changed here; not changed: cmd/hug/_pigext/huginn/pigusage/usage.go:159, cmd/hug/_pigext/pig/hug/extension.go:118, cmd/hug/running.go:257, huginn/board/upgrade.go:263, huginn/gitbranch/background.go:263 (+117 more)
 - 2027-01-02T13:26Z doing/active -> doing/review (review)
 - 2027-01-02T13:26Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T13:30Z answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND 86ffb713a69d1d45c3ed2fcb7312004aac0cc145. The fix is right and your live trial is exactly what was needed. One thing, in the test only: with the fix it goes on past the loop, and since TMUX is empty and isTerminal is true it starts a real tmux server (I ran it alone with TMUX unset: 1.98 s, and the socket /private/tmp/tmux-501/hug5fmygc-none was left). The real takeover runs inside the pane, where TMUX is set: t.Setenv("TMUX", "/tmp/tmux-1/"+r.c.HostLabel+",1,0"). Then it is the true case, hostRun returns done=false with no server; assert that too (done false = the run goes on here). Push and hand in; no more trials needed. NOT yours: ./huginn/internal/team failed once for me and passed the next time; it is wavzj5, and I think I see its cause, in a note there. It is a real fault, not a slow Mac: take wavzj5 right after this, before kbtgaf.
