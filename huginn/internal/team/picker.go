@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/x/term"
 
 	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/huginn/piginbox"
@@ -35,10 +36,12 @@ var Queued func(name, dir string) (id, title string, err error)
 
 // isTerminal says whether hug team run may ask a question: stdin and stdout
 // are a terminal. Tests set it.
-var isTerminal = func() bool {
-	in, e1 := os.Stdin.Stat()
-	out, e2 := os.Stdout.Stat()
-	return e1 == nil && e2 == nil && in.Mode()&os.ModeCharDevice != 0 && out.Mode()&os.ModeCharDevice != 0
+var isTerminal = defaultIsTerminal
+
+// defaultIsTerminal asks term.IsTerminal, as all of hug does: /dev/null is a
+// character device too (kbtgaf).
+func defaultIsTerminal() bool {
+	return term.IsTerminal(os.Stdin.Fd()) && term.IsTerminal(os.Stdout.Fd())
 }
 
 // runPicker shows the picker and returns the entry chosen, nil for Esc. Tests

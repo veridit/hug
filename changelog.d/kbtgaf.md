@@ -1,0 +1,1 @@
+- hug team run asks for a real terminal: with input or output on /dev/null it runs in place, as without a terminal. The panes of runs that ended with nobody attached are removed by the next hug team run after a day (kbtgaf).
