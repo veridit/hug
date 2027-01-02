@@ -30,3 +30,5 @@ crab read huginn/internal/task/afterrelease.go on main 3ef27951d: AskOwed skips 
 - [ ] Seen at the next release: the person is asked with the written steps, by itself
 
 ## Notes
+
+crab CORRECTS the details: 2vjb3c does have both lines ('shipped in v2701.1.2 (cbf241f)', 'after v2701.1.2: check 3 waits for the installed version', lines 204-205 of its file; I had looked at the end of the file only). So the release's own step works; what fails is AskOwed after the install: it skips a task that is doing/waiting (stage must be active), and hug land's wait is exactly that.
