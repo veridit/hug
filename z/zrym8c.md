@@ -12,12 +12,15 @@ updated: 2027-01-01
 parent: "gegp1a"
 budget: "15.00"
 doing_since: "2027-01-02T00:25"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["sheep"]
+waiting_on: "CI run 53226728135"
+waiting_since: "2027-01-02T02:02"
+waiting_asked_by: "sheep"
 ---
 
 ## Goal
@@ -47,6 +50,7 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
 ## Depends on
 
 - 8ppt3y
+- when ci run 53226728135 finished
 ## Acceptance
 - [x] Test (internal/tmuxtest, a stand-in pig): hug team run starts the member in hug's own server and attaches; killing the attached client leaves the member running
 - [x] Test: hug team run NAME of a running member attaches to it and starts no second one
@@ -130,3 +134,4 @@ Also: HUG_TEST_ENDS on env.Known (TestEveryHUGNameIsKnown had caught it). Ran: g
 - 2027-01-02T01:52 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53223541959; waiting_since: 2027-01-02T01:33
 - 2027-01-02T01:54 doing/active -> doing/waiting (wait)
 - 2027-01-02T01:59 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53225805085; waiting_since: 2027-01-02T01:54
+- 2027-01-02T02:02 doing/active -> doing/waiting (wait)
