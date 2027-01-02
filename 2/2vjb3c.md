@@ -10,7 +10,7 @@ rank: "00000000000h"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
-budget: "6.00"
+budget: "14.00"
 doing_since: "2027-01-02T02:18"
 stage: "review"
 model: "claude-sonnet-5-5"
@@ -20,6 +20,7 @@ estimate: "4.00"
 held_by: ["badger"]
 review_by: "crab"
 review_since: "2027-01-02T10:59Z"
+revised_budget: true
 ---
 
 ## Goal
