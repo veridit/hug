@@ -104,6 +104,7 @@ hug land (crab): step: replayed 19f58d3b54e951d07bec59e018324aa616819970 as 5252
 hug land (crab): step: pushed 52521406305b9c3ff892c1e00a89c5e8eba6523a to ci/2rdpgx-land
 hug land (crab): step: CI run 53300991877 on 52521406305b9c3ff892c1e00a89c5e8eba6523a
 hug land (crab): step: local green 52521406305b9c3ff892c1e00a89c5e8eba6523a extras
+hug land (crab): step: cancelled CI run 53300991877 on 52521406305b9c3ff892c1e00a89c5e8eba6523a (a local check red)
 ## History
 - 2027-01-02T12:48Z todo -> doing/active (take)
 - 2027-01-02T12:51Z handover by heron
