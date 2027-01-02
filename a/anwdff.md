@@ -6,7 +6,7 @@ type: bug
 priority: "low"
 assignee: []
 labels: ["tui", "team"]
-rank: "zzzzzzzzzzzz"
+rank: "zzzzzzzzzzzy"
 created: 2027-01-02
 updated: 2027-01-02
 ---
