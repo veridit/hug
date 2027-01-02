@@ -49,7 +49,7 @@ TO DO, design first: (1) old commands capped with their entry id, like results; 
 - [ ] ~~Test: a foreman over the lower size compacts after a land, a release or a closed task, and not during one~~ (not relevant: next step, own task: compact at the end of a piece of work from 150k, crab, 2027-01-02)
 - [ ] Blind comparison on at least 6 real cuts at 256k: no worse than pig's summary, or it is not the default
 - [ ] Test: when the handler falls back three times in a row, the coordinator is told once
-- [ ] After a week: at least half of the logged compactions are cleared, not fallback
+- [ ] ~~After a week: at least half of the logged compactions are cleared, not fallback~~ (not relevant: clearing is no longer the way; replaced by the check on prepared answers, crab, 2027-01-02)
 - [ ] Test: each folded piece is a readable file outside git (0600) and one line in the context says what is in it and where
 - [ ] Measured: questions answerable only from the files are answered with the list, and how often the agent looks
 
