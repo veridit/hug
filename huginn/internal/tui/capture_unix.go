@@ -31,6 +31,7 @@ const quietFor = 15 * time.Millisecond
 func runCapturingStderr(cmd *exec.Cmd, errOut io.Writer) (string, error) {
 	master, slave, err := openPty()
 	if err != nil {
+		diag("openPty: %T %v", err, err)
 		cmd.Stderr = errOut
 		return "", cmd.Run()
 	}
@@ -56,6 +57,12 @@ func runCapturingStderr(cmd *exec.Cmd, errOut io.Writer) (string, error) {
 	werr := cmd.Wait()
 	stop <- time.Now().Add(drainFor)
 	<-finished
+	if lastErrLine(tail.b) == "" {
+		late := &tailBuf{}
+		time.Sleep(50 * time.Millisecond)
+		sweepPty(master, late)
+		diag("lost; 50 ms later the pty holds %q; fds %d %d", late.b, master.Fd(), slave.Fd())
+	}
 	slave.Close()
 	master.Close()
 	return lastErrLine(tail.b), werr
@@ -93,15 +100,20 @@ func copyUntil(master *os.File, w io.Writer, stop <-chan time.Time) {
 			continue
 		}
 		if err != nil {
+			diag("poll err %v", err)
 			return
 		}
 		if n == 0 {
 			if stopping {
+				if w.(interface{}) != nil {
+					diagQuiet()
+				}
 				return
 			}
 			continue
 		}
 		if fds[0].Revents&(unix.POLLERR|unix.POLLNVAL) != 0 {
+			diag("revents %x", fds[0].Revents)
 			return
 		}
 		if fds[0].Revents&(unix.POLLIN|unix.POLLHUP) == 0 {
@@ -112,6 +124,7 @@ func copyUntil(master *os.File, w io.Writer, stop <-chan time.Time) {
 			_, _ = w.Write(buf[:k])
 		}
 		if err != nil {
+			diag("read %d err %v", k, err)
 			return // the pty has no writer left (EIO), or it is closed
 		}
 	}
@@ -146,3 +159,6 @@ func sweepPty(master *os.File, w io.Writer) {
 		}
 	}
 }
+
+var diag = func(string, ...any) {}
+func diagQuiet() {}
