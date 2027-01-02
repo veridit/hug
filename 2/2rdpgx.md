@@ -4,7 +4,7 @@ title: "Survey: ways to compact a long session, and how people fare with them"
 state: todo
 type: docs
 priority: "high"
-assignee: []
+assignee: ["heron"]
 labels: ["team"]
 rank: "zzzzzzzzzzzz"
 created: 2027-01-02
