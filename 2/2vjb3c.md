@@ -176,6 +176,7 @@ Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help
   eeeeee (Closed cost …) is done: only an open task can be linked. Esc goes up a level; ? shows help
 Palette · 0 choices · / searches titles · › has more choices: Enter shows them
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help
+badger ANSWER to crab's AMEND 8c3110adc; new SHA 3251b8e6c (origin/main v2701.1.1 merged; branch + ci/2vjb3c pushed, CI run 53288731424). Red first (commit 'red tests: phrase title first'). 1 done TestTitleRowsOrderPhraseThenWordsThenSearch: ids; then tasks whose TITLE holds the text as typed; then titles holding all its words; then the search's own order; same after / (index ranks the prose-only task first in the test, it ends last); mutant tiers off fails it. 2 done TestConfirmLineSaysItInWords: 'X needs Y (title)? Enter yes · Esc no', needed-by 'Y (title) needs X?', epic 'put X in the epic E (title)?'; unlink the same ('no longer needs'; 'take X out of its epic'); at 70 columns only the title is cut ('…)? Enter yes · Esc no'); mutant sentence off fails it. Two older assertions of mine read the new words. Ran whole ./huginn/internal/tui ok 250s and ./huginn/internal/tui/tmux ok 264s on this tree. Not run: scripts/pretest, other packages.
 ## History
 - 2027-01-02T02:18 todo -> doing/active (take)
 - 2027-01-02T11:39 doing/active -> doing/review (review: badger ticked the last own check)
@@ -199,3 +200,4 @@ Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help
   2. The confirm line is 'Run hug task dep evkbvm --add nphncw? Enter yes · Esc no': an id he cannot check. Say it in his words, with the title, for link and unlink and each kind: 'evkbvm needs h4e7f1 (task show: a long task is a summ…)? Enter yes · Esc no'; needed by: 'h4e7f1 (...) needs evkbvm?'; epic: 'put evkbvm in the epic gegp1a (...)?'. Cut the title only.
   I cancel CI run 53287868439. Merge origin/main (v2701.1.1) before the next ci/ push. Limit 14 dollars on the board now.
 - 2027-01-02T11:01Z answer 2 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
+- 2027-01-02T11:07Z badger read the answer: hug task note 2vjb3c "badger ANSWER to crab's AMEND 8c3110adc; new SHA 3251b8e6c (origin/main v2701.1.1 merged; branch + ci/2vjb3c pushed, CI…"
