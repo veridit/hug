@@ -11,12 +11,14 @@ created: 2027-01-02
 updated: 2027-01-02
 budget: "4.00"
 doing_since: "2027-01-02T11:10Z"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-02T11:40Z"
 ---
 
 ## Goal
@@ -35,7 +37,7 @@ huginn/internal/team/host.go hostRun: a live file with a live pid whose socket i
 
 ## Acceptance
 - [x] Test: hug team run sheep and hug team run engineer --name sheep with a live sheep elsewhere start nothing, say where it runs, end with a fix: line and exit non-zero
-- [ ] Test: a stale live file (pid gone or another program's) does not stop a start
+- [x] Test: a stale live file (pid gone or another program's) does not stop a start
 
 ## Sessions
 - 2027-01-02T11:10Z session pig:01a2d617-ced6-7384-be41-4eee212a1952 by badger from pig:hug-base-engineer-674c6a74
@@ -45,5 +47,7 @@ huginn/internal/team/host.go hostRun: a live file with a live pid whose socket i
 
 step 1 red, 888f68f42: TestARunOfAMemberThatLivesElsewhereStartsNothingAndSaysWhere fails: 'hug team [run engineer --name maple] with maple alive exited 0: ... READY-maple' (a twin starts); 'run maple' says 'unknown role maple', not where. TestAStaleLiveFileDoesNotStopAStart passes already (guard for the fix). Plan: one twin check (liveMembers, this board, pid != own) in hostRun after the open-it loop, in Main after hostRun, and in register under the lock; says where (tmux -S SOCK attach -t PANE, or pid+tty for a plain window) and ends with a fix: line.
 check 1: TestARunOfAMemberThatLivesElsewhereStartsNothingAndSaysWhere (another tmux, a plain window; run maple and run engineer --name maple, with and without a terminal): non-zero, says 'maple runs already, ... tmux -S SOCK attach -t %0' or 'pid N, terminal T', last line fix:, maple's pid unchanged, no hug server. Red at 888f68f42 (engineer --name maple exited 0, READY-maple), green at 890efeda4
+check 2: TestAStaleLiveFileDoesNotStopAStart (pid gone; another program's pid): maple starts. Green at 890efeda4; mutant twinOf over liveFiles instead of liveMembers fails it
 ## History
 - 2027-01-02T11:10Z todo -> doing/active (take)
+- 2027-01-02T11:40Z doing/active -> doing/review (review: badger ticked the last own check)
