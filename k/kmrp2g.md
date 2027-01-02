@@ -9,7 +9,7 @@ labels: []
 rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
-stage: "active"
+stage: "waiting"
 budget: "6.00"
 doing_since: "2027-01-01T22:34"
 model: "claude-sonnet-5-5"
@@ -17,6 +17,8 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
+waiting_since: "2027-01-02T11:49"
+waiting_on: "the next release"
 ---
 
 ## Goal
@@ -193,3 +195,4 @@ hug land (crab): on main 980d8f3b7d82f99e5e7218dabb5edf8a78ab525e (CI RUN 532845
   > review by crab
   APPROVE 7aeeac4271eb4caf4c9b5bb0d00f365af0957ab5. Page, list, menu and prompt tried live; CI run 53213109848 green but for macos 3/3, which got no machine: my land runs it. Landing after 03:00.
 - 2027-01-02T00:24 answer 3 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
+- 2027-01-02T11:49 doing/active -> doing/waiting (wait)
