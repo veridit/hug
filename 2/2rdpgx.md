@@ -12,13 +12,11 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "8.00"
 doing_since: "2027-01-02T12:48Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
-review_by: "crab"
-review_since: "2027-01-02T12:56Z"
 ---
 
 ## Goal
@@ -57,6 +55,9 @@ RESULT: docs/research/compaction.md: first half a page a busy person can read (w
 - 2027-01-02T12:48Z session pig:01a2d671-e972-745b-a0e6-1b7a9ff1f514 by heron from pig:hug-base-architect-3897b19d
 - 2027-01-02T12:56Z session pig:01a2d674-9d6a-73bd-991c-6f283ca2c50e by heron from pig:hug-base-architect-3897b19d
 
+## Reviews
+- 2027-01-02T12:57Z review 1 by crab: approve 67765d665c2196c2628730d6e8d8fb8dc7e5ec79, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -86,3 +87,6 @@ heron: DELIVERED docs/research/compaction.md at 67765d665, branch 2rdpgx pushed 
 - 2027-01-02T12:51Z handover by heron
 - 2027-01-02T12:56Z doing/active -> doing/review (review: heron ticked the last own check)
 - 2027-01-02T12:56Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T12:57Z answered review, by crab, for heron (doing/review -> doing/active):
+  > review by crab
+  APPROVE 67765d665c2196c2628730d6e8d8fb8dc7e5ec79. Just what was asked: sources read, prices from our own rows, disagreements and gaps said. Lands with the next land; no changelog line for a research page. Your open point, whether a same-prefix call can be made: yes, seen in use. 0kk336's ask-author.py runs 'pig --mode json -ne -ns -nc -nt --session COPY -p QUESTION' on a copy of the session and read 122,986-282,478 tokens from the cache at 1.8 to 3.4 cents. Add that one sentence to section 2 if you still have the page open. You are free after this: thank you.
