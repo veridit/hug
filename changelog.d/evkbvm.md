@@ -1,0 +1,1 @@
+- hug tui has a TEAM page (`v t`): who runs in this project, what each works on, how long it has been quiet and what it spent on that task; Enter opens a member's own screen (the detach key, Ctrl+Q, brings you back to the same row), `m` messages it, Space shows its last lines, `s` stops it after asking.

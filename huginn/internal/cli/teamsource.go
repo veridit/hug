@@ -14,6 +14,7 @@ import (
 	"github.com/veridit/hug/huginn/internal/team"
 	"github.com/veridit/hug/huginn/internal/tui"
 	"github.com/veridit/hug/huginn/piglog"
+	"github.com/veridit/hug/internal/shellquote"
 )
 
 // TeamSend delivers text from a person to member to (hug msg send); hug sets
@@ -106,7 +107,7 @@ func (t *teamSource) Peek(name string) (string, error) {
 
 func (t *teamSource) Send(name, text string) error {
 	if TeamSend == nil {
-		return fmt.Errorf("hug cannot send a message from here\nfix: hug msg send %s %q", name, text)
+		return fmt.Errorf("hug cannot send a message from here\nfix: hug msg send %s %s", name, shellquote.Quote(shellquote.Current(), text))
 	}
 	from := t.user
 	if from == "" {
