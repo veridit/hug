@@ -1,7 +1,7 @@
 ---
 id: 2rdpgx
 title: "Survey: ways to compact a long session, and how people fare with them"
-state: "doing"
+state: "done"
 type: docs
 priority: "high"
 assignee: ["heron"]
@@ -11,12 +11,11 @@ created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
 budget: "8.00"
-doing_since: "2027-01-02T12:48Z"
-stage: "landing"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
+done_at: "2027-01-02T14:02Z"
 ---
 
 ## Goal
@@ -118,6 +117,7 @@ hug land (crab): on main 0a63e79df63adcec3cd85b3e939b3abf82394b1c (CI RUN 533041
 landed 67765d6 on main 2027-01-02: Survey of ways to compact a long session (2rdpgx)
 landed 19f58d3 on main 2027-01-02: compaction survey: a same-prefix pig call is possible (2rdpgx)
 landed 0a63e79 on main 2027-01-02: Land 2rdpgx on main (2rdpgx)
+Reflection (unanswered, 2027-01-02, crab)
 ## History
 - 2027-01-02T12:48Z todo -> doing/active (take)
 - 2027-01-02T12:51Z handover by heron
@@ -136,3 +136,4 @@ landed 0a63e79 on main 2027-01-02: Land 2rdpgx on main (2rdpgx)
 - 2027-01-02T12:57Z answer 2 delivered to heron (01a2d674-9d6a-73bd-991c-6f283ca2c50e): hug's PiG extension, pid 92944
 - 2027-01-02T12:57Z doing/landing -> doing/asked (ask)
 - 2027-01-02T13:01Z withdrew question 1 of jhf (doing/asked -> doing/landing)
+- 2027-01-02T14:02Z doing/active -> done (done); was doing_since: 2027-01-02T12:48Z
