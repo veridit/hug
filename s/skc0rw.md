@@ -1,0 +1,32 @@
+---
+id: skc0rw
+title: "hug team run NAME never starts a second of a member that lives"
+state: todo
+type: bug
+priority: ""
+assignee: []
+labels: ["team"]
+rank: "zzzzzzzzzzzy"
+created: 2027-01-02
+updated: 2027-01-02
+---
+
+## Goal
+Typing hug team run NAME for a member that already runs opens it or says where it is; it never makes a twin.
+
+## Purpose
+Found before the release of zrym8c, 2 January: a member started in a plain window or another tmux (crab's tmux -L team) is not opened, and the command falls through and starts a second run under the same name: two agents, one name, one task.
+
+## Principle
+One live run per name and project. Nothing running is ended by it.
+
+## Details
+huginn/internal/team/host.go hostRun: a live file with a live pid whose socket is not hug's falls to hostable and starts. Say: 'sheep runs already, in another window (tmux -L team, pane %3): tmux -L team attach -t %3' or, in a plain window, which pid and terminal, and the way to move it: when it has finished its task, hug team stop sheep, then hug team run sheep. Also hug team run ROLE --name NAME, and from a hug in a plain window without tmux. The live check is liveMembers (pid and name), not the file alone.
+
+## Depends on
+
+## Acceptance
+- [ ] Test: hug team run sheep and hug team run engineer --name sheep with a live sheep elsewhere start nothing, say where it runs, end with a fix: line and exit non-zero
+- [ ] Test: a stale live file (pid gone or another program's) does not stop a start
+
+## Notes
