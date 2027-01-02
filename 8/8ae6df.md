@@ -34,7 +34,7 @@ huginn/internal/task/afterrelease.go: the release asks q.For with the check's te
 ## Depends on
 
 ## Acceptance
-- [ ] Test: a check with a prepared question is asked with that text after the release; one without goes to the coordinator
+- [x] Test: a check with a prepared question is asked with that text after the release; one without goes to the coordinator
 - [ ] Test: nothing is asked before the installed version is the released one
 
 ## Sessions
@@ -43,5 +43,6 @@ huginn/internal/task/afterrelease.go: the release asks q.For with the check's te
 ## Notes
 
 
+check 1: TestReleaseAsksThePersonWithThePreparedQuestion (note 'question for check N: text', later lines indented; asked_what is that text) and TestReleaseWithoutAQuestionGoesToTheCoordinator (asked of crab, with the fix 'hug task ask ID --to jhf --check 3') green; red at f0909d394 (asked jhf the raw check). Mutant prepared off fails both
 ## History
 - 2027-01-02T01:40 todo -> doing/active (take)
