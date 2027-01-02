@@ -12,12 +12,14 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "8.00"
 doing_since: "2027-01-02T13:54Z"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2027-01-02T14:15Z"
 ---
 
 ## Goal
@@ -45,7 +47,7 @@ Same code as reexec's resume. After skc0rw (same file, host.go). The page's rest
 - [x] Test: hug team restart NAME from a plain window: the same session id goes on in hug's tmux server, with the installed hug, exactly one run of the name
 - [x] Test: a foreman restarts itself: its turn ends first, and its next turn comes in the same session
 - [x] Test: hug team run NAME of a member that does not run resumes its last session; --new starts fresh
-- [ ] Test: a start that fails says which session it was and the command that opens it
+- [x] Test: a start that fails says which session it was and the command that opens it
 - [ ] crab is restarted this way on this Mac and goes on in the same conversation
 
 ## Sessions
@@ -98,5 +100,7 @@ sheep: step 1 red tests committed on ak2mas (SHA f2ffcfce0), all of crab's 4 poi
 check 1: TestRestartMovesARunOfAPlainWindowIntoHugsServer (host_ak2mas_test.go, real tmux, stand-in pig, own label): plain run (stdin a pipe) -> hug team restart -> pig ended -> window told 'maple runs on in hug's own window'; second pig start has --session LOG, no --fork; one live pane; new live file, new pid, run is the installed hug path. -count=6 ok. Also TestRestartInHugsServerKeepsTheRunAndItsPane (same pid/pane). SHA d8531acfe
 check 2: TestAForemansResumeMarkerRestartsIt (foreman role: resume marker -> second pig on --session LOG), TestAResumeMarkerHasNoTaskAndStillEndsPigAtTheEndOfTheTurn (piginbox: EndNow(busy=true) false, false -> true: turn ends first, a queued message keeps it going). Next turn in the same session = --session LOG. NOT tested: a hug msg sent in the gap arrives exactly once (I rely on msg receipts; see note). SHA d8531acfe
 check 3: TestRunOfAMemberThatDoesNotRunResumesItsLastSession (4 cases: task open -> resumes; --new, finished task, other --task -> fresh, each saying how to get the other), TestSessionFlagResumesThatLog, TestSessionFlagRefusals (held by live run / unreadable / another project). SHA d8531acfe
+check 4: TestAResumedPigThatFailsNamesItsSession, TestAMoveThatFailsNamesTheSessionAndTheCommand: both say 'could not move/did not start ... session LOG' and 'fix: hug team run wren --session LOG'. SHA d8531acfe
 ## History
 - 2027-01-02T13:54Z todo -> doing/active (take)
+- 2027-01-02T14:15Z doing/active -> doing/review (review: sheep ticked the last own check)
