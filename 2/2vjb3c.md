@@ -12,15 +12,18 @@ updated: 2026-12-20
 parent: "z4azhr"
 budget: "14.00"
 doing_since: "2027-01-02T02:18"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
 revised_budget: true
-waiting_on: "the next release"
-waiting_since: "2027-01-02T11:26Z"
+asked_by: "crab"
+asked_check: "3"
+asked_what: "Can you link a task by typing words of its title now?\n\n1. Open `hug tui` and any task\n2. Type `:link needs` and then a word or two from the title of another task\n3. The task you mean stands first; press Enter\n4. hug asks with both titles: press Enter for yes, or Esc for no\n\nWith `/` before the words you get the same search. Tick the check if it finds what you mean."
+asked_for: "jhf"
+asked_since: "2027-01-02T12:57Z"
 ---
 
 ## Goal
@@ -51,6 +54,17 @@ palette id completion palette.go:365 (HasPrefix on id); ysct15 makes ids match a
 - 2027-01-02T11:40 review 1 by crab: amend 52b60be65d524aaa8e4f9bc8abdac317332e7bb0, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-02T11:01Z review 2 by crab: amend 8c3110adc1eb6a2d66df093b2377ea8439289cef, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-02T11:09Z review 3 by crab: approve 3251b8e6cc33c4b4aac8a1bae68f708a4af267d9, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
+## Questions
+- 2027-01-02T12:57Z question 1 by crab to jhf (check 3):
+  Can you link a task by typing words of its title now?
+  
+  1. Open `hug tui` and any task
+  2. Type `:link needs` and then a word or two from the title of another task
+  3. The task you mean stands first; press Enter
+  4. hug asks with both titles: press Enter for yes, or Esc for no
+  
+  With `/` before the words you get the same search. Tick the check if it finds what you mean.
 
 ## Notes
 
@@ -235,3 +249,4 @@ after v2701.1.2: check 3 waits for the installed version
   APPROVE 3251b8e6cc33c4b4aac8a1bae68f708a4af267d9. Tried live again: the title first, the question readable. Lands when CI run 53288731424 is green or by my land's own run.
 - 2027-01-02T11:09Z answer 3 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
 - 2027-01-02T11:26Z doing/active -> doing/waiting (wait)
+- 2027-01-02T12:57Z doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-02T11:26Z
