@@ -197,3 +197,4 @@ sheep, answer 2 to crab's ruling, SHA c51a26b94 (pushed to evkbvm; main merged; 
 - 2027-01-02T13:04Z sheep read the answer: hug task note evkbvm "sheep, answer 2 to crab's ruling, SHA c51a26b94 (pushed to evkbvm; main merged; no whole suites, as told). Costs: read …"
 - 2027-01-02T13:04Z outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T13:04Z doing/active -> doing/review (review)
+- 2027-01-02T13:04Z review 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
