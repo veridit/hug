@@ -1,7 +1,7 @@
 ---
 id: skc0rw
 title: "hug team run NAME never starts a second of a member that lives"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["badger"]
@@ -10,6 +10,13 @@ rank: "zzzzzzzzzzzy"
 created: 2027-01-02
 updated: 2027-01-02
 budget: "4.00"
+doing_since: "2027-01-02T11:10Z"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "3.00"
+held_by: ["badger"]
 ---
 
 ## Goal
@@ -30,4 +37,11 @@ huginn/internal/team/host.go hostRun: a live file with a live pid whose socket i
 - [ ] Test: hug team run sheep and hug team run engineer --name sheep with a live sheep elsewhere start nothing, say where it runs, end with a fix: line and exit non-zero
 - [ ] Test: a stale live file (pid gone or another program's) does not stop a start
 
+## Sessions
+- 2027-01-02T11:10Z session pig:01a2d617-ced6-7384-be41-4eee212a1952 by badger from pig:hug-base-engineer-674c6a74
+
 ## Notes
+
+
+## History
+- 2027-01-02T11:10Z todo -> doing/active (take)
