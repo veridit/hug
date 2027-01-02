@@ -12,12 +12,14 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "14.00"
 doing_since: "2027-01-02T13:02Z"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
 revised_budget: true
+review_by: "crab"
+review_since: "2027-01-02T14:15Z"
 ---
 
 ## Goal
@@ -44,7 +46,7 @@ MONEY: at most 5 dollars for paid calls in all, say when 3 are spent. Jørgen's 
 - [x] Note: the questions, the context by part with sizes, one file shown
 - [x] Note: blind comparison on 4 real cuts, 2 of them the foreman's, with what was lost by each
 - [x] Note: price and time of the fork, warm and cold, and how it runs from pig's handler
-- [ ] Note: a design badger can build from, in steps with a test each
+- [x] Note: a design badger can build from, in steps with a test each
 
 ## Sessions
 - 2027-01-02T13:02Z session pig:01a2d674-9d6a-73bd-991c-6f283ca2c50e by heron from pig:hug-base-architect-3897b19d
@@ -168,6 +170,7 @@ THE RULE, in steps (each with its test; mutants per guard as in the DRAFT):
 LIVE CHECK (T7, free, by hand): slowcompact extension from my scratch shows Escape and errors at the handler; add: Escape while the BACKGROUND fork runs (agent_end) kills it at once.
 CALLS FOR crab/owner: (1) cost: E' = pig's summary ($0.3-0.8) + $0.13 warm (up to $0.85 when the fork has to run cold in the handler, with a 95-118 s wait); the forks made ahead and not used are waste. (2) the person's words whole, up to 10k tokens (ruled) with the 30k cap above (mine). (3) memory candidates to a file only (ruled). (4) files 30 days (ruled).
 NOT CHECKED: a child with the live session's own tools and system prompt (mine declared the default tools only); the cache TTL at the moment of the cut; pig's summary time; a stronger answerer; parallel forks; the judges disagree on 1 in 4 verdicts, so differences under 0.1 in the trial are not results; F vs E' differ by ~0.1 on fold.
+check 4: Note 'heron design FINAL' (first line: E' by crab's rule; steps 1-5 with a test each, calls for crab, not checked); evidence notes STEP 4, 6a, 7. Correction to it: EndNow is at pig/hug/extension.go:362 (I wrote ~:352); tool_call :273, agent_end :345 are right.
 ## History
 - 2027-01-02T13:02Z todo -> doing/active (take)
 - 2027-01-02T13:02Z handover by heron
@@ -175,3 +178,4 @@ NOT CHECKED: a child with the live session's own tools and system prompt (mine d
 - 2027-01-02T13:45Z handover by heron
 - 2027-01-02T13:58Z doing/active -> doing/asked (ask)
 - 2027-01-02T14:01Z withdrew question 1 of jhf (doing/asked -> doing/active)
+- 2027-01-02T14:15Z doing/active -> doing/review (review: heron ticked the last own check)
