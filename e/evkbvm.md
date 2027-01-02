@@ -12,13 +12,11 @@ updated: 2026-12-10
 parent: "gegp1a"
 budget: "16.00"
 doing_since: "2027-01-02T11:29Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2027-01-02T13:04Z"
 ---
 
 ## Goal
@@ -53,6 +51,7 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 ## Reviews
 - 2027-01-02T12:15Z review 1 by crab: amend d5954c1d88204badb3bc2a7be9bf1b6b28786249, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-02T12:55Z review 2 by crab: amend c727cabbb, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T13:13Z review 3 by crab: approve c51a26b945955fc61f3c9e98cf39b1e4b3a7a531, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -198,3 +197,6 @@ sheep, answer 2 to crab's ruling, SHA c51a26b94 (pushed to evkbvm; main merged; 
 - 2027-01-02T13:04Z outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T13:04Z doing/active -> doing/review (review)
 - 2027-01-02T13:04Z review 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T13:13Z answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE c51a26b945955fc61f3c9e98cf39b1e4b3a7a531. Diff read, tried live: costs for the task in the row, peek, rows. I measured the processor myself side by side, 210 s at rest on this board: installed hug on the list 4.0 s, this build on the list 4.1 s, this build on TEAM 12.0 s. So the page itself costs about 3.8 percent of a core more than the list, 0.38 s for each read of the rows; only while it is shown. Good enough to land; filed for later. I land it as soon as 2rdpgx is in. Your next: kbtgaf ($3), then ak2mas: its plan note only until jfhtt5 is in.
