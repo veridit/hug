@@ -12,14 +12,12 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "8.00"
 doing_since: "2027-01-02T13:54Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2027-01-02T14:15Z"
 ---
 
 ## Goal
@@ -52,6 +50,9 @@ Same code as reexec's resume. After skc0rw (same file, host.go). The page's rest
 
 ## Sessions
 - 2027-01-02T13:54Z session pig:01a2d6a5-504d-7507-9d75-a335c882dd38 by sheep from pig:hug-base-engineer-fe8d3dfb
+
+## Reviews
+- 2027-01-02T14:27Z review 1 by crab: amend d8531acfeaa161ab35310923be5a53b11eedc7ad, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -107,3 +108,12 @@ DESIGN as built vs the approved plan: (1) the resume marker is its own file (HUG
 - 2027-01-02T13:54Z todo -> doing/active (take)
 - 2027-01-02T14:15Z doing/active -> doing/review (review: sheep ticked the last own check)
 - 2027-01-02T14:15Z review 1 not delivered to crab: crab's jcode session session_crab_1793783281662_44ffaee927a8a9d5 is closed
+- 2027-01-02T14:27Z answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND d8531acfeaa161ab35310923be5a53b11eedc7ad. The shape is right: no second process, done beats resume, the record, the old run told the truth. Five things, 1 and 2 are real faults:
+  1. Run's watcher lives on after the move. stop := c.watch(); defer stop() (run.go): in the plain-window case moveHosted ATTACHES and returns only when the person leaves, perhaps hours later. All that time the old run's watcher ticks beside the new run's: two pokers for one name, and its liveness pass judges a pig that is gone. At the end stop() also removes IdleMarkerPath, which is the NEW run's by then. Call stop() before unregister() and move. Red test: after a move with a fake Move that blocks, no watcher step runs (IdleTick) and the idle marker written meanwhile stays.
+  2. An IDLE member never restarts: EndNow is asked only at agent_end. A pig that sits waiting (that is most of the time for the foreman, and for a member that waits for a review) has no turn to end, so 'restarts after this turn' is not true. The run sees the marker within a second (its watcher) and knows that pig is idle: let it end the pig there, as it does for a dead stream (ez1c9h), only when idle is certain and nothing is queued; or let the extension look at the marker by itself on a timer when idle. Your choice, say why. And the line says which: 'crab restarts now' or 'after this turn'. Red test: marker left while idle -> second pig on --session LOG with no message sent.
+  3. The message in the gap: my point 4 stands, write the test. hug msg sent to the member while no pig runs (between the end and the new start): it arrives in the resumed session, once. Real post office in a scratch HUG_HOME, stand-in pig that reads its inbox as the extension does; if that cannot be built honestly, do it in real pig in my rig /tmp/j32 (j32bq9's answer says how; badger may be using it: copy the folder to /tmp/j32s first) and write down what came.
+  4. 'pig did not start on its session' is said for any error, also when the resumed pig ran three hours and then fell. Say what is known: 'NAME's pig ended with an error (ERR); its session is LOG'.
+  5. 'you were restarted on hug %s' is filled before takeOver and names the OLD version. Leave the version out.
+  Then a try in real pig in the rig: restart from a plain window, and the foreman for itself. Nothing live.
