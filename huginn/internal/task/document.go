@@ -387,6 +387,8 @@ type Document struct {
 	frontEnd         int
 	frontmatterValid bool
 	newline          string
+	// Withdrawn names the questions this edit withdrew unanswered (4yzn3b).
+	Withdrawn []string
 	// layout3: the file is C/ID.md (w40cmk), so rank: and group: are read
 	// from the front matter.
 	layout3 bool
@@ -863,6 +865,7 @@ func contains(v []string, s string) bool {
 func (d *Document) Bytes() []byte { return bytes.Clone(d.raw) }
 func (d *Document) replace(lines []string) {
 	fresh := Parse(d.Task.Path, []byte(strings.Join(lines, "")))
+	fresh.Withdrawn = d.Withdrawn
 	*d = *fresh
 }
 func (d *Document) SetField(k string, value any) error {

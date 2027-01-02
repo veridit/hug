@@ -481,6 +481,11 @@ func (d *Document) insertAfterQuestion(n int, text string) error {
 // (resume, wait, done, drop): nobody is waiting on them, so a later ask
 // must not bring them back. moved is the move, "doing/asked ->
 // doing/active".
+// WithdrawnLine is what a move says of a question it withdrew unanswered.
+func WithdrawnLine(q AskedQuestion) string {
+	return "question " + strconv.Itoa(q.N) + " to " + q.To + " is withdrawn, unanswered"
+}
+
 func withdrawOpen(d *Document, moved string) {
 	if ownHolds(d.Task, "asked") && d.Task.State == "doing" {
 		return
@@ -490,7 +495,15 @@ func withdrawOpen(d *Document, moved string) {
 	if ownHolds(d.Task, "design") && d.Task.State == "todo" {
 		return
 	}
+	// The old form (asked_* and no ## Questions) has one open question too;
+	// its fields leave with the stage, so it is only said (4yzn3b).
+	if len(d.Task.Questions) == 0 {
+		if q, ok := legacyQuestion(d.Task); ok {
+			d.Withdrawn = append(d.Withdrawn, WithdrawnLine(q))
+		}
+	}
 	for _, q := range OpenQuestions(d.Task) {
+		d.Withdrawn = append(d.Withdrawn, WithdrawnLine(q))
 		lines := append([]string(nil), d.lines...)
 		sec, ok := d.sections[QuestionsSection]
 		if !ok {
