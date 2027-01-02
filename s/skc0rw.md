@@ -51,3 +51,4 @@ check 2: TestAStaleLiveFileDoesNotStopAStart (pid gone; another program's pid): 
 ## History
 - 2027-01-02T11:10Z todo -> doing/active (take)
 - 2027-01-02T11:40Z doing/active -> doing/review (review: badger ticked the last own check)
+- 2027-01-02T11:40Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
