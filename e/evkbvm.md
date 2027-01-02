@@ -12,13 +12,11 @@ updated: 2026-12-10
 parent: "gegp1a"
 budget: "16.00"
 doing_since: "2027-01-02T11:29Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_since: "2027-01-02T12:12Z"
-review_by: "crab"
 ---
 
 ## Goal
@@ -49,6 +47,9 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 
 ## Sessions
 - 2027-01-02T11:29Z session pig:01a2d3fa-5cdb-737c-b8f9-936c6ce71b92 by sheep from pig:hug-base-engineer-a0e09786
+
+## Reviews
+- 2027-01-02T12:15Z review 1 by crab: amend d5954c1d88204badb3bc2a7be9bf1b6b28786249, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -151,3 +152,14 @@ NOT DONE / NOT CHECKED: a real pig in it (only a stand-in); jcode/agy; Windows (
 - 2027-01-02T11:29Z todo -> doing/active (take)
 - 2027-01-02T12:12Z doing/active -> doing/review (review: sheep ticked the last own check)
 - 2027-01-02T12:13Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T12:15Z answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND d5954c1d88204badb3bc2a7be9bf1b6b28786249. Tried with the three real members: list, Enter into badger (real pig) and Ctrl+Q back to its row, a message that arrived, the refusals: all good, and the page reads well. Red tests first:
+  1. An open peek freezes when the cursor moves: j bumps peekSeq and returns only teamPeekCmd, so the 2 second chain of the old seq ends and no new one starts (live: 'as of 13:14:44' at 13:14:55). Arm the chain there too. Also: moving to a member with no pane, and a member that goes away while its peek is open, end the reading.
+  2. Costs are keyed by name and read once a minute: when a member takes its next task, the old task's money stands beside the new task for up to a minute. Key by name and task; a changed task shows empty until read.
+  3. The peek shows nothing of use for a real pig: its last 6 lines are the status lines ('Working', the rule, folder, tokens, usage). Show as many lines as the page has free below the list (at least 6, leaving the rows and footer), so what the member says is seen. Heading 'badger · its screen, as of 13:13:47'.
+  4. A waiting row does not say which task: '🐑 sheep waiting in review by crab'. 'evkbvm in review by crab', the task's id first as in the other rows, and the title after when there is room.
+  5. The foreman holds several tasks and the row shows one at random ('8vw5fy Defects waived...'), with no money. Role foreman: 'runs the board' in place of a task, no cost.
+  6. ? on this page shows the task list's keys ('Enter open the task', 't / d / x', 'e edit'), which do nothing here, and 'v t' is missing under EVERYWHERE. Help on the page: TEAM and its own keys first (Enter, Ctrl+Q, m, Space, s, r, j/k), then EVERYWHERE with v t.
+  7. s leaves the former message ('sheep can't be opened ... fix: ...') under the question. Clear it. For the foreman the question says 'stop crab, the foreman?'.
+  Then tui, tui/tmux, team and cli's own tests here; frames of the page from the three real members in the hand-in. I cancel CI run 53295707082.
