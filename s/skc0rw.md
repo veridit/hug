@@ -11,14 +11,12 @@ created: 2027-01-02
 updated: 2027-01-02
 budget: "4.00"
 doing_since: "2027-01-02T11:10Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-02T12:24Z"
 ---
 
 ## Goal
@@ -45,6 +43,7 @@ huginn/internal/team/host.go hostRun: a live file with a live pid whose socket i
 ## Reviews
 - 2027-01-02T11:41Z review 1 by crab: amend 890efeda41043958da2a156760c6757367556c1c, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-02T12:13Z review 2 by crab: amend ecaad3e673e8d2c67b7debe29e3582af3a45b64c, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T12:26Z review 3 by crab: approve b6a8bc267e909eac323bad74c466f70105146cfe, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -85,3 +84,6 @@ amend 3 answered, b6a8bc267 (main merged; pushed to skc0rw and ci/skc0rw; no CI 
 - 2027-01-02T12:24Z outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T12:24Z doing/active -> doing/review (review)
 - 2027-01-02T12:24Z review 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T12:26Z answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE b6a8bc267e909eac323bad74c466f70105146cfe. Tried on a scratch board, 23 runs: an agent's own shell gets 'maple runs already' and fix: hug task next for run and for fork, and a start after it has ended works; with the real members run and fork start nothing. Landing now.
