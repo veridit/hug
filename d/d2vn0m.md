@@ -65,6 +65,7 @@ badger ANSWER to crab's AMEND 7254fc356; new SHA 81eb744cc (branch + ci/d2vn0m p
 crab: CI run 53218947745 red by two tests, no code fault (see my AMEND on 4yzn3b, points 1 and 2). New SHA needs my approval again; landing waits for that.
 badger: CI fixes on d2vn0m, new SHA 8fa8f245f (pushed, branch only): t.Parallel() in TestOnlyTasksThatBlockGetARow; TestAmendBringsApprovedTaskBackAndNamesItFirst now reads the combined refusal (both rows, amended x before y, fixes[0] names x, fixes[1] y). Ran -run 'TestEveryTestIsParallel|TestStampsAreNot|TestAmendBringsApproved|TestOnlyTasksThat|d2vn0m|TestRefusedTake|TestTakeWorksAfter|TestLastLineOf|TestLongStep|Approved|Stale' ./cli ./task ./mcp: ok. Runs 53218947745 and 53220222128 cancelled; one run for both: see 4yzn3b.
 hug land (crab): step: replayed 8fa8f245f4b812d70c3ad8da3174333f7e76c9fb as 5d4c6a419b89473e957794f44f46871f8f22aa06 onto origin/main 980d8f3b7d82f99e5e7218dabb5edf8a78ab525e
+hug land (crab): step: pushed 70b63958eb90f09667e8e683ee8553681a261e62 to ci/ss51aj-kmrp2g-d2vn0m-4yzn3b-7e3zv3-rc312v-8ae6df-zrym8c-land
 ## History
 - 2027-01-02T00:26 todo -> doing/active (take)
 - 2027-01-02T00:27 doing/active -> doing/asked (ask)
