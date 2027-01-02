@@ -229,9 +229,10 @@ func Extension() *sdk.Extension {
 		}
 		if read.RowsOK {
 			board := piginbox.BoardRows(all, piginbox.Zone())
+			roles := piginbox.LiveRoles(live)
 			for _, n := range piginbox.LiveNames(live) {
 				r := board[n]
-				r.Name = n
+				r.Name, r.Role = n, roles[n]
 				read.Rows = append(read.Rows, r)
 			}
 		}

@@ -21,6 +21,13 @@ import (
 // a rule below; F2 folds them to the one row that hides only the blank row).
 // pig does not tell an extension of PageUp, Ctrl+Up or the wheel, so the rows
 // cannot fold by themselves while he scrolls.
+//
+// The last row of the person's own words (j32bq9) is one more row, two in a
+// window 40 rows high or more, above the rule: the self row, three members,
+// "+N more" and the rule are 6 rows (N=6, 17 left of a page by the measure
+// above), 7 with that row (16 left), 8 with two (15 left). The words are what he typed last, so the screen says what it is about
+// while his own message has scrolled away; that cost was not measured
+// again in pig.
 
 // panelOthers are the members other than self, the ones that wait on self
 // first, then the other waiting ones, then the ones that work; a stable order.
@@ -30,7 +37,7 @@ func panelOthers(rows []Row, self string) []Row {
 	for _, r := range rows {
 		if r.Name != self && !seen[r.Name] {
 			seen[r.Name] = true
-			r.Name, r.Task, r.Check, r.Wait = Clean(r.Name), Clean(r.Task), Clean(r.Check), Clean(r.Wait)
+			r.Name, r.Role, r.Task, r.Check, r.Wait = Clean(r.Name), Clean(r.Role), Clean(r.Task), Clean(r.Check), Clean(r.Wait)
 			r.Slug, r.Tags = Clean(r.Slug), cleanTags(r.Tags)
 			out = append(out, r)
 		}
@@ -177,18 +184,26 @@ func PanelOpen(rows []Row, self, role string, width, height int, now time.Time) 
 	if len(others) > room {
 		shown = others[:room-1]
 	}
-	var nameW, idW, dotW int
+	var nameW, idW, dotW, roleW int
 	var slugW, tagW int
 	for _, r := range shown {
+		roleW = max(roleW, Cells(r.Role))
 		nameW, idW, dotW = max(nameW, Cells(r.Name)), max(idW, Cells(r.Task)), max(dotW, Cells(dots(r.Done, r.Total)))
 		slugW, tagW = max(slugW, Cells(r.Slug)), max(tagW, Cells(tagsText(r.Tags)))
 	}
 	// The slug and tags join the head while 12 cells are left for the text
 	// (0rj6k2): the tags go first.
-	base := 2 + 1 + nameW + 2 + idW + 1 + dotW + 2
+	if roleW > 0 {
+		roleW += 2 // j32bq9: a role after the name
+	}
+	base := 2 + 1 + nameW + 2 + roleW + idW + 1 + dotW + 2
 	withSlug, withTags := slugW > 0 && base+slugW+2+12 <= width, tagW > 0 && base+slugW+2+tagW+2+12 <= width
 	for _, r := range shown {
-		head := pad(Icon(r.Name), 2) + " " + pad(r.Name, nameW) + "  " + pad(r.Task, idW) + " " + pad(dots(r.Done, r.Total), dotW) + "  "
+		head := pad(Icon(r.Name), 2) + " " + pad(r.Name, nameW) + "  "
+		if roleW > 0 {
+			head += pad(r.Role, roleW-2) + "  "
+		}
+		head += pad(r.Task, idW) + " " + pad(dots(r.Done, r.Total), dotW) + "  "
 		if withSlug {
 			head += pad(r.Slug, slugW) + "  "
 			if withTags {
@@ -247,22 +262,27 @@ func waitWords(wait string) string {
 	return "waits"
 }
 
+// selfBar is the mark at the left edge of this session's row (j32bq9): it
+// shows without colour, and pig/hug makes the row bold and in the accent
+// colour.
+const selfBar = "▌"
+
 // PanelRows is the panel at rest (0rj6k2, Jorgen's choice A: at the top):
-// this session's row, one row per member other than self (at most three, the
-// ones that wait on this session first, then "+N more"), and a rule over the
-// width. A row is icon, name, task id, count, slug, tags, what it waits on,
-// in columns. The wait gets the room left on its own row, cut with "…"; when
-// narrow the wait is cut first, then the tags go, then the slug (the same for
-// every row so the columns stay), then the wait is the word "waits"; a name,
-// an id and a count never. A part is whole or left out.
+// this session's row first, with the bar at the left, then one row per member
+// other than self (at most three, the ones that wait on this session first,
+// then "+N more"), and a rule over the width. A row is icon, name, role, task
+// id, count, slug, tags, what it waits on, in columns that line up across the
+// rows; this session's row says "runs the board" where the task would be. The
+// wait gets the room left on its own row, cut with "…"; when narrow the wait
+// is cut first, then the tags go, then the slug (the same for every row so the
+// columns stay), then the wait is the word "waits"; a name, a role, an id and
+// a count never. A part is whole or left out.
 func PanelRows(rows []Row, self, role string, width int) []string {
-	out := []string{Truncate(selfPart(self, role, true), width)}
 	others := panelOthers(rows, self)
 	const most = 3
 	shown := others[:min(len(others), most)]
-	if len(shown) > 0 {
-		out = append(out, memberRows(shown, width)...)
-	}
+	all := append([]Row{{Name: Clean(self), Role: Clean(role), self: true}}, shown...)
+	out := memberRows(all, width)
 	if len(others) > len(shown) {
 		out = append(out, Truncate(fmt.Sprintf("+%d more", len(others)-len(shown)), width))
 	}
@@ -276,22 +296,26 @@ func PanelRows(rows []Row, self, role string, width int) []string {
 // cells is the one; when none has, the last level, where a wait with under 12
 // cells left is the one word "waits", and with no room for that it goes.
 func memberRows(rows []Row, width int) []string {
-	var lines []string
 	for level := 0; level <= 2; level++ {
 		lines, fits := memberLines(rows, level, width, level == 2)
 		if fits {
 			return lines
 		}
 	}
-	lines, _ = memberLines(rows, 2, width, true)
+	lines, _ := memberLines(rows, 2, width, true)
 	return lines
 }
 
 func memberLines(rows []Row, level, width int, last bool) ([]string, bool) {
 	const minWait = 12
-	var nameW, idW, cntW, slugW, tagW int
+	var nameW, roleW, idW, cntW, slugW, tagW int
 	counts := make([]string, len(rows))
 	for i, r := range rows {
+		nameW = max(nameW, Cells(r.Name))
+		if r.self {
+			continue // its row has no task: it does not widen the task's columns
+		}
+		roleW = max(roleW, Cells(r.Role)) // no member's role known: no column of blanks
 		id := r.Task
 		if id == "" {
 			id = "no task"
@@ -299,17 +323,31 @@ func memberLines(rows []Row, level, width int, last bool) ([]string, bool) {
 		if r.Total > 0 {
 			counts[i] = fmt.Sprintf("%d/%d", r.Done, r.Total)
 		}
-		nameW, idW, cntW = max(nameW, Cells(r.Name)), max(idW, Cells(id)), max(cntW, Cells(counts[i]))
+		idW, cntW = max(idW, Cells(id)), max(cntW, Cells(counts[i]))
 		slugW, tagW = max(slugW, Cells(r.Slug)), max(tagW, Cells(tagsText(r.Tags)))
 	}
 	out := make([]string, len(rows))
 	fits := true
 	for i, r := range rows {
+		mark := " "
+		if r.self {
+			mark = selfBar
+		}
+		l := mark + pad(Icon(r.Name), 2) + " " + pad(r.Name, nameW)
+		if roleW > 0 || r.Role != "" && r.self {
+			l += "  " + pad(r.Role, roleW)
+		}
+		if r.self {
+			l += "  runs the board"
+			out[i] = strings.TrimRight(l, " ")
+			fits = fits && Cells(out[i]) <= width
+			continue
+		}
 		id := r.Task
 		if id == "" {
 			id = "no task"
 		}
-		l := pad(Icon(r.Name), 2) + " " + pad(r.Name, nameW) + "  " + pad(id, idW) + " " + pad(counts[i], cntW)
+		l += "  " + pad(id, idW) + " " + pad(counts[i], cntW)
 		if level <= 1 && slugW > 0 {
 			l += "  " + pad(r.Slug, slugW)
 		}
@@ -351,6 +389,7 @@ type PanelState struct {
 	mu     sync.Mutex
 	open   bool
 	folded bool
+	input  string // what the person typed last (j32bq9)
 }
 
 // Folded reports whether F2 has folded the rows to the one line.
@@ -377,7 +416,7 @@ func (p *PanelState) ToggleFold() bool {
 // Reset is a new session: the rows, nothing folded or open.
 func (p *PanelState) Reset() {
 	p.mu.Lock()
-	p.open, p.folded = false, false
+	p.open, p.folded, p.input = false, false, ""
 	p.mu.Unlock()
 }
 
@@ -404,9 +443,33 @@ func (p *PanelState) Fold() {
 }
 
 // Input is a message that reached the session; source is pig's: a message the
-// user sent folds the panel, one an extension sent (hug's inbox) does not.
-func (p *PanelState) Input(source, text string) {
+// user sent folds the panel, one an extension sent (hug's inbox) does not. It
+// returns the text the person typed, as the panel will show it, "" when the
+// message is not his words (TypedInput): the caller keeps that in the session
+// file (InputEntry).
+func (p *PanelState) Input(source, text string) string {
 	if source != "extension" {
 		p.Fold()
 	}
+	typed := TypedInput(source, text)
+	if typed != "" {
+		p.mu.Lock()
+		p.input = typed
+		p.mu.Unlock()
+	}
+	return typed
+}
+
+// LastInput is the text the person typed last, "" when none is known.
+func (p *PanelState) LastInput() string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.input
+}
+
+// SetLastInput sets it from the session file, at the start of a session.
+func (p *PanelState) SetLastInput(text string) {
+	p.mu.Lock()
+	p.input = text
+	p.mu.Unlock()
 }

@@ -17,6 +17,7 @@ import (
 // ticked, the first open check, and what it waits on.
 type Row struct {
 	Name, Task  string
+	Role        string   // the team role from hug team ls: "engineer"
 	Title       string   // the task's title, one clean line
 	Slug        string   // the task's slug (0rj6k2)
 	Tags        []string // its labels, as the board gives them
@@ -24,6 +25,7 @@ type Row struct {
 	Check       string    // the first open check, "" when none is open
 	Wait        string    // "asked jhf: the question", "waiting on a CI run", "" when it works
 	Since       time.Time // when the wait began, to the minute; zero when unknown
+	self        bool      // this session's own row of the panel (j32bq9)
 }
 
 // BoardRows reads `hug task ls --state doing --jsonl` and gives, for each

@@ -25,6 +25,7 @@ type Row struct {
 	Check       string    // the first open check, "" when none is open
 	Wait        string    // "asked jhf: the question", "waiting on a CI run", "" when it works
 	Since       time.Time // when the wait began, to the minute; zero when unknown
+	self        bool      // this session's own row of the panel (j32bq9)
 }
 
 // BoardRows reads `hug task ls --state doing --jsonl` and gives, for each

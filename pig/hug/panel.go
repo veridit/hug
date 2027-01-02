@@ -2,6 +2,7 @@ package hug
 
 import (
 	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -70,7 +71,36 @@ func (p *teamPanel) Render(w int) []string {
 		}
 		return nil
 	}
-	return piginbox.PanelRows(rows, self, role, w)
+	h := 0
+	if height != nil {
+		h = height()
+	}
+	lines := piginbox.PanelRowsWithInput(rows, self, role, w, h, p.state.LastInput())
+	// This window's row: bold and in the accent colour (its bar shows without
+	// colour); the person's last words in the colour of his own messages.
+	if th, ok := p.theme(ctx, has); ok {
+		lines = piginbox.MarkSelf(lines, func(s string) string { return th.Bold(th.Fg("accent", s)) })
+		for i, l := range lines {
+			if strings.HasPrefix(l, "you: ") || i > 0 && strings.HasPrefix(l, "     ") && strings.HasPrefix(lines[i-1], "you: ") {
+				lines[i] = th.Fg("userMessageText", l)
+			}
+		}
+	}
+	return lines
+}
+
+// theme is pig's active theme, ok false when there is no session context or
+// it is of a replaced session.
+func (p *teamPanel) theme(ctx sdk.Context, has bool) (th sdk.UITheme, ok bool) {
+	if !has {
+		return th, false
+	}
+	defer func() {
+		if recover() != nil { // a context of a replaced session
+			ok = false
+		}
+	}()
+	return ctx.UITheme(), true
 }
 
 // HandleInput is never called: the overlay does not take the keys.
@@ -207,14 +237,22 @@ func (p *teamPanel) install(e *sdk.Extension) {
 	e.Shortcut("f2", "Fold the team rows to one line, or open them", p.fold)
 	e.Command("team-panel", "Show or fold the team list with every member (the coordinator's)", func(ctx sdk.Context, _ string) error { return p.toggle(ctx) })
 	// A message the user sends folds it; so does a new session.
-	e.OnEvent("input", func(_ sdk.Context, data map[string]any) (any, error) {
+	e.OnEvent("input", func(ctx sdk.Context, data map[string]any) (any, error) {
 		src, _ := data["source"].(string)
-		p.state.Input(src)
+		text, _ := data["text"].(string)
+		// What the person typed is kept in the session file (j32bq9): pig
+		// marks no source on a user message there.
+		if typed := p.state.Input(src, text); typed != "" && p.ctl.Coordinator() {
+			_ = ctx.AppendEntry(piginbox.InputEntry, map[string]string{"text": typed})
+		}
 		p.redraw()
 		return nil, nil
 	})
-	e.OnEvent("session_start", func(sdk.Context, map[string]any) (any, error) {
+	e.OnEvent("session_start", func(ctx sdk.Context, _ map[string]any) (any, error) {
 		p.state.Reset()
+		if f, err := ctx.GetSessionFile(); err == nil && f != nil {
+			p.state.SetLastInput(piginbox.LastInputFromSession(*f))
+		}
 		p.redraw()
 		return nil, nil
 	})

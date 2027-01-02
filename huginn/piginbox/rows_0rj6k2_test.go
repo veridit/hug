@@ -19,9 +19,9 @@ func rule(w int) string { return strings.Repeat("─", w) }
 // 0rj6k2 check 6: the frame of the task's Details at 87 columns, with one
 // and with two members: this session, a row per member in columns, a rule.
 func TestPanelRowsFrameAt87WithOneAndTwoMembers(t *testing.T) {
-	sheep := Icon("sheep") + " sheep  r6ksdf 0/5  enter-palette-runs-marked  #tui  waits on a CI run"
-	panda := Icon("panda") + " panda  m31gkd 1/4  open-editor-does-not"
-	crab := Icon("crab") + " crab · foreman"
+	sheep := " " + Icon("sheep") + " sheep  r6ksdf 0/5  enter-palette-runs-marked  #tui  waits on a CI run"
+	panda := " " + Icon("panda") + " panda  m31gkd 1/4  open-editor-does-not"
+	crab := "▌" + Icon("crab") + " crab   foreman  runs the board" // j32bq9: the bar, the role, in the members' columns
 	got := PanelRows(frameRows()[:1], "crab", "foreman", 87)
 	if want := []string{crab, sheep, rule(87)}; strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("one member:\ngot  %q\nwant %q", got, want)
@@ -71,7 +71,7 @@ func TestPanelRowsFiveMembersThreeRowsAndMoreAloneOneRow(t *testing.T) {
 		t.Errorf("five members:\n%q", got)
 	}
 	got = PanelRows(nil, "crab", "foreman", 87)
-	if want := []string{Icon("crab") + " crab · foreman", rule(87)}; strings.Join(got, "|") != strings.Join(want, "|") {
+	if want := []string{"▌" + Icon("crab") + " crab  foreman  runs the board", rule(87)}; strings.Join(got, "|") != strings.Join(want, "|") {
 		t.Errorf("alone: got %q want %q", got, want)
 	}
 }

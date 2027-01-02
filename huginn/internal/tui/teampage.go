@@ -490,12 +490,15 @@ func (m model) teamText() string {
 			"  Start one:  hug team run engineer   ("+m.opts.Team.Back()+" brings you back here)")
 		return strings.Join(out, "\n")
 	}
-	nameW, costW := 0, len("this task")
+	nameW, roleW, costW := 0, 0, len("this task")
 	for _, r := range rows {
-		nameW = max(nameW, ansi.StringWidth(r.Name))
+		nameW, roleW = max(nameW, ansi.StringWidth(r.Name)), max(roleW, ansi.StringWidth(r.Role))
+	}
+	if roleW > 0 {
+		roleW++ // j32bq9: the role after the name, whole at every width
 	}
 	const stateW, minsW = 8, 9
-	fixed := 2 + 3 + nameW + 1 + stateW + 1
+	fixed := 2 + 3 + nameW + 1 + roleW + stateW + 1
 	// "$2.01 of $16" when a limit is set and the text keeps room; else "$2.01".
 	wide := costW
 	for _, r := range rows {
@@ -533,7 +536,7 @@ func (m model) teamText() string {
 			text = r.Task + " " + ansi.Truncate(r.Title, max(room-ansi.StringWidth(r.Task)-1, 0), "…")
 		}
 		text = ansi.Truncate(text, room, "…")
-		line := cur + padTo(r.Icon, 2) + " " + padTo(r.Name, nameW) + " " + padTo(r.State, stateW) + " " +
+		line := cur + padTo(r.Icon, 2) + " " + padTo(r.Name, nameW) + " " + padTo(r.Role, roleW) + padTo(r.State, stateW) + " " +
 			padTo(text, room) + " " + padLeft(teamMinutes(r.Since), minsW) + "  " + padLeft(m.teamCostText(r, withLimit), costW)
 		if cur == "> " {
 			line = m.styles.accent.Render(fit(line, w))
