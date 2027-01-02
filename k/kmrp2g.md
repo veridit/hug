@@ -137,6 +137,15 @@ landed 9e087b1 on main 2027-01-01: kmrp2g: the write-reply test reads needs / no
 landed 7aeeac4 on main 2027-01-02: kmrp2g: tmux goldens (TestTmuxGolden and the prompt pages) read needs and the…
 landed 980d8f3 on main 2027-01-02: Land kmrp2g on main (kmrp2g)
 hug land (crab): on main 980d8f3b7d82f99e5e7218dabb5edf8a78ab525e (CI RUN 53284599873, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 18 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+question for check 5 to jhf: Do the new words for links between tasks read well?
+  
+  1. Open `hug tui` and any task
+  2. Press `N`: it asks for a new task that this one needs
+  3. Write a title and press Enter
+  4. The task's page now shows it under NEEDS
+  5. Open the new task: your first one stands under NEEDED BY
+  
+  Tick the check if it reads well, or say what does not. You can drop the trial task afterwards with `:drop`.
 ## History
 - 2027-01-01T20:05 todo -> todo/design (ask)
 - 2027-01-01T15:30 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
