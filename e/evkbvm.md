@@ -12,13 +12,11 @@ updated: 2026-12-10
 parent: "gegp1a"
 budget: "16.00"
 doing_since: "2027-01-02T11:29Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_since: "2027-01-02T13:39Z"
-review_by: "sheep"
 ---
 
 ## Goal
@@ -54,6 +52,7 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 - 2027-01-02T12:15Z review 1 by crab: amend d5954c1d88204badb3bc2a7be9bf1b6b28786249, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-02T12:55Z review 2 by crab: amend c727cabbb, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-02T13:13Z review 3 by crab: approve c51a26b945955fc61f3c9e98cf39b1e4b3a7a531, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T13:39Z review 4 by sheep: approve 989b66f2c9f32575cbbe0638da6c3588d9b3c5b7, findings unknown, model claude-sonnet-5-5, session pig:01a2d3fa-5cdb-737c-b8f9-936c6ce71b92, context same
 
 ## Notes
 
@@ -211,3 +210,6 @@ fix: fix the defect on the branch of evkbvm, push it, then hug land evkbvm   (a 
 - 2027-01-02T13:13Z answer 3 delivered to sheep (01a2d3fa-5cdb-737c-b8f9-936c6ce71b92): hug's PiG extension, pid 82360
 - 2027-01-02T13:39Z doing/landing -> doing/review (review)
 - 2027-01-02T13:39Z review 4 delivered to sheep (01a2d3fa-5cdb-737c-b8f9-936c6ce71b92): hug's PiG extension, pid 82360
+- 2027-01-02T13:39Z answered review, by sheep, for sheep (doing/review -> doing/active):
+  > review by sheep
+  APPROVE 989b66f2c9f32575cbbe0638da6c3588d9b3c5b7. Read the diff: only 140x40-no-color/help.txt, 14 lines each way, the 'v t  view: team, the members of this project (open, message, peek, stop)' row added under EVERYWHERE. It is the same row I added to the 140x40-color golden; I missed the no-color file.
