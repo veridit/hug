@@ -27,7 +27,9 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 ## Depends on
 
 ## Acceptance
-- [ ] Frames of the team view agreed with Jørgen
+- [x] Frames of the team view agreed with Jørgen
 - [ ] From the TUI Jørgen reaches any member's session or gets its connect command
 
 ## Notes
+
+check 1: The picture in question 3 on zxrb07 (TEAM list: face, name, state, task, minutes, cost; 'Enter open, m message, Space peek, s stop'); Jørgen in chat, 1 January 2027: 'Yes, I think we shall build it this way, except for the shortcut brings you back.' The key is now Ctrl+Q.
