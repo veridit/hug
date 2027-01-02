@@ -100,22 +100,28 @@ type Config struct {
 	// run restarts a member on the same task after a handover at most twice
 	// while it does not change. nil: no progress is ever seen.
 	Progress  func(name, dir, task string) (string, error)
-	Handover  bool                 // a restart after a handover: the member continues Task
-	Resume    string               // ez1c9h: start pig on this session log (--session) instead of forking the base
-	ResumeMsg string               // the message the resumed member starts with
-	rs        *restartBox          // hug team run: what the watcher asks of Run
-	foreman   bool                 // the run is a foreman (3cxk52): no task, pokes only for what waits on it
-	Next      bool                 // a restart under hug team run: the member takes the next task queued for it
-	Restart   string               // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
-	IdleTick  <-chan chan struct{} // tests: each receive is one watcher step, acknowledged by closing the channel; nil: a one-second ticker
-	GH        string               // hug team run: the gh binary that reads CI runs; "" is gh on PATH
-	Board     string               // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
-	Model     string               // pig --model, same for base and fork
-	Thinking  string               // pig --thinking, same for base and fork
-	Env       []string             // the environment pig runs in
-	Out       io.Writer            // what hug says
-	Now       func() time.Time
-	Rand      *rand.Rand // picks a member name; nil: seeded from the clock
+	Handover  bool   // a restart after a handover: the member continues Task
+	Resume    string // ez1c9h: start pig on this session log (--session) instead of forking the base
+	ResumeMsg string // the message the resumed member starts with
+	hostExe   string // the hug a hosted start runs (ak2mas): "" is this binary
+	Session   string // hug team run --session FILE: resume this pig session log (ak2mas)
+	New       bool   // hug team run --new: start fresh, whatever the last session was
+	// Move starts the run of a member that asked to restart, in hug's own
+	// window, when this run is not in hug's server (ak2mas); nil: hug's own.
+	Move     func(c Config, role, session string) error
+	rs       *restartBox          // hug team run: what the watcher asks of Run
+	foreman  bool                 // the run is a foreman (3cxk52): no task, pokes only for what waits on it
+	Next     bool                 // a restart under hug team run: the member takes the next task queued for it
+	Restart  string               // hug team run: the marker file the extension writes when a task ends (HUG_TEAM_RESTART)
+	IdleTick <-chan chan struct{} // tests: each receive is one watcher step, acknowledged by closing the channel; nil: a one-second ticker
+	GH       string               // hug team run: the gh binary that reads CI runs; "" is gh on PATH
+	Board    string               // hug team run: the board the run serves, the repo's git common dir (HUG_TEAM_BOARD)
+	Model    string               // pig --model, same for base and fork
+	Thinking string               // pig --thinking, same for base and fork
+	Env      []string             // the environment pig runs in
+	Out      io.Writer            // what hug says
+	Now      func() time.Time
+	Rand     *rand.Rand // picks a member name; nil: seeded from the clock
 	// WhoNames lists the names of every live session hug msg who knows, in
 	// any repository or client (sqmry3): a picked name is never one of them.
 	WhoNames func() []string
@@ -446,7 +452,7 @@ func (c Config) Fork(arg string) error {
 		if role != Foreman { // a foreman's done ends nothing: no marker to leave (3cxk52)
 			env = append(env, "HUG_TEAM_RESTART="+c.Restart)
 		}
-		env = append(env, "HUG_TEAM_BOARD="+c.Board, piginbox.IdleEnv+"="+c.IdleMarkerPath())
+		env = append(env, "HUG_TEAM_BOARD="+c.Board, piginbox.IdleEnv+"="+c.IdleMarkerPath(), piginbox.ResumeEnv+"="+c.ResumePath())
 	}
 	if c.InstallPigExt != nil {
 		if acted, err := c.InstallPigExt(); err != nil {

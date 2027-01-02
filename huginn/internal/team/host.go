@@ -199,15 +199,21 @@ func (c Config) startHosted(tmuxBin, label, key, role string) (session, envFile 
 		return "", "", err
 	}
 	self, err := os.Executable()
+	if c.hostExe != "" { // a moved run starts the installed hug, not the old binary it is
+		self, err = c.hostExe, nil
+	}
 	if err != nil {
 		os.Remove(envFile)
 		return "", "", err
 	}
 	words := []string{self, "team", "run", role}
-	for _, fl := range [][2]string{{"--name", c.Name}, {"--task", c.Task}, {"--cwd", c.Cwd}, {"--model", c.Model}, {"--thinking", c.Thinking}, {"--pig", c.Pig}, {"--env-file", envFile}} {
+	for _, fl := range [][2]string{{"--name", c.Name}, {"--task", c.Task}, {"--cwd", c.Cwd}, {"--session", c.Session}, {"--model", c.Model}, {"--thinking", c.Thinking}, {"--pig", c.Pig}, {"--env-file", envFile}} {
 		if fl[1] != "" {
 			words = append(words, fl[0], fl[1])
 		}
+	}
+	if c.New {
+		words = append(words, "--new")
 	}
 	for i, w := range words {
 		words[i] = shellquote.Quote(shellquote.POSIX, w)
@@ -404,4 +410,40 @@ func (c Config) sweepDeadPanes(tmuxBin, label string, now time.Time) {
 			c.tmuxCmd(tmuxBin, label, "kill-pane", "-t", f[0]).Run()
 		}
 	}
+}
+
+// movedExit is what Run returns when this run's member went on in hug's own
+// window and this window was attached to it: the code is the window's.
+type movedExit struct{ code int }
+
+func (e *movedExit) Error() string { return "moved into hug's window" }
+
+// moveHosted starts member c.Name's run in hug's own server on session
+// (ak2mas), with the installed hug. In a plain window with a terminal this
+// window is attached to it, as hug team run does for a person; in another
+// tmux server's pane, or with no terminal, one line says where it runs.
+func (c Config) moveHosted(role, session string) error {
+	label := c.hostLabel()
+	tmuxBin, err := exec.LookPath("tmux")
+	if err != nil {
+		return fmt.Errorf("tmux is not installed")
+	}
+	key := c.detachKey()
+	if !keyRe.MatchString(key) {
+		return fmt.Errorf("HUG_TEAM_DETACH_KEY=%q is not a tmux key name", key)
+	}
+	c.Session, c.hostExe = session, c.hugPath()
+	target, envFile, err := c.startHosted(tmuxBin, label, key, role)
+	if err != nil {
+		return err
+	}
+	if os.Getenv("TMUX") == "" && isTerminal() {
+		code, gone := c.attach(tmuxBin, label, target, c.Name)
+		if gone {
+			os.Remove(envFile)
+		}
+		return &movedExit{code}
+	}
+	fmt.Fprintf(c.Out, "hug team run: %s runs on in hug's own window: hug team run %s\n", c.Name, c.Name)
+	return nil
 }

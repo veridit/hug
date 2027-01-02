@@ -47,6 +47,9 @@ type Restart struct {
 	// the task still doing (tm86js): hug team run starts a fresh session on the
 	// same task, not the next one.
 	Handover bool `json:"handover,omitempty"`
+	// Resume: hug team restart asked for this pig to end at the end of the turn
+	// and start again on its own session log (ak2mas). It has no task.
+	Resume bool `json:"resume,omitempty"`
 }
 
 // WriteRestart leaves the marker at path.
@@ -71,7 +74,7 @@ func TakeRestart(path string) (Restart, bool) {
 	}
 	os.Remove(path)
 	var r Restart
-	if json.Unmarshal(b, &r) != nil || r.Task == "" {
+	if json.Unmarshal(b, &r) != nil || (r.Task == "" && !r.Resume) {
 		return Restart{}, false
 	}
 	return r, true
@@ -113,7 +116,23 @@ func RestartPending(path string) bool {
 		return false
 	}
 	var r Restart
-	return json.Unmarshal(b, &r) == nil && r.Task != ""
+	return json.Unmarshal(b, &r) == nil && (r.Task != "" || r.Resume)
+}
+
+// ResumeEnv names the resume marker file (ak2mas). hug team run tells every
+// member's pig, the foreman's too: a foreman's done restarts nothing, so it is
+// told no RestartEnv, but hug team restart must still end its pig.
+const ResumeEnv = "HUG_TEAM_RESUME"
+
+// LeaveResume is what hug team restart does: it leaves the resume marker at
+// resume, unless one stands or a done's or handover's marker stands at
+// restart, which wins (that start is already fresh). already says that
+// nothing was written because one was on its way.
+func LeaveResume(resume, restart, member string, now time.Time) (already bool, err error) {
+	if RestartPending(resume) || RestartPending(restart) {
+		return true, nil
+	}
+	return false, WriteRestart(resume, Restart{Member: member, At: now.UTC(), Resume: true})
 }
 
 // EndNow decides at an agent_end whether pig ends: hug left the marker and no

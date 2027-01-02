@@ -364,6 +364,13 @@ func Extension() *sdk.Extension {
 			ctx.Shutdown()
 			return nil, nil
 		}
+		// hug team restart left the resume marker (ak2mas): the same end, and
+		// hug team run starts this pig again on its own session log.
+		if piginbox.EndNow(os.Getenv(piginbox.ResumeEnv), busy) {
+			ctx.Notify("hug: restarting this session on the installed hug: hug team run starts it again on its log", "info")
+			ctx.Shutdown()
+			return nil, nil
+		}
 		// Idle: nothing follows this end. The marker is left when the task is
 		// active (no wait); hug team run reads it, and alone decides whether the
 		// member is stalled and pokes it (pg9hn8).

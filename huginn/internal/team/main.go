@@ -1,6 +1,7 @@
 package team
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -42,6 +43,20 @@ pane (the pane the run records from TMUX_PANE), never the tmux server or another
 pane, never found by a name pattern. It prints "ended NAME (pid N, session S)".
 With no NAME it lists who is running and refuses. A pig resumed by hand has no
 live file and is refused.
+
+hug team restart NAME
+
+Restarts a running member on the installed hug, in the same conversation: it
+waits for the end of the member's turn (no turn is cut off), ends its pig there,
+and starts it again on its own session log with the same model and thinking,
+in hug's own tmux server. The foreman may ask for itself, a member for itself:
+the asker only leaves a marker; its hug team run does the rest. A run in a plain
+window or another tmux server goes on in hug's own window, and this window is
+attached to it when it has a terminal. A run of an older hug cannot do this: it
+is told so, with the way by hand. hug team run NAME of a member that does not
+run resumes its last session (the foreman always; a member while its task is
+still its own and open), --new starts fresh, --session FILE resumes that pig
+session log of this project (refused while a live run holds it).
 
 hug team ls prints each role with how many of this repository's members are running and their
 names, then the project's members from .hug/team/members.json, those running marked live.
@@ -143,6 +158,23 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		}
 		return 0
 	}
+	if args[0] == "restart" {
+		cwd, _ := os.Getwd()
+		c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Out: out, Board: boardOf(cwd)}
+		if len(args) != 2 || strings.HasPrefix(args[1], "-") {
+			fmt.Fprintf(errOut, "hug team restart: needs the NAME of one member\nfix: hug team restart NAME\n")
+			return 2
+		}
+		if c.Board == "" {
+			fmt.Fprintf(errOut, "hug team restart: %s is in no repository, and hug team restart restarts a member of the repository it is run in\nfix: hug team ls\n", cwd)
+			return 1
+		}
+		if err := c.RestartMember(args[1]); err != nil {
+			fmt.Fprintln(errOut, err)
+			return 1
+		}
+		return 0
+	}
 	if args[0] == "ls" {
 		cwd, _ := os.Getwd()
 		c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Out: out, Board: boardOf(cwd)}
@@ -193,7 +225,13 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		}
 		flag := strings.SplitN(a, "=", 2)[0]
 		switch flag {
-		case "--name", "--task", "--cwd", "--model", "--thinking", "--pig":
+		case "--new":
+			if args[0] != "run" {
+				fmt.Fprintf(errOut, "hug team: unexpected %q\nfix: hug team help\n", a)
+				return 2
+			}
+			c.New = true
+		case "--name", "--task", "--cwd", "--model", "--thinking", "--pig", "--session":
 			v, ok := val()
 			if !ok || v == "" {
 				fmt.Fprintf(errOut, "hug team: %s needs a value\nfix: hug team help\n", flag)
@@ -212,6 +250,8 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 				c.Thinking = v
 			case "--pig":
 				c.Pig = v
+			case "--session":
+				c.Session = v
 			}
 		default:
 			if strings.HasPrefix(a, "-") || role != "" {
@@ -258,6 +298,10 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		do = c.Run
 	}
 	if err := do(role); err != nil {
+		var ex *movedExit
+		if errors.As(err, &ex) {
+			return ex.code
+		}
 		fmt.Fprintln(errOut, err)
 		return 1
 	}

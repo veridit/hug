@@ -44,6 +44,7 @@ func (c Config) Run(arg string) error {
 		}
 		c.Name, c.foreman = name, true
 	}
+	given := c.Name != "" // a name given resumes its last session (ak2mas); a name hug picks is new
 	// With no name hug picks a free one (2z2kdh); a name given wins.
 	c, unregister, err := c.register(role)
 	if err != nil {
@@ -59,10 +60,14 @@ func (c Config) Run(arg string) error {
 	if trial != "" {
 		fmt.Fprintln(c.Out, "hug team run: "+trial)
 	}
+	if err := c.startSession(role, given); err != nil {
+		return err
+	}
 	c.rs = &restartBox{}
 	c.Restart = c.MarkerPath()
 	os.Remove(c.Restart) // a marker from an earlier run is not this run's
 	os.Remove(c.IdleMarkerPath())
+	os.Remove(c.ResumePath()) // nor a resume marker
 	stop := c.watch()
 	defer stop()
 	var hc handoverCount
@@ -76,10 +81,14 @@ func (c Config) Run(arg string) error {
 		}
 		os.Remove(c.IdleMarkerPath()) // the next pig's idleness is its own
 		c.rs.started(c.now())
+		resumed := c.Resume
 		err := c.Fork(role)
 		c.Resume, c.ResumeMsg = "", ""
 		c.Handover = false
 		if err != nil {
+			if resumed != "" { // ak2mas: the session is named, and how to open it
+				err = refuse(fmt.Sprintf("%s's pig did not start on its session %s (%v); the log is untouched", c.Name, resumed, err), "hug team run "+c.Name+" --session "+resumed)
+			}
 			c.tellCoordinator(err)
 			return err
 		}
@@ -90,8 +99,38 @@ func (c Config) Run(arg string) error {
 			continue
 		}
 		r, ok := piginbox.TakeRestart(c.Restart)
+		res, resume := piginbox.TakeRestart(c.ResumePath()) // taken either way: a done's marker wins
 		if ok && c.foreman {
 			ok = false // a foreman's done or handover restarts nothing: the board is its state (3cxk52)
+		}
+		if resume && res.Resume && !ok && !(r.Task != "") {
+			session := c.rs.sessionLog()
+			if session == "" {
+				if rec, known := c.readSessionRecord(c.Name); known {
+					session = rec.Path
+				}
+			}
+			if session == "" {
+				return refuse(c.Name+" asked to restart and its pig ended, but hug never saw its session log", "hug team run "+c.Name+" --new")
+			}
+			if socketIsHugs(c.Socket, c.hostLabel()) {
+				fmt.Fprintf(c.Out, "hug team run: %s restarts on its session log\n", c.Name)
+				c.Resume, c.ResumeMsg = session, fmt.Sprintf("hug team run: you were restarted on hug %s; continue where you were.", c.Version)
+				continue
+			}
+			unregister() // the old live file is gone before the new run registers: never two of a name
+			move := c.Move
+			if move == nil {
+				move = Config.moveHosted
+			}
+			if err := move(c, role, session); err != nil {
+				var ex *movedExit
+				if errors.As(err, &ex) {
+					return err
+				}
+				return refuse(fmt.Sprintf("could not move %s into hug's window (%v); its session is %s", c.Name, err, session), "hug team run "+c.Name+" --session "+session)
+			}
+			return nil
 		}
 		if !ok {
 			c.tellEnded()
@@ -171,6 +210,19 @@ type restartBox struct {
 	mu       sync.Mutex
 	req      *restartReq
 	pigStart time.Time
+	session  string // the pig's session log, as the watcher last saw it (ak2mas)
+}
+
+func (b *restartBox) setSession(p string) {
+	b.mu.Lock()
+	b.session = p
+	b.mu.Unlock()
+}
+
+func (b *restartBox) sessionLog() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.session
 }
 
 type restartReq struct{ session, msg string }

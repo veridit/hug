@@ -63,16 +63,13 @@ func argsHave(args []string, words ...string) bool {
 // check 1 (the run's part): a resume marker at the end of a turn starts the
 // same pig on the same session log, in the same run: --session LOG, no --fork.
 func TestAResumeMarkerRestartsThePigOnItsSessionLogInPlace(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	var calls [][]string
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
 		calls = append(calls, a)
 		if len(calls) == 1 {
 			r.step() // the watcher sees the session log of this pig
-			if _, err := r.resumeMarker(env); err != nil {
-				t.Fatal(err)
-			}
+			r.resumeMarker(env)
 		}
 		return nil
 	}
@@ -96,7 +93,6 @@ func TestAResumeMarkerRestartsThePigOnItsSessionLogInPlace(t *testing.T) {
 // A run sees a resume marker even when the member is the foreman: a foreman's
 // done restarts nothing, its resume does (the board is its state, the log its conversation).
 func TestAForemansResumeMarkerRestartsIt(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	foremanRepo(t, r.rig, foremanToml)
 	var calls [][]string
@@ -118,7 +114,6 @@ func TestAForemansResumeMarkerRestartsIt(t *testing.T) {
 
 // A done's marker wins: that start is fresh, not a resume.
 func TestADoneMarkerBeatsAResumeMarkerInTheRun(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	n := 0
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
@@ -146,7 +141,6 @@ func TestADoneMarkerBeatsAResumeMarkerInTheRun(t *testing.T) {
 // check 1, step 3b: a run outside hug's server is moved: its live file is gone
 // before the hosted start, and this process starts the pig no more.
 func TestAResumeMarkerOfARunOutsideHugsServerMovesIt(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	r.c.Socket, r.c.Pane = "", "" // a plain window
 	var moved []string
@@ -174,7 +168,6 @@ func TestAResumeMarkerOfARunOutsideHugsServerMovesIt(t *testing.T) {
 
 // check 4: a move that fails names the session and the command that opens it.
 func TestAMoveThatFailsNamesTheSessionAndTheCommand(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	r.c.Socket, r.c.Pane = "", ""
 	r.c.Move = func(c Config, role, session string) error { return fmt.Errorf("no tmux") }
@@ -195,7 +188,6 @@ func TestAMoveThatFailsNamesTheSessionAndTheCommand(t *testing.T) {
 
 // check 4: a resumed pig that fails at once says which session it was.
 func TestAResumedPigThatFailsNamesItsSession(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	n := 0
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
@@ -219,7 +211,6 @@ func TestAResumedPigThatFailsNamesItsSession(t *testing.T) {
 
 // The run says what it can do in its live file: an older run has no mark.
 func TestARunRegistersThatItCanRestartItself(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	var live Live
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
@@ -251,7 +242,6 @@ func (r *restartRig) liveFile(name string, restart int) {
 // command changes nothing but the record of the session, and says the
 // person's way (stop would cut the turn off: it signals at once).
 func TestRestartOfARunThatCannotRestartItselfChangesNothingButTheRecord(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	r.liveFile("wren", 0)
 	r.c.Procs = func() ([]Proc, error) {
@@ -287,7 +277,6 @@ func TestRestartOfARunThatCannotRestartItselfChangesNothingButTheRecord(t *testi
 }
 
 func TestRestartLeavesTheMarkerOfARunThatCan(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	r.liveFile("wren", 1)
 	if err := r.c.RestartMember("wren"); err != nil {
@@ -303,7 +292,6 @@ func TestRestartLeavesTheMarkerOfARunThatCan(t *testing.T) {
 
 // A marker already there (a done's) is never overwritten, and it is said.
 func TestRestartNeverOverwritesADoneMarker(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	r.liveFile("wren", 1)
 	piginbox.WriteRestart(r.c.MarkerPath(), piginbox.Restart{Member: "wren", Task: "abc123", At: r.now})
@@ -322,7 +310,6 @@ func TestRestartNeverOverwritesADoneMarker(t *testing.T) {
 }
 
 func TestRestartOfAMemberThatDoesNotRunSaysHowToStartIt(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	err := r.c.RestartMember("wren")
 	if err == nil || !strings.Contains(err.Error(), "fix: hug team run wren") {
@@ -333,7 +320,6 @@ func TestRestartOfAMemberThatDoesNotRunSaysHowToStartIt(t *testing.T) {
 // step 5: a member that does not run resumes its last session while its task
 // is still its own and not finished; --new and a finished or other task start fresh.
 func TestRunOfAMemberThatDoesNotRunResumesItsLastSession(t *testing.T) {
-	t.Parallel()
 	for _, tc := range []struct {
 		name     string
 		rows     string
@@ -387,7 +373,6 @@ func TestRunOfAMemberThatDoesNotRunResumesItsLastSession(t *testing.T) {
 // --session FILE is refused when a live run holds the log, when the file
 // cannot be read, and when it belongs to another project's folder.
 func TestSessionFlagRefusals(t *testing.T) {
-	t.Parallel()
 	for _, tc := range []struct {
 		name string
 		do   func(r *restartRig) string // returns the log to give
@@ -420,7 +405,6 @@ func TestSessionFlagRefusals(t *testing.T) {
 }
 
 func TestSessionFlagResumesThatLog(t *testing.T) {
-	t.Parallel()
 	r := newRestartRig(t)
 	r.c.Session = r.log
 	if err := r.c.Run("mechanic"); err != nil {

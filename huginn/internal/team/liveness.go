@@ -122,6 +122,7 @@ func (w *watcher) liveStep() {
 	}
 	st.last = now
 	if c.foreman {
+		w.noteSession("")
 		w.foremanLive(now)
 		return
 	}
@@ -133,6 +134,7 @@ func (w *watcher) liveStep() {
 	if SessionLog != nil {
 		logPath = SessionLog()
 	}
+	w.noteSessionAt(logPath, firstDoingID(rows))
 	logAt := lastActivity(logPath)
 	marker, hasMarker := piginbox.ReadIdle(c.IdleMarkerPath())
 	// Without a log hug cannot see a turn: the member is working unless its
@@ -500,4 +502,24 @@ func openTool(path string) (name, id string, at time.Time) {
 		}
 	}
 	return "", "", time.Time{}
+}
+
+// noteSession keeps what a restart needs: the pig's session log, in the run
+// (for a resume marker) and in the record (for a start after the run is gone).
+func (w *watcher) noteSession(task string) {
+	if SessionLog == nil {
+		return
+	}
+	w.noteSessionAt(SessionLog(), task)
+}
+
+func (w *watcher) noteSessionAt(path, task string) {
+	if path == "" || (path == w.sess && task == w.sessTask) {
+		return
+	}
+	w.sess, w.sessTask = path, task
+	if w.c.rs != nil {
+		w.c.rs.setSession(path)
+	}
+	w.c.writeSessionRecord(w.c.Name, path, task)
 }

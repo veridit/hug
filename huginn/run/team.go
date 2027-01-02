@@ -270,6 +270,14 @@ func init() {
 		r, _ := pigRun()
 		return r.SessionFile
 	}
+	team.SessionOfPig = func(pig int) string {
+		for _, r := range piginbox.Runs(piginbox.AgentDirs(os.Getenv)) {
+			if r.PPID == pig && !r.ExtensionGone {
+				return r.SessionFile
+			}
+		}
+		return ""
+	}
 	team.PokeMember = func(sender, name, dir, text string) error {
 		_, err := msgEnv().SendAsMemberSession(sender, dir, name, pigSession(), text)
 		return err

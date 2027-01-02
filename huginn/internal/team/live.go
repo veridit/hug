@@ -38,6 +38,9 @@ type Live struct {
 	Started string `json:"started"`
 	Pane    string `json:"pane,omitempty"`   // the tmux pane the run lives in (bzw0e0), for hug team stop
 	Socket  string `json:"socket,omitempty"` // that pane's tmux server socket
+	// Restart says what this run can do (ak2mas): 1 reads the resume marker of
+	// hug team restart. A run older than that has none, and is not restarted.
+	Restart int `json:"restart,omitempty"`
 }
 
 // boardKey tells repositories apart in a file name (a4zj2d): eight hex digits
@@ -325,7 +328,7 @@ func (c Config) register(role string) (Config, func(), error) {
 	} else {
 		fresh.Clear(c.freshDir(), c.Name, repo)
 	}
-	b, _ := json.Marshal(Live{Name: c.Name, Pid: os.Getpid(), Role: role, Board: c.Board, Pane: c.Pane, Socket: c.Socket, Started: c.now().UTC().Format(time.RFC3339)})
+	b, _ := json.Marshal(Live{Name: c.Name, Pid: os.Getpid(), Role: role, Board: c.Board, Pane: c.Pane, Socket: c.Socket, Restart: restartAbility, Started: c.now().UTC().Format(time.RFC3339)})
 	// A run that replaced itself with the installed hug (b5xz4c) keeps its
 	// pid, and the hug before wrote NAME.json: that file is this run's own,
 	// so it goes, and the member is listed once.
