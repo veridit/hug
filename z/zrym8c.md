@@ -12,17 +12,12 @@ updated: 2027-01-01
 parent: "gegp1a"
 budget: "15.00"
 doing_since: "2027-01-02T00:25"
-stage: "asked"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["sheep"]
-asked_what: "Does an agent live on when you close its window?\n\n1. Open a terminal in `~/Projects/hug` and type `hug team run badger`\n2. You see badger's own screen, and can type to it\n3. Close the window with Cmd+W\n4. Open a new window and type `hug team run badger` again\n5. badger is there, and has gone on meanwhile\n6. Press Ctrl+Q: you are back in the shell, and badger goes on\n\nTick the check if it works, or say what does not."
-asked_for: "jhf"
-asked_since: "2027-01-02T11:11Z"
-asked_by: "crab"
-asked_check: "8"
 ---
 
 ## Goal
@@ -84,6 +79,7 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
   6. Press Ctrl+Q: you are back in the shell, and badger goes on
   
   Tick the check if it works, or say what does not.
+  withdrawn 2027-01-02T11:21Z (withdrawn by crab: answered by Jørgen in chat, 2 January: both Cmd+W and Ctrl+Q worked; quoted in check 8)
 
 ## Notes
 
@@ -195,3 +191,4 @@ check 8: Jørgen in chat, 2 January 2027, after trying it on badger with v2701.1
 - 2027-01-02T10:56Z withdrew question 1 of jhf (doing/asked -> doing/active)
 - 2027-01-02T10:56Z doing/active -> doing/waiting (wait until 2027-01-03)
 - 2027-01-02T11:11Z doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: badger is restarted in hug's own server; then jhf is asked check 8 with the steps; waiting_since: 2027-01-02T10:56Z; waiting_until: 2027-01-03
+- 2027-01-02T11:21Z withdrew question 2 of jhf (doing/asked -> doing/active)
