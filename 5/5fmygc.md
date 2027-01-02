@@ -1,7 +1,7 @@
 ---
 id: 5fmygc
 title: "After an upgrade a team member opens itself instead of going on"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
 assignee: ["sheep"]
@@ -11,6 +11,12 @@ created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
 budget: "3.00"
+doing_since: "2027-01-02T13:17Z"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -33,4 +39,11 @@ ALSO: nobody was told for 20 minutes: both counted as live. Say in a note what h
 - [ ] Live: two built versions in a scratch hug home with a stand-in pig, one takeover in hug's tmux, in the note
 - [ ] Members really go on at the next release, seen by crab
 
+## Sessions
+- 2027-01-02T13:17Z session pig:01a2d3fa-5cdb-737c-b8f9-936c6ce71b92 by sheep from pig:hug-base-engineer-a0e09786
+
 ## Notes
+
+
+## History
+- 2027-01-02T13:17Z todo -> doing/active (take)
