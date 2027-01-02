@@ -17,6 +17,7 @@ import (
 // ticked, the first open check, and what it waits on.
 type Row struct {
 	Name, Task  string
+	Role        string   // the team role from hug team ls: "engineer"
 	Title       string   // the task's title, one clean line
 	Slug        string   // the task's slug (0rj6k2)
 	Tags        []string // its labels, as the board gives them

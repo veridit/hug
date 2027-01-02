@@ -405,7 +405,7 @@ func (p *PanelState) Fold() {
 
 // Input is a message that reached the session; source is pig's: a message the
 // user sent folds the panel, one an extension sent (hug's inbox) does not.
-func (p *PanelState) Input(source string) {
+func (p *PanelState) Input(source, text string) {
 	if source != "extension" {
 		p.Fold()
 	}

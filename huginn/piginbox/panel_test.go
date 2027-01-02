@@ -139,11 +139,11 @@ func TestPanelStateOpensFoldsAndFoldsOnAMessage(t *testing.T) {
 		t.Fatal("the key again folds it")
 	}
 	p.Toggle()
-	p.Input("extension") // hug's own inbox message is not the user sending one
+	p.Input("extension", "hug msg from crab: x") // hug's own inbox message is not the user sending one
 	if !p.Open() {
 		t.Fatal("a message an extension sends folded the panel")
 	}
-	p.Input("interactive")
+	p.Input("interactive", "hello")
 	if p.Open() {
 		t.Fatal("a message the user sends must fold the panel")
 	}
