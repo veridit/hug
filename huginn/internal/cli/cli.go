@@ -1071,6 +1071,13 @@ func resultJSON(r task.Result, s *session) (Reply, error) {
 		out["renamed"] = r.Renamed
 		out["renames"] = r.Renames
 	}
+	// Questions the move withdrew unanswered are said, one line each
+	// (4yzn3b), in the message and as a list.
+	if len(r.Withdrawn) > 0 {
+		out["withdrawn"] = r.Withdrawn
+		msg, _ := out["message"].(string)
+		out["message"] = strings.TrimPrefix(msg+"\n"+strings.Join(r.Withdrawn, "\n"), "\n")
+	}
 	return out, nil
 }
 
