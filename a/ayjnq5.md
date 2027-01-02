@@ -4,11 +4,12 @@ title: "Plan the move to one name: folder, upgrade, cleaning up"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["heron"]
 labels: ["docs"]
 rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
+budget: "4.00"
 ---
 
 ## Goal
