@@ -3,7 +3,7 @@ id: nn7bbf
 title: "hug team run: choose the model of each role, and keep the choice"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: []
 rank: "zzzzzzzzzzzb"
