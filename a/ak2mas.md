@@ -34,7 +34,6 @@ Same code as reexec's resume. After skc0rw (same file, host.go). The page's rest
 ## Depends on
 
 - skc0rw
-- kbtgaf
 ## Acceptance
 - [ ] Test: hug team restart NAME from a plain window: the same session id goes on in hug's tmux server, with the installed hug, exactly one run of the name
 - [ ] Test: a foreman restarts itself: its turn ends first, and its next turn comes in the same session
