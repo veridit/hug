@@ -32,6 +32,7 @@ func TestUpdateOrderRunsAskOrder(t *testing.T) {
 		{map[string]any{"action": "order", "id": "aaaaaa", "to": "jhf", "ids": []any{"bbbbbb#2", "aaaaaa#1"}}, []string{"ask", "order", "--to", "jhf", "bbbbbb#2", "aaaaaa#1"}},
 		{map[string]any{"action": "order", "id": "aaaaaa", "to": "jhf", "top": true, "ids": []any{"aaaaaa#1"}}, []string{"ask", "order", "--to", "jhf", "--top", "aaaaaa#1"}},
 		{map[string]any{"action": "ask", "id": "aaaaaa", "to": "jhf", "top": true, "text": "quick one?"}, []string{"ask", "aaaaaa", "quick one?", "--to", "jhf", "--top"}},
+		{map[string]any{"action": "ask", "id": "aaaaaa", "to": "jhf", "check": 2, "after_release": true, "text": "Does it work?"}, []string{"ask", "aaaaaa", "Does it work?", "--to", "jhf", "--check", "2", "--after-release"}},
 	} {
 		r.args = nil
 		out, e := cs.CallTool(ctx, &sdk.CallToolParams{Name: "update", Arguments: tc.in})

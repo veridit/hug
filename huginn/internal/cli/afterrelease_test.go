@@ -44,6 +44,8 @@ func releaseBoard(t *testing.T) (a *App, person, agent string) {
 func TestShippedPersonCheckIsAsked(t *testing.T) {
 	t.Parallel()
 	a, person, agent := releaseBoard(t)
+	execute(t, a, "note", person, "question for check 3: Does it read well?\n  1. Open hug tui\n  2. Look at the page", "--as", "crab")
+	execute(t, a, "note", person, "question for check 4: Can you attach a screenshot?\n  1. Open hug tui\n  2. Attach one", "--as", "crab")
 	got := deduced(t, a)
 	if !strings.Contains(strings.Join(got, "\n"), "marked: shipped in v0.1.1, asked jhf about check 3") {
 		t.Fatalf("deduce report: %q", got)

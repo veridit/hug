@@ -49,9 +49,14 @@ func firstPersonCheck(t Task, people []Person) (q Question, ok bool) {
 			if IsAssignee(t, m) {
 				return Question{}, false
 			}
+			// 8ae6df: a mark that names no person on the board names an
+			// agent: the check stays that agent's own, never asked.
+			// (A board that names no people cannot tell: the mark stands.)
 			who := m
 			if p, ok := PersonMatch(people, m); ok {
 				who = p.Short
+			} else if len(people) > 0 {
+				return Question{}, false
 			}
 			if q.For == "" {
 				q = Question{What: strings.TrimSpace(a.Text), For: who, Check: i + 1}
@@ -86,6 +91,34 @@ func (s *Store) askAfterRelease(id string) (Question, bool, error) {
 		return Question{}, false, nil
 	}
 	by, _ := Coordinator(s.Root)
+	// 8ae6df: the person is asked with a question written before the
+	// release (a note "question for check N: ..."); without one the
+	// coordinator is asked to write it, never the person the raw check.
+	if w, who := preparedQuestion(d, q.Check); w != "" {
+		q.What = w
+		if who != "" {
+			q.For = who
+		}
+	} else {
+		if by == "" {
+			return Question{}, false, nil // shipped-not-done stands and says why
+		}
+		who := q.For
+		raw := q.What
+		after := ""
+		if releaseOf(d) == "" {
+			after = " --after-release" // not shipped yet: the release asks it
+		}
+		q = Question{For: by, Check: q.Check, What: "check " + strconv.Itoa(q.Check) + " of " + id + " is " + who + "'s, and no question is written for " + who + " yet: " + raw +
+			"\nWrite it as steps " + who + " can follow (which command, what to press, what to see), then ask it: hug task ask " + id + " --to " + who + " --check " + strconv.Itoa(q.Check) + after + " \"QUESTION\""}
+		by = ""
+		if len(d.Task.Assignee) > 0 {
+			by = d.Task.Assignee[0]
+		}
+		if by == "" || strings.EqualFold(by, q.For) {
+			by = "hug"
+		}
+	}
 	if by == "" && len(d.Task.Assignee) > 0 {
 		by = d.Task.Assignee[0]
 	}
@@ -93,6 +126,174 @@ func (s *Store) askAfterRelease(id string) (Question, bool, error) {
 		return Question{}, false, nil // refused: shipped-not-done stands and says why
 	}
 	return q, true, nil
+}
+
+// preparedQuestion is the question written for check n before the release:
+// the note "question for check N[ to WHO]: TEXT", its later lines indented.
+// The newest such note wins; "" for none. who is the person it names, "" when
+// the note names none.
+func preparedQuestion(d *Document, n int) (text, who string) {
+	for _, b := range preparedBlocks(d.SectionText("Notes")) {
+		if b.check == n && b.text != "" {
+			text, who = b.text, b.who
+		}
+	}
+	return text, who
+}
+
+type preparedBlock struct {
+	check      int
+	who, text  string
+	start, end int // the lines of the note, end exclusive
+}
+
+var preparedHead = lazy(`^question for check (\d+)(?: to (\S+))?:(.*)$`)
+
+func preparedBlocks(notes string) []preparedBlock {
+	lines := strings.Split(notes, "\n")
+	var out []preparedBlock
+	for i := 0; i < len(lines); i++ {
+		m := preparedHead().FindStringSubmatch(strings.TrimSpace(lines[i]))
+		if m == nil {
+			continue
+		}
+		n, _ := strconv.Atoi(m[1])
+		text := []string{strings.TrimSpace(m[3])}
+		j := i + 1
+		for j < len(lines) && (strings.TrimSpace(lines[j]) == "" || strings.HasPrefix(lines[j], " ")) {
+			text = append(text, strings.TrimSpace(lines[j]))
+			j++
+		}
+		out = append(out, preparedBlock{check: n, who: m[2], text: strings.TrimSpace(strings.Join(text, "\n")), start: i, end: j})
+		i = j - 1
+	}
+	return out
+}
+
+// AskAfterRelease writes the question for check q.Check to be asked of q.For
+// when the release that ships the task is installed (8ae6df): a note, no
+// stage moves. It goes through ask's checks; a second one for the same check
+// replaces the first.
+func (s *Store) AskAfterRelease(ref string, q Question) (Result, error) {
+	d, _, e := s.load(ref)
+	if e != nil {
+		return Result{}, e
+	}
+	id := d.Task.ID
+	if q.Check == 0 {
+		return Result{}, usageErr(id, "--after-release needs the check the question is about: --check N", "hug task ask "+id+" --to NAME --check N --after-release "+shq(oneLineFix(q.What)))
+	}
+	what, who, check, _, e := s.askable(d, q)
+	if e != nil {
+		return Result{}, e
+	}
+	lines := strings.Split(d.SectionText("Notes"), "\n")
+	var kept []string
+	cut := map[int]bool{}
+	for _, b := range preparedBlocks(d.SectionText("Notes")) {
+		if b.check == q.Check {
+			for i := b.start; i < b.end; i++ {
+				cut[i] = true
+			}
+		}
+	}
+	for i, l := range lines {
+		if !cut[i] {
+			kept = append(kept, l)
+		}
+	}
+	if len(cut) > 0 {
+		d.SetSection("Notes", strings.Join(kept, "\n"))
+	}
+	text := strings.ReplaceAll(what, "\n", "\n  ")
+	d.Note("question for check " + check + " to " + who + ": " + text)
+	r, e := s.finish(d, true)
+	if e != nil {
+		return r, e
+	}
+	r.Said = "asked after the release that ships it: " + who + " gets check " + check + " with this text once the release is installed"
+	return r, nil
+}
+
+// installed reports whether the hug that runs has the release tag: its
+// version is at least tag. A version that is not vX.Y.Z (a dev build, none)
+// cannot tell, and counts as installed.
+func (s *Store) installed(tag string) bool {
+	have, ok1 := versionNumbers(s.Installed)
+	want, ok2 := versionNumbers(tag)
+	if !ok1 || !ok2 {
+		return true
+	}
+	for i := range want {
+		if have[i] != want[i] {
+			return have[i] > want[i]
+		}
+	}
+	return true
+}
+
+func versionNumbers(v string) (n [3]int, ok bool) {
+	parts := strings.Split(strings.TrimPrefix(v, "v"), ".")
+	if !strings.HasPrefix(v, "v") || len(parts) != 3 {
+		return n, false
+	}
+	for i, p := range parts {
+		x, e := strconv.Atoi(p)
+		if e != nil {
+			return n, false
+		}
+		n[i] = x
+	}
+	return n, true
+}
+
+// waitsForInstall is the note written when a release finds a person's check
+// and the installed hug is older than the release; AskOwed reads it.
+var waitsForInstall = lazy(`(?m)^after (v\S+): check (\d+) waits for the installed version`)
+
+// AskOwed asks the person checks a release left waiting for the installed
+// version (8ae6df), now that this hug has it. Once per release: the note it
+// writes ends the wait. It returns the ids asked.
+func (s *Store) AskOwed() ([]string, error) {
+	ts, e := s.Tasks()
+	if e != nil {
+		return nil, e
+	}
+	var asked []string
+	for _, t := range ts {
+		if t.State != "doing" || t.Stage != "active" {
+			continue
+		}
+		d, _, e := s.load(t.ID)
+		if e != nil {
+			continue
+		}
+		m := waitsForInstall().FindAllStringSubmatch(d.SectionText("Notes"), -1)
+		if len(m) == 0 {
+			continue
+		}
+		tag := m[len(m)-1][1]
+		if hasNote(d, "after "+tag+": asked ") || !s.installed(tag) {
+			continue
+		}
+		q, ok, e := s.askAfterRelease(t.ID)
+		if e != nil {
+			return asked, e
+		}
+		if !ok {
+			continue
+		}
+		d, _, e = s.load(t.ID)
+		if e != nil {
+			continue
+		}
+		d.Note("after " + tag + ": asked " + q.For + " about check " + strconv.Itoa(q.Check))
+		if _, e := s.finish(d, true); e != nil {
+			return asked, e
+		}
+		asked = append(asked, t.ID)
+	}
+	return asked, nil
 }
 
 // releaseOf is the release a task's newest shipped note names ("" none).
@@ -230,6 +431,21 @@ func (s *Store) afterShipped(id, tag string) (did, fix string, err error) {
 	if closed {
 		return "done (every check holds)", "hug task set " + id + " --state todo", nil
 	}
+	if !s.installed(tag) {
+		if people, _ := People(s.Root); len(people) > 0 {
+			if d, _, e := s.load(id); e == nil {
+				if q, ok := personChecks(d.Task, people); ok {
+					if !hasNote(d, "after "+tag+": check ") {
+						d.Note("after " + tag + ": check " + strconv.Itoa(q.Check) + " waits for the installed version")
+						if _, e := s.finish(d, true); e != nil {
+							return "", "", e
+						}
+					}
+					return "check " + strconv.Itoa(q.Check) + " is asked once hug " + tag + " is installed", "", nil
+				}
+			}
+		}
+	}
 	if q, ok, e := s.askAfterRelease(id); e != nil {
 		return "", "", e
 	} else if ok {
@@ -311,6 +527,9 @@ func (s *Store) AfterLand(id string, releases bool) (string, error) {
 // (firstPersonCheck's reading, one check at a time).
 func isPersonCheck(t Task, people []Person, i int, text string) bool {
 	if m := CheckMark(text); m != "" {
+		if _, is := PersonMatch(people, m); !is && len(people) > 0 {
+			return false
+		}
 		return !IsAssignee(t, m)
 	}
 	_, is := AddressesPerson(people, text, len(t.Acceptance))

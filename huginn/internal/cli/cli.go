@@ -46,6 +46,7 @@ Use --json with any command. IDs, unique prefixes, slugs and aliases work.
   hug task ls --state todo --label api --mine
   hug task wait k7m2qx "CI run 123"
   hug task ask k7m2qx --to jhf --check 9 "does it read clearly?"
+  hug task ask k7m2qx --to jhf --check 9 --after-release "steps he can follow?"
   hug task request k7m2qx "split check 3 in two"
   hug task move k7m2qx --before p3rt9a
 Every command:
@@ -436,7 +437,7 @@ func (a *App) openBoard(ctx context.Context, lazy bool) (*session, error) {
 	}
 	// One command reads the board once (44w1ev): List syncs, and the Store
 	// keeps the result until it writes a task file itself.
-	s := &task.Store{Root: r.Dir, Snapshot: true, World: func() cond.State { return world }}
+	s := &task.Store{Root: r.Dir, Snapshot: true, Installed: installedFor(r.Root, a.Version), World: func() cond.State { return world }}
 	s.Refresh = func() ([]task.Task, error) { return c.List(ctx) }
 	// A write rereads only the files it wrote (44w1ev step 8).
 	s.RefreshWritten = func(paths []string) ([]task.Task, error) { return c.ListAfterWrite(ctx, paths) }
@@ -733,7 +734,7 @@ var allowedFlags = map[string]string{
 	"strike":      "reason undo as model",
 	"design":      "clear as model for show",
 	"wait":        "as model on show until ci",
-	"ask":         "as model to check show after top withdraw reason",
+	"ask":         "as model to check show after after-release top withdraw reason",
 	"note":        "as model handover read-handover",
 	"check":       "as model",
 	"review":      "as model by show siblings why",
@@ -776,6 +777,7 @@ var boolFlags = []string{
 	"releases",
 	"cost",
 	"top",
+	"after-release",
 	"dry-run",
 	"apply",
 	"machine",
@@ -2023,11 +2025,16 @@ func (a *App) execute(ctx context.Context, args []string) (reply Reply, err erro
 		}
 		q.What = text
 		wroteText = text
-		if e = s.denseQuestion("ask", f.args[0], "--to", q.For, text, keptFlags(f, "check", "show", "after", "top")); e != nil {
+		if e = s.denseQuestion("ask", f.args[0], "--to", q.For, text, keptFlags(f, "check", "show", "after", "top", "after-release")); e != nil {
 			return nil, e
 		}
 		if e = s.readyToHand("ask", f.args[0], q.For, false); e != nil {
 			return nil, e
+		}
+		if f.has("after-release") {
+			// 8ae6df: the question the release asks, written now; no stage moves.
+			r, e = s.s.AskAfterRelease(f.args[0], q)
+			break
 		}
 		r, e = s.s.AskAfter(f.args[0], q, strings.TrimSpace(f.get("after")), a.whoTakes(f).assignee())
 	case "resume":
@@ -3496,4 +3503,24 @@ func tagsOf(t Reply) []string {
 		}
 	}
 	return out
+}
+
+// installedFor is the version of the hug that runs when the project the board
+// belongs to is hug itself (module github.com/veridit/hug in its go.mod), ""
+// for any other project: its tags have nothing to do with this binary, and
+// its releases are asked at the tag (8ae6df).
+func installedFor(root, version string) string {
+	b, e := os.ReadFile(filepath.Join(root, "go.mod"))
+	if e != nil {
+		return ""
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		if f := strings.Fields(l); len(f) == 2 && f[0] == "module" {
+			if f[1] == "github.com/veridit/hug" {
+				return version
+			}
+			return ""
+		}
+	}
+	return ""
 }
