@@ -1,1 +1,0 @@
-- hug team run, in a terminal with tmux installed, keeps its member running when the window closes: the member runs in hug's own hidden tmux server and the window is attached to it; hug team run NAME opens it again and Ctrl+Q (HUG_TEAM_DETACH_KEY) leaves it running. Without tmux, a terminal or on Windows, and inside a tmux pane, it runs in its own window as before.

@@ -1,1 +1,0 @@
-- A refused `hug task take` names everything that stands in the way at once: every stale task and every task in hand, one row and one command each (a stale task in hand is told to `hug task wait`, not to note, which freed nothing), and ends with a `fix:` line.
