@@ -42,3 +42,5 @@ Rig: bash /tmp/j32/start.sh 100x45 (j32bq9's answer says how).
 - [ ] @jhf: sees the subscriptions at the right, and one line more for the text
 
 ## Notes
+
+file:bottom-now.png (50483 bytes, sha256:bf253eaf)
