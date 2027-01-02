@@ -42,7 +42,6 @@ TO DO, design first: (1) old commands capped with their entry id, like results; 
 
 ## Depends on
 
-- t2vdaz
 ## Acceptance
 - [x] Design noted: cap, limit and boundaries, measured free on the 13 logged compactions
 - [ ] ~~Test: old tool-call arguments are capped with their entry id; text of person and agent is whole~~ (not relevant: pig's own summary stays (t2vdaz, form E'), so hug does not cut tool-call arguments itself, crab, 2027-01-02)
