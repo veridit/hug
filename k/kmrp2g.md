@@ -116,6 +116,7 @@ sheep, handed in at SHA 7aeeac4271eb4caf4c9b5bb0d00f365af0957ab5 (branch kmrp2g 
 hug land (crab): step: replayed 7aeeac4271eb4caf4c9b5bb0d00f365af0957ab5 as 980d8f3b7d82f99e5e7218dabb5edf8a78ab525e onto origin/main 6833ec8cb6adbf99e6b8f69dee2e853dd2237609
 hug land (crab): step: pushed 70b63958eb90f09667e8e683ee8553681a261e62 to ci/ss51aj-kmrp2g-d2vn0m-4yzn3b-7e3zv3-rc312v-8ae6df-zrym8c-land
 hug land (crab): step: CI run 53284599873 on 70b63958eb90f09667e8e683ee8553681a261e62
+hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 extras
 ## History
 - 2027-01-01T20:05 todo -> todo/design (ask)
 - 2027-01-01T15:30 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
