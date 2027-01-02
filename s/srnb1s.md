@@ -102,6 +102,7 @@ crab: v2701.1.0 is out. Before: sheep's hug team run (v2701.0.1, pid 41729) used
 crab, first live numbers on v2701.1.0, ps -o time=: sheep's run (pid 94047) 0.47 s at 00:25:37, 2.01 s at 00:36:03: 1.5 s in 10 minutes while sheep and the board were busy; in 90 quiet seconds (00:29:06 to 00:30:36) 0.06 s, which is 0.4 s in 10 minutes. The foreman's run, still on the old version, in the same time (00:26:50 to 00:36:03): 265:41 to 266:09, 28 s. So about 20 times less for a busy member. Check 5 asks for an IDLE member over 10 whole minutes: measured when one is idle; the foreman's own after its restart.
 crab: given back so that its spending line does not stop me elsewhere; only the 10 idle minutes of check 5 are left, no more model cost than mine.
 crab, check 5, badger's run (v2701.1.0) with badger idle the whole time: 6.35 s at 01:07:43, 7.44 s at 01:17:09 = 1.09 s in 9 min 26 s, about 1.15 s in 10 minutes. The goal is under 1 s: just missed, so not ticked. Before: 34 s in 10 minutes. The board had       1 commits by others in that time, each one a board read. Measured again when the board is still, and the foreman's after its restart.
+crab, correction to the line above: the board branch had 1 commit in that time, so board reads do not explain the 1.15 s. Cause not known. Next: one member run with HUG_TEAM_PROFILE=FILE, idle 10 minutes, and read what is left.
 ## History
 - 2027-01-01T19:52 todo -> doing/active (take)
 - 2027-01-01T20:09 doing/active -> doing/waiting (wait)
