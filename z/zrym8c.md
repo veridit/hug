@@ -60,7 +60,7 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
 - [x] Test: no tmux, no terminal, Windows or inside another tmux: runs as today
 - [x] Test: hug team stop NAME ends that member and leaves the server's other members running
 - [x] Live: a real pig in it: Shift+Enter, Option+arrows, paste, wheel, colours, and the time from Ctrl+Q to the shell, noted; agy's use of Ctrl+Q noted
-- [ ] @jhf: has closed the window on an agent, opened it again and come back with Ctrl+Q
+- [x] @jhf: has closed the window on an agent, opened it again and come back with Ctrl+Q
 
 ## Sessions
 - 2027-01-02T00:26 session pig:01a2d391-f96f-73bc-84df-60587f3360ad by sheep from pig:hug-base-engineer-a0e09786
@@ -172,6 +172,7 @@ question for check 8 to jhf: Does an agent live on when you close its window?
   
   Tick the check if it works, or say what does not.
 shipped in v2701.1.1 (4e213d7)
+check 8: Jørgen in chat, 2 January 2027, after trying it on badger with v2701.1.1: 'I inspected Badger and both Command W and Ctrl Q worked.'
 ## History
 - 2027-01-02T00:25 todo -> doing/active (take)
 - 2027-01-02T00:59 handover by sheep
