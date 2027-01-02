@@ -6,18 +6,20 @@ j/k ↑/↓       move                                                     v o  
 < > Home End  top / bottom                                             v l            view: list
 ctrl-d/u      half page down / up                                      v b            view: board
 PgDn / PgUp   page down / up                                           v !            view: lint
-Enter         open the task                                            /              find: Enter shows results, Tab keeps it as a filter
-N             new task                                                 :              palette: commands with completion
-Space         mark the task, then the next row; the footer acts on     : commands     overview, list, board, todo, doing, done, needs,
-              the marked                                                              dropped, state <s>, type <t>, priority <p>, tag <t>,
-J / K         page down / up                                                          assignee <a>, epic <id>, goto <id>, sort, lint, clear,
-H / L         mark the previous / next column, none past either end                   help
-o             order by the marked column: ▲ ▼ off                      #              jump by id prefix or TASK-number alias
-t / d / x     take / done / drop the task                              f              filter picker: s t p l a e (state type priority …)
-e             edit in $VISUAL, else $EDITOR, git core.editor, vi       s              sort picker: c column, p t s u d a n; again flips
-m             grab to move: j/k move it, Enter places it               Backspace / F  remove the last chip / clear all filters
-y, P          yank, then paste above the selected row                  : sort         order by fields; s r or : sort rank goes back
-c             clear all filters                                        S              copy the screen, attach: id, s select, c create
+Enter         open the task                                            v t            view: team, the members of this project (open,
+N             new task                                                                message, peek, stop)
+Space         mark the task, then the next row; the footer acts on     /              find: Enter shows results, Tab keeps it as a filter
+              the marked                                               :              palette: commands with completion
+J / K         page down / up                                           : commands     overview, list, board, todo, doing, done, needs,
+H / L         mark the previous / next column, none past either end                   dropped, state <s>, type <t>, priority <p>, tag <t>,
+o             order by the marked column: ▲ ▼ off                                     assignee <a>, epic <id>, goto <id>, sort, lint, clear,
+t / d / x     take / done / drop the task                                             help
+e             edit in $VISUAL, else $EDITOR, git core.editor, vi       #              jump by id prefix or TASK-number alias
+m             grab to move: j/k move it, Enter places it               f              filter picker: s t p l a e (state type priority …)
+y, P          yank, then paste above the selected row                  s              sort picker: c column, p t s u d a n; again flips
+c             clear all filters                                        Backspace / F  remove the last chip / clear all filters
+                                                                       : sort         order by fields; s r or : sort rank goes back
+                                                                       S              copy the screen, attach: id, s select, c create
                                                                        V              paste the clipboard (image, text); in a list: id, s, c
                                                                        r              request: ask the agents for a change; Enter sends
                                                                        Enter / Esc    confirm / cancel every editing action
@@ -27,8 +29,6 @@ c             clear all filters                                        S        
                                                                        q / ctrl-c     quit (q only outside inputs)
                                                                        wheel          moves and scrolls as ↑/↓; select text with Option-drag
                                                                                       (macOS) or Shift-drag
-
-
 
 
 
