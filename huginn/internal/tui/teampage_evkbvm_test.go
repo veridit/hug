@@ -88,7 +88,7 @@ func threeMembers() *fakeTeam {
 				WhyNot: "badger can't be opened: it runs in a terminal window of its own, not in hug's server.\nfix: when it has finished its task: hug team stop badger, then hug team run badger"},
 			{Name: "crab", Role: "foreman", Icon: "🦀", State: "waiting", Reason: "for CI run 53226728135 (zrym8c)", Since: at(6), Openable: true, Peekable: true},
 		},
-		costs: map[string]TeamCost{"sheep": {"$1.20", "$16"}, "badger": {"$0.80", ""}, "crab": {"$3.10", ""}},
+		costs: map[string]TeamCost{"sheep": {"evkbvm", "$1.20", "$16"}, "badger": {"2vjb3c", "$0.80", ""}, "crab": {"", "$3.10", ""}},
 		peek:  map[string]string{"sheep": "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8"},
 	}
 }
@@ -618,5 +618,166 @@ func TestTheCursorDoesNotComeBackToAMemberThatWentAway(t *testing.T) {
 	m = teamStep(t, m, "r")
 	if row := teamRow(t, m, "crab"); strings.HasPrefix(row, "> ") {
 		t.Errorf("crab came back and took the cursor: %q", row)
+	}
+}
+
+// lastTick is the newest recorded wait of d.
+func lastTick(ticks *[]tickRec, d time.Duration) *tickRec {
+	var r *tickRec
+	for i := range *ticks {
+		if (*ticks)[i].d == d {
+			r = &(*ticks)[i]
+		}
+	}
+	return r
+}
+
+func TestAnOpenPeekFollowsTheCursorAndKeepsItsTwoSecondChain(t *testing.T) {
+	ticks := recordTicks(t)
+	f := threeMembers()
+	f.members[1], f.members[2] = f.members[2], f.members[1] // sheep, crab, badger
+	f.peek["crab"] = "c1\nc2"
+	m := teamStep(t, teamModel(t, f), "v", "t", " ")
+	armed := len(*ticks)
+	m = teamStep(t, m, "j") // crab: the peek follows
+	if !strings.Contains(teamScreen(m), "c2") {
+		t.Fatalf("the peek did not move to crab:\n%s", teamScreen(m))
+	}
+	if len(*ticks) <= armed || lastTick(ticks, 2*time.Second) == nil {
+		t.Fatalf("no new 2 s wait after the cursor moved: the open peek would freeze (%d waits, %d before)", len(*ticks), armed)
+	}
+	f.peek["crab"] = "c1\nc2\nc3"
+	tk := lastTick(ticks, 2*time.Second)
+	m = teamFeed(t, m, func() tea.Msg { return tk.f() })
+	if !strings.Contains(teamScreen(m), "c3") {
+		t.Errorf("the chain after the move does not read:\n%s", teamScreen(m))
+	}
+}
+
+func TestAPeekEndsWhenTheCursorGoesToAMemberWithNoPaneOrTheMemberGoesAway(t *testing.T) {
+	ticks := recordTicks(t)
+	f := threeMembers()
+	m := teamStep(t, teamModel(t, f), "v", "t", " ", "j") // badger has no pane
+	tk := lastTick(ticks, 2*time.Second)
+	reads := f.peekReads
+	m = teamFeed(t, m, func() tea.Msg { return tk.f() })
+	if f.peekReads != reads || strings.Contains(teamScreen(m), "── ") {
+		t.Errorf("the peek went on at a member with no pane (%d reads)\n%s", f.peekReads-reads, teamScreen(m))
+	}
+	// The member under an open peek goes away.
+	f2 := threeMembers()
+	m = teamStep(t, teamModel(t, f2), "v", "t", " ")
+	f2.members = f2.members[1:]
+	m = teamStep(t, m, "r")
+	tk = lastTick(ticks, 2*time.Second)
+	reads = f2.peekReads
+	m = teamFeed(t, m, func() tea.Msg { return tk.f() })
+	if f2.peekReads != reads {
+		t.Errorf("the peek of a member that went away was read again")
+	}
+}
+
+func TestACostBelongsToTheTaskItWasReadFor(t *testing.T) {
+	f := threeMembers()
+	m := teamStep(t, teamModel(t, f), "v", "t")
+	if !strings.Contains(teamRow(t, m, "sheep"), "$1.20") {
+		t.Fatalf("no cost at first:\n%s", teamScreen(m))
+	}
+	f.members[0].Task, f.members[0].Title = "zzzzzz", "the next task" // sheep takes its next task
+	m = teamStep(t, m, "r")
+	if row := teamRow(t, m, "sheep"); strings.Contains(row, "$1.20") || !strings.Contains(row, "zzzzzz") {
+		t.Errorf("the old task's money stands beside the new task: %q", row)
+	}
+}
+
+func TestThePeekFillsWhatTheListLeavesFree(t *testing.T) {
+	f := threeMembers()
+	var lines []string
+	for i := 1; i <= 60; i++ {
+		lines = append(lines, fmt.Sprintf("p%d", i))
+	}
+	f.peek["sheep"] = strings.Join(lines, "\n")
+	m := teamStep(t, teamModel(t, f), "v", "t", " ")
+	free := m.bodyHeight() - (1 + 1 + 3 + 1) // heading, column heads, rows, the peek's rule
+	shown := 0
+	for _, l := range strings.Split(teamScreen(m), "\n") {
+		if strings.HasPrefix(strings.TrimSpace(l), "p") && len(strings.TrimSpace(l)) <= 3 {
+			shown++
+		}
+	}
+	if shown != free || free <= 6 {
+		t.Errorf("peek shows %d lines, want the %d the list leaves free (more than 6)\n%s", shown, free, teamScreen(m))
+	}
+	if !strings.Contains(teamScreen(m), "p60") || strings.Contains(teamScreen(m), "p1 ") {
+		t.Errorf("the peek is not the end of the screen")
+	}
+	if !strings.Contains(teamScreen(m), "sheep · its screen, as of ") {
+		t.Errorf("heading:\n%s", teamScreen(m))
+	}
+	if n := len(strings.Split(teamScreen(m), "\n")); n > 30 {
+		t.Errorf("the frame is %d lines, the screen 30", n)
+	}
+}
+
+func TestAWaitingRowNamesItsTaskFirstAndTheTitleWhereThereIsRoom(t *testing.T) {
+	f := threeMembers()
+	f.members[0] = TeamMember{Name: "sheep", Icon: "🐑", Task: "evkbvm", Title: "hug tui: the team view", State: "waiting", Reason: "in review by crab", Since: f.members[0].Since, Openable: true}
+	m := teamStep(t, teamModel(t, f), "v", "t")
+	row := teamRow(t, m, "sheep")
+	if !strings.Contains(row, "evkbvm in review by crab · hug tui: the team view") {
+		t.Errorf("row: %q", row)
+	}
+	m2 := teamModel(t, f)
+	m2.width = 60
+	m2.resize()
+	m2 = teamStep(t, m2, "v", "t")
+	if row := teamRow(t, m2, "sheep"); !strings.Contains(row, "evkbvm in") || ansi.StringWidth(row) > 60 {
+		t.Errorf("at 60: %q", row)
+	}
+}
+
+func TestTheForemanRunsTheBoardAndHasNoCost(t *testing.T) {
+	f := threeMembers()
+	f.members[2] = TeamMember{Name: "crab", Role: "foreman", Icon: "🦀", Task: "8vw5fy", Title: "Defects waived", State: "working", Since: f.members[2].Since, Openable: true}
+	f.costs["crab"] = TeamCost{Task: "8vw5fy", Spent: "$9.99"}
+	m := teamStep(t, teamModel(t, f), "v", "t")
+	row := teamRow(t, m, "crab")
+	if !strings.Contains(row, "runs the board") || strings.Contains(row, "8vw5fy") || strings.Contains(row, "$9.99") {
+		t.Errorf("foreman row: %q", row)
+	}
+	m = teamStep(t, m, "j", "j", "s")
+	if !strings.Contains(teamScreen(m), "stop crab, the foreman?") {
+		t.Errorf("the question:\n%s", teamScreen(m))
+	}
+}
+
+func TestHelpOnThePageIsThePagesOwnThenEverywhereWithVT(t *testing.T) {
+	f := threeMembers()
+	m := teamStep(t, teamModel(t, f), "v", "t", "?")
+	s := teamScreen(m)
+	for _, want := range []string{"TEAM", "Enter", "Ctrl+Q", "message", "peek", "stop", "EVERYWHERE", "v t"} {
+		if !strings.Contains(s, want) {
+			t.Errorf("help lacks %q:\n%s", want, s)
+		}
+	}
+	for _, not := range []string{"open the task", "t / d / x", "edit in $VISUAL"} {
+		if strings.Contains(s, not) {
+			t.Errorf("help shows a task-list key, %q:\n%s", not, s)
+		}
+	}
+	if strings.Index(s, "TEAM") > strings.Index(s, "EVERYWHERE") {
+		t.Errorf("TEAM must come before EVERYWHERE")
+	}
+}
+
+func TestSClearsTheEarlierMessage(t *testing.T) {
+	f := threeMembers()
+	m := teamStep(t, teamModel(t, f), "v", "t", "j", "enter") // badger cannot be opened: a message
+	if !strings.Contains(teamScreen(m), "can't be opened") {
+		t.Fatalf("no message to clear:\n%s", teamScreen(m))
+	}
+	m = teamStep(t, m, "s")
+	if s := teamScreen(m); strings.Contains(s, "can't be opened") || strings.Contains(s, "fix:") {
+		t.Errorf("the question stands over the old message:\n%s", s)
 	}
 }

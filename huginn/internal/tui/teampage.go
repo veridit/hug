@@ -28,7 +28,7 @@ type TeamMember struct {
 
 // TeamCost is the spending on one member's task: "$2.01", and with a limit
 // set "$2.01 of $16" when the column has room.
-type TeamCost struct{ Spent, Of string }
+type TeamCost struct{ Task, Spent, Of string }
 
 // TeamSource is where the TEAM page gets its rows and does what its keys ask.
 // Every method but Open and Back may be slow: the page calls them from
