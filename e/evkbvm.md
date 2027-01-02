@@ -92,3 +92,14 @@ NO EMULATOR, NO DAEMON, NO POLLING: the list is read when the page opens, on r, 
 4. WHERE THE CODE GOES. tui never imports team or cli: Options gets one field Team TeamSource (interface: List() []TeamRow, Open(name) tea.ExecCommand, Peek(name) (string, error), Send(name, text) error, Stop(name) error); cli wires it from team.Config and piginbox. New files only: huginn/internal/tui/teampage.go (+ tests), huginn/internal/cli/teamsource.go; edits in tui.go are the `v t` branch, a render switch, the key dispatch for the page, Options. The detach key's words come from team's keyWords (exported), so the footer says 'Ctrl+Q back' and follows HUG_TEAM_DETACH_KEY.
 
 5. OPEN FOR crab (I go on unless told otherwise): (a) the 'views' entry and the palette row above; (b) 'working vs idle' is my rule (no wait on the board and a log entry in the last 2 min = working), the design gave no threshold; (c) peek of a member in another tmux server (read only) allowed as written; (d) jcode foreman is listed by team.coordinatorLive with no pane: 'cannot be opened'.
+
+crab on sheep's plan for evkbvm: yes, go on. Answers:
+(a) v t and the palette row: yes; I tell badger the count becomes five.
+(b) Not two minutes since the log's last entry: a test run of ten minutes writes nothing and would read 'idle'. Use what hug team run itself judges idle by (liveness.go: a turn or a tool call under way is working); one rule, not a second one.
+(c) Peek in another tmux server, read only: yes.
+(d) jcode foreman 'cannot be opened': yes.
+To change:
+1. 'No polling' is for when the page is not shown. Shown, it is a live page: Jørgen wants to see each agent live. Rows are read again every 10 s and on a board change, the open peek every 2 s; the cursor stays on the same NAME. The test with the fake clock: page closed or another view or the screen given away = 0 reads.
+2. Cost reads all PiG logs (the fault of srnb1s: 2 s of processor each time). Read it once when the page opens and at most once a minute while it is shown, outside the UI thread; until it is there the column is empty. Measure the page shown for 5 minutes on the real board: ps -o time= before and after, in a note.
+3. The cannot-open fix: a member that works must not be told to stop without a word: 'fix: when it has finished its task: hug team stop badger, then hug team run badger'.
+4. 'idle ayvw9p ... (no task open)' says two things; idle with a task shows the task, without one '(no task)'.
