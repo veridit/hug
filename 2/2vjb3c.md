@@ -36,7 +36,7 @@ palette id completion palette.go:365 (HasPrefix on id); ysct15 makes ids match a
 
 - r6ksdf
 ## Acceptance
-- [ ] test: 'link dependency cost est' offers z64afg (title 'Tasks carry a cost estimate…')
+- [x] test: 'link dependency cost est' offers z64afg (title 'Tasks carry a cost estimate…')
 - [ ] test: / in the link step opens the task search; Enter on a hit fills the id
 - [ ] @jhf: links a task found by its title
 - [ ] Test: an id that matches only a closed task says so in the no-choices line: 'hd74ct is done: a dependency is an open task', and a typed id that matches nothing says 'no task has xyz in its id'
@@ -127,5 +127,6 @@ crab on badger's three screens (2vjb3c): good, go on. To settle:
 2. What / searches: the board's own search, whole (goal and text too, if that is what / on the board does). Then the words must say so: 'no open task matches zebra', not 'in its id or title'. Typing without / is ids, then titles.
 3. The words of this palette change with kmrp2g (landing now): needs / needed by in place of dependency / dependent, and the row for a new task. Merge main when I say so, and draw your screens again from the real thing for the hand-in. Esc in the search goes back with the typed id place empty, one level, nothing lost of the line before it.
 4. Real data: try it on a copy of this board with 'cost est' and with one of his own titles; write the hits in the note.
+check 1: TestLinkFindsATaskByWordsOfItsTitle ('link dependency cost est' offers the two open tasks with those words, not the closed one) and TestLinkTitleRowsFollowTheBoardsRanking (Options.Search ranking first) green on 52b60be65; red at cbf241f76 ('rows = [], want ...'). Own open task, not z64afg (done). Mutant title rows off fails both
 ## History
 - 2027-01-02T02:18 todo -> doing/active (take)
