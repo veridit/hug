@@ -134,6 +134,7 @@ landed 4f2c537 on main 2027-01-01: kmrp2g: the stage finding keeps the stored wo
 landed 9e087b1 on main 2027-01-01: kmrp2g: the write-reply test reads needs / no longer needs
 landed 7aeeac4 on main 2027-01-02: kmrp2g: tmux goldens (TestTmuxGolden and the prompt pages) read needs and the…
 landed 980d8f3 on main 2027-01-02: Land kmrp2g on main (kmrp2g)
+hug land (crab): on main 980d8f3b7d82f99e5e7218dabb5edf8a78ab525e (CI RUN 53284599873, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 18 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2027-01-01T20:05 todo -> todo/design (ask)
 - 2027-01-01T15:30 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
