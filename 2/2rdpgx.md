@@ -103,6 +103,7 @@ check 5: Jørgen in chat, 2 January 2027: 'Yes, I like let's try this mix first.
 hug land (crab): step: replayed 19f58d3b54e951d07bec59e018324aa616819970 as 52521406305b9c3ff892c1e00a89c5e8eba6523a onto origin/main ca045eeec81ed3077c6f4c889f820ece10f4a4ad
 hug land (crab): step: pushed 52521406305b9c3ff892c1e00a89c5e8eba6523a to ci/2rdpgx-land
 hug land (crab): step: CI run 53300991877 on 52521406305b9c3ff892c1e00a89c5e8eba6523a
+hug land (crab): step: local green 52521406305b9c3ff892c1e00a89c5e8eba6523a extras
 ## History
 - 2027-01-02T12:48Z todo -> doing/active (take)
 - 2027-01-02T12:51Z handover by heron
