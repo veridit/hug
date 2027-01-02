@@ -107,6 +107,7 @@ hug land (crab): step: local green 52521406305b9c3ff892c1e00a89c5e8eba6523a extr
 hug land (crab): step: cancelled CI run 53300991877 on 52521406305b9c3ff892c1e00a89c5e8eba6523a (a local check red)
 hug land (crab): not landed: the macOS tests failed on this Mac (jhf-macbook-pro.local): scripts/ci-local-macos: exit status 1: FAIL	github.com/veridit/hug/huginn/internal/cli	416.634s; CI run 53300991877 cancelled; main unchanged
 fix: fix the failure on the branch of 2rdpgx, push it, then hug land 2rdpgx   (the macOS log: /Users/jhf/Library/Caches/hug/6b126eabb904a6c9/hug-land/macos-52521406305b.log)
+crab: the first land was refused by hug's guard of the person's configs, not by this page: Jørgen opened Claude and ChatGPT during the run (log and times on the bug 'A test run goes red when Claude or ChatGPT is opened'). Landing again after evkbvm.
 ## History
 - 2027-01-02T12:48Z todo -> doing/active (take)
 - 2027-01-02T12:51Z handover by heron
