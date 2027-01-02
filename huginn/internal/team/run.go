@@ -50,7 +50,7 @@ func (c Config) Run(arg string) error {
 	if err != nil {
 		return err
 	}
-	defer unregister()
+	defer func() { unregister() }() // unregister may be replaced by a no-op once called: a moved run must not remove its successor's file
 	defer startProfile()()
 	if c.Notify == nil && c.TellAs != nil {
 		name, dir, tell := c.Name, c.Cwd, c.TellAs
@@ -103,7 +103,7 @@ func (c Config) Run(arg string) error {
 		if ok && c.foreman {
 			ok = false // a foreman's done or handover restarts nothing: the board is its state (3cxk52)
 		}
-		if resume && res.Resume && !ok && !(r.Task != "") {
+		if resume && res.Resume && r.Task == "" { // a done's or handover's marker (Task set) wins, even for a foreman
 			session := c.rs.sessionLog()
 			if session == "" {
 				if rec, known := c.readSessionRecord(c.Name); known {
@@ -119,6 +119,7 @@ func (c Config) Run(arg string) error {
 				continue
 			}
 			unregister() // the old live file is gone before the new run registers: never two of a name
+			unregister = func() {}
 			move := c.Move
 			if move == nil {
 				move = Config.moveHosted

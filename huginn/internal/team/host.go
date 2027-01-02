@@ -437,7 +437,7 @@ func (c Config) moveHosted(role, session string) error {
 	if err != nil {
 		return err
 	}
-	if os.Getenv("TMUX") == "" && isTerminal() {
+	if attachesAfterMove(os.Getenv("TMUX"), isTerminal()) {
 		code, gone := c.attach(tmuxBin, label, target, c.Name)
 		if gone {
 			os.Remove(envFile)
@@ -447,3 +447,9 @@ func (c Config) moveHosted(role, session string) error {
 	fmt.Fprintf(c.Out, "hug team run: %s runs on in hug's own window: hug team run %s\n", c.Name, c.Name)
 	return nil
 }
+
+// attachesAfterMove: this window is attached to the moved run only when it is
+// a plain window with a terminal (crab's ruling on ak2mas): the person is not
+// left at a prompt. In a pane of another tmux server, or with no terminal,
+// one line says where the run is.
+func attachesAfterMove(tmuxEnv string, terminal bool) bool { return tmuxEnv == "" && terminal }

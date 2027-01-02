@@ -77,8 +77,8 @@ func newHostRig(t *testing.T) *hostRig {
 	failBuild := "if [ -n \"$HUG_TEST_FAILBUILD\" ]; then " + strings.TrimSuffix(waitAttached, "\n") + "; exit 1; fi\n"
 	// HUG_TEST_ENDS=N: the member says it has no key and ends with N once a client is attached
 	ends := "if [ -n \"$HUG_TEST_ENDS\" ]; then " + strings.TrimSuffix(waitAttached, "\n") + "; echo 'no key for this model'; exit $HUG_TEST_ENDS; fi\n"
-	pig := "#!/bin/sh\ncase \" $* \" in *\" -p \"*) " + failBuild + "exit 0;; esac\nname=\"\"\nwhile [ $# -gt 0 ]; do [ \"$1\" = --name ] && name=$2; shift; done\n" +
-		"env > \"$HUG_TEST_OUT/env-$name\"\necho $$ > \"$HUG_TEST_OUT/pid-$name\"\necho READY-$name\n" +
+	pig := "#!/bin/sh\ncase \" $* \" in *\" -p \"*) " + failBuild + "exit 0;; esac\nA=\"$*\"\nname=\"\"\nwhile [ $# -gt 0 ]; do [ \"$1\" = --name ] && name=$2; shift; done\n" +
+		"echo \"$A\" >> \"$HUG_TEST_OUT/args-$name\"\nenv > \"$HUG_TEST_OUT/env-$name\"\necho $$ > \"$HUG_TEST_OUT/pid-$name\"\necho READY-$name\n" +
 		"[ -n \"$HUG_TEST_TMUXARGS\" ] && " + q(tmux) + " $HUG_TEST_TMUXARGS wait-for -S up-$name\n" + ends +
 		"while read l; do echo \"got $l\"; [ -n \"$HUG_TEST_TMUXARGS\" ] && " + q(tmux) + " $HUG_TEST_TMUXARGS wait-for -S got-$name; done\n"
 	os.WriteFile(filepath.Join(h.bin, "pig"), []byte(pig), 0o755)

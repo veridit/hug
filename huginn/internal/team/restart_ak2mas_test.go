@@ -115,10 +115,10 @@ func TestAForemansResumeMarkerRestartsIt(t *testing.T) {
 // A done's marker wins: that start is fresh, not a resume.
 func TestADoneMarkerBeatsAResumeMarkerInTheRun(t *testing.T) {
 	r := newRestartRig(t)
-	n := 0
+	var calls [][]string
 	r.c.Exec = func(p string, a []string, d string, env []string) error {
-		n++
-		if n == 1 {
+		calls = append(calls, a)
+		if len(calls) == 1 {
 			r.step()
 			r.resumeMarker(env)
 			endsTask(t, env, "abc123") // a done after the resume marker
@@ -131,7 +131,10 @@ func TestADoneMarkerBeatsAResumeMarkerInTheRun(t *testing.T) {
 	if _, err := os.Stat(r.c.ResumePath()); !os.IsNotExist(err) {
 		t.Error("the resume marker stood after the done won")
 	}
-	for i, a := range r.exec {
+	if len(calls) != 2 {
+		t.Fatalf("%d starts, want 2 (the done restarted it fresh)", len(calls))
+	}
+	for i, a := range calls {
 		if i > 0 && argsHave(a, "--session", r.log) {
 			t.Fatalf("start %d resumed the session although a done came after the resume marker: %q", i, a)
 		}
@@ -149,6 +152,9 @@ func TestAResumeMarkerOfARunOutsideHugsServerMovesIt(t *testing.T) {
 			t.Error("the old run's live file was still there when the new one was started: two runs of one name")
 		}
 		moved = append(moved, role+"|"+session)
+		// the new run has registered by the time this run returns: its file is its own
+		os.MkdirAll(c.liveDir(), 0o755)
+		os.WriteFile(c.livePath("wren"), []byte(`{"name":"wren","pid":1,"restart":1}`+"\n"), 0o644)
 		return nil
 	}
 	calls := 0
@@ -163,6 +169,9 @@ func TestAResumeMarkerOfARunOutsideHugsServerMovesIt(t *testing.T) {
 	}
 	if calls != 1 || len(moved) != 1 || moved[0] != "mechanic|"+r.log {
 		t.Fatalf("pig started %d times, moved %q; want 1 and [mechanic|%s]", calls, moved, r.log)
+	}
+	if _, err := os.Stat(r.c.livePath("wren")); err != nil {
+		t.Fatal("the old run removed the live file of the run that replaced it (its deferred unregister)")
 	}
 }
 

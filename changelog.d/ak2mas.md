@@ -1,0 +1,1 @@
+- `hug team restart NAME` restarts a running member (the foreman too, for itself) at the end of its turn, in the same conversation, on the installed hug and in hug's own tmux server; `hug team run NAME` of a member that does not run resumes its last session (the foreman always, a member while its task is open; `--new` starts fresh, `--session FILE` names a log) (ak2mas).
