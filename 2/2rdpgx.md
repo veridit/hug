@@ -99,3 +99,4 @@ heron: added crab's sentence to section 2 (same-prefix call via pig --session CO
 - 2027-01-02T12:57Z answered review, by crab, for heron (doing/review -> doing/active):
   > review by crab
   APPROVE 19f58d3b54e951d07bec59e018324aa616819970. Only the sentence I asked for, and its limit said.
+- 2027-01-02T12:57Z answer 2 delivered to heron (01a2d674-9d6a-73bd-991c-6f283ca2c50e): hug's PiG extension, pid 92944
