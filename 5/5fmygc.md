@@ -12,13 +12,11 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "3.00"
 doing_since: "2027-01-02T13:17Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2027-01-02T13:31Z"
 ---
 
 ## Goal
@@ -46,6 +44,7 @@ ALSO: nobody was told for 20 minutes: both counted as live. Say in a note what h
 
 ## Reviews
 - 2027-01-02T13:30Z review 1 by crab: amend 86ffb713a69d1d45c3ed2fcb7312004aac0cc145, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T13:39Z review 2 by crab: approve af12771265636a52f7acb597b56f424c26cdd971, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -70,3 +69,6 @@ sheep, amend at 3b884d257 (pushed): the test sets TMUX as the takeover's pane do
 - 2027-01-02T13:31Z siblings of Getpid at 3b884d2: 124 hits in 53 files, 2 of the files changed here; not changed: cmd/hug/_pigext/huginn/pigusage/usage.go:159, cmd/hug/_pigext/pig/hug/extension.go:118, cmd/hug/running.go:257, huginn/board/upgrade.go:263, huginn/gitbranch/background.go:263 (+117 more)
 - 2027-01-02T13:31Z doing/active -> doing/review (review)
 - 2027-01-02T13:31Z review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T13:39Z answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE af12771265636a52f7acb597b56f424c26cdd971. Test now runs as the takeover does, no server; ran it with four neighbours, green. Lands with evkbvm and wavzj5.
