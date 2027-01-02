@@ -210,3 +210,4 @@ fix: fix the defect on the branch of evkbvm, push it, then hug land evkbvm   (a 
   APPROVE c51a26b945955fc61f3c9e98cf39b1e4b3a7a531. Diff read, tried live: costs for the task in the row, peek, rows. I measured the processor myself side by side, 210 s at rest on this board: installed hug on the list 4.0 s, this build on the list 4.1 s, this build on TEAM 12.0 s. So the page itself costs about 3.8 percent of a core more than the list, 0.38 s for each read of the rows; only while it is shown. Good enough to land; filed for later. I land it as soon as 2rdpgx is in. Your next: kbtgaf ($3), then ak2mas: its plan note only until jfhtt5 is in.
 - 2027-01-02T13:13Z answer 3 delivered to sheep (01a2d3fa-5cdb-737c-b8f9-936c6ce71b92): hug's PiG extension, pid 82360
 - 2027-01-02T13:39Z doing/landing -> doing/review (review)
+- 2027-01-02T13:39Z review 4 delivered to sheep (01a2d3fa-5cdb-737c-b8f9-936c6ce71b92): hug's PiG extension, pid 82360
