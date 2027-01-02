@@ -299,6 +299,10 @@ func (c Config) register(role string) (Config, func(), error) {
 		return c, nil, refuse("cannot lock the member names: "+err.Error(), "chmod u+w "+filepath.Dir(c.liveDir()))
 	}
 	defer unlock()
+	// Under the lock: a run that started between Main's check and here is a twin too.
+	if l := c.twinOf(c.Name); l != nil {
+		return c, nil, twinError(l, isTerminal(), c.descends(l.Pid))
+	}
 	picked := false
 	if c.Name == "" {
 		held, last := c.heldNames(nil)
