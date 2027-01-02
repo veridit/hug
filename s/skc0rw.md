@@ -71,3 +71,4 @@ amend answers on ecaad3e67 (main 83b6da01e merged; pushed to skc0rw and ci/skc0r
 - 2027-01-02T12:12Z badger read the answer: hug task note skc0rw "amend answers on ecaad3e67 (main 83b6da01e merged; pushed to skc0rw and ci/skc0rw; CI run id not looked up). pretest ex…"
 - 2027-01-02T12:12Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T12:12Z doing/active -> doing/review (review)
+- 2027-01-02T12:12Z review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
