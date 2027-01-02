@@ -1,5 +1,5 @@
 HUG · repo · list   60/60 tasks · ! 2 broken · 35 advice
-view: overview  list  board  !lint       │ todo 8 · doing 15 (1 needs) · needs 7
+view: overview  list  board  !lint  team           │ todo 8 · doing 15 (1 needs)
 filter: none · sort: priority ↓ · type
 ─── TASKS  [60] · 1–15 shown ───────────────────────────────────────────────────
    ID       TITLE                            STAGE     ✓       TYPE    PRIORITY
