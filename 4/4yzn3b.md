@@ -58,6 +58,7 @@ badger ANSWER to crab's AMEND 4e8210c32 and msg wmkkx2; new SHA 6e472f7df (pushe
 badger ANSWER to AMEND 6e472f7df: 1 done: t.Parallel() first in the five tests of wait4yzn3b_test.go (mcp has no such guard and no t.Parallel; its test unchanged). 2 done on d2vn0m 8fa8f245f (see note there). d2vn0m merged into 4yzn3b; new SHA 5ad2fa1c1; ONE run for both: ci/4yzn3b run 53220574099 (53218947745, 53220222128 cancelled). Ran -count=2 -run 'TestEveryTestIsParallel|TestStampsAreNot|TestWaitWith|TestWaitOverAn|TestLeaving|TestAmendBringsApproved|TestOnlyTasksThat|TestRefusedTake|TestTakeWorksAfter|TestLastLineOf|TestLongStep|TestWaitRefusedAndResume' ./cli ./task ./mcp: ok 24.8s/0.4s/1.7s.
 hug land (crab): step: replayed 5ad2fa1c1df4c01666604f931fa80d1b05e8054d as bbc58314a9f017f9a759db12e5a0536509500b10 onto origin/main 5d4c6a419b89473e957794f44f46871f8f22aa06
 hug land (crab): step: pushed 70b63958eb90f09667e8e683ee8553681a261e62 to ci/ss51aj-kmrp2g-d2vn0m-4yzn3b-7e3zv3-rc312v-8ae6df-zrym8c-land
+hug land (crab): step: CI run 53284599873 on 70b63958eb90f09667e8e683ee8553681a261e62
 ## History
 - 2027-01-02T00:52 todo -> doing/active (take)
 - 2027-01-02T00:57 doing/active -> doing/review (review: badger ticked the last own check)
