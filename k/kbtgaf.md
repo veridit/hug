@@ -1,7 +1,7 @@
 ---
 id: kbtgaf
 title: "hug team run with its output thrown away starts an agent nobody sees"
-state: todo
+state: "doing"
 type: bug
 priority: ""
 assignee: ["sheep"]
@@ -11,6 +11,12 @@ created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
 budget: "3.00"
+doing_since: "2027-01-02T13:39Z"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -32,4 +38,11 @@ huginn/internal/team/picker.go:41 isTerminal asks for os.ModeCharDevice, which /
 - [ ] Guard: no ModeCharDevice as a question for a terminal in the tree
 - [ ] Test: a dead session in hug's server that nobody is attached to is removed by the next hug team run, after its last screen could be read for a day
 
+## Sessions
+- 2027-01-02T13:39Z session pig:01a2d3fa-5cdb-737c-b8f9-936c6ce71b92 by sheep from pig:hug-base-engineer-a0e09786
+
 ## Notes
+
+
+## History
+- 2027-01-02T13:39Z todo -> doing/active (take)
