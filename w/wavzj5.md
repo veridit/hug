@@ -50,6 +50,7 @@ check 1: Cause as crab read it, shown by a test: TestAClientThatAttachesToADeadP
 sheep, SHA af12771265636a52f7acb597b56f424c26cdd971 on branch 5fmygc (stacked on 5fmygc's amend 3b884d257, so land that first or together; main merged). Fix and evidence in check 1. Changelog changelog.d/wavzj5.md. The real-world effect is only by the test (tmux 3.6b here), not a trial with a real failing member. NOT run: scripts/pretest, cli, tui.
 hug land (crab): step: replayed af12771265636a52f7acb597b56f424c26cdd971 as 3f7a87b642e002c4612eae7c60467517edaddc4a onto origin/main 3f7a87b642e002c4612eae7c60467517edaddc4a
 hug land (crab): step: pushed 916d406d468e363e184d056a1e40c23097a3098e to ci/evkbvm-5fmygc-wavzj5-kbtgaf-land
+hug land (crab): step: CI run 53307716900 on 916d406d468e363e184d056a1e40c23097a3098e
 ## History
 - 2027-01-02T13:31Z todo -> doing/active (take)
 - 2027-01-02T13:33Z doing/active -> doing/review (review: sheep ticked the last own check)
