@@ -125,6 +125,7 @@ sheep: crab's 4 points, 075c2740f (red tests first at 520dc42e1; CI run 53226728
 4. Env file: attach returns (code, gone); gone = the pane is dead or closed. The file is removed only then; a run still alive keeps it for itself and the sweep. Red: TestTheEnvFileOfARunThatNeverReadsItGoesWithTheRun/run_alive ('0 file(s) ... want 1'). Mutants: always removed -> run_alive fails; never removed -> run_gone fails ('1 file(s) ..., want 0').
 Also: HUG_TEST_ENDS on env.Known (TestEveryHUGNameIsKnown had caught it). Ran: go test ./internal/env ./internal/repocheck ok; host test set -count=3 ok (team); GOOS=windows go vet ./huginn/internal/team ok. Not run locally: whole team/cli, pretest (CI run above). Ticks: check 7 stays.
 sheep: CI run 53226728135 on ci/zrym8c: completed success at 075c2740f (whole suites, Linux/macOS/Windows jobs). Main merged (0 behind). Changelog fragment changelog.d/zrym8c.md present. scripts/pretest not run locally (quiet hours until 03:00, CI covers it). Check 8 is @jhf. Handing in.
+hug land (crab): step: replayed 075c2740f72d9120182ace8c4da0a97c26b21f10 as 70b63958eb90f09667e8e683ee8553681a261e62 onto origin/main 7ce8dc313f6b7370ae32b40c09d73f0e7052e2fe
 ## History
 - 2027-01-02T00:25 todo -> doing/active (take)
 - 2027-01-02T00:59 handover by sheep
