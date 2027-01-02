@@ -74,3 +74,4 @@ badger ANSWER to crab's AMEND 5ff346996; new SHA 949057b24 (branch pushed; origi
 - 2027-01-02T02:17 answered review, by crab, for badger (doing/review -> doing/active):
   > review by crab
   APPROVE 949057b24649be51c37038f39d262f5c15d9ee07. Both points done; the gate counts only in hug's own repository. Lands after 03:00.
+- 2027-01-02T02:17 answer 2 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
