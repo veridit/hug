@@ -38,7 +38,7 @@ func TestRequestForSeveralTasks(t *testing.T) {
 		t.Fatalf("the reply is on %s, want the home %s", r.Task.ID, a)
 	}
 	home, raw := readTask(t, s, a)
-	want := "## Requests\n- 2026-11-17T13:30 request 1 by jhf (for " + a + ", " + b + ", " + c + "):\n  the goal says \"tags\": make it per board\n  \n  same fix on each\n"
+	want := "## Requests\n- 2026-11-17T13:30Z request 1 by jhf (for " + a + ", " + b + ", " + c + "):\n  the goal says \"tags\": make it per board\n  \n  same fix on each\n"
 	if !strings.Contains(raw, want) {
 		t.Fatalf("home lacks\n%s\nfile:\n%s", want, raw)
 	}
@@ -62,7 +62,7 @@ func TestRequestForSeveralTasks(t *testing.T) {
 	}
 	for _, id := range []string{b, c} {
 		tk, raw := readTask(t, s, id)
-		link := "## Requests\n- 2026-11-17T13:30 request 1 by jhf (see " + a + " request 1):\n\n"
+		link := "## Requests\n- 2026-11-17T13:30Z request 1 by jhf (see " + a + " request 1):\n\n"
 		if !strings.Contains(raw, link) || strings.Contains(raw, "same fix on each") {
 			t.Fatalf("%s: link block wrong (want %q, no copy of the text):\n%s", id, link, raw)
 		}
@@ -76,7 +76,7 @@ func TestRequestForSeveralTasks(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if tk, raw := readTask(t, s, c); len(tk.Requests) != 2 || tk.Requests[1].Targets != nil || !strings.Contains(raw, "- 2026-11-17T13:30 request 2 by jhf:\n  just this one\n") {
+	if tk, raw := readTask(t, s, c); len(tk.Requests) != 2 || tk.Requests[1].Targets != nil || !strings.Contains(raw, "- 2026-11-17T13:30Z request 2 by jhf:\n  just this one\n") {
 		t.Fatalf("single request: %+v\n%s", tk.Requests, raw)
 	}
 }
@@ -154,7 +154,7 @@ func TestTargetsResolveInAnyOrder(t *testing.T) {
 	if _, e := s.Resolve(c, 1, "fixed on c", "nautilus"); e != nil {
 		t.Fatal(e)
 	}
-	if tk, craw := readTask(t, s, c); tk.Requests[0].Open() || !strings.Contains(craw, "  resolved 2026-11-17T13:30 by nautilus:\n    fixed on c\n") {
+	if tk, craw := readTask(t, s, c); tk.Requests[0].Open() || !strings.Contains(craw, "  resolved 2026-11-17T13:30Z by nautilus:\n    fixed on c\n") {
 		t.Fatalf("c's account:\n%s", craw)
 	}
 	rq, raw = state()

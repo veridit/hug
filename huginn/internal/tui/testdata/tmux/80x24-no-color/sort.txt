@@ -1,11 +1,11 @@
 HUG · repo · list   60/60 tasks · ! 2 broken · 35 advice
-view: overview  list  board  !lint   │ todo 8 · doing 15 (1 depends) · depends 7
+view: overview  list  board  !lint       │ todo 8 · doing 15 (1 needs) · needs 7
 filter: none · sort: priority ↓ · type
 ─── TASKS  [60] · 1–15 shown ───────────────────────────────────────────────────
    ID       TITLE                            STAGE     ✓       TYPE    PRIORITY
    #terminal  [60]
   ·000001   ├ #compiler · Feature task 01: … ready     ○2   ⎘2 feature critical
-  ·000021   ├ #compiler · Feature task 21: … depends   ○2      feature critical
+  ·000021   ├ #compiler · Feature task 21: … needs     ○2      feature critical
 > ·000041   ├ #runtime · Feature task 41: m… ready     ○2      feature critical
   ·000002   ├ #compiler · Bug task 02: make… active    ◑1/2    bug     critical
   ·000022   ├ #runtime · Bug task 22: make … active    ◑1/2    bug     critical
@@ -15,9 +15,9 @@ filter: none · sort: priority ↓ · type
    000004   ├ #runtime · Spike task 04: mak… dropped           spike   critical
    000024   ├ #runtime · Spike task 24: mak… dropped           spike   critical
    000044   ├ #docs · Spike task 44: make t… dropped           spike   critical
-  ·000005   ├ #runtime · Docs task 05: make… depends   ○2      docs    critical
+  ·000005   ├ #runtime · Docs task 05: make… needs     ○2      docs    critical
   ·000025   ├ #docs · Docs task 25: make th… ready     ○2      docs    critical
-  ·000045   ├ #docs · Docs task 45: make th… depends   ○2      docs    critical
+  ·000045   ├ #docs · Docs task 45: make th… needs     ○2      docs    critical
   ·000006   ├ #runtime · Feature task 06: m… active    ◑1/2    feature high
 ↓───────────────────────────────────────────────────────────────────────────────
 sort: priority ↓ · type

@@ -11,7 +11,7 @@ import (
 // one with a fix line; older files parse unchanged.
 func TestStrikeOutCheck(t *testing.T) {
 	old := Now
-	Now = func() time.Time { return time.Date(2026, 1, 31, 23, 59, 59, 900_000_000, time.Local) } // the strike is dated by the board clock (jsyksd)
+	Now = func() time.Time { return time.Date(2026, 1, 31, 23, 59, 59, 900_000_000, time.UTC) } // the strike is dated by the board clock (jsyksd)
 	t.Cleanup(func() { Now = old })
 	s := &Store{Root: t.TempDir()}
 	r, e := s.New(NewOptions{Title: "Strike me", Goal: "G", Acceptance: []string{"first holds", "second, no longer", "third"}, Type: "chore"})

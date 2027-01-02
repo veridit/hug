@@ -155,10 +155,10 @@ func wroteLine(cmd string, f flags, r task.Result, noteText string, qn int) stri
 	case "dep":
 		var parts []string
 		for _, x := range f.values["add"] {
-			parts = append(parts, "depends on "+x)
+			parts = append(parts, "needs "+x)
 		}
 		for _, x := range f.values["remove"] {
-			parts = append(parts, "no longer depends on "+x)
+			parts = append(parts, "no longer needs "+x)
 		}
 		return strings.Join(parts, "; ")
 	case "move":

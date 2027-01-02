@@ -45,7 +45,7 @@ created 2026-11-19 · updated 2026-11-19 · detail-view-short-sections
         headed DETAILS in hug tui and hug task show; new tasks write '## Details' and both names    
         still read (test, golden)                                                                   
                                                                                                     
-no dependencies or dependents                                                                       
+needs no task and is needed by none                                                                 
                                                                                                     
 › REQUESTS (22 lines)                                                                               
                                                                                                     

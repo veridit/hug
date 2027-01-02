@@ -956,7 +956,7 @@ func (m model) boardText() string {
 		indices := m.paneRows(p)
 		cursor := m.rowCursor(p)
 		start, end := m.window(indices, cursor, m.scrollOf(p), rows, m.selIn(p))
-		label := fmt.Sprintf("%s [%d]", strings.ToUpper(boardStates[p]), m.paneTotal(p))
+		label := fmt.Sprintf("%s [%d]", strings.ToUpper(task.StageLabel(boardStates[p])), m.paneTotal(p))
 		if len(indices) == 0 {
 			label += " · None" + m.noneWith() // one line, as in the overview (h9zghj)
 		} else {
@@ -1147,12 +1147,20 @@ func (m model) paletteFooter() string {
 		}
 	}
 	// The longest line that fits the width, never a cut one (ysct15).
-	for _, line := range []string{
+	lines := []string{
 		lead + whose + " · type to narrow · › has more choices: Enter shows them",
 		lead + whose + " · › has more choices: Enter shows them",
 		lead + whose + " · › more: Enter",
 		lead + " · › more: Enter",
-	} {
+	}
+	// In the step that names a task the / is offered first (2vjb3c).
+	if w := strings.Fields(strings.TrimLeft(unfilter(m.input.Value()), " ")); len(w) >= 2 && (w[0] == "link" || w[0] == "dep") && !strings.Contains(m.input.Value(), " /") {
+		lines = append([]string{
+			lead + whose + " · / searches titles · › has more choices: Enter shows them",
+			lead + whose + " · / searches titles",
+		}, lines...)
+	}
+	for _, line := range lines {
 		if ansi.StringWidth(line) <= m.width {
 			return line
 		}
@@ -1396,7 +1404,7 @@ func (m model) footLines() (footerLine, inputLine string) {
 			// line); the list's last row did, and is its end rule now
 			// (v68n82), so it says them here too.
 			footer += " · ! lint finding"
-			if tail := " · depends = a dependency is not done"; (m.view == "list" || m.view == "lint") && ansi.StringWidth(footer+tail) <= m.width {
+			if tail := " · needs = another task must be done first"; (m.view == "list" || m.view == "lint") && ansi.StringWidth(footer+tail) <= m.width {
 				footer += tail // the rest of the list's old last row, where it fits
 			}
 		}
@@ -1787,13 +1795,13 @@ func (m model) brokenCount() int {
 // epicPrompt is head, the epic's id and short title, then tail. The title is
 // cut with an ellipsis so the prompt leaves 20 columns to type in, and left
 // out when it has no room (2hbc5g).
-func (m *model) epicPrompt(head, epic, tail string) string {
-	label := epic
-	if e, ok := m.taskByID(epic); ok && oneLine(e.Title) != "" {
-		room := m.width - 20 - lipgloss.Width(head+epic+" "+tail)
-		if room > 1 {
-			label += " " + ansi.Truncate(oneLine(e.Title), room, "…")
-		}
+// inEpic is the words that say which epic a new task goes in: its title, cut
+// to leave the rest of the small line its room (kmrp2g).
+func (m model) inEpic() string {
+	title := m.newParent
+	if e, ok := m.taskByID(m.newParent); ok && oneLine(e.Title) != "" {
+		title = oneLine(e.Title)
 	}
-	return head + label + tail
+	room := max(m.width-64, 12)
+	return "in the epic \"" + ansi.Truncate(title, room, "…") + "\""
 }

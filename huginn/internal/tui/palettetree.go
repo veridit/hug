@@ -142,7 +142,7 @@ func contextItemList() []ctxItem {
 		{name: "note", verb: "note", desc: "Add a note", arg: "text", avail: always, args: text("note")},
 		{name: "set", verb: "set", desc: "Change a field", arg: "field", avail: always, sub: setSub, args: setArgs},
 		{name: "move", verb: "move", desc: "Change its rank", arg: "where", keyList: "m", avail: always, sub: moveSub, args: moveArgs},
-		{name: "dep", verb: "dep", desc: "Add or remove a dependency", arg: "add|remove", avail: always, sub: depSub, args: depArgs},
+		{name: "dep", verb: "dep", desc: "Add or remove a task it needs", arg: "add|remove", avail: always, sub: depSub, args: depArgs},
 		linkItems[0], linkItems[1],
 		{name: "ask", verb: "ask", desc: "Ask a person; it waits for the answer", arg: "who question", avail: doing,
 			sub: func(m model, _ task.Task, rest string) []completion {
@@ -406,9 +406,9 @@ func (m model) focusedLink(t task.Task) string {
 	case stopParent:
 		return "parent " + s.target.ID
 	case stopDeps:
-		return "dependency " + s.target.ID
+		return "needs " + s.target.ID
 	case stopDependents:
-		return "dependent " + s.target.ID
+		return "needed-by " + s.target.ID
 	}
 	return ""
 }
@@ -760,9 +760,9 @@ func depSub(m model, t task.Task, rest string) []completion {
 	if !hasRef {
 		return m.valueRows("dep ", how, []string{"add", "remove"}, func(v string) string {
 			if v == "add" {
-				return "A task it waits for"
+				return "A task it needs"
 			}
-			return "One of its dependencies"
+			return "One of the tasks it needs"
 		})
 	}
 	typed = strings.TrimLeft(typed, " ")

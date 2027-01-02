@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/veridit/hug/huginn/internal/task"
 	"github.com/veridit/hug/huginn/piginbox"
 	"github.com/veridit/hug/internal/names"
 )
@@ -116,7 +117,7 @@ func (w *watcher) foremanStep(now, act time.Time) {
 		return
 	}
 	o := waits[0]
-	text := fmt.Sprintf("hug: %d thing(s) wait on you; the oldest is %s %s, waiting since %s (%s).\nDo it now: %s", len(waits), o.Kind, o.ID, o.Since.UTC().Format("15:04Z"), now.Sub(o.Since).Round(time.Minute), o.Command)
+	text := fmt.Sprintf("hug: %d thing(s) wait on you; the oldest is %s %s%s.\nDo it now: %s", len(waits), o.Kind, o.ID, waitingSince(o.Since, now), o.Command)
 	w.foremanState, w.foremanPoked = state, now
 	if err := PokeMember(PokeSender, c.Name, c.Cwd, text); err != nil {
 		fmt.Fprintf(c.Out, "hug team run: could not poke %s: %v\n", c.Name, err)
@@ -147,3 +148,13 @@ func (w *watcher) foremanLive(now time.Time) {
 // MarkHandoverRead writes the History line "handover read by NAME" on task
 // (9er4ew); hug sets it. nil: nothing is written.
 var MarkHandoverRead func(name, dir, task string) error
+
+// waitingSince is ", waiting since 20:34 (18m0s)" in the zone of the machine
+// now; a time still to come (a clock or a zone read wrong) is left out, never
+// shown as waiting since, nor as a negative age (ss51aj).
+func waitingSince(since, now time.Time) string {
+	if since.IsZero() || since.After(now) {
+		return ""
+	}
+	return fmt.Sprintf(", waiting since %s (%s)", since.In(task.Zone()).Format("15:04"), now.Sub(since).Round(time.Minute))
+}

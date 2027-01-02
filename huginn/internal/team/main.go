@@ -29,6 +29,13 @@ assignee or note author in the last 30 days and no running hug team run holds;
 never a digit suffix. While it runs, DATA/team/live/NAME.KEY.json (KEY: this repository)
 holds its pid, role, board and start; a file whose pid is dead counts for nothing.
 
+In a terminal with tmux installed, hug team run starts the member inside hug's own tmux
+server (tmux -L hug, config DATA/team/tmux.conf, never your ~/.tmux.conf) and attaches this
+window to it: closing the window or quitting the terminal stops no member. hug team run NAME
+of a member that runs there opens it again; Ctrl+Q (HUG_TEAM_DETACH_KEY, a tmux key name)
+leaves the window and the member runs on. In its own window as before: no tmux on PATH,
+Windows, no terminal, a run already in a tmux pane, or a member started by an earlier hug.
+
 hug team stop NAME ends that one member of this repository: the run whose pid its live file
 holds (checked to be a hug team run with a pig --name NAME), its pig and its tmux
 pane (the pane the run records from TMUX_PANE), never the tmux server or another
@@ -150,6 +157,13 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		fmt.Fprintf(errOut, "hug team: unknown command %q\nfix: hug team help\n", args[0])
 		return 2
 	}
+	if args[0] == "run" {
+		var err error
+		if args, err = applyEnvFile(args); err != nil { // zrym8c: the hosted run's own environment
+			fmt.Fprintf(errOut, "hug team run: cannot read the environment file of the hosted start: %v\nfix: hug team run ROLE\n", err)
+			return 1
+		}
+	}
 	cwd, _ := os.Getwd()
 	cont := TakeContinue() // before Env is read: the pig never sees it
 	c := Config{DataDir: datadir.Dir(nil), Cwd: cwd, Version: version, Name: os.Getenv("HUG_USER"), Env: os.Environ(), Out: out, Exec: execPig}
@@ -160,6 +174,7 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 		c.carried = cont
 		c.Pane = os.Getenv("TMUX_PANE")
 		c.Socket, _, _ = strings.Cut(os.Getenv("TMUX"), ",")
+		c.HostLabel, c.DetachKey = os.Getenv("HUG_TEAM_HOST_LABEL"), os.Getenv("HUG_TEAM_DETACH_KEY")
 		c.Name = "" // the starter's HUG_USER is not the member's name: --name or a free pick (2z2kdh)
 	}
 	var role string
@@ -229,6 +244,11 @@ func Main(args []string, version string, out, errOut io.Writer) int {
 	if role == "" {
 		fmt.Fprintf(errOut, "hug team: %s needs a ROLE or a member NAME\nfix: hug team %s %s --name NAME (or: hug team %s NAME, for a member in .hug/team/members.json)\n", args[0], args[0], strings.Join(Roles, "|"), args[0])
 		return 2
+	}
+	if args[0] == "run" && c.Board != "" {
+		if code, done := c.hostRun(role, errOut); done { // zrym8c
+			return code
+		}
 	}
 	c.AssignTask = AssignTask
 	c.Progress = TaskProgress

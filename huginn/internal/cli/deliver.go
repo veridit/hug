@@ -89,7 +89,7 @@ func deliverMessage(board string, t task.Task, item task.Item, by, text string, 
 		when := ""
 		for _, r := range t.Requests {
 			if r.N == item.N {
-				when = strings.Replace(r.At, "T", " ", 1)
+				when = task.StampLocal(r.At)
 				if len(when) > 16 {
 					when = when[:16]
 				}
@@ -157,7 +157,7 @@ func reviewMessage(board string, t task.Task, token string, typed bool, by, sibl
 	lead := "hug: "
 	if k := t.ReviewReminded; k > 0 {
 		// s6cvz0: the same notice again, saying so and since when.
-		lead = "hug: reminder " + strconv.Itoa(k) + " of " + strconv.Itoa(task.ReviewRemindMax) + ", in review since " + strings.Replace(t.Fields["review_since"], "T", " ", 1) + ": "
+		lead = "hug: reminder " + strconv.Itoa(k) + " of " + strconv.Itoa(task.ReviewRemindMax) + ", in review since " + task.StampLocal(t.Fields["review_since"]) + ": "
 	}
 	what := " ticked the last own check of "
 	if typed {

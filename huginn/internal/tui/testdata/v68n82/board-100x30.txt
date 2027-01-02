@@ -1,5 +1,5 @@
 HUG · board   60/60 tasks · ! 2 broken · 35 advice                                                  
-view: overview  list  board  !lint             │ todo 8 · doing 15 (1 depends) · depends 7 · done 15
+view: overview  list  board  !lint    │ todo 8 · doing 15 (1 needs) · needs 7 · done 15 · dropped 15
 filter: none · sort: rank                                                                           
 ─── TODO [8] ────────────────────────────────────  ─── DOING [15] ──────────────────────────────────
    ID       TITLE                    ✓       T P      ID       TITLE                    ✓       T P 

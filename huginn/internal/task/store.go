@@ -33,6 +33,9 @@ type Result struct {
 	// the person asked ticked the check it is about), so it goes to the
 	// coordinator as an answer does (gmzd87).
 	Answered bool `json:"answered,omitempty"`
+	// Withdrawn: the questions this write withdrew unanswered, one line each
+	// (4yzn3b): resume, set --state and drop leave asked.
+	Withdrawn []string `json:"withdrawn,omitempty"`
 	// Outcome: this write was the asker's first after an answer, so it is
 	// that answer's outcome, which goes to the coordinator too (41hhgn
 	// check 11).
@@ -137,8 +140,12 @@ type Store struct {
 	// World is what waits are checked against for this board: the checkout's
 	// branches and tags and the machine's load (v7yz67). Each task this
 	// Store returns carries it; nil: the date and the load only.
-	World          func() cond.State
-	DepsMode       string
+	World    func() cond.State
+	DepsMode string
+	// Installed is the version of the hug that runs (vX.Y.Z; "dev" or ""
+	// cannot tell): a release asks its person checks only once this has it
+	// (8ae6df).
+	Installed      string
 	AcceptanceMode string
 	Refresh        func() ([]Task, error)
 	// RefreshWritten, when set, is Refresh after this Store wrote the task
@@ -345,9 +352,9 @@ func (s *Store) finish(d *Document, changed bool) (Result, error) {
 		if e := s.refreshWritten(d.Task.Path); e != nil {
 			return Result{}, e
 		}
-		return Result{Task: d.Task, Changed: changed, Next: NextOf(d, s.Root, s.Actor), Outcome: outcome}, nil
+		return Result{Task: d.Task, Changed: changed, Next: NextOf(d, s.Root, s.Actor), Outcome: outcome, Withdrawn: d.Withdrawn}, nil
 	}
-	return Result{Task: d.Task, Changed: changed, Next: NextOf(d, s.Root, s.Actor)}, nil
+	return Result{Task: d.Task, Changed: changed, Next: NextOf(d, s.Root, s.Actor), Withdrawn: d.Withdrawn}, nil
 }
 func safeGroup(g string) error {
 	if filepath.IsAbs(g) || g == ".." || strings.HasPrefix(filepath.Clean(g), ".."+string(filepath.Separator)) || strings.Contains(g, "\\") {
@@ -831,7 +838,7 @@ func (s *Store) transitionFull(ref, status, user, model string, at Place, reason
 				fixes := []string{way, "hug task dep " + d.Task.ID + " --remove " + first.ID}
 				return Result{}, &Error{Kind: "blocked", ID: d.Task.ID, Dependencies: blocked, Fix: fixes[0], Fixes: fixes}
 			}
-			warnings = append(warnings, "open dependencies")
+			warnings = append(warnings, "it needs a task that is not done")
 		}
 		// A stated condition (16dxsr) holds back starting; one about the
 		// board (a task or group closed) also holds back done, as a
@@ -1007,7 +1014,7 @@ func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
 		if len(rs) == 0 {
 			continue
 		}
-		if at := rs[0].At; req == nil || at < reqAt {
+		if at := rs[0].At; req == nil || StampBefore(at, reqAt) {
 			req, reqAt, reqN = &ts[i], at, rs[0]
 		}
 	}
@@ -1016,11 +1023,11 @@ func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
 	var fresh *Task
 	var freshN *NewTask
 	for i := range ts {
-		if n := NewTaskFor(ts[i], f.Me, f.Coordinator); n != nil && (fresh == nil || n.At < freshN.At) {
+		if n := NewTaskFor(ts[i], f.Me, f.Coordinator); n != nil && (fresh == nil || StampBefore(n.At, freshN.At)) {
 			fresh, freshN = &ts[i], n
 		}
 	}
-	if fresh != nil && (req == nil || freshN.At < reqAt) {
+	if fresh != nil && (req == nil || StampBefore(freshN.At, reqAt)) {
 		return Result{Task: *fresh, Next: "hug task show " + fresh.ID + ", triage the new task by " + freshN.By + " (edit, set, take, drop, dep, note or answer it)"}, nil
 	}
 	if req != nil {
@@ -1036,7 +1043,7 @@ func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
 		if len(qs) == 0 {
 			continue
 		}
-		if asked == nil || qs[0].At < askedQ.At {
+		if asked == nil || StampBefore(qs[0].At, askedQ.At) {
 			asked, askedQ = &ts[i], qs[0]
 		}
 	}
@@ -1064,7 +1071,7 @@ func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
 		// (3jtfw9): reading it is the next thing to do. Newest first.
 		var newest *Task
 		for i := range ts {
-			if AnswerFor(ts[i], f.Mine) && !(ts[i].State == "doing" && handedOff(f, ts[i])) && (newest == nil || ts[i].Answer.At > newest.Answer.At) {
+			if AnswerFor(ts[i], f.Mine) && !(ts[i].State == "doing" && handedOff(f, ts[i])) && (newest == nil || StampBefore(newest.Answer.At, ts[i].Answer.At)) {
 				newest = &ts[i]
 			}
 		}
@@ -1084,7 +1091,7 @@ func nextWith(tasks []Task, f Filter, handed func(Task) bool) (Result, error) {
 			if ts[i].State != "doing" || ts[j].State != "doing" {
 				return ts[i].State == "doing" && ts[j].State != "doing"
 			}
-			return ts[i].TakenAt < ts[j].TakenAt
+			return StampBefore(ts[i].TakenAt, ts[j].TakenAt)
 		})
 	}
 	// My doing tasks in stage waiting are not work now (4tycwd, crab

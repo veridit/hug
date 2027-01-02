@@ -1,5 +1,5 @@
 HUG · repo · help   60/60 tasks · ! 2 broken · 35 advice
-view: overview  list  board  !lint                                        │ todo 8 · doing 15 (1 depends) · depends 7 · done 15 · dropped 15
+view: overview  list  board  !lint                                            │ todo 8 · doing 15 (1 needs) · needs 7 · done 15 · dropped 15
 filter: none · sort: rank
 IN THE LIST                                                            EVERYWHERE
 j/k ↑/↓       move                                                     v o            view: overview
@@ -8,7 +8,7 @@ ctrl-d/u      half page down / up                                      v b      
 PgDn / PgUp   page down / up                                           v !            view: lint
 Enter         open the task                                            /              find: Enter shows results, Tab keeps it as a filter
 N             new task                                                 :              palette: commands with completion
-Space         mark the task, then the next row; the footer acts on     : commands     overview, list, board, todo, doing, done, depends,
+Space         mark the task, then the next row; the footer acts on     : commands     overview, list, board, todo, doing, done, needs,
               the marked                                                              dropped, state <s>, type <t>, priority <p>, tag <t>,
 J / K         page down / up                                                          assignee <a>, epic <id>, goto <id>, sort, lint, clear,
 H / L         mark the previous / next column, none past either end                   help
@@ -36,5 +36,5 @@ c             clear all filters                                        S        
 
 
 
-All tasks · : filters and commands · ! lint finding · depends = a dependency is not done
+All tasks · : filters and commands · ! lint finding · needs = another task must be done first
 / find · j/k scroll · </> ends · PgUp/PgDn page · Esc back · ? close · quit                                                       hug v0.0.0

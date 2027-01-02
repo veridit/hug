@@ -380,7 +380,7 @@ func (m model) rowTask() (task.Task, bool) {
 func (m model) chipText() string {
 	var parts []string
 	for _, c := range m.chips {
-		parts = append(parts, c.field+":"+oneLine(c.value))
+		parts = append(parts, c.field+":"+oneLine(chipValue(c)))
 	}
 	if m.query != "" {
 		parts = append(parts, "/"+oneLine(m.query))

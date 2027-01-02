@@ -58,8 +58,8 @@ func TestStaleGateWithoutAnAgentName(t *testing.T) {
 	}
 }
 
-// An epic whose step is its child's shares the child's fix: two task
-// lines, the fix: once (text and JSON).
+// An epic whose step is its child's and the child are both in hand (d2vn0m):
+// two task lines, each parked by its own command, once (text and JSON).
 func TestStaleRefusalSaysASharedFixOnce(t *testing.T) {
 	now := time.Now().Truncate(time.Minute)
 	staleClock(t, now.Add(-48*time.Hour))
@@ -72,13 +72,13 @@ func TestStaleRefusalSaysASharedFixOnce(t *testing.T) {
 	staleClock(t, now)
 	todo := newStaleTask(t, a, "New work", "built")
 	code, out := runText(a, "take", todo, "--as", "crab", "--model", "m")
-	fix := "hug task note " + kid + ` "where it stands"`
+	want := []string{"hug task wait " + epic + ` "on what"`, "hug task wait " + kid + ` "on what"`}
 	var fixes []string
 	for _, m := range staleFixLine.FindAllStringSubmatch(out, -1) {
 		fixes = append(fixes, m[1])
 	}
-	if code != 3 || len(fixes) != 1 || fixes[0] != fix || !strings.Contains(out, "\n"+epic+" (") || !strings.Contains(out, "\n"+kid+" (") {
-		t.Fatalf("epic %s and child %s share %q: exit %d, fix: lines %q, want both tasks and that fix once\n%s", epic, kid, fix, code, fixes, out)
+	if code != 3 || len(fixes) != 2 || fixes[0] != want[0] || fixes[1] != want[1] || !strings.Contains(out, "\n"+epic+" (") || !strings.Contains(out, "\n"+kid+" (") {
+		t.Fatalf("epic %s and child %s are both parked: exit %d, fix: lines %q, want %q\n%s", epic, kid, code, fixes, want, out)
 	}
 	_, stdout, _ := runJSON(a, "take", todo, "--as", "crab", "--model", "m", "--json")
 	// One fix is the reply's fix; fixes lists them only when there are more.
@@ -87,8 +87,8 @@ func TestStaleRefusalSaysASharedFixOnce(t *testing.T) {
 		Fixes   []string `json:"fixes"`
 		Waiting []string `json:"waiting"`
 	}
-	if e := json.Unmarshal([]byte(stdout), &r); e != nil || r.Fix != fix || len(r.Fixes) > 1 || len(r.Waiting) != 2 {
-		t.Fatalf("JSON: %v fix %q fixes %q waiting %d, want the one fix and 2 waiting\n%s", e, r.Fix, r.Fixes, len(r.Waiting), stdout)
+	if e := json.Unmarshal([]byte(stdout), &r); e != nil || r.Fix != want[0] || len(r.Fixes) != 2 || len(r.Waiting) != 3 {
+		t.Fatalf("JSON: %v fix %q fixes %q waiting %d, want 2 fixes and 3 waiting (two rows, the other ways)\n%s", e, r.Fix, r.Fixes, len(r.Waiting), stdout)
 	}
 }
 
@@ -135,7 +135,7 @@ func TestStaleNothingWhenGitCannotRead(t *testing.T) {
 	if last != nil || why == "" {
 		t.Errorf("git unreadable: workTouched %v, why %q; want nil (hug cannot say) and git's reason", last, why)
 	}
-	if st := task.StaleTasks(ts, "crab", last, task.StepConfig{}, time.Date(2026, 12, 9, 12, 0, 0, 0, time.Local)); len(st) != 0 {
+	if st := task.StaleTasks(ts, "crab", last, task.StepConfig{}, time.Date(2026, 12, 9, 12, 0, 0, 0, time.UTC)); len(st) != 0 {
 		t.Errorf("git unreadable: %d stale, want none: %+v", len(st), st)
 	}
 }

@@ -1,6 +1,6 @@
 == overview at 80
 HUG · overview   7/7 tasks · ! 0 broken · ? 2 for you                           
-view: overview  list  board  !lint    │ todo 3 · doing 4 (1 depends) · depends 0
+view: overview  list  board  !lint        │ todo 3 · doing 4 (1 needs) · needs 0
 filter: none · sort: rank                                                       
 ═══ ASKED · for you  [2] · all feature · all high ──────────────────────────────
 >  aaaaaa   Status colors: rows and sections … asked     ◑1/2   nautilus        
@@ -11,7 +11,7 @@ filter: none · sort: rank
 ═══ WAITING  [3] · all feature · all high · all nautilus                        
    bbbbbb   Release, then hug setup in seid-lang                 review    ◑1/2 
    cccccc   Warm cache under 50 ms                               waiting   ◑1/2 
-   dddddd   One set of variable names                            depends   ◑1/2 
+   dddddd   One set of variable names                            needs     ◑1/2 
 ═══ NEXT UP · rank order  [2] · all feature · all high                          
    ffffff   Depend on a group or epic                            ready     ◑1/2 
    gggggg   Answer a question in place                           deferred  ◑1/2 
@@ -31,7 +31,7 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == overview at 140
 HUG · overview   7/7 tasks · ! 0 broken · ? 2 for you                                                                                       
-view: overview  list  board  !lint                                           │ todo 3 · doing 4 (1 depends) · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                               │ todo 3 · doing 4 (1 needs) · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                                                                   
 ═══ ASKED · for you  [2] · all feature · all high ──────────────────────────────────────────────────────────────────────────────────────────
 >  aaaaaa   Status colors: rows and sections share one subtle scheme                                       asked     ◑1/2   nautilus        
@@ -42,7 +42,7 @@ filter: none · sort: rank
 ═══ WAITING  [3] · all feature · all high · all nautilus                                                                                    
    bbbbbb   Release, then hug setup in seid-lang                                                                             review    ◑1/2 
    cccccc   Warm cache under 50 ms                                                                                           waiting   ◑1/2 
-   dddddd   One set of variable names                                                                                        depends   ◑1/2 
+   dddddd   One set of variable names                                                                                        needs     ◑1/2 
 ═══ NEXT UP · rank order  [2] · all feature · all high                                                                                      
    ffffff   Depend on a group or epic                                                                                        ready     ◑1/2 
    gggggg   Answer a question in place                                                                                       deferred  ◑1/2 

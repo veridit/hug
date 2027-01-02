@@ -15,8 +15,8 @@ Builds on task:LINKED and task:zzzzzz.
 ACCEPTANCE ○1                                                                   
 · ☐ 1. a                                                                        
                                                                                 
-DEPENDENCIES                                                                    
-· └ DEP___ Dep [done]                                                           
+NEEDS                                                                           
+· └ Dep [done] DEP___                                                           
                                                                                 
 LINKS                                                                           
 · ├ LINKED Linked [todo]                                                        
@@ -27,8 +27,8 @@ waits on NOTED_ and zzzzzz first
                                                                                 
 ⌄ HISTORY (2)                                                                   
                                                                                 
-• ################ todo -> doing/active (take)                                  
-• ################ doing/active -> doing/waiting (wait)                         
+• ################Z todo -> doing/active (take)                                 
+• ################Z doing/active -> doing/waiting (wait)                        
                                                                                 
                                                                                 
                                                                                 
@@ -56,8 +56,8 @@ Builds on task:LINKED and task:zzzzzz.
 ACCEPTANCE ○1                                                                                                                               
 · ☐ 1. a                                                                                                                                    
                                                                                                                                             
-DEPENDENCIES                                                                                                                                
-· └ DEP___ Dep [done]                                                                                                                       
+NEEDS                                                                                                                                       
+· └ Dep [done] DEP___                                                                                                                       
                                                                                                                                             
 LINKS                                                                                                                                       
 · ├ LINKED Linked [todo]                                                                                                                    
@@ -68,8 +68,8 @@ waits on NOTED_ and zzzzzz first
                                                                                                                                             
 ⌄ HISTORY (2)                                                                                                                               
                                                                                                                                             
-• ################ todo -> doing/active (take)                                                                                              
-• ################ doing/active -> doing/waiting (wait)                                                                                     
+• ################Z todo -> doing/active (take)                                                                                             
+• ################Z doing/active -> doing/waiting (wait)                                                                                    
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

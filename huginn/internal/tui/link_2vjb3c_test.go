@@ -2,6 +2,7 @@ package tui
 
 import (
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
@@ -134,8 +135,14 @@ func TestNoChoicesLineSaysWhyInTheLinkStep(t *testing.T) {
 	m, ids := titleLinkBoard(t, nil)
 	closed := ids["Closed cost estimate idea"]
 	m1 := openTitleLink(m, ids, closed)
-	if s := ansi.Strip(m1.View()); !strings.Contains(s, closed+" is done: a dependency is an open task") {
-		t.Errorf("a closed task's id:\n%s", s)
+	if s := ansi.Strip(m1.View()); !strings.Contains(s, closed+" (Closed cost") || !strings.Contains(s, " is done: only an open task can be linked") {
+		t.Errorf("a closed task's id, with its title:\n%s", s)
+	}
+	// Narrow: the title is cut, never the id or the reason.
+	m1.width = 95
+	line := m1.noChoicesLine()
+	if !strings.HasPrefix(line, closed+" (Clo") || !strings.Contains(line, "…) is done: only an open task can be linked. Esc goes up a level; ? shows help") {
+		t.Errorf("at 95 columns: %q", line)
 	}
 	m2 := openTitleLink(m, ids, "xyz")
 	if s := ansi.Strip(m2.View()); !strings.Contains(s, "no open task matches xyz") {
@@ -158,4 +165,64 @@ func TestEnterAfterTitleWordsRunsTheMarkedRow(t *testing.T) {
 	if s := ansi.Strip(m.View()); !strings.Contains(s, "--add "+hit+"? Enter yes · Esc no") {
 		t.Fatalf("no confirm line naming %s:\n%s", hit, s)
 	}
+}
+
+// 2vjb3c (crab's amend 1): the index is asked once per changed text, however
+// often the rows are built for a key and for a drawn frame.
+func TestTheIndexIsAskedOncePerChangedText(t *testing.T) {
+	t.Parallel()
+	asked := map[string]int{}
+	var mu sync.Mutex
+	search := func(q string) ([]string, error) {
+		mu.Lock()
+		asked[q]++
+		mu.Unlock()
+		return nil, nil
+	}
+	m, ids := titleLinkBoard(t, search)
+	m = openTitleLink(m, ids, "cost est")
+	for i := 0; i < 5; i++ {
+		_ = m.View()
+		_ = m.completions()
+	}
+	if asked["cost est"] != 1 {
+		t.Fatalf("the index was asked %d times for %q, want once (asked: %v)", asked["cost est"], "cost est", asked)
+	}
+	m = press(m, "x") // a changed text asks again
+	if asked["cost estx"] != 1 {
+		t.Fatalf("after one more letter: %v", asked)
+	}
+}
+
+// The screens of the link step, as drawn at 100 columns: the palette part of
+// the frame, ids made steady (testdata/link/title.txt).
+func TestLinkStepScreensGolden(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	m, ids := titleLinkBoard(t, nil)
+	steady := map[string]string{}
+	for i, title := range []string{"Alpha task", "Tasks carry a cost estimate and a budget", "Cost estimate in the footer of hug tui", "Budget warning before a take is refused", "Closed cost estimate idea", "Unrelated"} {
+		steady[ids[title]] = strings.Repeat(string(rune('a'+i)), 6)
+	}
+	var b strings.Builder
+	for _, c := range []struct{ name, typed string }{
+		{"1. a title word", "cost est"},
+		{"2. / searches the titles", "/budget"},
+		{"3. / finds nothing", "/zebra"},
+		{"4. the id of a closed task", ids["Closed cost estimate idea"]},
+		{"5. nothing at all", "xyz"},
+	} {
+		lines := strings.Split(ansi.Strip(openTitleLink(m, ids, c.typed).View()), "\n")
+		from := 0
+		for i, l := range lines {
+			if strings.HasPrefix(l, ": link") {
+				from = i - 1
+			}
+		}
+		text := strings.Join(lines[from:], "\n")
+		for id, s := range steady {
+			text = strings.ReplaceAll(text, id, s)
+		}
+		b.WriteString("== " + c.name + "\n" + text + "\n")
+	}
+	golden(t, "testdata/link/title.txt", "TestLinkStepScreensGolden", b.String())
 }

@@ -24,7 +24,7 @@ func TestRequestAndResolve(t *testing.T) {
 		t.Fatal(e)
 	}
 	tk, raw := readTask(t, s, id)
-	want := "## Requests\n- 2026-11-17T13:30 request 1 by jhf:\n  the goal says \"tags\": make it per board\n  \n  and split the TUI part out\n- 2026-11-17T13:30 request 2 by jhf:\n  second: shorter title\n\n## Notes\n"
+	want := "## Requests\n- 2026-11-17T13:30Z request 1 by jhf:\n  the goal says \"tags\": make it per board\n  \n  and split the TUI part out\n- 2026-11-17T13:30Z request 2 by jhf:\n  second: shorter title\n\n## Notes\n"
 	if !strings.Contains(raw, want) {
 		t.Fatalf("file lacks the requests before Notes:\n%s\nfile:\n%s", want, raw)
 	}
@@ -43,10 +43,10 @@ func TestRequestAndResolve(t *testing.T) {
 		t.Fatal(e)
 	}
 	tk, raw = readTask(t, s, id)
-	if !strings.Contains(raw, "- 2026-11-17T13:30 request 2 by jhf:\n  second: shorter title\n  resolved 2026-11-17T13:30 by nautilus:\n    set the title to \"Short\"\n    no other change\n") {
+	if !strings.Contains(raw, "- 2026-11-17T13:30Z request 2 by jhf:\n  second: shorter title\n  resolved 2026-11-17T13:30Z by nautilus:\n    set the title to \"Short\"\n    no other change\n") {
 		t.Fatalf("resolve 2 not under request 2:\n%s", raw)
 	}
-	if !strings.Contains(raw, "  and split the TUI part out\n  resolved 2026-11-17T13:30 by nautilus:\n    goal now per board; new task abc123 for the TUI\n- 2026-11-17T13:30 request 2") {
+	if !strings.Contains(raw, "  and split the TUI part out\n  resolved 2026-11-17T13:30Z by nautilus:\n    goal now per board; new task abc123 for the TUI\n- 2026-11-17T13:30Z request 2") {
 		t.Fatalf("resolve 1 not under request 1:\n%s", raw)
 	}
 	if len(OpenRequests(tk)) != 0 || tk.Requests[1].Resolved == nil || tk.Requests[1].Resolved.Text != account || tk.Requests[0].Text != text {

@@ -27,14 +27,14 @@ type Row struct {
 }
 
 // BoardRows reads `hug task ls --state doing --jsonl` and gives, for each
-// assignee, the row of the first task it holds. since is read in loc (the
-// board writes local time). A wait's elapsed time comes only from asked.since
+// assignee, the row of the first task it holds. A stamp with a Z or an offset is
+// one moment; the older zoneless one is read in loc (ss51aj). A wait's elapsed time comes only from asked.since
 // and waiting.since, never from wait_since (backlog age) or a file time.
 func BoardRows(out []byte, loc *time.Location) map[string]Row {
 	rows := map[string]Row{}
 	type pick struct {
 		rank  int
-		doing string
+		doing time.Time
 	}
 	chosen := map[string]pick{}
 	for _, line := range strings.Split(string(out), "\n") {
@@ -119,7 +119,7 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 				landing = true
 			}
 		}
-		if t, err := time.ParseInLocation("2006-01-02T15:04", since, loc); err == nil {
+		if t, ok := parseStamp(since, loc); ok {
 			row.Since = t
 		}
 		// A member with several doing tasks shows the one it works on: active,
@@ -131,9 +131,9 @@ func BoardRows(out []byte, loc *time.Location) map[string]Row {
 		if landing {
 			rank = 6 // parked for the member (29zwey): the lead lands it; last (0rj6k2)
 		}
-		doing := r.Fields["doing_since"]
+		doing, _ := parseStamp(r.Fields["doing_since"], loc)
 		for _, who := range r.Assignee {
-			if c, held := chosen[who]; held && (c.rank < rank || c.rank == rank && c.doing >= doing) {
+			if c, held := chosen[who]; held && (c.rank < rank || c.rank == rank && !c.doing.Before(doing)) {
 				continue
 			}
 			chosen[who] = pick{rank, doing}
@@ -426,4 +426,20 @@ func CoordinatorName(out []byte) string {
 		return ""
 	}
 	return r.Coordinator
+}
+
+// parseStamp reads a board stamp: UTC with a Z, RFC 3339 with an offset, or
+// the older zoneless minute, read in loc. (This package imports no task, so
+// it has its own copy of task.ParseStamp's forms.)
+func parseStamp(s string, loc *time.Location) (time.Time, bool) {
+	s = strings.Trim(strings.TrimSpace(s), `"'`)
+	for _, layout := range []string{"2006-01-02T15:04Z07:00", time.RFC3339} {
+		if t, e := time.Parse(layout, s); e == nil {
+			return t, true
+		}
+	}
+	if t, e := time.ParseInLocation("2006-01-02T15:04", s, loc); e == nil {
+		return t, true
+	}
+	return time.Time{}, false
 }

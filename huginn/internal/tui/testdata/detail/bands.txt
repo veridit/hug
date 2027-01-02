@@ -15,8 +15,8 @@ Builds on task:LINKED and task:zzzzzz.
 ▸ ACCEPTANCE ○1 · j/k scroll · Space ticks · - strikes out · + adds · m moves   
 > ☐ 1. a                                                                        
                                                                                 
-DEPENDENCIES                                                                    
-· └ DEP___ Dep [done]                                                           
+NEEDS                                                                           
+· └ Dep [done] DEP___                                                           
                                                                                 
 LINKS                                                                           
 · ├ LINKED Linked [todo]                                                        
@@ -46,8 +46,8 @@ Builds on task:LINKED and task:zzzzzz.
 ▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves                                                    
 > ☐ 1. a                                                                                                                                    
                                                                                                                                             
-DEPENDENCIES                                                                                                                                
-· └ DEP___ Dep [done]                                                                                                                       
+NEEDS                                                                                                                                       
+· └ Dep [done] DEP___                                                                                                                       
                                                                                                                                             
 LINKS                                                                                                                                       
 · ├ LINKED Linked [todo]                                                                                                                    
@@ -73,14 +73,14 @@ g
 ▸ ACCEPTANCE ●1 · j/k scroll · Space ticks · - strikes out · + adds · m moves   
 > ☑ 1. a                                                                        
                                                                                 
-DEPENDENCIES                                                                    
-· └ needed by MAIN__ Main [doing]                                               
+NEEDED BY                                                                       
+· └ Main [doing] MAIN__                                                         
                                                                                 
 ⌄ HISTORY (2)                                                                   
                                                                                 
-• ################ todo -> doing/active (take)                                  
-• ################ doing/active -> done (done); was doing_since: 2026-11-       
-17T17:50                                                                        
+• ################Z todo -> doing/active (take)                                 
+• ################Z doing/active -> done (done); was doing_since: 2026-11-      
+17T17:50Z                                                                       
                                                                                 
                                                                                 
                                                                                 
@@ -104,13 +104,13 @@ g
 ▸ ACCEPTANCE ●1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves                                                    
 > ☑ 1. a                                                                                                                                    
                                                                                                                                             
-DEPENDENCIES                                                                                                                                
-· └ needed by MAIN__ Main [doing]                                                                                                           
+NEEDED BY                                                                                                                                   
+· └ Main [doing] MAIN__                                                                                                                     
                                                                                                                                             
 ⌄ HISTORY (2)                                                                                                                               
                                                                                                                                             
-• ################ todo -> doing/active (take)                                                                                              
-• ################ doing/active -> done (done); was doing_since: ################                                                           
+• ################Z todo -> doing/active (take)                                                                                             
+• ################Z doing/active -> done (done); was doing_since: ################Z                                                         
                                                                                                                                             
                                                                                                                                             
                                                                                                                                             

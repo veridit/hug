@@ -3,6 +3,7 @@ package tui
 import (
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/veridit/hug/huginn/internal/task"
 )
@@ -11,12 +12,28 @@ import (
 // looks for, over the commands that exist: set --parent and dep
 // --add/--remove. No new store path and no new key.
 
+// linkKind is the kind a typed word names: needs and needed-by are the words
+// of kmrp2g; dependency and dependent, typed before, still mean the same.
+func linkKind(w string) string {
+	switch w {
+	case "needs", "dependency":
+		return "dependency"
+	case "needed-by", "dependent":
+		return "dependent"
+	}
+	return w
+}
+
 // linkKinds are link's choices: the word typed, what it does.
 var linkKinds = []struct{ name, desc string }{
 	{"parent", "as child of (parent)"},
-	{"dependency", "as its dependency"},
-	{"dependent", "as depending on it"},
+	{"needs", "as a task it needs"},
+	{"needed-by", "as a task that needs it"},
 }
+
+// oldWord is the word typed before kmrp2g for each new one: its prefix is
+// still completed, to the new word.
+var oldWord = map[string]string{"needs": "dependency", "needed-by": "dependent"}
 
 func (m model) taskTitle(id string) string {
 	for _, v := range m.all {
@@ -74,13 +91,13 @@ func linkSub(m model, t task.Task, rest string) []completion {
 	if !hasID {
 		var out []completion
 		for _, k := range linkKinds {
-			if strings.HasPrefix(k.name, kind) && (k.name != "parent" || len(task.Children(t, m.all)) == 0) {
+			if (strings.HasPrefix(k.name, kind) || kind != "" && linkKind(k.name) != k.name && strings.HasPrefix(oldWord[k.name], kind)) && (k.name != "parent" || len(task.Children(t, m.all)) == 0) {
 				out = append(out, completion{value: "link " + k.name + " ", description: k.desc, branch: true})
 			}
 		}
 		return out
 	}
-	return m.taskRows("link "+kind+" ", strings.TrimLeft(typed, " "), m.linkTargets(kind, t), m.taskTitle)
+	return m.taskRows("link "+kind+" ", strings.TrimLeft(typed, " "), m.linkTargets(linkKind(kind), t), m.taskTitle)
 }
 
 func linkArgs(m model, t task.Task, rest string) []string {
@@ -89,7 +106,7 @@ func linkArgs(m model, t task.Task, rest string) []string {
 	if id == "" {
 		return nil
 	}
-	switch kind {
+	switch linkKind(kind) {
 	case "parent":
 		return []string{"set", t.ID, "--parent", id}
 	case "dependency":
@@ -108,11 +125,11 @@ func (m model) unlinkTargets(t task.Task) []string {
 		out = append(out, "parent "+t.Parent)
 	}
 	for _, d := range t.Dependencies {
-		out = append(out, "dependency "+d.Ref)
+		out = append(out, "needs "+d.Ref)
 	}
 	for _, v := range m.all {
 		if v.ID != t.ID && dependsOn(v, t.ID) {
-			out = append(out, "dependent "+v.ID)
+			out = append(out, "needed-by "+v.ID)
 		}
 	}
 	// The focused link first (ggy459), the others in the order above.
@@ -135,7 +152,7 @@ func unlinkArgs(m model, t task.Task, rest string) []string {
 	if id == "" {
 		return nil
 	}
-	switch kind {
+	switch linkKind(kind) {
 	case "parent":
 		return []string{"set", t.ID, "--parent", "none"}
 	case "dependency":
@@ -147,8 +164,8 @@ func unlinkArgs(m model, t task.Task, rest string) []string {
 }
 
 var linkItems = []ctxItem{
-	{name: "link", verb: "set", desc: "Link it: as child of, its dependency, depending on it", arg: "how", avail: always, sub: linkSub, args: linkArgs},
-	{name: "unlink", verb: "set", desc: "Unlink its parent or a dependency", arg: "which",
+	{name: "link", verb: "set", desc: "Link it: as child of, a task it needs, a task that needs it", arg: "how", avail: always, sub: linkSub, args: linkArgs},
+	{name: "unlink", verb: "set", desc: "Unlink its parent or a task it needs", arg: "which",
 		avail: func(m model, t task.Task) bool { return len(m.unlinkTargets(t)) > 0 }, sub: unlinkSub, args: unlinkArgs},
 }
 
@@ -156,7 +173,12 @@ var linkItems = []ctxItem{
 // hold what is typed (idRows: prefix first, then inside), then the tasks whose
 // title words the board's / search finds, in its order. A "/" first is the
 // search alone. ids are the tasks the step may name.
-func (m model) taskRows(prefix, typed string, ids []string, desc func(string) string) []completion {
+func (m model) taskRows(prefix, typed string, ids []string, _ func(string) string) []completion {
+	titles := make(map[string]string, len(m.all))
+	for _, v := range m.all {
+		titles[v.ID] = oneLine(v.Title)
+	}
+	desc := func(id string) string { return titles[id] }
 	var rows []completion
 	words := strings.TrimSpace(strings.TrimPrefix(typed, "/"))
 	if !strings.HasPrefix(typed, "/") {
@@ -165,21 +187,17 @@ func (m model) taskRows(prefix, typed string, ids []string, desc func(string) st
 	if words == "" {
 		return rows
 	}
-	have := map[string]bool{}
+	have := make(map[string]bool, len(rows))
 	for _, r := range rows {
 		have[strings.TrimPrefix(r.value, prefix)] = true
 	}
-	allowed := map[string]bool{}
+	allowed := make(map[string]bool, len(ids))
 	for _, id := range ids {
 		allowed[id] = true
 	}
 	for _, id := range m.titleHits(words) {
 		if allowed[id] && !have[id] {
-			c := completion{value: prefix + id}
-			if desc != nil {
-				c.description = desc(id)
-			}
-			rows = append(rows, c)
+			rows = append(rows, completion{value: prefix + id, description: desc(id)})
 		}
 	}
 	return rows
@@ -191,16 +209,14 @@ func (m model) taskRows(prefix, typed string, ids []string, desc func(string) st
 func (m model) titleHits(words string) []string {
 	var out []string
 	seen := map[string]bool{}
-	if m.opts.Search != nil {
-		if paths, e := m.opts.Search(words); e == nil {
-			for _, p := range paths {
-				for _, v := range m.all {
-					if v.Path == p && !seen[v.ID] {
-						seen[v.ID] = true
-						out = append(out, v.ID)
-					}
-				}
-			}
+	byPath := make(map[string]string, len(m.all))
+	for _, v := range m.all {
+		byPath[v.Path] = v.ID
+	}
+	for _, p := range m.rankedPaths(words) {
+		if id, ok := byPath[p]; ok && !seen[id] {
+			seen[id] = true
+			out = append(out, id)
 		}
 	}
 	for _, v := range m.all {
@@ -212,27 +228,66 @@ func (m model) titleHits(words string) []string {
 	return out
 }
 
+// searchMemo remembers the index's ranking of the last words asked (2vjb3c):
+// the palette builds its rows on every key and every frame, the index is asked
+// once per changed text. Model copies share it.
+type searchMemo struct {
+	mu    sync.Mutex
+	words string
+	n     int // the board's size the answer was for
+	paths []string
+	have  bool
+	Calls int // how often the index was asked, for the tests
+}
+
+func (m model) rankedPaths(words string) []string {
+	if m.opts.Search == nil {
+		return nil
+	}
+	c := m.linkMemo
+	if c == nil {
+		paths, _ := m.opts.Search(words)
+		return paths
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.have && c.words == words && c.n == len(m.all) {
+		return c.paths
+	}
+	paths, e := m.opts.Search(words)
+	if e != nil {
+		paths = nil
+	}
+	c.words, c.n, c.paths, c.have = words, len(m.all), paths, true
+	c.Calls++
+	return paths
+}
+
 // noChoicesLine is the palette's line when it lists nothing. In the step that
 // names a task it says why: the id is a closed task, or no task has it (2vjb3c).
 func (m model) noChoicesLine() string {
 	tail := "Esc goes up a level; " + m.helpKey() + " shows help"
 	head, part := idWordAt(m.input.Value())
 	words := strings.Fields(head)
-	noun := ""
-	switch {
-	case len(words) == 2 && words[0] == "link":
-		noun = words[1]
-	case len(words) == 2 && words[0] == "dep":
-		noun = "dependency"
-	}
+	linking := len(words) == 2 && (words[0] == "link" || words[0] == "dep")
 	q := strings.TrimSpace(strings.TrimPrefix(part, "/"))
-	if noun == "" || q == "" {
+	if !linking || q == "" {
 		return "no choices: " + tail
 	}
 	lq := strings.ToLower(q)
 	for _, v := range m.all {
 		if !notClosed(v) && (strings.Contains(strings.ToLower(v.ID), lq) || searchMatches(v, q)) {
-			return v.ID + " is " + v.State + ": a " + noun + " is an open task. " + tail
+			// The title is cut to fit, never the id or the reason.
+			reason := " is " + v.State + ": only an open task can be linked. " + tail
+			room := m.width - 2 - len([]rune(v.ID+" ()"+reason))
+			title := oneLine(v.Title)
+			if r := []rune(title); len(r) > room {
+				title = string(r[:max(room-1, 0)]) + "…"
+			}
+			if title == "…" || title == "" {
+				return v.ID + reason
+			}
+			return v.ID + " (" + title + ")" + reason
 		}
 	}
 	return "no open task matches " + q + ". " + tail

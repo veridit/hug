@@ -12,7 +12,7 @@ import (
 // hug task requests said "no open requests".
 
 // at is a board time on a fixed day.
-func at(h, m int) time.Time { return time.Date(2026, 12, 9, h, m, 0, 0, time.Local) }
+func at(h, m int) time.Time { return time.Date(2026, 12, 9, h, m, 0, 0, time.UTC) }
 
 // wolfTicksIntoReview: wolf ticks both own checks at 10:00, so the task is
 // in review by crab since 10:00.
@@ -50,7 +50,7 @@ func TestReviewWaitingListedInRequests(t *testing.T) {
 	}
 	// The same through JSON: the row names the review and its age.
 	code, js, _ := runJSON(a, "requests", "--json")
-	if code != 0 || !strings.Contains(js, `"review"`) || !strings.Contains(js, `"since":"2026-12-09T10:00"`) {
+	if code != 0 || !strings.Contains(js, `"review"`) || !strings.Contains(js, `"since":"2026-12-09T10:00Z"`) {
 		t.Fatalf("requests --json lacks the review row (code %d):\n%s", code, js)
 	}
 	execute(t, a, "answer", id, "looks right")

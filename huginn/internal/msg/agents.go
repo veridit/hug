@@ -910,7 +910,7 @@ func (e Env) DeliverAgy(conv, folder string) ([]string, error) {
 	}
 	sort.SliceStable(cands, func(i, j int) bool {
 		a, b := cands[i].m, cands[j].m
-		return a.At < b.At || a.At == b.At && a.ID < b.ID
+		return a.At < b.At || a.At == b.At && a.ID < b.ID // stamps: text order (messages are RFC 3339 UTC)
 	})
 	var out []string
 	for _, cd := range cands {
@@ -1163,6 +1163,18 @@ func (e Env) agentRefOf(harnessName, id, folder string) (agentRef, error) {
 // name nick, as hug msg name does: for hug task take --as NAME and for a
 // HUG_USER set when the agent starts. A refusal is an *Error.
 func (e Env) NameAgent(harnessName, id, nick string) (Reply, error) {
+	// hug task take --as NAME says who writes, not who the session is
+	// (7e3zv3): a name the session has by its own start (HUG_USER of hug
+	// team run) or by hug msg name stands; only hug msg name changes it. A
+	// name hug picked may still be replaced by --as (grw097, ruling a).
+	// No record yet means the name is the run record's (HUG_USER at start).
+	cur, had := agents.Of(e.AgentsDir, harnessName, id)
+	if !had {
+		cur.Name = e.nameOf(context.Background(), harnessName, id)
+	}
+	if cur.Name != "" && !cur.Given && !strings.EqualFold(cur.Name, nick) {
+		return Reply{"name": cur.Name, "was": cur.Name, "harness": harnessName, "session": id, "message": "you stay " + cur.Name + ": a name the session has changes only with hug msg name; " + nick + " is who writes", "next": "hug msg who"}, nil
+	}
 	return e.NameAgentIn(harnessName, id, nick, "")
 }
 

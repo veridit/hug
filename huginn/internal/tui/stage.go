@@ -57,8 +57,8 @@ func dependsBar(done, total int) string {
 // since is " · 12 min" from a stamp ("2006-01-02T15:04"), or "" when it
 // does not read.
 func since(stamp string) string {
-	at, e := time.ParseInLocation("2006-01-02T15:04", strings.TrimSpace(stamp), time.Local)
-	if e != nil {
+	at, ok := task.ParseStamp(stamp)
+	if !ok {
 		return ""
 	}
 	if age := friendlyAge(now().Sub(at)); age != "" {
@@ -86,7 +86,7 @@ func friendlyAge(d time.Duration) string {
 // on you; a wait on a thing or on someone else dim, the rest dim
 // (zhvkmj, crab 02:52).
 func (m model) stageWord(t task.Task, word string, width int) string {
-	return m.stageStyle(t, word).Render(fit(word, width))
+	return m.stageStyle(t, word).Render(fit(task.StageLabel(word), width))
 }
 
 // stageStyle is the colour stageWord gives word; a closed task's state

@@ -53,7 +53,7 @@ func TestApprovedMemberNextOffersNewTask(t *testing.T) {
 // one) comes first in next --mine and in the refusal of a third; neither is
 // refused its own.
 func TestAmendBringsApprovedTaskBackAndNamesItFirst(t *testing.T) {
-	at := time.Date(2026, 12, 23, 9, 0, 0, 0, time.Local)
+	at := time.Date(2026, 12, 23, 9, 0, 0, 0, time.UTC)
 	old := task.Now
 	task.Now = func() time.Time { return at }
 	t.Cleanup(func() { task.Now = old })
@@ -79,8 +79,11 @@ func TestAmendBringsApprovedTaskBackAndNamesItFirst(t *testing.T) {
 	execute(t, f.a, "review", x, "--by", "crab", "--as", w)
 	f.answer(x, "AMEND: one more case")
 	code, out := runText(f.a, "take", z, "--model", "test-model", "--as", w)
-	if code == 0 || !strings.Contains(out, w+" is on "+x+" ") || strings.Contains(out, w+" is on "+y+" ") {
-		t.Fatalf("take %s with %s (older) and %s active: exit %d, want a refusal naming %s first\n%s", z, x, y, code, x, out)
+	// d2vn0m: the refusal names both in hand, the older (amended) x in the
+	// first row, its command the first fix: line.
+	rx, ry := strings.Index(out, "\n"+x+" ("), strings.Index(out, "\n"+y+" (")
+	if fixes := fixLines(out); code == 0 || rx < 0 || ry < 0 || rx > ry || len(fixes) != 2 || !strings.Contains(fixes[0], " "+x) || !strings.Contains(fixes[1], " "+y) {
+		t.Fatalf("take %s with %s (older) and %s active: exit %d, want a refusal naming both, %s first\n%s", z, x, y, code, x, out)
 	}
 	// The member reads the AMEND first (an unread answer comes before all).
 	execute(t, f.a, "note", x, "read the AMEND", "--as", w)

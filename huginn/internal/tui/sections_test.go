@@ -216,7 +216,7 @@ func TestEmptySectionIsOneLine(t *testing.T) {
 	}
 	m.setView("board")
 	board := ansi.Strip(m.boardText())
-	for _, s := range []string{"DOING", "DEPENDS", "DONE", "DROPPED"} {
+	for _, s := range []string{"DOING", "NEEDS", "DONE", "DROPPED"} {
 		if !strings.Contains(board, fmt.Sprintf("%s [0] · None", s)) {
 			t.Fatalf("board column %s lacks None on its title:\n%s", s, board)
 		}
