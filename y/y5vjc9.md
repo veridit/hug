@@ -29,6 +29,7 @@ Seen 2026-11-20 (Jørgen, rnpdnm request 5: 'why do we have something called mun
 
 - z4nxvy
 - he85eg
+- ayjnq5
 ## Acceptance
 - [ ] A list of every user-visible 'muninn'/'huginn' (paths, file names, messages, help, logs) is in a note, from a grep with the command
 - [ ] hug upgrade --apply moves the data folder to the hug name with a backup, and hug mem config shows the new paths (test on a temp HOME)
