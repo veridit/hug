@@ -200,6 +200,7 @@ landed 7933f81 on main 2027-01-02: 2vjb3c: merge origin/main
 landed 7fddb63 on main 2027-01-02: 2vjb3c: red tests: phrase title first; the confirm line in words
 landed 3251b8e on main 2027-01-02: 2vjb3c: title phrase first; the link confirm line in words with the title
 landed 83b6da0 on main 2027-01-02: Land 2vjb3c on main (2vjb3c)
+crab: on main 83b6da01e (CI run 53288993357, main's own run 53290789762 green). Goes out in the next release together with skc0rw (no second copy of a running agent), so that there is one release, not two.
 ## History
 - 2027-01-02T02:18 todo -> doing/active (take)
 - 2027-01-02T11:39 doing/active -> doing/review (review: badger ticked the last own check)
