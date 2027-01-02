@@ -59,6 +59,7 @@ hug land (crab): step: pushed 3ef27951de5d92b4397a59ce7a7a5783167b6d6c to ci/skc
 hug land (crab): step: CI run 53297218284 on 3ef27951de5d92b4397a59ce7a7a5783167b6d6c
 hug land (crab): step: local green 3ef27951de5d92b4397a59ce7a7a5783167b6d6c extras
 hug land (crab): step: local green 3ef27951de5d92b4397a59ce7a7a5783167b6d6c macos1
+hug land (crab): step: local green 3ef27951de5d92b4397a59ce7a7a5783167b6d6c macos2
 ## History
 - 2027-01-02T11:10Z todo -> doing/active (take)
 - 2027-01-02T11:40Z doing/active -> doing/review (review: badger ticked the last own check)
