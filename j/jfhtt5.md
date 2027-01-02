@@ -1,7 +1,7 @@
 ---
 id: jfhtt5
 title: "Compaction by piece of work: closed pieces fold to a line, what is in hand stays"
-state: todo
+state: "doing"
 type: bug
 priority: "high"
 assignee: ["badger"]
@@ -11,6 +11,13 @@ created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
 budget: "15.00"
+doing_since: "2027-01-02T12:51Z"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "2.00"
+held_by: ["badger"]
 ---
 
 ## Goal
@@ -40,6 +47,9 @@ TO DO, design first: (1) old commands capped with their entry id, like results; 
 - [ ] Test: when the handler falls back three times in a row, the coordinator is told once
 - [ ] After a week: at least half of the logged compactions are cleared, not fallback
 
+## Sessions
+- 2027-01-02T12:51Z session pig:01a2d617-ced6-7384-be41-4eee212a1952 by badger from pig:hug-base-engineer-674c6a74
+
 ## Notes
 
 Jørgen in chat, 2 January 2027, after the comparison with jcode: "So I like your summary. Yes, let's prepare more now and let's improve the semantic compaction because I think that is very important for focus before I switch you over." So: this comes BEFORE the foreman's restart (ak2mas), and its aim is FOCUS: what the session holds after a compaction is what it works on now, not a thinner copy of everything. Earlier, 12 November: compact before the context cliff, to avoid the 'valley of confusion'.
@@ -55,3 +65,7 @@ MEASURE. Free first: size after, on the 13 logged cuts, and the share of turns p
 Order: note with A measured, and the design, before code; crab answers it at once.
 
 crab, 2 January: Jørgen wants a survey first (2rdpgx) and chooses the method himself. So A to F above are one candidate among several. Until he has chosen, badger does only what every method needs, free: on the 13 logged cuts, the share of turns that can be placed on a task without a model; what fills each cut by kind and by thread; how old the oldest entry is that was used again later (read back, quoted, or asked for anew).
+
+
+## History
+- 2027-01-02T12:51Z todo -> doing/active (take)
