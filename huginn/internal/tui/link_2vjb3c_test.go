@@ -1,0 +1,126 @@
+package tui
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/charmbracelet/x/ansi"
+	"github.com/veridit/hug/huginn/internal/task"
+)
+
+// titleLinkBoard is a board of tasks for the link step: Alpha is the one the
+// palette links from, the others are found by their titles; one with the same
+// words is closed.
+func titleLinkBoard(t *testing.T, search func(string) ([]string, error)) (m model, ids map[string]string) {
+	t.Helper()
+	s := &task.Store{Root: t.TempDir()}
+	ids = map[string]string{}
+	for _, title := range []string{"Alpha task", "Tasks carry a cost estimate and a budget", "Cost estimate in the footer of hug tui", "Budget warning before a take is refused", "Closed cost estimate idea", "Unrelated"} {
+		r, err := s.New(task.NewOptions{Title: title, Goal: "G", Acceptance: []string{"c"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids[title] = r.Task.ID
+	}
+	// Done needs every check ticked.
+	if _, err := s.Take(ids["Closed cost estimate idea"], "erin"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.CheckWith(ids["Closed cost estimate idea"], 1, "evidence"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Done(ids["Closed cost estimate idea"]); err != nil {
+		t.Fatal(err)
+	}
+	m = newModel(s, Options{User: "tester", NoWatch: true, NoReload: true, Search: search})
+	m.setView("list")
+	m.width, m.height = 100, 40
+	return m, ids
+}
+
+func titleLinkRows(m model, kind string) []string {
+	var out []string
+	for _, c := range m.completions() {
+		out = append(out, strings.TrimPrefix(c.value, "link "+kind+" "))
+	}
+	return out
+}
+
+func openTitleLink(m model, ids map[string]string, typed string) model {
+	m = press(m, "/", "Alpha task", "enter")
+	m = press(m, "enter") // opens the selected task
+	return press(m, ":", "link dependency "+typed)
+}
+
+// 2vjb3c check 1: a title word finds the task in the link step; the closed
+// task with the same words is not offered.
+func TestLinkFindsATaskByWordsOfItsTitle(t *testing.T) {
+	t.Parallel()
+	m, ids := titleLinkBoard(t, nil)
+	m = openTitleLink(m, ids, "cost est")
+	got := titleLinkRows(m, "dependency")
+	want := []string{ids["Tasks carry a cost estimate and a budget"], ids["Cost estimate in the footer of hug tui"]}
+	if strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Fatalf("rows = %v, want %v (open tasks with the words, board order)", got, want)
+	}
+}
+
+// 2vjb3c: the rows follow the board's own search: the index's ranking first.
+func TestLinkTitleRowsFollowTheBoardsRanking(t *testing.T) {
+	t.Parallel()
+	var byPath func(string) string
+	search := func(q string) ([]string, error) {
+		return []string{byPath("Cost estimate in the footer of hug tui"), byPath("Tasks carry a cost estimate and a budget")}, nil
+	}
+	m, ids := titleLinkBoard(t, search)
+	byPath = func(title string) string {
+		for _, x := range m.all {
+			if x.Title == title {
+				return x.Path
+			}
+		}
+		return ""
+	}
+	m = openTitleLink(m, ids, "cost est")
+	got := titleLinkRows(m, "dependency")
+	if len(got) < 2 || got[0] != ids["Cost estimate in the footer of hug tui"] || got[1] != ids["Tasks carry a cost estimate and a budget"] {
+		t.Fatalf("rows = %v, want the ranked order", got)
+	}
+}
+
+// 2vjb3c check 2: / in the id place is the board's search alone (no id rows);
+// Enter on a hit fills its id and reaches the confirm line.
+func TestSlashInTheLinkStepSearchesTitles(t *testing.T) {
+	t.Parallel()
+	m, ids := titleLinkBoard(t, nil)
+	m = openTitleLink(m, ids, "/budget")
+	got := titleLinkRows(m, "dependency")
+	want := []string{ids["Tasks carry a cost estimate and a budget"], ids["Budget warning before a take is refused"]}
+	if strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Fatalf("rows after / = %v, want %v", got, want)
+	}
+	m = press(m, "enter")
+	line := m.input.Value()
+	if !strings.Contains(line, ids["Tasks carry a cost estimate and a budget"]) || strings.Contains(line, "/") {
+		t.Fatalf("Enter on a hit left %q in the line, want the id filled", line)
+	}
+}
+
+// 2vjb3c check 4: the no-choices line says why.
+func TestNoChoicesLineSaysWhyInTheLinkStep(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	m, ids := titleLinkBoard(t, nil)
+	closed := ids["Closed cost estimate idea"]
+	m1 := openTitleLink(m, ids, closed)
+	if s := ansi.Strip(m1.View()); !strings.Contains(s, closed+" is done: a dependency is an open task") {
+		t.Errorf("a closed task's id:\n%s", s)
+	}
+	m2 := openTitleLink(m, ids, "xyz")
+	if s := ansi.Strip(m2.View()); !strings.Contains(s, "no task has xyz in its id") {
+		t.Errorf("nothing matches:\n%s", s)
+	}
+	m3 := openTitleLink(m, ids, "/zebra")
+	if s := ansi.Strip(m3.View()); !strings.Contains(s, "no task has zebra in its id or title") {
+		t.Errorf("/ finds nothing:\n%s", s)
+	}
+}
