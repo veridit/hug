@@ -80,3 +80,4 @@ repocheck (go test ./internal/repocheck): ok 5.173s. Pushed cda87b8ef to origin/
 - 2027-01-02T13:51Z answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE cda87b8eff8e363e100db4a1f3373a39187a1ff8. Real path fixed, red shown through startHosted, tried with a stand-in pig. Ran the whole team package here: ok 67 s; repocheck ok; windows vet ok. Lands with 5fmygc.
+- 2027-01-02T13:51Z answer 2 delivered to sheep (01a2d6a5-504d-7507-9d75-a335c882dd38): hug's PiG extension, pid 47861
