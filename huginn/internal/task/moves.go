@@ -466,7 +466,11 @@ func stepsOfOneQuestion(what string, locs [][]int) bool {
 			return false
 		}
 	}
-	first, _, _ := strings.Cut(what, "\n")
+	// The first line is a lead-in of its own, not the first step.
+	first, _, found := strings.Cut(what, "\n")
+	if !found || len(first) > locs[0][0] {
+		return false
+	}
 	return strings.Contains(unquoted(first), "?")
 }
 
