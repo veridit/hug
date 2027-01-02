@@ -94,16 +94,23 @@ func (s *Store) askAfterRelease(id string) (Question, bool, error) {
 	// 8ae6df: the person is asked with a question written before the
 	// release (a note "question for check N: ..."); without one the
 	// coordinator is asked to write it, never the person the raw check.
-	if w := preparedQuestion(d, q.Check); w != "" {
+	if w, who := preparedQuestion(d, q.Check); w != "" {
 		q.What = w
+		if who != "" {
+			q.For = who
+		}
 	} else {
 		if by == "" {
 			return Question{}, false, nil // shipped-not-done stands and says why
 		}
 		who := q.For
 		raw := q.What
+		after := ""
+		if releaseOf(d) == "" {
+			after = " --after-release" // not shipped yet: the release asks it
+		}
 		q = Question{For: by, Check: q.Check, What: "check " + strconv.Itoa(q.Check) + " of " + id + " is " + who + "'s, and no question is written for " + who + " yet: " + raw +
-			"\nWrite it as steps " + who + " can follow (which command, what to press, what to see), then ask it: hug task ask " + id + " --to " + who + " --check " + strconv.Itoa(q.Check) + " \"QUESTION\""}
+			"\nWrite it as steps " + who + " can follow (which command, what to press, what to see), then ask it: hug task ask " + id + " --to " + who + " --check " + strconv.Itoa(q.Check) + after + " \"QUESTION\""}
 		by = ""
 		if len(d.Task.Assignee) > 0 {
 			by = d.Task.Assignee[0]
@@ -122,27 +129,90 @@ func (s *Store) askAfterRelease(id string) (Question, bool, error) {
 }
 
 // preparedQuestion is the question written for check n before the release:
-// the note "question for check N: TEXT", its later lines indented. The newest
-// such note wins; "" for none.
-func preparedQuestion(d *Document, n int) string {
-	head := "question for check " + strconv.Itoa(n) + ":"
-	lines := strings.Split(d.SectionText("Notes"), "\n")
-	out := ""
-	for i := 0; i < len(lines); i++ {
-		t, ok := strings.CutPrefix(strings.TrimSpace(lines[i]), head)
-		if !ok {
-			continue
-		}
-		text := []string{strings.TrimSpace(t)}
-		for i+1 < len(lines) && (strings.TrimSpace(lines[i+1]) == "" || strings.HasPrefix(lines[i+1], " ")) {
-			i++
-			text = append(text, strings.TrimSpace(lines[i]))
-		}
-		if w := strings.TrimSpace(strings.Join(text, "\n")); w != "" {
-			out = w
+// the note "question for check N[ to WHO]: TEXT", its later lines indented.
+// The newest such note wins; "" for none. who is the person it names, "" when
+// the note names none.
+func preparedQuestion(d *Document, n int) (text, who string) {
+	for _, b := range preparedBlocks(d.SectionText("Notes")) {
+		if b.check == n && b.text != "" {
+			text, who = b.text, b.who
 		}
 	}
+	return text, who
+}
+
+type preparedBlock struct {
+	check      int
+	who, text  string
+	start, end int // the lines of the note, end exclusive
+}
+
+var preparedHead = lazy(`^question for check (\d+)(?: to (\S+))?:(.*)$`)
+
+func preparedBlocks(notes string) []preparedBlock {
+	lines := strings.Split(notes, "\n")
+	var out []preparedBlock
+	for i := 0; i < len(lines); i++ {
+		m := preparedHead().FindStringSubmatch(strings.TrimSpace(lines[i]))
+		if m == nil {
+			continue
+		}
+		n, _ := strconv.Atoi(m[1])
+		text := []string{strings.TrimSpace(m[3])}
+		j := i + 1
+		for j < len(lines) && (strings.TrimSpace(lines[j]) == "" || strings.HasPrefix(lines[j], " ")) {
+			text = append(text, strings.TrimSpace(lines[j]))
+			j++
+		}
+		out = append(out, preparedBlock{check: n, who: m[2], text: strings.TrimSpace(strings.Join(text, "\n")), start: i, end: j})
+		i = j - 1
+	}
 	return out
+}
+
+// AskAfterRelease writes the question for check q.Check to be asked of q.For
+// when the release that ships the task is installed (8ae6df): a note, no
+// stage moves. It goes through ask's checks; a second one for the same check
+// replaces the first.
+func (s *Store) AskAfterRelease(ref string, q Question) (Result, error) {
+	d, _, e := s.load(ref)
+	if e != nil {
+		return Result{}, e
+	}
+	id := d.Task.ID
+	if q.Check == 0 {
+		return Result{}, usageErr(id, "--after-release needs the check the question is about: --check N", "hug task ask "+id+" --to NAME --check N --after-release "+shq(oneLineFix(q.What)))
+	}
+	what, who, check, _, e := s.askable(d, q)
+	if e != nil {
+		return Result{}, e
+	}
+	lines := strings.Split(d.SectionText("Notes"), "\n")
+	var kept []string
+	cut := map[int]bool{}
+	for _, b := range preparedBlocks(d.SectionText("Notes")) {
+		if b.check == q.Check {
+			for i := b.start; i < b.end; i++ {
+				cut[i] = true
+			}
+		}
+	}
+	for i, l := range lines {
+		if !cut[i] {
+			kept = append(kept, l)
+		}
+	}
+	if len(cut) > 0 {
+		d.SetSection("Notes", strings.Join(kept, "\n"))
+	}
+	text := strings.ReplaceAll(what, "\n", "\n  ")
+	d.Note("question for check " + check + " to " + who + ": " + text)
+	r, e := s.finish(d, true)
+	if e != nil {
+		return r, e
+	}
+	r.Said = "asked after the release that ships it: " + who + " gets check " + check + " with this text once the release is installed"
+	return r, nil
 }
 
 // installed reports whether the hug that runs has the release tag: its

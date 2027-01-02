@@ -131,7 +131,7 @@ func TestAskAfterReleaseWritesTheQuestionForTheRelease(t *testing.T) {
 	if tk := stateOf(t, a, person); tk.Stage != tk0.Stage || tk.State != tk0.State {
 		t.Fatalf("a stage moved: %s/%s -> %s/%s", tk0.State, tk0.Stage, tk.State, tk.Stage)
 	}
-	if n := strings.Count(notesOf(t, a, person), "question for check 3:"); n != 1 {
+	if n := strings.Count(notesOf(t, a, person), "question for check 3 to jhf:"); n != 1 {
 		t.Fatalf("%d written questions for check 3, want the second alone:\n%s", n, notesOf(t, a, person))
 	}
 	deduced(t, a)
