@@ -12,12 +12,14 @@ updated: 2027-01-01
 parent: "gegp1a"
 budget: "15.00"
 doing_since: "2027-01-02T00:25"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2027-01-02T02:16"
 ---
 
 ## Goal
@@ -133,3 +135,4 @@ sheep: CI run 53226728135 on ci/zrym8c: completed success at 075c2740f (whole su
 - 2027-01-02T01:59 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53225805085; waiting_since: 2027-01-02T01:54
 - 2027-01-02T02:02 doing/active -> doing/waiting (wait)
 - 2027-01-02T02:16 doing/waiting -> doing/active (resume); was waiting_asked_by: sheep; waiting_on: CI run 53226728135; waiting_since: 2027-01-02T02:02
+- 2027-01-02T02:16 doing/active -> doing/review (review)
