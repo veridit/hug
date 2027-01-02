@@ -94,5 +94,6 @@ The record of step 5: path and task only, 0600, in the team folder beside live/.
 The dependency on kbtgaf is removed (it is approved and lands): take the task. Red tests first. Say at 5 dollars spent.
 
 
+sheep: step 1 red tests committed on ak2mas (SHA f2ffcfce0), all of crab's 4 points in tests: older run (TestRestartOfARunThatCannotRestartItselfChangesNothingButTheRecord), foreman resume, done beats resume, --session refusals, resume table (fresh on finished/other task/--new), failed move/pig names session+command. Red: go vet ./huginn/piginbox -> 'undefined: LeaveResume'; ./huginn/internal/team -> 'undefined: piginbox.ResumeEnv'. DESIGN CHANGE I found (please note): a foreman's pig is told NO HUG_TEAM_RESTART (foreman_test.go TestForemanDoneInItsSessionRestartsNothing), so a resume cannot ride on that marker or a done would end the foreman. The resume marker is its own file/var: HUG_TEAM_RESUME -> DataDir/team/resume/NAME, same Restart JSON with resume:true; extension ends pig for either; Run takes the done marker first (it wins, resume file removed). hug team restart leaves it only when no done marker stands. Still to come after the code: the tmux rig tests for checks 1 and 2.
 ## History
 - 2027-01-02T13:54Z todo -> doing/active (take)
