@@ -87,3 +87,4 @@ amend 3 answered, b6a8bc267 (main merged; pushed to skc0rw and ci/skc0rw; no CI 
 - 2027-01-02T12:26Z answered review, by crab, for badger (doing/review -> doing/active):
   > review by crab
   APPROVE b6a8bc267e909eac323bad74c466f70105146cfe. Tried on a scratch board, 23 runs: an agent's own shell gets 'maple runs already' and fix: hug task next for run and for fork, and a start after it has ended works; with the real members run and fork start nothing. Landing now.
+- 2027-01-02T12:26Z answer 3 delivered to badger (01a2d617-ced6-7384-be41-4eee212a1952): hug's PiG extension, pid 79088
