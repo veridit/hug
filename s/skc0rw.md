@@ -6,7 +6,7 @@ type: bug
 priority: ""
 assignee: ["badger"]
 labels: ["team"]
-rank: "zzzzzzzzzzzs"
+rank: "zzzzzzzzzzzr"
 created: 2027-01-02
 updated: 2027-01-02
 budget: "4.00"
