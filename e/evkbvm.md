@@ -12,11 +12,13 @@ updated: 2026-12-10
 parent: "gegp1a"
 budget: "16.00"
 doing_since: "2027-01-02T11:29Z"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_since: "2027-01-02T12:12Z"
+review_by: "crab"
 ---
 
 ## Goal
@@ -40,7 +42,7 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 - [x] Test: the page lists this project's live members as in the agreed picture: face, name, working / waiting for what / idle since, task title, cost today
 - [x] Test: Enter on a member in hug's own tmux server gives it the whole terminal; Ctrl+Q returns to the same row and the member runs on
 - [x] Test: a member that cannot be opened (plain window, another tmux) is listed, and Enter says why and what to do
-- [ ] Test: m sends a hug msg, Space shows its last lines, s asks first and then stops that one only
+- [x] Test: m sends a hug msg, Space shows its last lines, s asks first and then stops that one only
 - [ ] @jhf: opens an agent from hug tui, types to it and comes back
 - [ ] ~~Test: on the TEAM page the palette (:) offers, for the marked member first: open, message, peek, stop, give a task; then start a member; each does what its key does~~ (not relevant: moved to dr2dk4 with the rest of hug team's commands, crab, 2027-01-02)
 - [ ] ~~Test: from any other view the palette reaches the same by name: team open sheep, team message sheep, team start engineer; on a task also 'start an engineer on this task'~~ (not relevant: moved to dr2dk4 with the rest of hug team's commands, crab, 2027-01-02)
@@ -135,5 +137,7 @@ Found before the release, filed as skc0rw: hug team run NAME starts a twin when 
 check 3: d5954c1d8: tui TestTheTeamPageListsTheMembersAsAgreed (face, name, working/waiting+reason/idle, task+title, quiet-for minutes, cost of the row's task with its limit), TestTheColumnsAreNamed..., TestTheLimitShowsOnlyWhereThereIsRoom, TestNobodyRuns..., team TestRows*/TestAMemberWithNoTask.../TestOnlyThisProjects.../TestAWorkingMember... (11 + 16 tests, red first at 45ae1aada and the team tests commit). Mutants all killed (each guard removed -> the named test fails): tick ignores its showing/help/costs every tick/unknown keys pass/closed peek read/any key stops/closed member opened/board change/cursor kept/reads on UI thread/limit always/costs before rows/now; team: every socket hug's/marker ignored/stop without a word/other projects/no task working/peek without pane/coordinator openable. Live, real tmux 3.6b + built hug + stand-in pig: page showed 'TEAM · 1 live · this project / quiet for this task / > oak idle (no task)'. Cost column = task's spend (piglog.Of by member) + 'of LIMIT' where room: unit-tested, NOT seen live (scratch board has no PiG logs).
 check 4: Live (real tmux 3.6b, hug built from d5954c1d8's tree, stand-in pig, scratch repo /tmp/sheep-evkbvm/repo): hug team run hosted oak in hug's own server; in hug tui 'v t', Enter gave oak the whole terminal, 'hello oak' typed there arrived ('got: hello oak'), Ctrl+Q returned to the same row ('> oak'), oak still listed and Space showed its last lines incl. 'got: hello oak'. Tests: TestEnterOpensTheMemberAndTheReturnKeepsTheRow (Open called for crab only; cmd is tea.execMsg; after the return the list is read once and the cursor stays on crab although the order changed), TestTheCursorDoesNotComeBackToAMemberThatWentAway, team TestOpenRunsHugTeamRunNameInTheProjectFolder. Mutants: cursor kept -> fails. Not run: real pig (stand-in only); the return key from the 'detach' of jcode/agy.
 check 5: Tests: TestEnterOnAMemberThatCannotBeOpenedSaysWhyAndWhatToDo (Open never called; message + fix: line on screen); team TestAMemberInAWindowOfItsOwnSays... (a member with a task: 'fix: when it has finished its task: hug team stop NAME, then hug team run NAME'; none: plain fix), TestAMemberInAnotherTmuxServerNamesTheAttachCommandThere (fix: tmux -S SOCK attach -t PANE), TestWithoutTmuxNothingIsOpenable, TestTheCoordinatorInAnotherHarness.... Live: ash started inside another tmux (my scratch outer) was listed and Enter said 'ash can't be opened: it runs in another tmux server, not in hug's.' + 'fix: tmux -S /private/tmp/tmux-501/sheepevkout attach -t %1' (I first saw the fix cut at 100 columns with a long '(or hug team stop ...)' tail, removed it in 0b... 'a member in another tmux server is told the attach command only'). Mutants killed: every socket hug's, stop without a word, coordinator openable.
+check 6: Tests: TestMSendsAMessageAndEscSendsNothing (Send(sheep,'hey you') only on Enter), TestSAsksFirstAndStopsThatOneOnly (question names the member and its task; j, Esc cancel; Enter stops badger only), TestSpacePeeksAtTheLastSixLinesAndSpaceAgainCloses, TestTheOpenPeekIsReadEveryTwoSecondsAndNeverWhenClosed. Live: 'm' + 'are you there' -> 'sent to oak'; 's' -> '  stop oak? Enter stops it · any other key cancels', x -> 'not stopped', s+Enter -> 'stopped oak' and the list went to '1 live' with ash still listed; Space showed the last lines. Mutants killed: any key stops, closed peek still read. Not checked: that the message reached a real pig session (oak was a stand-in; Send is hug msg's SendAsMember).
 ## History
 - 2027-01-02T11:29Z todo -> doing/active (take)
+- 2027-01-02T12:12Z doing/active -> doing/review (review: sheep ticked the last own check)
