@@ -107,3 +107,12 @@ To change:
 4. 'idle ayvw9p ... (no task open)' says two things; idle with a task shows the task, without one '(no task)'.
 
 Jørgen in chat, 2 January 2027, on the key for the page: '`v t` to see the team - I like it'. Settled.
+
+Jørgen in chat, 2 January 2027: "I also guess you put the team interaction on that page, as well as relevant command palette commands to control."
+crab: the page's keys were planned, the palette was not; now it is (two new checks, limit 16 dollars).
+- One command behind the key and the palette row, never two ways to do a thing. The marked member's commands first under its name, then the page's (start a member), then the global tree, as the palette does for a task.
+- start: pick a role, then a name or 'a new one', then a task or none; it runs 'hug team run ROLE [--name] [--task]' as Enter does (hug steps aside, Ctrl+Q comes back). On a task's page the task is filled in.
+- give a task: to a member that is free; a member at work says what it is on, and nothing is taken from it.
+- stop asks first, always, with the name and what it works on.
+- The same words as the page's footer: open, message, peek, stop.
+- Order: page and keys first, a hand-in of its own if that is quicker to use; the palette after badger's 2vjb3c has landed, since both change the palette's files. Draw the palette on this page, 100 wide, before its code.
