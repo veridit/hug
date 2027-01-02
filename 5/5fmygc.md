@@ -36,7 +36,7 @@ ALSO: nobody was told for 20 minutes: both counted as live. Say in a note what h
 
 ## Acceptance
 - [x] Red test: a hosted run that is replaced by another version starts its next session and attaches nothing
-- [ ] Live: two built versions in a scratch hug home with a stand-in pig, one takeover in hug's tmux, in the note
+- [x] Live: two built versions in a scratch hug home with a stand-in pig, one takeover in hug's tmux, in the note
 - [ ] Members really go on at the next release, seen by crab
 
 ## Sessions
@@ -46,5 +46,6 @@ ALSO: nobody was told for 20 minutes: both counted as live. Say in a note what h
 
 
 check 1: Red: TestARunDoesNotOpenItselfAfterATakeover (ygjs8g_test.go) failed at 44548a220: 'a run opened its own pane: hug team run: badger is running; opening it (Ctrl+Q brings you back, and it keeps running)'. Fix host.go: 'mine.Pid != os.Getpid()' in the hostRun loop. Green: go test -run 'TestARunDoesNotOpenItself|Opening|Takeover' ok; whole huginn/internal/team ok (62 s) after merging main. Mutant = the fix removed = the red run.
+check 2: Live, real tmux 3.6b, scratch hug home /tmp/sheep-5fmygc, stand-in pig that writes the restart marker on 'bye', old = hug v2701.1.1 (this tree), installed hug = v2701.1.2 built twice. WITH the bug (host.go of origin/main): after 'bye' the pane printed 'oak finished task x1y2z3; starting a fresh engineer session', 'oak moves from hug v2701.1.1 to the installed hug v2701.1.2 for its next session', 'oak is running; opening it (Ctrl+Q ...)', then it began again in a loop (log grew to 1.4 GB before I stopped it); tmux list-clients showed a 2nd client 'attach-session -t %0' under the run (pid 1237 child of 99996). WITH the fix: same lines, then 'hug team run: engineer starts as oak', 'READY-oak (stand-in pig, pid 17391 ...)' = a new pig under the same run pid 16911; list-clients shows only the outer client; 'hello again' typed -> 'got: hello again'. My servers are killed; scratch /tmp/sheep-5fmygc.
 ## History
 - 2027-01-02T13:17Z todo -> doing/active (take)
