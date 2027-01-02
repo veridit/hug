@@ -51,5 +51,76 @@ From ysct15 request 1 (Jorgen, 31 December, with a picture): he typed 'link depe
 Jorgen, 31 December, ysct15 request 2: 'Still no / support for free text search'. He asked for it first on 20 December (e8x1vv). It no longer waits for ysct15, whose code shipped in v2612.0.47; it goes first of the hug tui tasks when work starts again. In the link step today / is typed into the id and matches nothing.
 
 
+badger: THE THREE SCREENS (before code), 100 wide, the palette part only (rule down). Design: typing a title word after 'link KIND ' lists ids first (prefix, then inside: ysct15), then titles by the board's own / search (opts.Search ranking, else substring, same order); '/' as the first character of the id place turns the rows into that search alone, Enter puts the id in the line (no run), a second Enter runs as today; nothing matching says why, and a closed task's id says it is closed. Only open tasks are offered, as today.
+
+1. typing a title word (ids first, then titles):
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency cost est                                                                          
+TASK h4e7f1 Palette: link a task by part of its id                                                  
+>     link dependency x7c2ab   Tasks carry a cost estimate and a budget                             
+      link dependency m3k9qd   Cost estimate in the footer of hug tui                               
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 2 choices: ids first, then the words of a title · / searches titles · Esc up/close        
+Tab/Enter complete · ↑↓ ^n/^p pick · Esc up/close · ? help                                          
+
+2. / in the id place (the board's search; Enter puts the id in the line, a second Enter asks yes before it runs):
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency /budget                                                                           
+TASK h4e7f1 Palette: link a task by part of its id                                                  
+SEARCH  the board's / search, open tasks only, best match first                                     
+>     x7c2ab   Tasks carry a cost estimate and a budget                                             
+      q8d2ne   Budget warning before a take is refused                                              
+      m3k9qd   Cost estimate in the footer of hug tui                                               
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Search · 3 of 41 open tasks · Enter puts the id in the line · Esc back to the ids                   
+↑↓ ^n/^p pick · Enter use · Esc up/close · ? help                                                   
+
+3. nothing matches (three cases):
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency /zebra                                                                            
+TASK h4e7f1 Palette: link a task by part of its id                                                  
+  no open task has zebra in its id or title: edit it, or Esc for the ids                            
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Search · 0 of 41 open tasks                                                                         
+Esc up/close · ? help                                                                               
+
+3b. the id is a closed task:
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency hd74ct                                                                            
+TASK h4e7f1 Palette: link a task by part of its id                                                  
+  hd74ct is done: a dependency is an open task. Esc goes up a level; ? shows help                   
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 0 choices                                                                                 
+Esc up/close · ? help                                                                               
+
+3c. nothing at all:
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency xyz                                                                               
+TASK h4e7f1 Palette: link a task by part of its id                                                  
+  no task has xyz in its id or title. Esc goes up a level; ? shows help                             
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 0 choices                                                                                 
+Esc up/close · ? help                                                                               
 ## History
 - 2027-01-02T02:18 todo -> doing/active (take)
