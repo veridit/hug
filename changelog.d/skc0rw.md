@@ -1,1 +1,0 @@
-- hug team run NAME, hug team run ROLE --name NAME and hug team fork ROLE --name NAME for a member that already runs in another tmux or a plain window no longer start a second run under the name: hug says where it runs and that nothing was started, and ends with a fix: line that opens or writes to the member and never ends it.

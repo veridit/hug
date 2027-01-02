@@ -4,6 +4,11 @@ Releases are tagged `vX.Y.Z` and ship one `hug` binary. Earlier part releases
 are in [muninn/CHANGELOG.md](muninn/CHANGELOG.md) and the `muninn-v*` and
 `huginn-v*` tags.
 
+## v2701.1.2 - 2027-01-02
+
+- In hug tui, the link step finds a task by words of its title as well as by its id (ids first, then the board's own search order), `/` there searches the tasks by the board's search, Esc goes back to the empty id place, and the no-choices line says when the id is a closed task or nothing matches.
+- hug team run NAME, hug team run ROLE --name NAME and hug team fork ROLE --name NAME for a member that already runs in another tmux or a plain window no longer start a second run under the name: hug says where it runs and that nothing was started, and ends with a fix: line that opens or writes to the member and never ends it.
+
 ## v2701.1.1 - 2027-01-02
 
 - hug team ls and hug team stop see only the members of the repository they are run in (also from a worktree of it); before, ls counted every project's members and stop NAME could end another project's. Outside every repository stop refuses and ls lists all members with their project.
