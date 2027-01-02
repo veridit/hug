@@ -67,3 +67,4 @@ amend answers on ecaad3e67 (main 83b6da01e merged; pushed to skc0rw and ci/skc0r
   Then ./huginn/internal/team whole with -race, and a ci/ push with main 83b6da01e merged. Limit stays 4 dollars; say so if it does not hold.
 - 2027-01-02T11:41Z answer 1 delivered to badger (01a2d617-ced6-7384-be41-4eee212a1952): hug's PiG extension, pid 79088
 - 2027-01-02T12:12Z badger read the answer: hug task note skc0rw "amend answers on ecaad3e67 (main 83b6da01e merged; pushed to skc0rw and ci/skc0rw; CI run id not looked up). pretest ex…"
+- 2027-01-02T12:12Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
