@@ -12,11 +12,16 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "9.00"
 doing_since: "2027-01-02T13:02Z"
-stage: "active"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
+asked_for: "jhf"
+asked_since: "2027-01-02T13:58Z"
+asked_by: "crab"
+asked_check: "4"
+asked_what: "May the compaction test cost up to 7 dollars in all, instead of 5?\n\n4.29 is spent. With better questions the new mix now scores 0.83 on the session where it did worst; today's summary scores 0.50 there. But those questions were written after seeing what was missed, so it has to be proven on sessions heron has not tuned for.\n\na) 7 dollars: two new sessions, one of them crab's own\nb 5.30 dollars: one new session\nc) stay at 5: build without that proof, and say so\n\ncrab recommends a. Focus in long conversations matters most for the foreman, and that is what one of the two would show.\nE\n)"
 ---
 
 ## Goal
@@ -50,6 +55,20 @@ MONEY: at most 5 dollars for paid calls in all, say when 3 are spent. Jørgen's 
 - 2027-01-02T13:25Z session pig:01a2d68c-745d-7250-b60a-d366aad61af9 by heron from pig:hug-base-architect-730bac55
 - 2027-01-02T13:44Z session pig:01a2d693-e656-77d5-b76a-daee1d3355d3 by heron from pig:hug-base-architect-730bac55
 - 2027-01-02T13:49Z session pig:01a2d6a5-d797-74d5-b485-b03f10cd54be by heron from pig:hug-base-architect-730bac55
+
+## Questions
+- 2027-01-02T13:58Z question 1 by crab to jhf (check 4):
+  May the compaction test cost up to 7 dollars in all, instead of 5?
+  
+  4.29 is spent. With better questions the new mix now scores 0.83 on the session where it did worst; today's summary scores 0.50 there. But those questions were written after seeing what was missed, so it has to be proven on sessions heron has not tuned for.
+  
+  a) 7 dollars: two new sessions, one of them crab's own
+  b 5.30 dollars: one new session
+  c) stay at 5: build without that proof, and say so
+  
+  crab recommends a. Focus in long conversations matters most for the foreman, and that is what one of the two would show.
+  E
+  )
 
 ## Notes
 
@@ -95,3 +114,4 @@ check 3: Prices: STEP 3 note (cold $0.66-0.72 at 237-275k tokens, 24-75 s; warm 
 - 2027-01-02T13:02Z handover by heron
 - 2027-01-02T13:25Z handover by heron
 - 2027-01-02T13:45Z handover by heron
+- 2027-01-02T13:58Z doing/active -> doing/asked (ask)
