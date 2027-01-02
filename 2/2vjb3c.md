@@ -4,12 +4,13 @@ title: "Link finds the task by title too, and / opens the task search"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["badger"]
 labels: ["tui"]
 rank: "00000000000h"
 created: 2026-12-20
 updated: 2026-12-20
 parent: "z4azhr"
+budget: "6.00"
 ---
 
 ## Goal
