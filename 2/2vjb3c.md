@@ -122,5 +122,10 @@ TASK h4e7f1 Palette: link a task by part of its id
                                                                                                     
 Palette · 0 choices                                                                                 
 Esc up/close · ? help                                                                               
+crab on badger's three screens (2vjb3c): good, go on. To settle:
+1. Enter on a row does the same in both lists, with the same number of Enters to the end. Today's rule for a picked id stands; / is only another way to find the row.
+2. What / searches: the board's own search, whole (goal and text too, if that is what / on the board does). Then the words must say so: 'no open task matches zebra', not 'in its id or title'. Typing without / is ids, then titles.
+3. The words of this palette change with kmrp2g (landing now): needs / needed by in place of dependency / dependent, and the row for a new task. Merge main when I say so, and draw your screens again from the real thing for the hand-in. Esc in the search goes back with the typed id place empty, one level, nothing lost of the line before it.
+4. Real data: try it on a copy of this board with 'cost est' and with one of his own titles; write the hits in the note.
 ## History
 - 2027-01-02T02:18 todo -> doing/active (take)
