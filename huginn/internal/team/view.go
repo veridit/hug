@@ -110,7 +110,7 @@ func (c Config) whyNot(l Live, tmux string, works bool) string {
 	}
 	sh := shellquote.Current()
 	attach := "tmux -S " + shellquote.Word(sh, l.Socket) + " attach -t " + shellquote.Word(sh, l.Pane)
-	return l.Name + " can't be opened: it runs in another tmux server, not in hug's.\nfix: " + attach + "  (or " + stop + ")"
+	return l.Name + " can't be opened: it runs in another tmux server, not in hug's.\nfix: " + attach
 }
 
 func (c Config) memberLive(name string) (Live, bool) {
