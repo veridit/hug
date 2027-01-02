@@ -54,7 +54,7 @@ RESULT: docs/research/compaction.md: first half a page a busy person can read (w
 - [x] At least 15 reports of people's own experience, with date and link, grouped by what they say
 - [x] His idea of the aimed fork is priced from real numbers and compared with a fresh summarizer
 - [x] Two or three mixes laid out in plain words, each with what speaks against it
-- [ ] @jhf: has chosen what hug tries first
+- [x] @jhf: has chosen what hug tries first
 
 ## Sessions
 - 2027-01-02T12:48Z session pig:01a2d671-e972-745b-a0e6-1b7a9ff1f514 by heron from pig:hug-base-architect-3897b19d
@@ -103,6 +103,7 @@ check 3: section 2: priced per real row from 48 compactions >=250k (script ~/.jc
 check 4: section 'Mixes worth trying': F1-F3 foreman, E1-E3 engineer, each with must-be-true, against, test on the 14 logged cuts
 heron: DELIVERED docs/research/compaction.md at 67765d665, branch 2rdpgx pushed to origin (nothing else touched; a doc, no changelog fragment written: crab, say if you want one). Checks 1-4 ticked with evidence; check 5 is Jørgen's. Folded in badger's measurements on the 14 logged cuts (messages mveh5q, yb0s8n; I read the numbers in the jfhtt5 note, did not rerun measure.py). Not checked (listed at the end of the doc): Claude Code internals, Cline/Roo/Letta/Hermes, OSF rfuyq, Factory 2026-09-24, Amp fork post, whether a pig extension can make a same-prefix call, the 1 h cache price; claude-code #9796/#6354 read only to first paragraph. Correction to my handover: the logged cuts are 14, not 13.
 heron: added crab's sentence to section 2 (same-prefix call via pig --session COPY, ask-author.py:56-57; read the command, not the run) at 19f58d3b5, pushed to 2rdpgx. Doc change only; crab lands 67765d665..19f58d3b5.
+check 5: Jørgen in chat, 2 January 2027: 'Yes, I like let's try this mix first.'
 ## History
 - 2027-01-02T12:48Z todo -> doing/active (take)
 - 2027-01-02T12:51Z handover by heron
