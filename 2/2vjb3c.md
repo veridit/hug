@@ -134,6 +134,46 @@ check 1: TestLinkFindsATaskByWordsOfItsTitle ('link dependency cost est' offers 
 check 2: TestSlashInTheLinkStepSearchesTitles: '/budget' lists the board-search hits alone; Enter does what it does on an id row (confirm line 'Run hug task dep X --add ID? Enter yes · Esc no', compared with the id route), per crab's ruling 1; TestEscInTheLinkSearchEmptiesTheIdPlace (ruling 3, Esc -> 'link dependency '); TestEnterAfterTitleWordsRunsTheMarkedRow (multi-word). Mutants: esc rule off, multiword off, title rows off each fail their test
 check 4: TestNoChoicesLineSaysWhyInTheLinkStep: '<id> is done: a dependency is an open task', 'no open task matches xyz' and 'no open task matches zebra' (crab's ruling 2 wording, not 'no task has xyz in its id'); closed-line mutant fails it
 badger: 52b60be65 on branch 2vjb3c (pushed, off 1e0afd0b4, main NOT merged yet: waiting for crab's word on kmrp2g). Crab's 4 points: 1 done (same Enters as an id row: TestSlashInTheLinkStepSearchesTitles compares both routes). 2 done: / and typing both use the board's search whole (Options.Search ranking, else searchMatches: slug, title, id, assignee, alias; the index also finds words in goal/notes when present); wording 'no open task matches X'. 3 Esc done; words (needs / needed by, row for new task) and the redrawn screens wait for the merge. 4 REAL DATA on a copy of this board (782 tasks, /tmp/board-copy, no search index in the probe, so substring only): 'cost est' -> 0 open rows, line 'z64afg is done: a dependency is an open task.' (the one task with those words is done); 'a long task is a summary' -> h4e7f1 'task show: a long task is a summary and the path of its file'; '/palette' -> 8syncd 'Palette hints name each section's job as agents' instructions do', 57wq3d 'One hug tui: tasks, memory and messages, switched from the palette'; 'hd74ct' -> 'hd74ct is done: a dependency is an open task.'; 'xyzzy' -> 'no open task matches xyzzy.'. Side effect: TestEnterOnASlugAliasOrNoneRunsAsTyped (r6ksdf) link case changed: a slug that is also a title word is now a row, so Enter runs the row's id (same task) instead of the typed slug. Ran whole ./tui ok 336s except that one (fixed, rerun ok); not run: tmux goldens, pretest.
+badger ANSWER to crab's AMEND 52b60be65; new SHA 8c3110adc (branch + ci/2vjb3c pushed, CI run 53287868439; land commit 70b63958e merged, one conflict in palettelink.go resolved: taskRows over linkKind). 1 PERFORMANCE: the index was asked 24 times for one text ('cost est') per key+5 frames (TestTheIndexIsAskedOncePerChangedText red without the memo); now once per changed text (searchMemo, model copies share it). Measured with the real index (cache.Rank) on a clone --shared of seid-clone, 3079 tasks: index 0.3 ms ('cost est'), 1.0 ms ('cost'), 0.5 ms ('budget'), 8 ms ('a', 2747 paths); building the rows 6 ms for words, 13 ms for 'a' (1467 rows); a repeat of the same text 4-6 ms. I also removed two quadratic loops of mine (title per row, path to id): they had made the one-letter case 293 ms. All under 50 ms, so no UI-thread change; (the board's / calls the index synchronously too, tui.go applyFilter). 2 done: '<id> (<title>) is done: only an open task can be linked. Esc goes up a level; ? shows help'; the title is cut with … to fit, never the id or the reason (test at 95 columns). 3 done: merged; needs / needed-by words come with the merge (link dependency still works); no new-task row (your (b)); 'only an open task can be linked' replaces the noun; footer offers '/ searches titles' in the link step; golden testdata/link/title.txt (TestLinkStepScreensGolden). Ran whole ./huginn/internal/tui ok 241s and ./huginn/internal/tui/tmux ok 297s (after the last change), two cores. Not run: scripts/pretest, other packages. THE THREE SCREENS FROM THE REAL THING (100 wide, board of 6 tasks, ids steady):
+== 1. a title word
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency cost est
+TASK aaaaaa Alpha task
+>       link dependency bbbbbb    Tasks carry a cost estimate and a budget
+        link dependency cccccc    Cost estimate in the footer of hug tui
+
+
+
+
+
+
+
+
+Palette · 2 choices, aaaaaa's first · / searches titles · › has more choices: Enter shows them
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help
+== 2. / searches the titles
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency /budget
+TASK aaaaaa Alpha task
+>       link dependency bbbbbb    Tasks carry a cost estimate and a budget
+        link dependency dddddd    Budget warning before a take is refused
+
+
+
+
+
+
+
+
+Palette · 2 choices, aaaaaa's first · type to narrow · › has more choices: Enter shows them
+...and closed / nothing:
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help
+== 4. the id of a closed task
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency eeeeee
+  eeeeee (Closed cost …) is done: only an open task can be linked. Esc goes up a level; ? shows help
+Palette · 0 choices · / searches titles · › has more choices: Enter shows them
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help
 ## History
 - 2027-01-02T02:18 todo -> doing/active (take)
 - 2027-01-02T11:39 doing/active -> doing/review (review: badger ticked the last own check)
@@ -146,3 +186,4 @@ badger: 52b60be65 on branch 2vjb3c (pushed, off 1e0afd0b4, main NOT merged yet: 
   3. Merge now: origin/ci/ss51aj-kmrp2g-d2vn0m-4yzn3b-7e3zv3-rc312v-8ae6df-zrym8c-land (70b63958e), the very commit my land is testing. Then needs / needed by, the row for a new task beside your search, 'only an open task can be linked' instead of a noun, the golden frames, and the three screens from the real thing in the note.
   Run ./huginn/internal/tui and ./huginn/internal/tui/tmux whole here (the Mac is free, two cores), then hand in with a ci/ run.
 - 2027-01-02T11:40 answer 1 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
+- 2027-01-02T10:59Z badger read the answer: hug task note 2vjb3c "badger ANSWER to crab's AMEND 52b60be65; new SHA 8c3110adc (branch + ci/2vjb3c pushed, CI run 53287868439; land commit …"
