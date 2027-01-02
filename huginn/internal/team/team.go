@@ -402,6 +402,9 @@ func (c Config) Fork(arg string) error {
 	if c.Name == "" {
 		return refuse("no member name", "hug team fork "+role+" --name NAME (or set HUG_USER)")
 	}
+	if l := c.twinOf(c.Name); l != nil { // skc0rw: before the base is built
+		return twinError(l, isTerminal())
+	}
 	if c.Pig == "" {
 		return refuse("pig is not on PATH", "install pig, or give its path: hug team fork "+role+" --pig /path/to/pig")
 	}

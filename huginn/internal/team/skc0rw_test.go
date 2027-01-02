@@ -47,10 +47,10 @@ func TestARunOfAMemberThatLivesElsewhereStartsNothingAndSaysWhere(t *testing.T) 
 			if where == "another tmux" {
 				sock, _ := h.tm(h.outLabel, "display-message", "-p", "#{socket_path}")
 				env = h.starterEnv("TMUX="+sock+",1,0", "TMUX_PANE=%0")
-				want = []string{"maple runs already", "tmux -S " + sock + " attach -t %0"}
+				want = []string{"maple runs already, in another window (tmux pane %0). Nothing was started.", "hug team stop maple, then hug team run maple"}
 			} else {
 				env = h.starterEnv("PATH=" + h.noTmuxPath())
-				want = []string{"maple runs already", "in a plain window", "pid "}
+				want = []string{"maple runs already, in a plain window (pid ", "Nothing was started.", "hug team stop maple, then hug team run maple"}
 			}
 			h.terminal(env, "run", "engineer", "--name", "maple")
 			h.wait(h.outLabel, "up-maple")
@@ -60,7 +60,7 @@ func TestARunOfAMemberThatLivesElsewhereStartsNothingAndSaysWhere(t *testing.T) 
 				if !failed {
 					t.Fatalf("hug team %v with maple alive exited 0:\n%s", args, out)
 				}
-				for _, w := range append(want, "hug team stop maple") {
+				for _, w := range want {
 					if !strings.Contains(out, w) {
 						t.Errorf("hug team %v said no %q:\n%s", args, w, out)
 					}
@@ -68,6 +68,10 @@ func TestARunOfAMemberThatLivesElsewhereStartsNothingAndSaysWhere(t *testing.T) 
 				lines := strings.Split(strings.TrimSpace(out), "\n")
 				if !strings.HasPrefix(lines[len(lines)-1], "fix: ") {
 					t.Errorf("the last line is not a fix: line:\n%s", out)
+				}
+				// The fix: line is one an agent may run unread: it ends nobody.
+				if fix := lines[len(lines)-1]; strings.Contains(fix, "team stop") || !strings.Contains(fix, `hug msg send maple "`) {
+					t.Errorf("the fix: line must write to maple and never stop it (no terminal here): %q", fix)
 				}
 			}
 			// The same from a terminal: the hosted path starts no server and no second run.
@@ -129,7 +133,7 @@ func TestHostRunAndRegisterRefuseANameThatLives(t *testing.T) {
 	c.Name = "ant"
 	var errOut strings.Builder
 	code, done := c.hostRun("engineer", &errOut)
-	if !done || code == 0 || !strings.Contains(errOut.String(), "ant runs already") || !strings.Contains(errOut.String(), "tmux -S /tmp/sock attach -t %1") {
+	if !done || code == 0 || !strings.Contains(errOut.String(), "ant runs already") || !strings.Contains(errOut.String(), "in another window (tmux pane %1)") {
 		t.Errorf("hostRun with ant alive: code=%d done=%v said %q", code, done, errOut.String())
 	}
 	_, _, err := c.register("engineer")
@@ -159,5 +163,82 @@ func TestOwnFileAndAnotherRepositorysRunAreNoTwin(t *testing.T) {
 	}
 	if l := r.c.twinOf("ant", "bee"); l != nil {
 		t.Errorf("twinOf says %s (pid %d) is a twin", l.Name, l.Pid)
+	}
+}
+
+// skc0rw amend, 1: with a terminal and a pane the fix: line opens the member;
+// in no form does it hold team stop.
+func TestTheFixLineOfARefusalNeverStopsAMember(t *testing.T) {
+	for _, tc := range []struct {
+		l        Live
+		terminal bool
+		fix      string
+	}{
+		{Live{Name: "sheep", Pid: 1, Pane: "%3", Socket: "/tmp/tmux-1/team"}, true, "fix: tmux -S /tmp/tmux-1/team attach -t %3"},
+		{Live{Name: "sheep", Pid: 1, Pane: "%3", Socket: "/tmp/tmux-1/team"}, false, `fix: hug msg send sheep "your text"`},
+		{Live{Name: "sheep", Pid: 1}, true, `fix: hug msg send sheep "your text"`},
+	} {
+		msg := twinError(&tc.l, tc.terminal).Error()
+		lines := strings.Split(msg, "\n")
+		if got := lines[len(lines)-1]; got != tc.fix || strings.Contains(got, "team stop") {
+			t.Errorf("%+v: fix line %q, want %q", tc, got, tc.fix)
+		}
+		if !strings.Contains(lines[0], "To move it into hug's own window when it has finished its task: hug team stop sheep, then hug team run sheep") {
+			t.Errorf("the words for moving it are missing: %q", lines[0])
+		}
+	}
+}
+
+// forkRig: a rig whose live file of member ant belongs to pid.
+func forkRig(t *testing.T, pid int, procs []Proc) *rig {
+	hostDisabled = false
+	t.Cleanup(func() { hostDisabled = true })
+	r := newRig(t)
+	r.c.Name = "ant"
+	r.c.Procs = func() ([]Proc, error) { return procs, nil }
+	os.MkdirAll(r.c.liveDir(), 0o755)
+	b, _ := json.Marshal(Live{Name: "ant", Pid: pid, Role: "engineer", Board: r.c.Board})
+	if err := os.WriteFile(filepath.Join(r.c.liveDir(), "ant.json"), b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+const antRun = "/opt/bin/hug team run engineer --name ant"
+
+// skc0rw amend, 2: hug team fork of a name that lives elsewhere starts no pig.
+func TestForkOfAMemberThatLivesStartsNothing(t *testing.T) {
+	other := os.Getpid() + 100000
+	r := forkRig(t, other, []Proc{{Pid: os.Getpid(), Ppid: 1, Args: []string{"go", "test"}}, {Pid: other, Ppid: 1, Args: strings.Fields(antRun)}})
+	err := r.c.Fork("engineer")
+	if err == nil || !strings.Contains(err.Error(), "ant runs already") || !strings.Contains(err.Error(), "Nothing was started.") {
+		t.Fatalf("Fork with ant alive elsewhere: %v", err)
+	}
+	if len(r.exec) != 0 {
+		t.Fatalf("a pig was started: %v", r.exec)
+	}
+}
+
+// skc0rw amend, 2: the member's own next session is no twin: its run's own
+// process (Run forks in-process: the restart after hug task done, a handover),
+// or a fork typed by its pig, a child of the run.
+func TestForkOfTheMembersOwnNextSessionStarts(t *testing.T) {
+	ppid := os.Getppid()
+	for name, tc := range map[string]struct {
+		pid   int
+		procs []Proc
+	}{
+		"the run itself": {os.Getpid(), []Proc{{Pid: os.Getpid(), Ppid: 1, Args: strings.Fields(antRun)}}},
+		"a child of it":  {ppid, []Proc{{Pid: os.Getpid(), Ppid: ppid + 1, Args: []string{"hug", "team", "fork"}}, {Pid: ppid + 1, Ppid: ppid, Args: []string{"sh", "-c", "hug team fork"}}, {Pid: ppid, Ppid: 1, Args: strings.Fields(antRun)}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := forkRig(t, tc.pid, tc.procs)
+			if err := r.c.Fork("engineer"); err != nil {
+				t.Fatal(err)
+			}
+			if len(r.exec) != 1 {
+				t.Fatalf("forks: %v", r.exec)
+			}
+		})
 	}
 }
