@@ -466,6 +466,19 @@ func stepsOfOneQuestion(what string, locs [][]int) bool {
 			return false
 		}
 	}
+	// Every item holding a question mark of its own, outside code and
+	// quotes, is a list of questions, whatever the first line says.
+	every := true
+	for i, l := range locs {
+		end := len(what)
+		if i+1 < len(locs) {
+			end = locs[i+1][0]
+		}
+		every = every && strings.Contains(unquoted(what[l[1]:end]), "?")
+	}
+	if every {
+		return false
+	}
 	// The first line is a lead-in of its own, not the first step.
 	first, _, found := strings.Cut(what, "\n")
 	if !found || len(first) > locs[0][0] {
