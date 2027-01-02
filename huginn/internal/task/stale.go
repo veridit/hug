@@ -53,6 +53,9 @@ func StaleHeader(who string, n int) string {
 	return who + " holds " + strconv.Itoa(n) + " " + tasks + " untouched for " + ago(StaleAfter) + " or more; decide on each first, hug moves none of them"
 }
 
+// StaleAgo is StaleAfter as a refusal says it: "24 hours".
+func StaleAgo() string { return ago(StaleAfter) }
+
 // ago is d in hours under two days, else in days.
 func ago(d time.Duration) string {
 	if h := int(d.Hours()); h < 48 {
