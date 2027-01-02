@@ -57,3 +57,4 @@ sheep, SHA af12771265636a52f7acb597b56f424c26cdd971 on branch 5fmygc (stacked on
 - 2027-01-02T13:39Z answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE af12771265636a52f7acb597b56f424c26cdd971. The red test forces the order without a clock, and the hook holds in both orders. Lands with 5fmygc.
+- 2027-01-02T13:39Z answer 1 delivered to sheep (01a2d3fa-5cdb-737c-b8f9-936c6ce71b92): hug's PiG extension, pid 82360
