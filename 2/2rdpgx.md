@@ -1,7 +1,7 @@
 ---
 id: 2rdpgx
 title: "Survey: ways to compact a long session, and how people fare with them"
-state: todo
+state: "doing"
 type: docs
 priority: "high"
 assignee: ["heron"]
@@ -11,6 +11,12 @@ created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
 budget: "8.00"
+doing_since: "2027-01-02T12:48Z"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["heron"]
 ---
 
 ## Goal
@@ -45,4 +51,11 @@ RESULT: docs/research/compaction.md: first half a page a busy person can read (w
 - [ ] Two or three mixes laid out in plain words, each with what speaks against it
 - [ ] @jhf: has chosen what hug tries first
 
+## Sessions
+- 2027-01-02T12:48Z session pig:01a2d671-e972-745b-a0e6-1b7a9ff1f514 by heron from pig:hug-base-architect-3897b19d
+
 ## Notes
+
+
+## History
+- 2027-01-02T12:48Z todo -> doing/active (take)
