@@ -189,6 +189,7 @@ question for check 3 to jhf: Can you link a task by typing words of its title no
   
   With `/` before the words you get the same search. Tick the check if it finds what you mean.
 hug land (crab): step: CI run 53288993357 on 83b6da01effc7f5005769d5f05bf31ef2feb598f
+hug land (crab): step: local green 83b6da01effc7f5005769d5f05bf31ef2feb598f extras
 ## History
 - 2027-01-02T02:18 todo -> doing/active (take)
 - 2027-01-02T11:39 doing/active -> doing/review (review: badger ticked the last own check)
