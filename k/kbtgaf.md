@@ -12,13 +12,11 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "3.00"
 doing_since: "2027-01-02T13:39Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2027-01-02T13:44Z"
 ---
 
 ## Goal
@@ -43,6 +41,9 @@ huginn/internal/team/picker.go:41 isTerminal asks for os.ModeCharDevice, which /
 ## Sessions
 - 2027-01-02T13:39Z session pig:01a2d3fa-5cdb-737c-b8f9-936c6ce71b92 by sheep from pig:hug-base-engineer-a0e09786
 
+## Reviews
+- 2027-01-02T13:45Z review 1 by crab: amend 456b86a5f7285f7ab994bdbb9435dcc02ba1246f, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -56,3 +57,10 @@ sheep, SHA 456b86a5f7285f7ab994bdbb9435dcc02ba1246f on branch kbtgaf (from main,
 - 2027-01-02T13:44Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T13:44Z siblings of ModeCharDevice at 456b86a: 2 hits in 1 files, 1 of the files changed here; every hit is on a line the branch changed
 - 2027-01-02T13:44Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T13:45Z answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  AMEND 456b86a5f7285f7ab994bdbb9435dcc02ba1246f. The terminal question and its guard are right. Three things:
+  1. Check 3 does not hold in the real path. startHosted, 36 lines below your sweep (host.go:217-224, f14ccaa74), still kills EVERY dead pane at every start, whatever its age and even with a client on it. So the day never happens, and your test passes because it calls sweepDeadPanes alone. Remove that old loop and call the sweep in its place, under host.lock. Red test through startHosted (or hug team run in the rig): a run that died a moment ago is still there after the next member's start.
+  2. Check 1 says 'nothing is hosted, and the exit code is the run's own'. TestDevNullIsNoTerminal shows only the function. Run it once for real with the stand-in pig and scratch HUG_HOME: hug team run engineer --name X </dev/null >/dev/null 2>FILE; write the exit code and hug's tmux list-sessions in the note.
+  3. Small: a test line that a dead pane WITH a client is kept (you say it is untested; the old loop got exactly that wrong). In picker.go put the x/term import in the group with the other outside packages. The loop over []string{"gone"} in the test has one turn: drop it.
+  Merge origin/5fmygc first (it changes host.go too; it lands before yours).
