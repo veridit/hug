@@ -12,11 +12,13 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "3.00"
 doing_since: "2027-01-02T13:39Z"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
+review_by: "crab"
+review_since: "2027-01-02T13:44Z"
 ---
 
 ## Goal
@@ -36,7 +38,7 @@ huginn/internal/team/picker.go:41 isTerminal asks for os.ModeCharDevice, which /
 ## Acceptance
 - [x] Test: with /dev/null as input and output nothing is hosted, and the exit code is the run's own
 - [x] Guard: no ModeCharDevice as a question for a terminal in the tree
-- [ ] Test: a dead session in hug's server that nobody is attached to is removed by the next hug team run, after its last screen could be read for a day
+- [x] Test: a dead session in hug's server that nobody is attached to is removed by the next hug team run, after its last screen could be read for a day
 
 ## Sessions
 - 2027-01-02T13:39Z session pig:01a2d3fa-5cdb-737c-b8f9-936c6ce71b92 by sheep from pig:hug-base-engineer-a0e09786
@@ -46,5 +48,7 @@ huginn/internal/team/picker.go:41 isTerminal asks for os.ModeCharDevice, which /
 
 check 1: TestDevNullIsNoTerminal (team/kbtgaf_test.go): os.Stdin/Stdout = /dev/null, defaultIsTerminal() must be false; with the old ModeCharDevice body it fails 'input and output on /dev/null counted as a terminal'. Fix picker.go: isTerminal = term.IsTerminal on both. Green. Not done: hug team run ... </dev/null >/dev/null end to end (the function is the only ask; hostRun, twin and picker all call it).
 check 2: internal/repocheck TestNoCharDeviceModeIsAskedForATerminal: read every tracked non-test .go and fails on 'ModeCharDevice'. Red before the fix: 'huginn/internal/team/picker.go:41 asks os.ModeCharDevice ... fix: term.IsTerminal(f.Fd())'; green after; whole repocheck ok (6.3 s).
+check 3: TestTheNextStartRemovesADeadPaneAfterADay (host_zrym8c_test.go, real tmux): a run that ended with nobody attached; sweepDeadPanes(now) keeps it; with now + DeadPaneKeep(24h)+1 min it is removed, the live session stays. Called by startHosted, so the next hug team run sweeps. Mutants: age test inverted, age x100, 'dead' test inverted: each fails it. Whole huginn/internal/team ok (143 s on a loaded Mac). NOT tested: a pane with a client attached is kept (the code checks session_attached=0, no test). 'hug team run NAME shows the last screen once' not done: a dead member has no live file, so NAME does not find it; the day's wait only keeps it for tmux -L hug attach.
 ## History
 - 2027-01-02T13:39Z todo -> doing/active (take)
+- 2027-01-02T13:44Z doing/active -> doing/review (review: sheep ticked the last own check)
