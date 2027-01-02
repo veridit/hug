@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["panda"]
 labels: ["memory"]
-rank: "zzzzzzzzzzyq"
+rank: "zzzzzzzzzzxn"
 created: 2026-12-26
 updated: 2026-12-26
 budget: "3.00"

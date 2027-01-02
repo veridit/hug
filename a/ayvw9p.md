@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["badger"]
 labels: ["board"]
-rank: "zzzzzzzzzzzc"
+rank: "zzzzzzzzzzy8"
 created: 2026-12-31
 updated: 2026-12-31
 budget: "10.00"

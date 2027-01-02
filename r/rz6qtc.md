@@ -6,7 +6,7 @@ type: chore
 priority: ""
 assignee: ["sheep"]
 labels: ["tui"]
-rank: "zzzzzzzzzzxq"
+rank: "zzzzzzzzzzxa"
 created: 2026-12-25
 updated: 2026-12-25
 budget: "2.00"

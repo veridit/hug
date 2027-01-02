@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["sheep"]
 labels: ["team"]
-rank: "zzzzzzzzzzzt"
+rank: "zzzzzzzzzzzc"
 created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"

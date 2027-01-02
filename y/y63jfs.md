@@ -6,7 +6,7 @@ type: feature
 priority: ""
 assignee: ["sheep"]
 labels: ["team"]
-rank: "zzzzzzzzzzyj"
+rank: "zzzzzzzzzzxl"
 created: 2026-12-26
 updated: 2026-12-26
 parent: "ezjqqz"
