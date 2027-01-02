@@ -42,7 +42,7 @@ Rig: bash /tmp/j32/start.sh 100x45 (j32bq9's answer says how).
 - [ ] ~~Side by side in real pig: every number and word equal to pig's own footer~~ (not relevant: Jørgen: the token numbers are not useful; they go, crab, 2027-01-02)
 - [ ] Test: a failure gives pig's own three lines back
 - [ ] @jhf: sees the subscriptions at the right, and one line more for the text
-- [ ] Test: one line at 160 wide, two at 110, never wider than the window at 40 to 200
+- [ ] ~~Test: one line at 160 wide, two at 110, never wider than the window at 40 to 200~~ (not relevant: his window is 101 wide: see crab's newest note, crab, 2027-01-02)
 - [ ] Side by side in real pig: model, thinking, branch and context tokens equal pig's own
 - [ ] Test: the context is counted against the size hug compacts at, and yellow 30k before it
 
