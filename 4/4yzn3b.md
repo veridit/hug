@@ -68,6 +68,7 @@ landed 49eb9d5 on main 2027-01-02: 4yzn3b: red tests: old-form question, withdra
 landed 6e472f7 on main 2027-01-02: 4yzn3b: leaving asked says each withdrawn question; wait refuses the old form…
 landed 5ad2fa1 on main 2027-01-02: 4yzn3b: the new tests run in parallel
 landed bbc5831 on main 2027-01-02: Land 4yzn3b on main (4yzn3b)
+hug land (crab): on main bbc58314a9f017f9a759db12e5a0536509500b10 (CI RUN 53284599873, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 18 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2027-01-02T00:52 todo -> doing/active (take)
 - 2027-01-02T00:57 doing/active -> doing/review (review: badger ticked the last own check)
