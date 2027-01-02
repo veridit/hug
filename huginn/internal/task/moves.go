@@ -432,6 +432,11 @@ func severalQuestions(what string) []string {
 	if len(locs) < 2 {
 		return nil
 	}
+	// rc312v: numbered steps laid out on lines of their own under a first
+	// line that already asks the question are steps, whatever they quote.
+	if stepsOfOneQuestion(what, locs) {
+		return nil
+	}
 	var qs []string
 	for i, l := range locs {
 		end := len(what)
@@ -449,6 +454,39 @@ func severalQuestions(what string) []string {
 		return nil
 	}
 	return qs
+}
+
+// stepsOfOneQuestion: every numbered item starts its own line, and the first
+// line holds a question mark outside code and quotation marks (rc312v).
+func stepsOfOneQuestion(what string, locs [][]int) bool {
+	for _, l := range locs {
+		// Only the item's marker stands on its line before the text.
+		line := what[strings.LastIndex(what[:l[1]], "\n")+1 : l[1]]
+		if strings.TrimSpace(line) != strings.TrimSpace(what[l[0]:l[1]]) {
+			return false
+		}
+	}
+	first, _, _ := strings.Cut(what, "\n")
+	return strings.Contains(unquoted(first), "?")
+}
+
+// unquoted is s without its `code` and "quoted" spans.
+func unquoted(s string) string {
+	var b strings.Builder
+	var in rune
+	for _, r := range s {
+		switch {
+		case in != 0:
+			if r == in {
+				in = 0
+			}
+		case r == '`' || r == '"':
+			in = r
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 // showable checks that name is one of t's files, as a question's picture
