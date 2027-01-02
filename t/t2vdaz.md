@@ -10,7 +10,7 @@ rank: "zzzzzzzzzzzk"
 created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
-budget: "9.00"
+budget: "14.00"
 doing_since: "2027-01-02T13:02Z"
 stage: "asked"
 model: "claude-sonnet-5-5"
@@ -22,6 +22,7 @@ asked_since: "2027-01-02T13:58Z"
 asked_by: "crab"
 asked_check: "4"
 asked_what: "May the compaction test cost up to 7 dollars in all, instead of 5?\n\n4.29 is spent. With better questions the new mix now scores 0.83 on the session where it did worst; today's summary scores 0.50 there. But those questions were written after seeing what was missed, so it has to be proven on sessions heron has not tuned for.\n\na) 7 dollars: two new sessions, one of them crab's own\nb 5.30 dollars: one new session\nc) stay at 5: build without that proof, and say so\n\ncrab recommends a. Focus in long conversations matters most for the foreman, and that is what one of the two would show.\nE\n)"
+revised_budget: true
 ---
 
 ## Goal
