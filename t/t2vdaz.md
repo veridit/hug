@@ -1,7 +1,7 @@
 ---
 id: t2vdaz
 title: "Trial by hand: a fork answers aimed questions, old work goes to files"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["heron"]
@@ -11,6 +11,12 @@ created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
 budget: "9.00"
+doing_since: "2027-01-02T13:02Z"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+held_by: ["heron"]
 ---
 
 ## Goal
@@ -39,4 +45,11 @@ MONEY: at most 5 dollars for paid calls in all, say when 3 are spent. Jørgen's 
 - [ ] Note: price and time of the fork, warm and cold, and how it runs from pig's handler
 - [ ] Note: a design badger can build from, in steps with a test each
 
+## Sessions
+- 2027-01-02T13:02Z session pig:01a2d674-9d6a-73bd-991c-6f283ca2c50e by heron from pig:hug-base-architect-3897b19d
+
 ## Notes
+
+
+## History
+- 2027-01-02T13:02Z todo -> doing/active (take)
