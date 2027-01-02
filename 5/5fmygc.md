@@ -55,6 +55,7 @@ sheep, SHA 86ffb713a69d1d45c3ed2fcb7312004aac0cc145 (branch 5fmygc, main merged)
 WHAT HUG COULD HAVE SEEN for 20 min: a live file whose run has no pig child for over a minute while its pane is not dead. Here the pid was alive (the run) but it had only a tmux client under it, no pig. The TEAM page already shows this row as 'working' with quiet-for growing; a 'quiet for 5+ min with no pig process under the run' mark would have shown it in the page. More than a few lines (needs process-tree reading per OS), so I file it: see next note.
 sheep, amend at 3b884d257 (pushed): the test sets TMUX as the takeover's pane does and asserts done=false. Ran: -run TestARunDoesNotOpenItself ok, and with the fix removed it fails 'a run opened its own pane'. With the fix, no socket is left (ls /private/tmp/tmux-501 | grep 5fmygc: empty; the mutant run did leave one, removed; crab's stale one removed too). Next: wavzj5.
 hug land (crab): step: replayed af12771265636a52f7acb597b56f424c26cdd971 as 3f7a87b642e002c4612eae7c60467517edaddc4a onto origin/main 2165558d7f1112e1f2f2cec142cea1133caa9ece
+hug land (crab): step: pushed 916d406d468e363e184d056a1e40c23097a3098e to ci/evkbvm-5fmygc-wavzj5-kbtgaf-land
 ## History
 - 2027-01-02T13:17Z todo -> doing/active (take)
 - 2027-01-02T13:25Z siblings asked
