@@ -12,11 +12,13 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "8.00"
 doing_since: "2027-01-02T12:48Z"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["heron"]
+review_by: "crab"
+review_since: "2027-01-02T12:56Z"
 ---
 
 ## Goal
@@ -48,7 +50,7 @@ RESULT: docs/research/compaction.md: first half a page a busy person can read (w
 - [x] docs/research/compaction.md covers the seven kinds, each claim with a link or a file and line
 - [x] At least 15 reports of people's own experience, with date and link, grouped by what they say
 - [x] His idea of the aimed fork is priced from real numbers and compared with a fresh summarizer
-- [ ] Two or three mixes laid out in plain words, each with what speaks against it
+- [x] Two or three mixes laid out in plain words, each with what speaks against it
 - [ ] @jhf: has chosen what hug tries first
 
 ## Sessions
@@ -77,6 +79,8 @@ STILL TO DO: (1) fetch and read the E sources above for exact numbers and quotes
 check 1: docs/research/compaction.md at 67765d665 on branch 2rdpgx: sections 1-7 (## 1 ... ## 7), each claim with URL or path:line; table after the half page
 check 2: 16 reports with date, link and thread comment count, grouped in 5 groups: section 'Reports of people's own experience (16)' at 67765d665
 check 3: section 2: priced per real row from 48 compactions >=250k (script ~/.jcode/scratch/heron-2rdpgx/fork_vs_fresh.py): sonnet median fresh $0.323 vs warm fork $0.085 vs cold $0.596; all 48 sum $45.33 paid vs $13.55 warm; 45 of 49 within 300 s of last assistant message (gaps.py)
+check 4: section 'Mixes worth trying': F1-F3 foreman, E1-E3 engineer, each with must-be-true, against, test on the 14 logged cuts
 ## History
 - 2027-01-02T12:48Z todo -> doing/active (take)
 - 2027-01-02T12:51Z handover by heron
+- 2027-01-02T12:56Z doing/active -> doing/review (review: heron ticked the last own check)
