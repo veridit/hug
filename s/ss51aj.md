@@ -99,6 +99,7 @@ badger, CI run 53209768139 on c0c8a20b1 was RED (5 jobs, read per job): (1) Test
 hug land (crab): step: replayed e65c323a3581b63c1d95f3b05194c910aef72305 as 6833ec8cb6adbf99e6b8f69dee2e853dd2237609 onto origin/main 1e0afd0b42349c7ae9161ac8d3d2203c689c0fef
 hug land (crab): step: pushed 70b63958eb90f09667e8e683ee8553681a261e62 to ci/ss51aj-kmrp2g-d2vn0m-4yzn3b-7e3zv3-rc312v-8ae6df-zrym8c-land
 hug land (crab): step: CI run 53284599873 on 70b63958eb90f09667e8e683ee8553681a261e62
+hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 extras
 ## History
 - 2027-01-01T22:14 todo -> doing/active (take)
 - 2027-01-01T22:16 siblings asked
