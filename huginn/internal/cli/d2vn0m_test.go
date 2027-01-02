@@ -176,6 +176,7 @@ func TestLastLineOfARefusedTakeIsAFix(t *testing.T) {
 // landing task of the taker is not listed, and one active task alone keeps
 // take's busy refusal (its detour and --with ways).
 func TestOnlyTasksThatBlockGetARow(t *testing.T) {
+	t.Parallel()
 	g := boardApp(t)
 	x, y, w := newStaleTask(t, g, "First", "C"), newStaleTask(t, g, "Second", "C"), newStaleTask(t, g, "Waits", "C")
 	execute(t, g, "take", w, "--as", "crab", "--model", "m")
