@@ -217,6 +217,8 @@ func (a *App) runTUI(ctx context.Context, s *session, f flags) (Reply, error) {
 		}
 		return runSummary(args, reply), nil
 	}
+	// The TEAM page (v t): who runs in this project, and the keys on them (evkbvm).
+	opts.Team = a.teamSource(s, who.Name)
 	// Not a terminal (a test's input): keys from In, no screen.
 	if _, tty := a.In.(*os.File); !tty && a.In != nil {
 		opts.Input, opts.Output, opts.NoReload = a.In, a.Out, true

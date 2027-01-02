@@ -400,6 +400,9 @@ func TestTmuxGolden(t *testing.T) {
 				snapshot("list", "HUG · repo · list")
 				send("vb")
 				snapshot("board", "HUG · repo · board")
+				// The TEAM page (evkbvm): nobody runs in this scratch project.
+				send("vt")
+				snapshot("team", "TEAM · nobody runs")
 				escape(t, capture, special)
 				wait("HUG · repo · overview")
 				send("#000001")

@@ -85,6 +85,7 @@ type Config struct {
 	// alone. nil: harness.ProcTree.
 	Tree   func(root int) ([]harness.TreeProc, bool)
 	Tmux   string // hug team stop: the tmux binary; "" is tmux on PATH
+	Exe    string // the TEAM page opens a member with this hug (evkbvm); "" is this process's own
 	Pane   string // hug team run: the tmux pane the run lives in (TMUX_PANE), recorded in its live file
 	Socket string // hug team run: that pane's tmux server socket (first field of TMUX), recorded likewise
 	Task   string // a task to start on, optional

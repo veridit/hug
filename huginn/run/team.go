@@ -16,12 +16,30 @@ import (
 
 	"github.com/veridit/hug/internal/gitbin"
 
+	"github.com/veridit/hug/huginn/agents"
 	"github.com/veridit/hug/huginn/gitbranch"
 	"github.com/veridit/hug/huginn/internal/cli"
 	"github.com/veridit/hug/huginn/internal/team"
 	"github.com/veridit/hug/huginn/piginbox"
 	"github.com/veridit/hug/internal/cond"
+	"github.com/veridit/hug/internal/datadir"
 )
+
+func init() {
+	// evkbvm: the TEAM page of hug tui messages a member as the person at the
+	// terminal, and reads a working member's last word from its session log.
+	cli.TeamSend = func(from, dir, to, text string) error {
+		_, err := msgEnv().SendAsMember(from, dir, to, text)
+		return err
+	}
+	team.SessionLogOf = func(name string) string {
+		a, ok := agents.Load(filepath.Join(datadir.Dir(nil), "agents"), name)
+		if !ok {
+			return ""
+		}
+		return a.Transcript
+	}
+}
 
 func init() {
 	// sqmry3: a member's name is never a live name in hug msg who.

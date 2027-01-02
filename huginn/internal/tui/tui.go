@@ -120,6 +120,9 @@ type Options struct {
 	// Progress, when set, says how many task files the refresh has read
 	// of how many: a first start counts them on screen (vnyz8z).
 	Progress func() (read, total int)
+	// Team, when set, is the TEAM page's source (evkbvm): who runs in this
+	// project, and opening, messaging, peeking at and stopping one.
+	Team TeamSource
 }
 
 func Run(ctx context.Context, store *task.Store, opts Options) error {
@@ -334,9 +337,10 @@ type model struct {
 	// view letter follows (v o, v i, v b, v !).
 	column                             int
 	pendingV                           bool
-	pulse                              pulse  // the focus sign's pulse (q3sh69, pulse.go)
-	helpTyping                         bool   // typing a help search after "/"
-	helpQuery                          string // filters help rows by key or description
+	team                               teamState // the TEAM page (evkbvm)
+	pulse                              pulse     // the focus sign's pulse (q3sh69, pulse.go)
+	helpTyping                         bool      // typing a help search after "/"
+	helpQuery                          string    // filters help rows by key or description
 	prompt, query, message, detailPath string
 	// messageAt is the screen the message was set on (messagePlace):
 	// moving to another task, file or view clears it (z82qsy, tz9z14).
@@ -635,6 +639,7 @@ func (m model) afterUpdate(cmd tea.Cmd) (tea.Model, tea.Cmd) {
 	if erase := m.eraseImage(); erase != nil {
 		cmd = tea.Batch(cmd, erase)
 	}
+	m, cmd = m.teamSync(cmd)
 	return m, cmd
 }
 
@@ -696,6 +701,9 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.afterUpdate(nil)
 	case changedMsg:
 		cmd := m.reload()
+		if m.teamVisible() {
+			cmd = tea.Batch(cmd, m.teamRead()) // a board change reads the team again
+		}
 		return m, tea.Batch(cmd, m.waitChange(), m.spin())
 	case binaryMsg:
 		return m, tea.Batch(m.probe(false), m.waitBinary())
@@ -777,6 +785,9 @@ func (m model) step(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case editorMsg:
 		// The editor's own refresh reads everything that changed meanwhile.
 		m.editing, m.stale = false, false
+	}
+	if next, cmd, ok := m.teamStep(msg); ok {
+		return next.afterUpdate(cmd)
 	}
 	pane, detail, view := m.pane, m.detail, m.view
 	next, cmd := m.update(msg)
@@ -1860,6 +1871,11 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.helpViewport.GotoTop()
 			return m, nil
 		}
+		if m.teamVisible() && m.prompt == "" && m.confirm == "" && !m.pendingV {
+			if next, cmd, ok := m.teamKey(msg); ok {
+				return next, cmd
+			}
+		}
 		if k == "esc" {
 			if m.pendingV && !m.help {
 				// Esc cancels the prefix, and only that (qh9ep1 check 3).
@@ -1953,7 +1969,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.pendingV {
 			m.pendingV = false
 			m.vCursor.Blur() // the blink goes with the prefix (a82j3n)
-			if view, ok := pickView(k); ok {
+			if view, ok := m.pickView(k); ok {
 				m.detail = false
 				m.setView(view)
 				m.message = ""
@@ -1967,7 +1983,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if k == "v" {
 			m.pendingV = true
-			m.message = viewPrefix()
+			m.message = m.viewPrefix()
 			return m, m.vCursor.Focus() // the underlines show, then blink
 		}
 		// After an edit that broke the file, e goes straight back into the

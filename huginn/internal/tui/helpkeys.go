@@ -151,6 +151,9 @@ func (m model) contextHelp() helpSection {
 	case "marked":
 		return m.markedHelp()
 	}
+	if m.helpContext() == "team" {
+		return m.teamHelp()
+	}
 	return m.rowsHelp()
 }
 
@@ -268,6 +271,11 @@ func (m model) globalHelp() helpSection {
 		row("v l", "view: list", "v"),
 		row("v b", "view: board", "v"),
 		row("v !", "view: lint", "v"),
+	}
+	if m.opts.Team != nil {
+		rows = append(rows, row("v t", "view: team, the members of this project (open, message, peek, stop)", "v"))
+	}
+	rows = append(rows,
 		row("/", "find: Enter shows results, Tab keeps it as a filter", "/"),
 		row(":", "palette: commands with completion", ":"),
 		row(": commands", "overview, list, board, todo, doing, done, needs, dropped, state <s>, type <t>, priority <p>, tag <t>, assignee <a>, epic <id>, goto <id>, sort, lint, clear, help"),
@@ -285,7 +293,7 @@ func (m model) globalHelp() helpSection {
 		row("Esc", "back one level, never quits", "esc"),
 		row("q / ctrl-c", "quit (q only outside inputs)"),
 		row("wheel", "moves and scrolls as ↑/↓; select text with Option-drag (macOS) or Shift-drag"),
-	}
+	)
 	if m.newer != "" {
 		// R exists only while a newer hug is installed (j2vwk0).
 		rows = append(rows, row(reloadKey, "reload into hug "+m.newer+", keeping this place"))
