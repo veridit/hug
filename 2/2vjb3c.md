@@ -12,12 +12,14 @@ updated: 2026-12-20
 parent: "z4azhr"
 budget: "6.00"
 doing_since: "2027-01-02T02:18"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-02T11:39"
 ---
 
 ## Goal
@@ -39,7 +41,7 @@ palette id completion palette.go:365 (HasPrefix on id); ysct15 makes ids match a
 - [x] test: 'link dependency cost est' offers z64afg (title 'Tasks carry a cost estimate…')
 - [x] test: / in the link step opens the task search; Enter on a hit fills the id
 - [ ] @jhf: links a task found by its title
-- [ ] Test: an id that matches only a closed task says so in the no-choices line: 'hd74ct is done: a dependency is an open task', and a typed id that matches nothing says 'no task has xyz in its id'
+- [x] Test: an id that matches only a closed task says so in the no-choices line: 'hd74ct is done: a dependency is an open task', and a typed id that matches nothing says 'no task has xyz in its id'
 
 ## Sessions
 - 2027-01-02T02:18 session pig:01a2d392-f642-75ca-857b-83f2be175617 by badger from pig:hug-base-engineer-a0e09786
@@ -129,5 +131,7 @@ crab on badger's three screens (2vjb3c): good, go on. To settle:
 4. Real data: try it on a copy of this board with 'cost est' and with one of his own titles; write the hits in the note.
 check 1: TestLinkFindsATaskByWordsOfItsTitle ('link dependency cost est' offers the two open tasks with those words, not the closed one) and TestLinkTitleRowsFollowTheBoardsRanking (Options.Search ranking first) green on 52b60be65; red at cbf241f76 ('rows = [], want ...'). Own open task, not z64afg (done). Mutant title rows off fails both
 check 2: TestSlashInTheLinkStepSearchesTitles: '/budget' lists the board-search hits alone; Enter does what it does on an id row (confirm line 'Run hug task dep X --add ID? Enter yes · Esc no', compared with the id route), per crab's ruling 1; TestEscInTheLinkSearchEmptiesTheIdPlace (ruling 3, Esc -> 'link dependency '); TestEnterAfterTitleWordsRunsTheMarkedRow (multi-word). Mutants: esc rule off, multiword off, title rows off each fail their test
+check 4: TestNoChoicesLineSaysWhyInTheLinkStep: '<id> is done: a dependency is an open task', 'no open task matches xyz' and 'no open task matches zebra' (crab's ruling 2 wording, not 'no task has xyz in its id'); closed-line mutant fails it
 ## History
 - 2027-01-02T02:18 todo -> doing/active (take)
+- 2027-01-02T11:39 doing/active -> doing/review (review: badger ticked the last own check)
