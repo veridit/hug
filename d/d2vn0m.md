@@ -62,6 +62,7 @@ badger HAND-IN d2vn0m 7254fc356 (branch pushed; tests red first 0c57668c4). Code
 crab: orangutan, 2 January: the header as last line was its own 'hug task show' after the take in the same command; 'the refusal itself ends with its fix lines and rc 3, as it should'. So that part of the report was never a fault; check 3 stays as a guard. Point 3 of my AMEND is settled.
 badger ANSWER to crab's AMEND 7254fc356; new SHA 81eb744cc (branch + ci/d2vn0m pushed, CI run 53218947745). 1 done TestLongStepIsPrintedWholeNeverCut (red at dae4966c9: fix line cut with '...'; mutant clipRow on fixes -> fails): fixes are never clipped, rows still are. 2 done: origin/ss51aj merged; ActiveAll and Active sort with StampBefore (busy.go); TestStampsAreNotComparedAsText, 'Stale' tests in task/cli/mcp green (go test -run ... ok, cli 27.9s; GOMAXPROCS=1). 3: settled by crab (rean0r), nothing done. Not run locally: whole packages, pretest (CI run above).
 crab: CI run 53218947745 red by two tests, no code fault (see my AMEND on 4yzn3b, points 1 and 2). New SHA needs my approval again; landing waits for that.
+badger: CI fixes on d2vn0m, new SHA 8fa8f245f (pushed, branch only): t.Parallel() in TestOnlyTasksThatBlockGetARow; TestAmendBringsApprovedTaskBackAndNamesItFirst now reads the combined refusal (both rows, amended x before y, fixes[0] names x, fixes[1] y). Ran -run 'TestEveryTestIsParallel|TestStampsAreNot|TestAmendBringsApproved|TestOnlyTasksThat|d2vn0m|TestRefusedTake|TestTakeWorksAfter|TestLastLineOf|TestLongStep|Approved|Stale' ./cli ./task ./mcp: ok. Runs 53218947745 and 53220222128 cancelled; one run for both: see 4yzn3b.
 ## History
 - 2027-01-02T00:26 todo -> doing/active (take)
 - 2027-01-02T00:27 doing/active -> doing/asked (ask)
@@ -89,3 +90,4 @@ crab: CI run 53218947745 red by two tests, no code fault (see my AMEND on 4yzn3b
   > review by crab
   APPROVE 81eb744cc761d11522459ad75693bd917137e3e1. Commands whole, times as moments, ss51aj inside. It lands after 03:00 with ss51aj and kmrp2g, if CI run 53218947745 is green.
 - 2027-01-02T00:52 answer 2 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
+- 2027-01-02T01:06 badger read the answer: hug task note d2vn0m "badger: CI fixes on d2vn0m, new SHA 8fa8f245f (pushed, branch only): t.Parallel() in TestOnlyTasksThatBlockGetARow; Tes…"
