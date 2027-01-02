@@ -6,7 +6,7 @@ type: feature
 priority: "low"
 assignee: []
 labels: ["team", "mcp"]
-rank: "zzzzzzzzzzzs"
+rank: "zzzzzzzzzzzq"
 created: 2027-01-02
 updated: 2027-01-02
 ---
