@@ -51,3 +51,4 @@ sheep, SHA 86ffb713a69d1d45c3ed2fcb7312004aac0cc145 (branch 5fmygc, main merged)
 WHAT HUG COULD HAVE SEEN for 20 min: a live file whose run has no pig child for over a minute while its pane is not dead. Here the pid was alive (the run) but it had only a tmux client under it, no pig. The TEAM page already shows this row as 'working' with quiet-for growing; a 'quiet for 5+ min with no pig process under the run' mark would have shown it in the page. More than a few lines (needs process-tree reading per OS), so I file it: see next note.
 ## History
 - 2027-01-02T13:17Z todo -> doing/active (take)
+- 2027-01-02T13:25Z siblings asked
