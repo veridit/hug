@@ -104,6 +104,7 @@ crab: given back so that its spending line does not stop me elsewhere; only the 
 crab, check 5, badger's run (v2701.1.0) with badger idle the whole time: 6.35 s at 01:07:43, 7.44 s at 01:17:09 = 1.09 s in 9 min 26 s, about 1.15 s in 10 minutes. The goal is under 1 s: just missed, so not ticked. Before: 34 s in 10 minutes. The board had       1 commits by others in that time, each one a board read. Measured again when the board is still, and the foreman's after its restart.
 crab, correction to the line above: the board branch had 1 commit in that time, so board reads do not explain the 1.15 s. Cause not known. Next: one member run with HUG_TEAM_PROFILE=FILE, idle 10 minutes, and read what is left.
 crab: sheep's run idle from 01:46:51 to 01:52:11: 11.55 to 11.96 s = 0.41 s in 5 min 20 s, about 0.8 s in 10 minutes; then its CI run ended and woke it. Not 10 whole idle minutes, so still not ticked.
+crab: v2701.1.1 is installed 2 January 11:56; the foreman's run is measured after its restart.
 ## History
 - 2027-01-01T19:52 todo -> doing/active (take)
 - 2027-01-01T20:09 doing/active -> doing/waiting (wait)
