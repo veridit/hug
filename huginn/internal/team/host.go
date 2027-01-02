@@ -56,7 +56,11 @@ func hostConf(key, tmuxBin, label string) string {
 	// without it does not.
 	died := ""
 	if plainRe.MatchString(tmuxBin) && plainRe.MatchString(label) { // no quoting to get wrong
-		died = "set-hook -g pane-died 'run-shell \"" + tmuxBin + " -L " + label + " detach-client -s #{session_name}\"'\n"
+		died = "set-hook -g pane-died 'run-shell \"" + tmuxBin + " -L " + label + " detach-client -s #{session_name}\"'\n" +
+			// The run may die after hug team run looked and before its client is
+			// there: pane-died then found no client. A client that attaches to a
+			// dead pane is let go of the same way (wavzj5).
+			"set-hook -g client-attached[1] 'if-shell -F \"#{pane_dead}\" \"run-shell \\\"" + tmuxBin + " -L " + label + " detach-client -s #{session_name}\\\"\"'\n"
 	}
 	return "# hug team run's tmux server (zrym8c); hug writes this file again on every start.\n" +
 		"unbind-key -a -T root\n" +
@@ -108,7 +112,8 @@ func (c Config) hostRun(role string, errOut io.Writer) (code int, done bool) {
 			continue
 		}
 		// Opening a member is asked of a person: with no terminal it is today's answer.
-		if mine, _ := c.liveOf(n); mine != nil && mine.Pane != "" && socketIsHugs(mine.Socket, label) && pidAlive(mine.Pid) && isTerminal() {
+		// Not this run itself: a takeover keeps the pid and its live file (5fmygc).
+		if mine, _ := c.liveOf(n); mine != nil && mine.Pid != os.Getpid() && mine.Pane != "" && socketIsHugs(mine.Socket, label) && pidAlive(mine.Pid) && isTerminal() {
 			fmt.Fprintf(c.Out, "hug team run: %s is running; opening it (%s brings you back, and it keeps running)\n", n, keyWords(c.detachKey()))
 			code, _ = c.attach(tmuxBin, label, mine.Pane, n)
 			return code, true

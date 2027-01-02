@@ -1,0 +1,1 @@
+- A team member in hug's own window now goes on to its next session after an upgrade. Before, the new hug found its own live file and "opened" the pane it runs in, so the member stood still (5fmygc).

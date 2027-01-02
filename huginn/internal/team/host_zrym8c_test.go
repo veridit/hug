@@ -647,3 +647,25 @@ func TestOpeningARunningMemberFromInsideAHugPaneAttaches(t *testing.T) {
 	w2.close()
 	h.wait(h.outLabel, "done-"+w2.id)
 }
+
+// wavzj5: a run that dies while no client is attached fires pane-died with
+// nobody to detach; a client that attaches after that (hug team run checks
+// the pane, then attaches: the run may die between the two) must be let go
+// of at once, not held on a dead screen.
+func TestAClientThatAttachesToADeadPaneIsLetGo(t *testing.T) {
+	t.Parallel()
+	h := newHostRig(t)
+	conf := filepath.Join(h.dir, "tmux.conf")
+	os.WriteFile(conf, []byte(hostConf("C-q", h.tmux, h.hugLabel)), 0o644)
+	if out, err := h.tm(h.hugLabel, "-f", conf, "new-session", "-d", "-s", "run", "-x", "100", "-y", "30", "read x; exit 3"); err != nil {
+		t.Fatalf("hug's server: %v %s", err, out)
+	}
+	h.tm(h.hugLabel, "set-hook", "-g", "pane-died[1]", "run-shell "+q(q(h.tmux)+" -L "+h.outLabel+" wait-for -S died"))
+	h.tm(h.hugLabel, "send-keys", "-t", "run", "Enter")
+	h.wait(h.outLabel, "died") // dead, and no client was there to let go of
+	script := "unset TMUX; " + q(h.tmux) + " -L " + h.hugLabel + " attach-session -t run; " + q(h.tmux) + " -L " + h.outLabel + " wait-for -S done-late"
+	if out, err := h.tm(h.outLabel, "new-session", "-d", "-s", "late", "-x", "100", "-y", "30", "sh -c "+q(script)); err != nil {
+		t.Fatalf("outer terminal: %v %s", err, out)
+	}
+	h.wait(h.outLabel, "done-late")
+}
