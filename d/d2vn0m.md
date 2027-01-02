@@ -77,6 +77,7 @@ landed 1d0d85a on main 2027-01-02: d2vn0m: commands are never cut; oldest by Sta
 landed 81eb744 on main 2027-01-02: d2vn0m: the long-step test compares the trimmed question
 landed 8fa8f24 on main 2027-01-02: d2vn0m: parallel test; the amend test reads the combined refusal
 landed 5d4c6a4 on main 2027-01-02: Land d2vn0m on main (d2vn0m)
+hug land (crab): on main 5d4c6a419b89473e957794f44f46871f8f22aa06 (CI RUN 53284599873, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 18 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
 ## History
 - 2027-01-02T00:26 todo -> doing/active (take)
 - 2027-01-02T00:27 doing/active -> doing/asked (ask)
