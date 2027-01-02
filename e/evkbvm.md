@@ -28,7 +28,7 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 
 ## Acceptance
 - [x] Frames of the team view agreed with Jørgen
-- [ ] From the TUI Jørgen reaches any member's session or gets its connect command
+- [ ] ~~From the TUI Jørgen reaches any member's session or gets its connect command~~ (not relevant: replaced by the five checks below, from the agreed design note on zxrb07, crab, 2027-01-02)
 - [ ] Test: the page lists this project's live members as in the agreed picture: face, name, working / waiting for what / idle since, task title, cost today
 - [ ] Test: Enter on a member in hug's own tmux server gives it the whole terminal; Ctrl+Q returns to the same row and the member runs on
 - [ ] Test: a member that cannot be opened (plain window, another tmux) is listed, and Enter says why and what to do
