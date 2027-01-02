@@ -57,7 +57,7 @@ var teamAfter = func(d time.Duration, f func() tea.Msg) tea.Cmd {
 const (
 	teamRowsEvery  = 10 * time.Second // the rows, while the page is shown
 	teamPeekEvery  = 2 * time.Second  // an open peek
-	teamCostsEvery = time.Minute      // the PiG logs are costly to read (srnb1s)
+	teamCostsEvery = 5 * time.Minute  // the PiG logs are costly to read (srnb1s)
 	teamPeekLines  = 6
 )
 
@@ -80,7 +80,8 @@ type teamState struct {
 	costs    map[string]TeamCost
 	costsDue bool // the first read of the costs waits for the first rows: they name the tasks
 	costsAt  time.Time
-	sel      string // the name under the cursor
+	costFor  map[string]string // the task of each row when the costs were last asked for
+	sel      string            // the name under the cursor
 	peekOpen bool
 	peekName string
 	peekText string
@@ -201,9 +202,10 @@ func (m model) teamStep(msg tea.Msg) (model, tea.Cmd, bool) {
 			}
 			m.team.peekOpen = open
 		}
-		if m.team.costsDue {
-			m.team.costsDue, m.team.costsAt = false, now()
-			return m, m.teamCostsCmd(), true
+		// The costs are read when the page opens, when a row's task is not the
+		// one they were asked for, on r, and else every 5 minutes (tick).
+		if m.team.costsDue || m.teamTaskChanged() {
+			return m, m.teamAskCosts(), true
 		}
 		return m, nil, true
 	case teamCostsMsg:
@@ -240,8 +242,7 @@ func (m model) teamStep(msg tea.Msg) (model, tea.Cmd, bool) {
 		}
 		cmd := tea.Batch(m.teamRead(), m.teamTick())
 		if now().Sub(m.team.costsAt) >= teamCostsEvery {
-			m.team.costsAt = now()
-			cmd = tea.Batch(cmd, m.teamCostsCmd())
+			cmd = tea.Batch(cmd, m.teamAskCosts())
 		}
 		return m, cmd, true
 	case teamOpenedMsg:
@@ -265,6 +266,26 @@ func (m model) teamStep(msg tea.Msg) (model, tea.Cmd, bool) {
 		return m, nil, true
 	}
 	return m, nil, false
+}
+
+// teamAskCosts reads the costs now and notes which task each row had.
+func (m *model) teamAskCosts() tea.Cmd {
+	m.team.costsDue, m.team.costsAt = false, now()
+	m.team.costFor = map[string]string{}
+	for _, r := range m.team.rows {
+		m.team.costFor[r.Name] = r.Task
+	}
+	return m.teamCostsCmd()
+}
+
+// teamTaskChanged: a row's task is not the one the costs were asked for.
+func (m model) teamTaskChanged() bool {
+	for _, r := range m.team.rows {
+		if t, ok := m.team.costFor[r.Name]; r.Task != "" && r.Role != "foreman" && (!ok || t != r.Task) {
+			return true
+		}
+	}
+	return false
 }
 
 // teamSay is an error as the message line takes it: the first line, and the
@@ -381,7 +402,7 @@ func (m model) teamKey(msg tea.KeyMsg) (model, tea.Cmd, bool) {
 		return m, nil, true
 	case "r":
 		m.message = ""
-		return m, tea.Batch(m.teamRead()), true
+		return m, tea.Batch(m.teamRead(), m.teamAskCosts()), true
 	case "enter", "m", " ", "s":
 		if !any {
 			m.message = "nobody runs: nothing to " + map[string]string{"enter": "open", "m": "message", " ": "peek at", "s": "stop"}[k]

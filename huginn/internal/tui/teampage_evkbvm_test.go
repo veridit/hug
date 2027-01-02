@@ -497,7 +497,7 @@ func TestTheRowsAreReadEveryTenSecondsWhileShownAndNeverElse(t *testing.T) {
 	}
 }
 
-func TestTheCostsAreReadOnceAMinuteAtMost(t *testing.T) {
+func TestTheCostsAreReadEveryFiveMinutesAtMost(t *testing.T) {
 	ticks := recordTicks(t)
 	f := threeMembers()
 	m := teamStep(t, teamModel(t, f), "v", "t")
@@ -520,8 +520,13 @@ func TestTheCostsAreReadOnceAMinuteAtMost(t *testing.T) {
 	t.Cleanup(func() { now = old })
 	now = func() time.Time { return old().Add(61 * time.Second) }
 	m = teamFeed(t, m, func() tea.Msg { return rows.f() })
+	if f.costReads != 1 {
+		t.Fatalf("costs read %d times after a minute, want 1", f.costReads)
+	}
+	now = func() time.Time { return old().Add(301 * time.Second) }
+	m = teamFeed(t, m, func() tea.Msg { return rows.f() })
 	if f.costReads != 2 {
-		t.Fatalf("costs read %d times after a minute, want 2", f.costReads)
+		t.Fatalf("costs read %d times after 5 minutes, want 2", f.costReads)
 	}
 	_ = m
 }
@@ -776,5 +781,40 @@ func TestSClearsTheEarlierMessage(t *testing.T) {
 	m = teamStep(t, m, "s")
 	if s := teamScreen(m); strings.Contains(s, "can't be opened") || strings.Contains(s, "fix:") {
 		t.Errorf("the question stands over the old message:\n%s", s)
+	}
+}
+
+func TestTheCostsAreReadAgainWhenARowsTaskChangesAndOnR(t *testing.T) {
+	f := threeMembers()
+	m := teamStep(t, teamModel(t, f), "v", "t")
+	base := f.costReads
+	m = teamStep(t, m, "r") // same tasks: r reads the costs once more
+	if f.costReads != base+1 {
+		t.Fatalf("r: costs read %d times, want %d", f.costReads, base+1)
+	}
+	m = teamStep(t, m, "r")
+	m = teamStep(t, m, "r")
+	f.members[0].Task, f.members[0].Title = "zzzzzz", "next"
+	n := f.costReads
+	m = teamStep(t, m, "r") // rows and costs by r
+	if f.costReads <= n {
+		t.Fatalf("no read after the task changed")
+	}
+}
+
+func TestTheRowsReadAloneReadTheCostsOnlyWhenATaskChanged(t *testing.T) {
+	f := threeMembers()
+	m := teamStep(t, teamModel(t, f), "v", "t")
+	base := f.costReads
+	n, cmd := m.Update(changedMsg{}) // board change: rows again, same tasks
+	m = teamFeed(t, n.(model), cmd)
+	if f.costReads != base {
+		t.Fatalf("same tasks: costs read %d more times", f.costReads-base)
+	}
+	f.members[0].Task = "zzzzzz"
+	n, cmd = m.Update(changedMsg{})
+	m = teamFeed(t, n.(model), cmd)
+	if f.costReads != base+1 {
+		t.Fatalf("a changed task: costs read %d more times, want 1", f.costReads-base)
 	}
 }
