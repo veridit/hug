@@ -4,7 +4,7 @@ title: "hug team restart NAME: the same session goes on, in hug's own window"
 state: todo
 type: feature
 priority: "high"
-assignee: ["badger"]
+assignee: ["sheep"]
 labels: ["team"]
 rank: "zzzzzzzzzzzv"
 created: 2027-01-02
