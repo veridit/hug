@@ -179,6 +179,7 @@ func (c Config) startHosted(tmuxBin, label, key, role string) (session, envFile 
 	// starter's variables stay visible to the next), and one command may not
 	// pass 16 KB.
 	sweepEnvFiles(filepath.Join(dir, "env"))
+	c.sweepDeadPanes(tmuxBin, label, time.Now())
 	var f *os.File
 	f, err = os.CreateTemp(filepath.Join(dir, "env"), "e-*")
 	if err != nil {
@@ -381,4 +382,27 @@ func keyWords(k string) string {
 		}
 	}
 	return k
+}
+
+// DeadPaneKeep is how long the last screen of a run that ended with nobody
+// attached stays in hug's server, to be read (kbtgaf).
+const DeadPaneKeep = 24 * time.Hour
+
+// sweepDeadPanes removes the panes of hug's server whose run ended more than
+// DeadPaneKeep before now and that no client is attached to. A run that ends
+// while a window is on it is removed by that window (attach).
+func (c Config) sweepDeadPanes(tmuxBin, label string, now time.Time) {
+	out, err := c.tmuxCmd(tmuxBin, label, "list-panes", "-a", "-F", "#{pane_id} #{pane_dead} #{pane_dead_time} #{session_attached}").Output()
+	if err != nil {
+		return // no server yet
+	}
+	for _, line := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		f := strings.Fields(line)
+		if len(f) != 4 || f[1] != "1" || f[3] != "0" {
+			continue
+		}
+		if at, err := strconv.ParseInt(f[2], 10, 64); err == nil && now.Sub(time.Unix(at, 0)) > DeadPaneKeep {
+			c.tmuxCmd(tmuxBin, label, "kill-pane", "-t", f[0]).Run()
+		}
+	}
 }

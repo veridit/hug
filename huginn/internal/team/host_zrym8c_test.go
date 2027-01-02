@@ -647,3 +647,31 @@ func TestOpeningARunningMemberFromInsideAHugPaneAttaches(t *testing.T) {
 	w2.close()
 	h.wait(h.outLabel, "done-"+w2.id)
 }
+
+// kbtgaf: a run that ended with nobody attached leaves its last screen in
+// hug's server for a day; the next start removes it after that, not before.
+func TestTheNextStartRemovesADeadPaneAfterADay(t *testing.T) {
+	t.Parallel()
+	h := newHostRig(t)
+	conf := filepath.Join(h.dir, "tmux.conf")
+	os.WriteFile(conf, []byte(hostConf("C-q", h.tmux, h.hugLabel)), 0o644)
+	for _, s := range []string{"gone"} {
+		if out, err := h.tm(h.hugLabel, "-f", conf, "new-session", "-d", "-s", s, "-x", "100", "-y", "30", "read x; exit 3"); err != nil {
+			t.Fatalf("hug's server: %v %s", err, out)
+		}
+	}
+	h.tm(h.hugLabel, "new-session", "-d", "-s", "alive", "-x", "100", "-y", "30", "sleep 600")
+	h.tm(h.hugLabel, "set-hook", "-g", "pane-died[1]", "run-shell "+q(q(h.tmux)+" -L "+h.outLabel+" wait-for -S died"))
+	h.tm(h.hugLabel, "send-keys", "-t", "gone", "Enter")
+	h.wait(h.outLabel, "died")
+	c := Config{}
+	c.sweepDeadPanes(h.tmux, h.hugLabel, time.Now())
+	if got := h.panes(); len(got) != 2 {
+		t.Fatalf("a pane that ended a moment ago was swept: %q", got)
+	}
+	c.sweepDeadPanes(h.tmux, h.hugLabel, time.Now().Add(DeadPaneKeep+time.Minute))
+	got := strings.Join(h.panes(), ",")
+	if strings.Contains(got, "gone") || !strings.Contains(got, "alive 0") {
+		t.Errorf("after a day the dead panes stay or the live one went: %q", got)
+	}
+}
