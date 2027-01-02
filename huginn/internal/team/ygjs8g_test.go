@@ -478,7 +478,12 @@ func TestARunDoesNotOpenItselfAfterATakeover(t *testing.T) {
 	os.WriteFile(r.c.livePath("badger"), raw, 0o644)
 	var out bytes.Buffer
 	r.c.Out, r.c.Name = &out, "badger"
-	r.c.hostRun("engineer", io.Discard)
+	// The real takeover runs inside the pane, where TMUX is set: no server is started.
+	t.Setenv("TMUX", "/tmp/tmux-1/"+r.c.HostLabel+",1,0")
+	_, done := r.c.hostRun("engineer", io.Discard)
+	if done {
+		t.Errorf("hostRun handled the run: it must go on here (done=false)")
+	}
 	if strings.Contains(out.String(), "opening it") {
 		t.Fatalf("a run opened its own pane:\n%s", out.String())
 	}
