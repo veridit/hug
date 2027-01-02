@@ -61,6 +61,13 @@ hug land (crab): step: local green 3ef27951de5d92b4397a59ce7a7a5783167b6d6c extr
 hug land (crab): step: local green 3ef27951de5d92b4397a59ce7a7a5783167b6d6c macos1
 hug land (crab): step: local green 3ef27951de5d92b4397a59ce7a7a5783167b6d6c macos2
 hug land (crab): on main 3ef27951de5d92b4397a59ce7a7a5783167b6d6c (CI RUN 53297218284, 16 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 25 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+landed 888f68f on main 2027-01-02: Test: hug team run NAME of a live member elsewhere starts nothing (skc0rw)
+landed ebc42ef on main 2027-01-02: hug team run NAME never starts a second of a member that lives (skc0rw)
+landed 890efed on main 2027-01-02: skc0rw: the twin check judges only a file that could be a twin's; the fix line…
+landed b4cb312 on main 2027-01-02: skc0rw: the fix: line ends nobody; fork refuses a living name, its own run and…
+landed dbede70 on main 2027-01-02: Test: a member's own pig cannot start its name again (skc0rw, red)
+landed b6a8bc2 on main 2027-01-02: skc0rw: only the run's own pid is no twin; a member's own pig is told hug task…
+landed 3ef2795 on main 2027-01-02: Land skc0rw on main (skc0rw)
 ## History
 - 2027-01-02T11:10Z todo -> doing/active (take)
 - 2027-01-02T11:40Z doing/active -> doing/review (review: badger ticked the last own check)
