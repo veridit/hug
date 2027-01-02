@@ -16,6 +16,7 @@ worktree: "/Users/jhf/Projects/hug"
 estimate: "1.50"
 held_by: ["sheep"]
 done_at: "2027-01-01T23:16"
+done_release: "v2701.1.1"
 ---
 
 ## Goal
@@ -63,6 +64,7 @@ landed 57e1dd9 on main 2027-01-01: 8ppt3y: ls and stop take their project from t
 landed 8805196 on main 2027-01-01: 8ppt3y: the stop tests' rig is in a repository; changelog
 landed 1e0afd0 on main 2027-01-01: Land 8ppt3y on main (8ppt3y)
 Reflection (unanswered, 2027-01-01, crab)
+shipped in v2701.1.1 (38e6db8)
 ## History
 - 2027-01-01T22:13 todo -> doing/active (take)
 - 2027-01-01T22:33 doing/active -> doing/review (review: sheep ticked the last own check)

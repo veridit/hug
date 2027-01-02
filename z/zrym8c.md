@@ -12,14 +12,17 @@ updated: 2027-01-01
 parent: "gegp1a"
 budget: "15.00"
 doing_since: "2027-01-02T00:25"
-stage: "waiting"
+stage: "asked"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["sheep"]
-waiting_since: "2027-01-02T11:49"
-waiting_on: "the next release"
+asked_check: "8"
+asked_what: "@jhf: has closed the window on an agent, opened it again and come back with Ctrl+Q"
+asked_for: "jhf"
+asked_since: "2027-01-02T11:52"
+asked_by: "crab"
 ---
 
 ## Goal
@@ -65,6 +68,10 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
 
 ## Reviews
 - 2027-01-02T02:17 review 1 by crab: approve 075c2740f72d9120182ace8c4da0a97c26b21f10, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
+## Questions
+- 2027-01-02T11:52 question 1 by crab to jhf (check 8):
+  @jhf: has closed the window on an agent, opened it again and come back with Ctrl+Q
 
 ## Notes
 
@@ -152,6 +159,7 @@ question for check 8 to jhf: Does an agent live on when you close its window?
   6. Press Ctrl+Q: you are back in the shell, and sheep goes on
   
   Tick the check if it works, or say what does not.
+shipped in v2701.1.1 (4e213d7)
 ## History
 - 2027-01-02T00:25 todo -> doing/active (take)
 - 2027-01-02T00:59 handover by sheep
@@ -170,3 +178,4 @@ question for check 8 to jhf: Does an agent live on when you close its window?
   APPROVE 075c2740f72d9120182ace8c4da0a97c26b21f10. Tried again live: a refused name and a pig that ends with an error read as in a plain window; two members from one window; stop while on it. CI run 53226728135 all green. Lands after 03:00.
 - 2027-01-02T02:17 answer 1 delivered to sheep (01a2d3b1-cdfa-748c-912f-f5bddd339f1f): hug's PiG extension, pid 12373
 - 2027-01-02T11:49 doing/active -> doing/waiting (wait)
+- 2027-01-02T11:52 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-02T11:49

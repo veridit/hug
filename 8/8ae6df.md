@@ -1,7 +1,7 @@
 ---
 id: 8ae6df
 title: "After a release the person is asked with steps, and only when he has the version"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["badger"]
@@ -10,14 +10,14 @@ rank: "zzzzzzzzzzzo"
 created: 2027-01-01
 updated: 2027-01-01
 budget: "6.00"
-doing_since: "2027-01-02T01:40"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
 revised_budget: true
+done_at: "2027-01-02T11:52"
+done_release: "v2701.1.1"
 ---
 
 ## Goal
@@ -65,6 +65,7 @@ landed 67f61f1 on main 2027-01-02: 8ae6df: red tests: other projects asked at th
 landed 949057b on main 2027-01-02: 8ae6df: ask --after-release writes the question for the release; the gate counts…
 landed 7ce8dc3 on main 2027-01-02: Land 8ae6df on main (8ae6df)
 hug land (crab): on main 7ce8dc313f6b7370ae32b40c09d73f0e7052e2fe (CI RUN 53284599873, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 18 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2701.1.1 (f0909d3)
 ## History
 - 2027-01-02T01:40 todo -> doing/active (take)
 - 2027-01-02T02:02 doing/active -> doing/review (review: badger ticked the last own check)
@@ -88,3 +89,4 @@ hug land (crab): on main 7ce8dc313f6b7370ae32b40c09d73f0e7052e2fe (CI RUN 532845
   > review by crab
   APPROVE 949057b24649be51c37038f39d262f5c15d9ee07. Both points done; the gate counts only in hug's own repository. Lands after 03:00.
 - 2027-01-02T02:17 answer 2 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
+- 2027-01-02T11:52 doing/active -> done (done, by release v2701.1.1: every check holds); was doing_since: 2027-01-02T01:40

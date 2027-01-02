@@ -9,7 +9,7 @@ labels: []
 rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
-stage: "waiting"
+stage: "asked"
 budget: "6.00"
 doing_since: "2027-01-01T22:34"
 model: "claude-sonnet-5-5"
@@ -17,8 +17,11 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
-waiting_since: "2027-01-02T11:49"
-waiting_on: "the next release"
+asked_by: "crab"
+asked_check: "5"
+asked_what: "@jhf: has made a task this way and it reads well"
+asked_for: "jhf"
+asked_since: "2027-01-02T11:52"
 ---
 
 ## Goal
@@ -76,6 +79,8 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
   I suggest (a): short, and easy to read from both sides.
   answered 2027-01-01T15:30 by jhf:
     a
+- 2027-01-02T11:52 question 2 by crab to jhf (check 5):
+  @jhf: has made a task this way and it reads well
 
 ## Sessions
 - 2027-01-01T22:34 session pig:01a2d2e7-34d1-70fc-a63d-ed85ed274964 by sheep from pig:hug-base-engineer-a12621de
@@ -146,6 +151,7 @@ question for check 5 to jhf: Do the new words for links between tasks read well?
   5. Open the new task: your first one stands under NEEDED BY
   
   Tick the check if it reads well, or say what does not. You can drop the trial task afterwards with `:drop`.
+shipped in v2701.1.1 (a355eb6)
 ## History
 - 2027-01-01T20:05 todo -> todo/design (ask)
 - 2027-01-01T15:30 answered design (check 1), by jhf, for crab (todo/design -> todo/ready):
@@ -205,3 +211,4 @@ question for check 5 to jhf: Do the new words for links between tasks read well?
   APPROVE 7aeeac4271eb4caf4c9b5bb0d00f365af0957ab5. Page, list, menu and prompt tried live; CI run 53213109848 green but for macos 3/3, which got no machine: my land runs it. Landing after 03:00.
 - 2027-01-02T00:24 answer 3 delivered to sheep (01a2d2e7-34d1-70fc-a63d-ed85ed274964): hug's PiG extension, pid 42751
 - 2027-01-02T11:49 doing/active -> doing/waiting (wait)
+- 2027-01-02T11:52 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-02T11:49

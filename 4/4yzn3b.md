@@ -1,7 +1,7 @@
 ---
 id: 4yzn3b
 title: "hug task wait leaves an open question standing"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["badger"]
@@ -9,8 +9,6 @@ labels: ["board"]
 rank: "zzzzzzzzzzzv"
 created: 2027-01-02
 updated: 2027-01-02
-doing_since: "2027-01-02T00:52"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,6 +16,8 @@ estimate: "1.50"
 held_by: ["badger"]
 revised_budget: true
 budget: "3.00"
+done_at: "2027-01-02T11:52"
+done_release: "v2701.1.1"
 ---
 
 ## Goal
@@ -69,6 +69,7 @@ landed 6e472f7 on main 2027-01-02: 4yzn3b: leaving asked says each withdrawn que
 landed 5ad2fa1 on main 2027-01-02: 4yzn3b: the new tests run in parallel
 landed bbc5831 on main 2027-01-02: Land 4yzn3b on main (4yzn3b)
 hug land (crab): on main bbc58314a9f017f9a759db12e5a0536509500b10 (CI RUN 53284599873, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 18 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2701.1.1 (dbf5c41)
 ## History
 - 2027-01-02T00:52 todo -> doing/active (take)
 - 2027-01-02T00:57 doing/active -> doing/review (review: badger ticked the last own check)
@@ -100,3 +101,4 @@ hug land (crab): on main bbc58314a9f017f9a759db12e5a0536509500b10 (CI RUN 532845
   > review by crab
   APPROVE 5ad2fa1c1df4c01666604f931fa80d1b05e8054d. Lands with d2vn0m after 03:00 if CI run 53220574099 is green.
 - 2027-01-02T01:06 answer 3 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
+- 2027-01-02T11:52 doing/active -> done (done, by release v2701.1.1: every check holds); was doing_since: 2027-01-02T00:52

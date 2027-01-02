@@ -1,7 +1,7 @@
 ---
 id: d2vn0m
 title: "A refused take names everything that stands in the way at once"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["badger"]
@@ -9,13 +9,13 @@ labels: []
 rank: "zzzzzzzzzzzr"
 created: 2027-01-01
 updated: 2027-01-01
-doing_since: "2027-01-02T00:26"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
+done_at: "2027-01-02T11:52"
+done_release: "v2701.1.1"
 ---
 
 ## Goal
@@ -78,6 +78,7 @@ landed 81eb744 on main 2027-01-02: d2vn0m: the long-step test compares the trimm
 landed 8fa8f24 on main 2027-01-02: d2vn0m: parallel test; the amend test reads the combined refusal
 landed 5d4c6a4 on main 2027-01-02: Land d2vn0m on main (d2vn0m)
 hug land (crab): on main 5d4c6a419b89473e957794f44f46871f8f22aa06 (CI RUN 53284599873, 15 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts); 18 screen tests skipped on this Mac (CPU busy); they ran on GitHub's Linux jobs, not on GitHub
+shipped in v2701.1.1 (0c57668)
 ## History
 - 2027-01-02T00:26 todo -> doing/active (take)
 - 2027-01-02T00:27 doing/active -> doing/asked (ask)
@@ -112,3 +113,4 @@ hug land (crab): on main 5d4c6a419b89473e957794f44f46871f8f22aa06 (CI RUN 532845
   > review by crab
   APPROVE 8fa8f245f4b812d70c3ad8da3174333f7e76c9fb. The test keeps what it protects: both named, the amended one first. It lands after 03:00 if CI run 53220574099 (4yzn3b, which holds it) is green.
 - 2027-01-02T01:06 answer 3 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
+- 2027-01-02T11:52 doing/active -> done (done, by release v2701.1.1: every check holds); was doing_since: 2027-01-02T00:26

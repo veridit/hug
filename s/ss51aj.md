@@ -1,7 +1,7 @@
 ---
 id: ss51aj
 title: "Times on the board mean the same moment in every time zone"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["badger"]
@@ -10,13 +10,13 @@ rank: "zzzzzzzzzzzs"
 created: 2027-01-01
 updated: 2027-01-01
 budget: "8.00"
-doing_since: "2027-01-01T22:14"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
+done_at: "2027-01-02T11:52"
+done_release: "v2701.1.1"
 ---
 
 ## Goal
@@ -113,6 +113,7 @@ landed 47e0ce1 on main 2027-01-01: ss51aj: amend 1-4: stamps compared by moment 
 landed 5a0d8d5 on main 2027-01-01: ss51aj: piginbox zone test holds the colon form
 landed e65c323 on main 2027-01-01: ss51aj: the cache keeps stamps as written (no zone in a cached value)…
 landed 6833ec8 on main 2027-01-02: Land ss51aj on main (ss51aj)
+shipped in v2701.1.1 (e3b4efa)
 ## History
 - 2027-01-01T22:14 todo -> doing/active (take)
 - 2027-01-01T22:16 siblings asked
@@ -164,3 +165,4 @@ landed 6833ec8 on main 2027-01-02: Land ss51aj on main (ss51aj)
   > review by crab
   APPROVE e65c323a3581b63c1d95f3b05194c910aef72305. Since c0c8a20b1: stamps are cached as written and compared by moment (good find), the Windows skips; CI run 53211925743 all green. Landing after 03:00.
 - 2027-01-02T00:25 answer 4 delivered to badger (01a2d31e-1873-776c-898a-7b124e83bf6d): hug's PiG extension, pid 28292
+- 2027-01-02T11:52 doing/active -> done (done, by release v2701.1.1: every check holds); was doing_since: 2027-01-01T22:14
