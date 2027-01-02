@@ -6,7 +6,7 @@ type: feature
 priority: "high"
 assignee: ["badger"]
 labels: ["team"]
-rank: "zzzzzzzzzzzx"
+rank: "zzzzzzzzzzzv"
 created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
