@@ -67,8 +67,8 @@ func ago(d time.Duration) string {
 // lastSeen is when t was last worked: its doing_since or the newest touch
 // in last, whichever is later; ok is false when doing_since is unreadable.
 func lastSeen(t Task, last map[string]time.Time) (time.Time, bool) {
-	since, err := time.ParseInLocation("2006-01-02T15:04", strings.TrimSpace(t.Fields["doing_since"]), time.Local)
-	if err != nil {
+	since, ok := ParseStamp(t.Fields["doing_since"])
+	if !ok {
 		return time.Time{}, false
 	}
 	if l, ok := last[t.ID]; ok && l.After(since) {
@@ -188,8 +188,8 @@ func staleStep(t Task, ts []Task, kids map[string][]Task, c StepConfig, last map
 // unreadable. A board stamp has minutes only, so the same minute is not
 // after it.
 func minuteAfter(at time.Time, stamp string) bool {
-	s, err := time.ParseInLocation("2006-01-02T15:04", strings.TrimSpace(stamp), time.Local)
-	return err == nil && !at.Before(s.Add(time.Minute))
+	s, ok := ParseStamp(stamp)
+	return ok && !at.Before(s.Add(time.Minute))
 }
 
 // actedOn reports whether t's holder wrote on t after the person's answer
@@ -223,7 +223,7 @@ func parentConfirmed(t Task, q Question, ts []Task, last map[string]time.Time) (
 		if a == nil || pq.Check < 1 || pq.Check > len(p.Acceptance) || !p.Acceptance[pq.Check-1].Checked || !SameName(a.By, q.For) {
 			continue
 		}
-		if at, err := time.ParseInLocation("2006-01-02T15:04", strings.TrimSpace(a.At), time.Local); err == nil && !at.Before(seen.Truncate(time.Minute).Add(time.Minute)) {
+		if at, ok := ParseStamp(a.At); ok && !at.Before(seen.Truncate(time.Minute).Add(time.Minute)) {
 			return p.ID, pq.Check, *a, true
 		}
 	}
@@ -246,7 +246,7 @@ func openChecks(t Task) int {
 func personAnswer(t Task, people []Person) (Resolution, bool) {
 	var best Resolution
 	for _, q := range t.Questions {
-		if a := q.Answer; a != nil && a.At >= best.At {
+		if a := q.Answer; a != nil && StampCmp(a.At, best.At) >= 0 {
 			if _, ok := PersonByName(people, a.By); ok {
 				best = *a
 			}

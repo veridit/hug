@@ -9,6 +9,7 @@ import (
 // askedStore is a store with a doing task of two checks, taken by nautilus.
 func askedStore(t *testing.T) (*Store, string) {
 	t.Helper()
+	t.Setenv("TZ", "UTC") // the refusal shows the time in the machine's zone
 	old := Now
 	Now = func() time.Time { return time.Date(2026, 11, 17, 13, 30, 0, 0, time.UTC) }
 	t.Cleanup(func() { Now = old })

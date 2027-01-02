@@ -12,7 +12,7 @@ import (
 // day that is not today, so the wall clock cannot pass by chance.
 func TestNewDatesByTheBoardClock(t *testing.T) {
 	old := Now
-	Now = func() time.Time { return time.Date(2026, 1, 31, 23, 59, 59, 900_000_000, time.Local) }
+	Now = func() time.Time { return time.Date(2026, 1, 31, 23, 59, 59, 900_000_000, time.UTC) }
 	t.Cleanup(func() { Now = old })
 	s := &Store{Root: t.TempDir()}
 	r, e := s.New(NewOptions{Title: "Dated", Goal: "G", Acceptance: []string{"c"}})

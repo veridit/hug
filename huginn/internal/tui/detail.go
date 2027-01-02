@@ -1954,7 +1954,7 @@ func (m model) questionRecord(t task.Task, markAt func(string, int) string) []st
 		case q.Withdrawn != nil:
 			// nanvnt: withdrawn, when; its text dim too, so it never
 			// reads as a question still waiting.
-			head += " · withdrawn " + strings.Replace(q.Withdrawn.At, "T", " ", 1)
+			head += " · withdrawn " + task.StampLocal(q.Withdrawn.At)
 		default:
 			head += " · open"
 		}

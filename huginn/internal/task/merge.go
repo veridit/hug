@@ -580,7 +580,11 @@ func blockTime(b []string) string {
 		}
 		if m := entryTime().FindStringSubmatch(l); m != nil {
 			for _, layout := range []string{time.RFC3339Nano, "2006-01-02T15:04Z07:00", "2006-01-02T15:04:05", "2006-01-02T15:04", "2006-01-02"} {
-				if at, e := time.Parse(layout, m[1]); e == nil {
+				loc := time.UTC
+				if layout == "2006-01-02T15:04" {
+					loc = Zone() // the old zoneless minute is the writer's local time
+				}
+				if at, e := time.ParseInLocation(layout, m[1], loc); e == nil {
 					return at.UTC().Format("2006-01-02T15:04:05.000000000Z")
 				}
 			}

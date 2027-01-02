@@ -26,13 +26,13 @@ var askFields = [][2]string{{"waiting_ask_what", "asked_what"}, {"waiting_ask_fo
 
 // today is the local day Now is in, at midnight.
 func today() time.Time {
-	n := Now().Local()
-	return time.Date(n.Year(), n.Month(), n.Day(), 0, 0, 0, 0, time.Local)
+	n := Now().In(Zone())
+	return time.Date(n.Year(), n.Month(), n.Day(), 0, 0, 0, 0, Zone())
 }
 
 // parseDay reads a YYYY-MM-DD date as a local day.
 func parseDay(s string) (time.Time, error) {
-	return time.ParseInLocation(dayLayout, strings.TrimSpace(s), time.Local)
+	return time.ParseInLocation(dayLayout, strings.TrimSpace(s), Zone())
 }
 
 // dayArg checks a --until or --after date: YYYY-MM-DD and after today (a

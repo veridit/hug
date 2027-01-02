@@ -16,7 +16,7 @@ func atTime(t *testing.T, ts string) {
 	t.Helper()
 	old := Now
 	t.Cleanup(func() { Now = old })
-	at, err := time.ParseInLocation("2006-01-02T15:04", ts, time.Local)
+	at, err := time.ParseInLocation("2006-01-02T15:04", ts, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestNoteHandoverWritesTheNoteAndOneHistoryLine(t *testing.T) {
 		t.Fatal(err)
 	}
 	f := fileOf(t, s, id)
-	if !strings.Contains(f, "\nhandover: state X\n") || !strings.Contains(f, "\n- 2026-12-25T10:00 handover by crab\n") {
+	if !strings.Contains(f, "\nhandover: state X\n") || !strings.Contains(f, "\n- 2026-12-25T10:00Z handover by crab\n") {
 		t.Errorf("note or History line missing:\n%s", f)
 	}
 }
@@ -68,7 +68,7 @@ func TestMarkHandoverReadWritesItsHistoryLine(t *testing.T) {
 	if _, err := s.MarkHandoverRead(id, "wren"); err != nil {
 		t.Fatal(err)
 	}
-	if f := fileOf(t, s, id); !strings.Contains(f, "\n- 2026-12-25T10:05 handover read by wren\n") {
+	if f := fileOf(t, s, id); !strings.Contains(f, "\n- 2026-12-25T10:05Z handover read by wren\n") {
 		t.Errorf("read line missing:\n%s", f)
 	}
 }
@@ -146,7 +146,7 @@ func TestHandoverLinesLintClean(t *testing.T) {
 	atTime(t, "2026-12-25T10:00")
 	s.NoteHandover(id, "handover: x", "crab")
 	s.MarkHandoverRead(id, "crab")
-	before := Lint([]*Document{Parse("x.md", []byte(strings.Replace(fileOf(t, s, id), "\n- 2026-12-25T10:00 handover by crab", "", 1)))})
+	before := Lint([]*Document{Parse("x.md", []byte(strings.Replace(fileOf(t, s, id), "\n- 2026-12-25T10:00Z handover by crab", "", 1)))})
 	after := Lint([]*Document{Parse("x.md", []byte(fileOf(t, s, id)))})
 	if len(after) != len(before) {
 		t.Errorf("the two lines add findings: before %v after %v", before, after)

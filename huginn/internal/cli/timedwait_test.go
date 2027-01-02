@@ -15,7 +15,7 @@ import (
 func TestTimedWaitCommands(t *testing.T) {
 	old := task.Now
 	t.Cleanup(func() { task.Now = old })
-	day := func(d int) { task.Now = func() time.Time { return time.Date(2026, 11, d, 9, 0, 0, 0, time.Local) } }
+	day := func(d int) { task.Now = func() time.Time { return time.Date(2026, 11, d, 9, 0, 0, 0, time.UTC) } }
 	day(18)
 	a := boardApp(t)
 	newTask := func(title string) string {

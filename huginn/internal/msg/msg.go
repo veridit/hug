@@ -977,7 +977,7 @@ func (e Env) messages(c me) []stored {
 			out = append(out, s)
 		}
 	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].At < out[j].At || out[i].At == out[j].At && out[i].ID < out[j].ID })
+	sort.SliceStable(out, func(i, j int) bool { return out[i].At < out[j].At || out[i].At == out[j].At && out[i].ID < out[j].ID }) // stamps: text order (messages are RFC 3339 UTC)
 	return out
 }
 

@@ -26,7 +26,7 @@ no dependencies or dependents
                                                                                                     
 ⌄ HISTORY (1)                                                                                       
                                                                                                     
-• 2026-11-20T09:50 todo -> todo/design (ask)                                                        
+• 2026-11-20T09:50Z todo -> todo/design (ask)                                                       
 ─── Task 2 of 5 · 100% · next · previous · Esc back ────────────────────────────────────────────────
 answer · j/k scroll · n/p task · Esc back · : cmd · ? help                                          
 == list 100x30

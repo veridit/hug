@@ -221,7 +221,7 @@ func (a *App) reconcile(t task.Task, df draftFile, text string, base, cur []byte
 		res.problems = problems
 		return res, nil
 	}
-	merged, kept, err := task.MergeTask(t.Path, base, ours, cur, task.MergeSide{Who: df.who, At: time.Now().UTC().Format("2006-01-02T15:04"), Subject: "hug task edit " + t.ID})
+	merged, kept, err := task.MergeTask(t.Path, base, ours, cur, task.MergeSide{Who: df.who, At: task.StampText(time.Now()), Subject: "hug task edit " + t.ID})
 	if err != nil {
 		return nil, err
 	}

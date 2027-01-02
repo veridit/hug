@@ -32,7 +32,7 @@ func (s *Store) MarkHandoverRead(ref, by string) (Result, error) {
 	return s.finish(d, true)
 }
 
-var handoverMark = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d) handover (read )?by (\S+)\s*$`)
+var handoverMark = lazy(`^- (\d{4}-\d\d-\d\dT\d\d:\d\d(?:Z|[+-]\d\d:\d\d)?) handover (read )?by (\S+)\s*$`)
 
 // UnreadHandover is the task holding the newest "handover by" line of
 // coordinator, over the tasks of root in any state, when nothing has shown it.
@@ -71,6 +71,9 @@ func UnreadHandover(root, coordinator string) (id string, ok bool, err error) {
 		f := seen{id: doc.Task.ID}
 		for _, l := range doc.historyLines() {
 			m := handoverMark().FindStringSubmatch(strings.TrimRight(l, "\r\n"))
+			if m != nil {
+				m[1] = NormStamp(m[1])
+			}
 			switch {
 			case m == nil:
 			case m[2] != "":
