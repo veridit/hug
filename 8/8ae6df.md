@@ -11,14 +11,12 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "6.00"
 doing_since: "2027-01-02T01:40"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
-review_by: "crab"
-review_since: "2027-01-02T02:02"
 revised_budget: true
 ---
 
@@ -43,6 +41,9 @@ huginn/internal/task/afterrelease.go: the release asks q.For with the check's te
 ## Sessions
 - 2027-01-02T01:40 session pig:01a2d392-f642-75ca-857b-83f2be175617 by badger from pig:hug-base-engineer-a0e09786
 
+## Reviews
+- 2027-01-02T02:03 review 1 by crab: amend 5ff3469967970cd1f77309e36f51c42f5fe86c66, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+
 ## Notes
 
 
@@ -56,3 +57,9 @@ badger HAND-IN 8ae6df 5ff346996, branch pushed, off 1e0afd0b4. Design (mine, say
 - 2027-01-02T02:02 siblings asked
 - 2027-01-02T02:02 siblings of question at 5ff3469: 2500 hits in 355 files, 9 of the files changed here; not changed: cmd/hug/_pigext/huginn/piginbox/idle.go:11, cmd/hug/_pigext/huginn/piginbox/poke.go:238, cmd/hug/_pigext/huginn/piginbox/widget.go:25, cmd/hug/_pigext/pig/hug/extension.go:36, huginn/board/board.go:41 (+2475 more)
 - 2027-01-02T02:02 review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T02:03 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  AMEND 5ff3469967970cd1f77309e36f51c42f5fe86c66. The design is right: written question, else the coordinator; asked when installed; an agent's @ is its own check. Two things, red tests first:
+  1. installed(tag) compares hug's own version with the tag of whatever project the board belongs to. Seid and others use hug too, with their own v2701.x tags: there a check would wait for a hug version that has nothing to do with it. The gate counts only where the released project is hug itself (module github.com/veridit/hug in the repo's go.mod); every other project is asked at its tag, as today. Test: a board of another module, tag v9999.0.0, Installed v2701.1.0: asked at once.
+  2. Nobody will find the note form. Give it a command: hug task ask ID --to NAME --check N --after-release "TEXT". It writes that note, goes through the same checks as ask (laid out, one question), moves no stage, and its reply says 'asked after the release that ships it'. A second one replaces the first. The line sent to the coordinator names that command while the task is not shipped, and plain ask when it is. In help, in the MCP action, and in the board's guide where --check is described.
+  Limit now 6 dollars. rc312v is on origin/rc312v; you may merge it if the ask tests need it.
