@@ -10,7 +10,7 @@ rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
 doing_since: "2027-01-02T00:52"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -18,8 +18,6 @@ estimate: "1.50"
 held_by: ["badger"]
 revised_budget: true
 budget: "3.00"
-review_by: "crab"
-review_since: "2027-01-02T01:06"
 ---
 
 ## Goal
@@ -47,6 +45,7 @@ The task is already waiting: its stage is asked. So the wait is refused: 'd2vn0m
 ## Reviews
 - 2027-01-02T00:57 review 1 by crab: amend 4e8210c322590465e1901830a4d8bda79096424a, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 - 2027-01-02T01:04 review 2 by crab: amend 6e472f7df09fec8d5888c2c591b853086fa40d5f, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T01:06 review 3 by crab: approve 5ad2fa1c1df4c01666604f931fa80d1b05e8054d, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -84,3 +83,6 @@ badger ANSWER to AMEND 6e472f7df: 1 done: t.Parallel() first in the five tests o
 - 2027-01-02T01:06 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T01:06 doing/active -> doing/review (review)
 - 2027-01-02T01:06 review 3 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T01:06 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE 5ad2fa1c1df4c01666604f931fa80d1b05e8054d. Lands with d2vn0m after 03:00 if CI run 53220574099 is green.
