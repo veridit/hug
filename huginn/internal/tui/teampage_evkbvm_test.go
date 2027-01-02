@@ -172,7 +172,7 @@ func TestTheTeamPageListsTheMembersAsAgreed(t *testing.T) {
 	for name, want := range map[string][]string{
 		"sheep":  {"🐑", "sheep", "working", "evkbvm", "hug tui: the team view", "4 min", "$1.20 of $16"},
 		"badger": {"🦡", "badger", "idle", "2vjb3c", "the palette in hug tui", "12 min", "$0.80"},
-		"crab":   {"🦀", "crab", "waiting", "for CI run 53226728135 (zrym8c)", "6 min", "$3.10"},
+		"crab":   {"🦀", "crab", "waiting", "runs the board", "6 min"}, // the foreman: no task, no cost
 	} {
 		row := teamRow(t, m, name)
 		at := 0
@@ -399,7 +399,7 @@ func TestSAsksFirstAndStopsThatOneOnly(t *testing.T) {
 	}
 }
 
-func TestSpacePeeksAtTheLastSixLinesAndSpaceAgainCloses(t *testing.T) {
+func TestSpacePeeksAtTheMembersScreenAndSpaceAgainCloses(t *testing.T) {
 	f := threeMembers()
 	m := teamStep(t, teamModel(t, f), "v", "t", " ")
 	s := teamScreen(m)
@@ -407,9 +407,6 @@ func TestSpacePeeksAtTheLastSixLinesAndSpaceAgainCloses(t *testing.T) {
 		if !strings.Contains(s, want) {
 			t.Errorf("peek lacks %q:\n%s", want, s)
 		}
-	}
-	if strings.Contains(s, "l2") {
-		t.Errorf("peek shows more than six lines:\n%s", s)
 	}
 	m = teamStep(t, m, " ")
 	if strings.Contains(teamScreen(m), "l8") {
