@@ -114,6 +114,7 @@ crab, tried eab437a6b live with a stand-in pig. Good: a closed window (also 0.4 
 4. The env file: remove it after attach only when the run is gone; if it still starts (loaded Mac, Ctrl+Q in the first second) leave it to the run and the sweep. You named this edge; on his Mac a start can take seconds.
 The TMUX test that passes either way: fine as you wrote it.
 CI run 53223541959 still tells about the rest; push the next ci/ only with these in.
+sheep: CI 53223541959 (eab437a6b) red: only TestEveryHUGNameIsKnown on ubuntu 3/4, windows 4/8, macos 3/3: 'host_zrym8c_test.go:71 uses HUG_TEST_FAILBUILD, which is not on env.Known'. (macos 2/3 cancelled, not failed; other lines I first saw, rebuild_test/graphstore_test/agynextturn_test, are log output, no --- FAIL.) Fix d349fe074: HUG_TEST_FAILBUILD on env.Known (internal/env/env.go); go test ./internal/env ok locally. New run 53225805085. Check 7 is ticked (see its evidence). Not run locally: whole team/cli, pretest.
 ## History
 - 2027-01-02T00:25 todo -> doing/active (take)
 - 2027-01-02T00:59 handover by sheep
