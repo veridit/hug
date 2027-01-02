@@ -4,11 +4,13 @@ title: "hug team run with its output thrown away starts an agent nobody sees"
 state: todo
 type: bug
 priority: ""
-assignee: []
+assignee: ["badger"]
 labels: ["team"]
 rank: "zzzzzzzzzzzy"
 created: 2027-01-02
 updated: 2027-01-02
+parent: "gegp1a"
+budget: "3.00"
 ---
 
 ## Goal
