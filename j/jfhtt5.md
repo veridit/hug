@@ -41,3 +41,15 @@ TO DO, design first: (1) old commands capped with their entry id, like results; 
 - [ ] After a week: at least half of the logged compactions are cleared, not fallback
 
 ## Notes
+
+Jørgen in chat, 2 January 2027, after the comparison with jcode: "So I like your summary. Yes, let's prepare more now and let's improve the semantic compaction because I think that is very important for focus before I switch you over." So: this comes BEFORE the foreman's restart (ak2mas), and its aim is FOCUS: what the session holds after a compaction is what it works on now, not a thinner copy of everything. Earlier, 12 November: compact before the context cliff, to avoid the 'valley of confusion'.
+
+crab, DIRECTION for the design (a proposal to be measured, not yet a fact). Semantic here means by piece of work, and hug knows the pieces:
+A. THREADS. Each turn belongs to a task (or a message, a release, a question of Jørgen): from the ids in its hug commands, the worktree it ran in, the message it answers. Say how many of the real turns can be placed that way with no model; measure it on the 13 logged sessions first. What cannot be placed stays.
+B. WHAT EACH THREAD BECOMES. Closed or handed on (done, landed, answered): one or two lines and a pointer to the board ('skc0rw: approved b6a8bc267, landed; hug task show skc0rw'), no matter how long it was. Open: the person's and agent's words whole, old output and old commands capped with their entry ids. The thread in hand and the last 20k tokens: whole.
+C. ALWAYS WHOLE, whichever thread: Jørgen's own words that are still in force, promises made to him and not yet kept, open questions. This is where a mistake costs most: a test of its own.
+D. WHEN. At the end of a piece of work once the session is over a lower size (find it; 120k-150k), never in the middle of a review, a land or an unanswered message. 256k stays as the backstop, and the same method runs there.
+E. What nobody placed and is over the limit: pig's model summary, for that part only. Embeddings (muninn's local model) for turns without an id only if A leaves too many.
+F. SEEN: one line in the session after each compaction: what was folded (threads, sizes before and after), and the way to read one back.
+MEASURE. Free first: size after, on the 13 logged cuts, and the share of turns placed. Then blind, as zf0eq4, on at least 6 real cuts at 256k, at least 2 of them the foreman's: does the agent still know its task, next step, Jørgen's rulings, promises and open SHAs; does it act on a closed piece as if it were open (that is the focus question, new here). Against pig's summary as today. Paid runs: up to 5 dollars in all without asking.
+Order: note with A measured, and the design, before code; crab answers it at once.
