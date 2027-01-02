@@ -37,7 +37,7 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 - [ ] Test: m sends a hug msg, Space shows its last lines, s asks first and then stops that one only
 - [ ] @jhf: opens an agent from hug tui, types to it and comes back
 - [ ] ~~Test: on the TEAM page the palette (:) offers, for the marked member first: open, message, peek, stop, give a task; then start a member; each does what its key does~~ (not relevant: moved to dr2dk4 with the rest of hug team's commands, crab, 2027-01-02)
-- [ ] Test: from any other view the palette reaches the same by name: team open sheep, team message sheep, team start engineer; on a task also 'start an engineer on this task'
+- [ ] ~~Test: from any other view the palette reaches the same by name: team open sheep, team message sheep, team start engineer; on a task also 'start an engineer on this task'~~ (not relevant: moved to dr2dk4 with the rest of hug team's commands, crab, 2027-01-02)
 
 ## Notes
 
