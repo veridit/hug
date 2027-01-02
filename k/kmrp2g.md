@@ -9,7 +9,7 @@ labels: []
 rank: "000000000005"
 created: 2027-01-01
 updated: 2027-01-01
-stage: "active"
+stage: "asked"
 budget: "6.00"
 doing_since: "2027-01-01T22:34"
 model: "claude-sonnet-5-5"
@@ -17,6 +17,11 @@ branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["sheep"]
+asked_what: "Do the new words for links between tasks read well?\n\n1. Open `hug tui` and any task\n2. Press `N`: it asks for a new task that this one needs\n3. Write a title and press Enter\n4. The task's page now shows it under NEEDS\n5. Open the new task: your first one stands under NEEDED BY\n\nTick the check if it reads well, or say what does not. You can drop the trial task afterwards with `:drop`."
+asked_for: "jhf"
+asked_since: "2027-01-02T10:56Z"
+asked_by: "crab"
+asked_check: "5"
 ---
 
 ## Goal
@@ -77,6 +82,16 @@ Today: 'waits for' (tui.go openNew), 'Dependencies' and 'needed by' (detail.go),
 - 2027-01-02T11:52 question 2 by crab to jhf (check 5):
   @jhf: has made a task this way and it reads well
   withdrawn 2027-01-02T10:56Z (withdrawn by crab: raw text; asked again with steps)
+- 2027-01-02T10:56Z question 3 by crab to jhf (check 5):
+  Do the new words for links between tasks read well?
+  
+  1. Open `hug tui` and any task
+  2. Press `N`: it asks for a new task that this one needs
+  3. Write a title and press Enter
+  4. The task's page now shows it under NEEDS
+  5. Open the new task: your first one stands under NEEDED BY
+  
+  Tick the check if it reads well, or say what does not. You can drop the trial task afterwards with `:drop`.
 
 ## Sessions
 - 2027-01-01T22:34 session pig:01a2d2e7-34d1-70fc-a63d-ed85ed274964 by sheep from pig:hug-base-engineer-a12621de
@@ -209,3 +224,4 @@ shipped in v2701.1.1 (a355eb6)
 - 2027-01-02T11:49 doing/active -> doing/waiting (wait)
 - 2027-01-02T11:52 doing/waiting -> doing/asked (ask); was waiting_on: the next release; waiting_since: 2027-01-02T11:49
 - 2027-01-02T10:56Z withdrew question 2 of jhf (doing/asked -> doing/active)
+- 2027-01-02T10:56Z doing/active -> doing/asked (ask)
