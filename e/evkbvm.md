@@ -4,12 +4,13 @@ title: "hug tui: the team view, jump between members and connect to them"
 state: todo
 type: feature
 priority: "normal"
-assignee: []
+assignee: ["sheep"]
 labels: ["tui","team"]
 rank: "zzzzzzzzzw08"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
+budget: "12.00"
 ---
 
 ## Goal
