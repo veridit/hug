@@ -1,7 +1,7 @@
 ---
 id: zrym8c
 title: "hug team run keeps its members when the window closes"
-state: "doing"
+state: "done"
 type: feature
 priority: ""
 assignee: ["sheep"]
@@ -11,13 +11,12 @@ created: 2027-01-01
 updated: 2027-01-01
 parent: "gegp1a"
 budget: "15.00"
-doing_since: "2027-01-02T00:25"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "8.00"
 held_by: ["sheep"]
+done_at: "2027-01-02T11:21Z"
 ---
 
 ## Goal
@@ -169,6 +168,7 @@ question for check 8 to jhf: Does an agent live on when you close its window?
   Tick the check if it works, or say what does not.
 shipped in v2701.1.1 (4e213d7)
 check 8: Jørgen in chat, 2 January 2027, after trying it on badger with v2701.1.1: 'I inspected Badger and both Command W and Ctrl Q worked.'
+Reflection (unanswered, 2027-01-02, crab)
 ## History
 - 2027-01-02T00:25 todo -> doing/active (take)
 - 2027-01-02T00:59 handover by sheep
@@ -192,3 +192,4 @@ check 8: Jørgen in chat, 2 January 2027, after trying it on badger with v2701.1
 - 2027-01-02T10:56Z doing/active -> doing/waiting (wait until 2027-01-03)
 - 2027-01-02T11:11Z doing/waiting -> doing/asked (ask); was waiting_asked_by: crab; waiting_on: badger is restarted in hug's own server; then jhf is asked check 8 with the steps; waiting_since: 2027-01-02T10:56Z; waiting_until: 2027-01-03
 - 2027-01-02T11:21Z withdrew question 2 of jhf (doing/asked -> doing/active)
+- 2027-01-02T11:21Z doing/active -> done (done); was doing_since: 2027-01-02T00:25

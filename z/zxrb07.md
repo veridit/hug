@@ -10,7 +10,7 @@ rank: "zzzzzzzzzw6"
 created: 2026-12-10
 updated: 2026-12-10
 parent: "gegp1a"
-stage: "depends"
+stage: "ready"
 model: "claude-fable-5-2"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
@@ -190,3 +190,4 @@ crab, 1 January: piece 1 is zrym8c. jcode leaves Ctrl+Q free: no default there, 
 - 2026-12-17T17:22 doing/active -> todo/ready (give back; was assignee: finch); was doing_since: 2026-12-10T11:27
 - 2027-01-01T20:21 todo/ready -> todo/design (ask)
 - 2027-01-01T20:24 withdrew question 3 of jhf (todo/design -> todo/ready)
+- 2027-01-02T11:21Z todo/depends -> todo/ready (dependency zrym8c)
