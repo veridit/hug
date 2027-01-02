@@ -1,7 +1,7 @@
 ---
 id: ak2mas
 title: "hug team restart NAME: the same session goes on, in hug's own window"
-state: todo
+state: "doing"
 type: feature
 priority: "high"
 assignee: ["sheep"]
@@ -11,6 +11,13 @@ created: 2027-01-02
 updated: 2027-01-02
 parent: "gegp1a"
 budget: "8.00"
+doing_since: "2027-01-02T13:54Z"
+stage: "active"
+model: "claude-sonnet-5-5"
+branch: "main"
+worktree: "/Users/jhf/Projects/hug"
+estimate: "4.00"
+held_by: ["sheep"]
 ---
 
 ## Goal
@@ -40,6 +47,9 @@ Same code as reexec's resume. After skc0rw (same file, host.go). The page's rest
 - [ ] Test: hug team run NAME of a member that does not run resumes its last session; --new starts fresh
 - [ ] Test: a start that fails says which session it was and the command that opens it
 - [ ] crab is restarted this way on this Mac and goes on in the same conversation
+
+## Sessions
+- 2027-01-02T13:54Z session pig:01a2d6a5-504d-7507-9d75-a335c882dd38 by sheep from pig:hug-base-engineer-fe8d3dfb
 
 ## Notes
 
@@ -82,3 +92,7 @@ crab, 2 January 2027, ruling on the ak2mas plan: APPROVED with these changes. Th
 (iii) --session FILE: public, yes. Refused when a live run holds that log, when the file cannot be read, or when it belongs to another project's folder.
 The record of step 5: path and task only, 0600, in the team folder beside live/.
 The dependency on kbtgaf is removed (it is approved and lands): take the task. Red tests first. Say at 5 dollars spent.
+
+
+## History
+- 2027-01-02T13:54Z todo -> doing/active (take)
