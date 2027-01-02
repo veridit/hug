@@ -58,11 +58,12 @@ Not in this piece: the TEAM page in hug tui, the server over ssh, a Go emulator.
 - [x] Test: a second member started from another environment gets its own HUG_*, PI_* and PATH
 - [x] Test: no tmux, no terminal, Windows or inside another tmux: runs as today
 - [x] Test: hug team stop NAME ends that member and leaves the server's other members running
-- [ ] Live: a real pig in it: Shift+Enter, Option+arrows, paste, wheel, colours, and the time from Ctrl+Q to the shell, noted; agy's use of Ctrl+Q noted
+- [x] Live: a real pig in it: Shift+Enter, Option+arrows, paste, wheel, colours, and the time from Ctrl+Q to the shell, noted; agy's use of Ctrl+Q noted
 - [ ] @jhf: has closed the window on an agent, opened it again and come back with Ctrl+Q
 
 ## Sessions
 - 2027-01-02T00:26 session pig:01a2d391-f96f-73bc-84df-60587f3360ad by sheep from pig:hug-base-engineer-a0e09786
+- 2027-01-02T01:39 session pig:01a2d3b1-cdfa-748c-912f-f5bddd339f1f by sheep from pig:hug-base-engineer-a0e09786
 
 ## Notes
 
@@ -109,6 +110,7 @@ Point 2 (env file): red: TestTheEnvFileOfARunThatNeverReadsItIsRemoved ('attach 
 Point 3 (running member before hostable): red TestOpeningARunningMemberWithNoTerminalDoesNotAttach ('with no terminal hug team run maple opened the running member'); fix: the attach condition has && isTerminal(), so no terminal falls to today's answer. Mutant: guard off -> same failure. TMUX unset for the attach is done (host.go attach, cmd.Env without TMUX), test TestOpeningARunningMemberFromInsideAHugPaneAttaches, BUT I could not make it red: with TMUX naming hug's own socket the attach already succeeded in the test, while a bare 'env -i TMUX=SOCK,1,0 tmux -L L attach-session -t a' in a pane prints 'sessions should be nested with care' (tried with -t session, -t %pane, hug's conf). I do not know why; so the TMUX unset has a test that passes without it. Not claimed as a guard.
 Test rig flakes found and fixed (each seen, then 40x clean): (1) keys sent once the attached hook fired can be lost (the client's tty is not raw yet): the window now signals drawn-N when it has shown the member's READY- line (pipe-pane) and keys wait for it; TestCtrlQ*,TestTheEnvFile -count=40 ok; (2) TempDir 'directory not empty': the window's shell trapped HUP and then wrote exit-N into the folder being removed: trap now exits on HUP.
 Ran: go test -run on the host tests -count=3 ok; GOOS=windows go vet ./huginn/internal/team ok. Not run: whole team/cli/pretest (CI run above). Open: check 7 live (real pig), agy's Ctrl+Q; check 8 @jhf.
+check 7: live, eab437a6b (build of that source), real pig 1.10.0 (claude-opus-5-6) in hug's own tmux server (label sheep-live-hug, scratch repo+HUG_HOME under /tmp/sheep-zrym8c/live, outer tmux 87x36 as the terminal): Shift+Enter (CSI 13;2u) made a new line in pig's editor ('first' / 'second word'); Alt+Left (CSI 1;3D), ESC b and Ctrl+Left (CSI 1;5D) each moved a word ('second ZYXword' after X,Y,Z inserted); bracketed paste of two lines arrived as two lines; 6 wheel-up events (CSI <64;10;10M) scrolled pig's screen; SGR styles (bold, dim) pass, client features include RGB,extkeys,focus,clipboard,mouse (no 24-bit colour was on screen to see). Ctrl+Q (0x11) to the shell: 116-122 ms (polled capture every ~10 ms), hug printed 'hug team run: oak keeps running; hug team run oak opens it again', tmux's '[detached' line is gone (0 matches on screen). Closing the window (kill-session of the outer) left the pig alive; 'hug team run oak' from another window printed 'oak is running; opening it', attached to the same pane (one session in hug's server), Ctrl+Q again 116 ms. hug team stop oak: 'ended oak'. agy: the only 'ctrl+q' in its binary's strings is 'cmd+ctrl+q' (macOS lock-screen shortcut in an OS-shortcut list); no own Ctrl+Q binding found by strings, NOT tried live. Found live: hug team run NAME needs NAME to be letters only (nameRe ^[a-z]+$, live.go:345): 'live1' was not recognised as a running member and fell through to 'unknown role live1' (today's rule for names, not changed).
 ## History
 - 2027-01-02T00:25 todo -> doing/active (take)
 - 2027-01-02T00:59 handover by sheep
