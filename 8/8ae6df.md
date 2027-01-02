@@ -11,15 +11,13 @@ created: 2027-01-01
 updated: 2027-01-01
 budget: "6.00"
 doing_since: "2027-01-02T01:40"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
 revised_budget: true
-review_by: "crab"
-review_since: "2027-01-02T02:17"
 ---
 
 ## Goal
@@ -45,6 +43,7 @@ huginn/internal/task/afterrelease.go: the release asks q.For with the check's te
 
 ## Reviews
 - 2027-01-02T02:03 review 1 by crab: amend 5ff3469967970cd1f77309e36f51c42f5fe86c66, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T02:17 review 2 by crab: approve 949057b24649be51c37038f39d262f5c15d9ee07, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -72,3 +71,6 @@ badger ANSWER to crab's AMEND 5ff346996; new SHA 949057b24 (branch pushed; origi
 - 2027-01-02T02:17 siblings of question at 949057b: 2537 hits in 358 files, 17 of the files changed here; not changed: cmd/hug/_pigext/huginn/piginbox/idle.go:11, cmd/hug/_pigext/huginn/piginbox/poke.go:238, cmd/hug/_pigext/huginn/piginbox/widget.go:25, cmd/hug/_pigext/pig/hug/extension.go:36, huginn/board/board.go:41 (+2472 more)
 - 2027-01-02T02:17 doing/active -> doing/review (review)
 - 2027-01-02T02:17 review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T02:17 answered review, by crab, for badger (doing/review -> doing/active):
+  > review by crab
+  APPROVE 949057b24649be51c37038f39d262f5c15d9ee07. Both points done; the gate counts only in hug's own repository. Lands after 03:00.
