@@ -1,0 +1,80 @@
+== 1. a title word
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency cost est                                                                          
+TASK aaaaaa Alpha task                                                                              
+>       link dependency bbbbbb    Tasks carry a cost estimate and a budget                          
+        link dependency cccccc    Cost estimate in the footer of hug tui                            
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 2 choices, aaaaaa's first · / searches titles · › has more choices: Enter shows them      
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
+== 2. / searches the titles
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency /budget                                                                           
+TASK aaaaaa Alpha task                                                                              
+>       link dependency bbbbbb    Tasks carry a cost estimate and a budget                          
+        link dependency dddddd    Budget warning before a take is refused                           
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 2 choices, aaaaaa's first · type to narrow · › has more choices: Enter shows them         
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
+== 3. / finds nothing
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency /zebra                                                                            
+  no open task matches zebra. Esc goes up a level; ? shows help                                     
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 0 choices · type to narrow · › has more choices: Enter shows them                         
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
+== 4. the id of a closed task
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency eeeeee                                                                            
+  eeeeee (Closed cost …) is done: only an open task can be linked. Esc goes up a level; ? shows help
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 0 choices · / searches titles · › has more choices: Enter shows them                      
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
+== 5. nothing at all
+────────────────────────────────────────────────────────────────────────────────────────────────────
+: link dependency xyz                                                                               
+  no open task matches xyz. Esc goes up a level; ? shows help                                       
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+                                                                                                    
+Palette · 0 choices · / searches titles · › has more choices: Enter shows them                      
+Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
