@@ -10,12 +10,14 @@ rank: "zzzzzzzzzzzw"
 created: 2027-01-01
 updated: 2027-01-01
 doing_since: "2027-01-02T00:26"
-stage: "active"
+stage: "review"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
+review_by: "crab"
+review_since: "2027-01-02T01:06"
 ---
 
 ## Goal
@@ -92,3 +94,4 @@ badger: CI fixes on d2vn0m, new SHA 8fa8f245f (pushed, branch only): t.Parallel(
 - 2027-01-02T00:52 answer 2 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
 - 2027-01-02T01:06 badger read the answer: hug task note d2vn0m "badger: CI fixes on d2vn0m, new SHA 8fa8f245f (pushed, branch only): t.Parallel() in TestOnlyTasksThatBlockGetARow; Tes…"
 - 2027-01-02T01:06 outcome 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T01:06 doing/landing -> doing/review (review)
