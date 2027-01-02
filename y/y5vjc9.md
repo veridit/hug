@@ -3,13 +3,14 @@ id: y5vjc9
 title: "Rename what users see from muninn and huginn to hug"
 state: todo
 type: chore
-priority: "medium"
+priority: "high"
 assignee: []
 labels: ["team","memory"]
 rank: "zzzzzzzzztt"
 created: 2026-11-20
 updated: 2026-11-20
 parent: "9taa9d"
+budget: "12.00"
 ---
 
 ## Goal
