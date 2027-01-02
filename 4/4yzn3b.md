@@ -60,6 +60,7 @@ hug land (crab): step: replayed 5ad2fa1c1df4c01666604f931fa80d1b05e8054d as bbc5
 hug land (crab): step: pushed 70b63958eb90f09667e8e683ee8553681a261e62 to ci/ss51aj-kmrp2g-d2vn0m-4yzn3b-7e3zv3-rc312v-8ae6df-zrym8c-land
 hug land (crab): step: CI run 53284599873 on 70b63958eb90f09667e8e683ee8553681a261e62
 hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 extras
+hug land (crab): step: local green 70b63958eb90f09667e8e683ee8553681a261e62 macos1
 ## History
 - 2027-01-02T00:52 todo -> doing/active (take)
 - 2027-01-02T00:57 doing/active -> doing/review (review: badger ticked the last own check)
