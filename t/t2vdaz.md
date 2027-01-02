@@ -42,13 +42,14 @@ MONEY: at most 5 dollars for paid calls in all, say when 3 are spent. Jørgen's 
 ## Acceptance
 - [x] Note: the questions, the context by part with sizes, one file shown
 - [x] Note: blind comparison on 4 real cuts, 2 of them the foreman's, with what was lost by each
-- [ ] Note: price and time of the fork, warm and cold, and how it runs from pig's handler
+- [x] Note: price and time of the fork, warm and cold, and how it runs from pig's handler
 - [ ] Note: a design badger can build from, in steps with a test each
 
 ## Sessions
 - 2027-01-02T13:02Z session pig:01a2d674-9d6a-73bd-991c-6f283ca2c50e by heron from pig:hug-base-architect-3897b19d
 - 2027-01-02T13:25Z session pig:01a2d68c-745d-7250-b60a-d366aad61af9 by heron from pig:hug-base-architect-730bac55
 - 2027-01-02T13:44Z session pig:01a2d693-e656-77d5-b76a-daee1d3355d3 by heron from pig:hug-base-architect-730bac55
+- 2027-01-02T13:49Z session pig:01a2d6a5-d797-74d5-b485-b03f10cd54be by heron from pig:hug-base-architect-730bac55
 
 ## Notes
 
@@ -88,6 +89,7 @@ RULE for the verdict, fixed now: F at or above B on the fresh cut's fold questio
 RULED: the person's words stay whole in the context, though they decided no answer here: Jørgen asked for that, and they cost 0.4-10k tokens. Files: one folder per conversation in hug's data folder, 0600, rebuilt from the .jsonl when missing, so they may be removed after 30 days untouched. A cold fork at the price of the summary it replaces (0.31-0.79) is fine; not both of them cold on top of each other without saying what it costs.
 Check 3: the live wait/Escape test first (it is free), then this round, then the design.
 heron STEP 5b (live test, free, no paid call): the three questions left open in STEP 5 are now measured. SETUP: scratch extension ~/.jcode/scratch/heron-t2vdaz/live/slowcompact/extension.go (Go, its OnEvent(sdk.EventSessionBeforeCompact) handler logs with timestamps, then waits 40 s on time.After or ctx.Done(), then returns {compaction:{summary:'CANNED...',firstKeptEntryId,tokensBefore}} copied from data.preparation); pig 'pig -e DIR --session COPY --model anthropic/claude-haiku-5-5 -ns -nc' in tmux (own socket heron-t2vdaz), PIG_HOME=scratch home (nothing of the owner's touched), ANTHROPIC_API_KEY=sk-dummy (no model call can succeed), session = copy of cut3 (badger, tokensBefore 277583), /compact typed by hand. RESULTS, from slow.log and the screen: (a) LEFT ALONE: handler start 14:46:54.977, returned 14:47:34.985 (40 s; pig waited, no timeout), screen showed 'Compacting context... 4s (escape to cancel)' at 4 s and '... 30s (escape to cancel)' at 30 s, then '[compaction] Compacted from 277,583 tokens'; session_compact fired with fromExtension=true; no model call. (b) ESCAPE at 10 s: 'ctx.Done closed: context canceled' logged 14:48:12.711, exactly at the keypress (start 14:48:02.725); screen 'Error: Compaction cancelled'; session_compact_failed aborted=true; the session file stayed at 356 lines (no compaction entry) and pig's own summary did NOT run. If the handler returns ctx.Err() pig also prints 'Extension ... error: context canceled': a handler that sees ctx.Done() should return nil,nil quietly. (c) HANDLER RETURNS AN ERROR (after 3 s): screen 'Extension ... error: slowcompact: boom', then pig went on to its own summary: 'Error: Compaction failed: Summarization failed: 401 ... invalid x-api-key' (the dummy key proves the model call was made), session_compact_failed aborted=false. So an error = the same as nil: pig summarizes. (d) the preparation the handler gets has keys messagesToSummarize turnPrefixMessages isSplitTurn tokensBefore fileOps settings firstKeptEntryId (logged): the handler can read the cut's messages and firstKeptEntryId without reading the .jsonl. CONSEQUENCE for the design: a handler may wait the 25-75 s of a fork, the status line shows elapsed time, Escape reaches it as ctx.Done() at once (kill the child then, return nil), any failure falls back to pig's summary. NOT checked: the time limit beyond 40 s (docs say none); an automatic (threshold) compaction, only /compact (reason=manual) was run.
+check 3: Prices: STEP 3 note (cold $0.66-0.72 at 237-275k tokens, 24-75 s; warm $0.065 on a copy; pig's own summary $0.31-0.79 in the same cuts, STEP 5 note). Handler wait/escape/failure: docs in STEP 5 note, measured live in STEP 5b: waited 40 s, Escape = ctx.Done at once and no pig summary, handler error = pig summarizes.
 ## History
 - 2027-01-02T13:02Z todo -> doing/active (take)
 - 2027-01-02T13:02Z handover by heron
