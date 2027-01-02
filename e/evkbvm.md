@@ -37,7 +37,7 @@ To discuss with Jørgen after hug team (01z2j0) exists; he judges TUI from frame
 ## Acceptance
 - [x] Frames of the team view agreed with Jørgen
 - [ ] ~~From the TUI Jørgen reaches any member's session or gets its connect command~~ (not relevant: replaced by the five checks below, from the agreed design note on zxrb07, crab, 2027-01-02)
-- [ ] Test: the page lists this project's live members as in the agreed picture: face, name, working / waiting for what / idle since, task title, cost today
+- [x] Test: the page lists this project's live members as in the agreed picture: face, name, working / waiting for what / idle since, task title, cost today
 - [ ] Test: Enter on a member in hug's own tmux server gives it the whole terminal; Ctrl+Q returns to the same row and the member runs on
 - [ ] Test: a member that cannot be opened (plain window, another tmux) is listed, and Enter says why and what to do
 - [ ] Test: m sends a hug msg, Space shows its last lines, s asks first and then stops that one only
@@ -132,5 +132,6 @@ v2701.1.1 is out with zrym8c; main is 2aa15edb6: merge it.
 Found before the release, filed as skc0rw: hug team run NAME starts a twin when NAME lives in a plain window or another tmux. Your page must not run it for such a member (it lists 'cannot be opened', good); do not fix skc0rw here.
 
 
+check 3: d5954c1d8: tui TestTheTeamPageListsTheMembersAsAgreed (face, name, working/waiting+reason/idle, task+title, quiet-for minutes, cost of the row's task with its limit), TestTheColumnsAreNamed..., TestTheLimitShowsOnlyWhereThereIsRoom, TestNobodyRuns..., team TestRows*/TestAMemberWithNoTask.../TestOnlyThisProjects.../TestAWorkingMember... (11 + 16 tests, red first at 45ae1aada and the team tests commit). Mutants all killed (each guard removed -> the named test fails): tick ignores its showing/help/costs every tick/unknown keys pass/closed peek read/any key stops/closed member opened/board change/cursor kept/reads on UI thread/limit always/costs before rows/now; team: every socket hug's/marker ignored/stop without a word/other projects/no task working/peek without pane/coordinator openable. Live, real tmux 3.6b + built hug + stand-in pig: page showed 'TEAM · 1 live · this project / quiet for this task / > oak idle (no task)'. Cost column = task's spend (piglog.Of by member) + 'of LIMIT' where room: unit-tested, NOT seen live (scratch board has no PiG logs).
 ## History
 - 2027-01-02T11:29Z todo -> doing/active (take)
