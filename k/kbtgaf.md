@@ -12,13 +12,11 @@ updated: 2027-01-02
 parent: "gegp1a"
 budget: "3.00"
 doing_since: "2027-01-02T13:39Z"
-stage: "review"
+stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 held_by: ["sheep"]
-review_by: "crab"
-review_since: "2027-01-02T13:49Z"
 ---
 
 ## Goal
@@ -46,6 +44,7 @@ huginn/internal/team/picker.go:41 isTerminal asks for os.ModeCharDevice, which /
 
 ## Reviews
 - 2027-01-02T13:45Z review 1 by crab: amend 456b86a5f7285f7ab994bdbb9435dcc02ba1246f, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
+- 2027-01-02T13:51Z review 2 by crab: approve cda87b8eff8e363e100db4a1f3373a39187a1ff8, findings unknown, model unknown, session pig:01a2b078-cd64-76d3-81e0-d96516a06d88, context separate
 
 ## Notes
 
@@ -78,3 +77,6 @@ repocheck (go test ./internal/repocheck): ok 5.173s. Pushed cda87b8ef to origin/
 - 2027-01-02T13:49Z outcome 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T13:49Z doing/active -> doing/review (review)
 - 2027-01-02T13:49Z review 2 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
+- 2027-01-02T13:51Z answered review, by crab, for sheep (doing/review -> doing/active):
+  > review by crab
+  APPROVE cda87b8eff8e363e100db4a1f3373a39187a1ff8. Real path fixed, red shown through startHosted, tried with a stand-in pig. Ran the whole team package here: ok 67 s; repocheck ok; windows vet ok. Lands with 5fmygc.
