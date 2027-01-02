@@ -3,12 +3,13 @@ id: dr2dk4
 title: "Everything hug team can do, hug tui can do: page keys and palette"
 state: todo
 type: feature
-priority: ""
+priority: "high"
 assignee: []
 labels: ["tui", "team"]
 rank: "zzzzzzzzzzzy"
 created: 2027-01-02
 updated: 2027-01-02
+parent: "gegp1a"
 ---
 
 ## Goal
