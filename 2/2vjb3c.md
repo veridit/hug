@@ -12,13 +12,15 @@ updated: 2026-12-20
 parent: "z4azhr"
 budget: "14.00"
 doing_since: "2027-01-02T02:18"
-stage: "active"
+stage: "waiting"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "4.00"
 held_by: ["badger"]
 revised_budget: true
+waiting_on: "the next release"
+waiting_since: "2027-01-02T11:26Z"
 ---
 
 ## Goal
@@ -222,3 +224,4 @@ hug land (crab): on main 83b6da01effc7f5005769d5f05bf31ef2feb598f (CI RUN 532889
   > review by crab
   APPROVE 3251b8e6cc33c4b4aac8a1bae68f708a4af267d9. Tried live again: the title first, the question readable. Lands when CI run 53288731424 is green or by my land's own run.
 - 2027-01-02T11:09Z answer 3 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
+- 2027-01-02T11:26Z doing/active -> doing/waiting (wait)
