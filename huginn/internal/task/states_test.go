@@ -53,7 +53,7 @@ func TestStatesTree(t *testing.T) {
 			}
 		}
 		for _, g := range s.Stages {
-			if !strings.Contains(text, "  "+g.Name+" ") || !strings.Contains(text, g.Means+" (set by "+string(g.SetBy)+")") {
+			if !strings.Contains(text, "  "+StageLabel(g.Name)+" ") || !strings.Contains(text, g.Means+" (set by "+string(g.SetBy)+")") {
 				t.Errorf("states text lacks %s/%s with its setter", s.Name, g.Name)
 			}
 			for _, f := range g.Fields {
@@ -63,7 +63,7 @@ func TestStatesTree(t *testing.T) {
 			}
 		}
 	}
-	for _, want := range []string{"waiting_on       what it waits on (by agent, required)", "todo/review    -> doing/review   hug task take ID", "doing/active   -> doing/review   hug task review ID --by NAME", "review_show", "the first wins: deferred, depends, design, draft, review, ready"} {
+	for _, want := range []string{"waiting_on       what it waits on (by agent, required)", "todo/review    -> doing/review   hug task take ID", "doing/active   -> doing/review   hug task review ID --by NAME", "review_show", "the first wins: deferred, needs, design, draft, review, ready"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("states text lacks %q:\n%s", want, text)
 		}

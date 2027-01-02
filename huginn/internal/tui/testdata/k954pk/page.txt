@@ -22,7 +22,7 @@ q
          is c still right?                                                                          
          └ question 2 · nautilus · 3 min ago · answer                                               
                                                                                                     
-no dependencies or dependents                                                                       
+needs no task and is needed by none                                                                 
                                                                                                     
 ⌄ HISTORY (2)                                                                                       
                                                                                                     

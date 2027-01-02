@@ -16,7 +16,7 @@ fmt.Println("rendered code")
 
 no acceptance items yet: + adds one
 
-no dependencies or dependents
+needs no task and is needed by none
 
 
 

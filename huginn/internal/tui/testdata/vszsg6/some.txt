@@ -1,5 +1,5 @@
 HUG · list   3/3 tasks · ! 0 broken · 6 advice                                                      
-view: overview  list  board  !lint               │ todo 3 · doing 0 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                 │ todo 3 · doing 0 · needs 0 · done 0 · dropped 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                               
 ─── TASKS  [3] · all ready · all feature ───────────────────────────────────────────────────────────
    ID       TITLE                                                                     ✓    PRIORITY 
@@ -26,5 +26,5 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                                     
                                                                                                     
                                                                                                     
-state=!done · F clears · ! lint finding · depends = a dependency is not done                        
+state=!done · F clears · ! lint finding · needs = another task must be done first                   
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                        

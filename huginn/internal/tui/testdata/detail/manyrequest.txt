@@ -10,7 +10,7 @@ aaaaaa   Docs page
 ▸ ACCEPTANCE ○1 · j/k scroll · Space ticks · - strikes out · + adds · m moves   
 > ☐ 1. C                                                                        
                                                                                 
-no dependencies or dependents                                                   
+needs no task and is needed by none                                             
                                                                                 
 REQUESTS                                                                        
 1. jhf · 4 min ago · pending, not sent                                          
@@ -34,7 +34,7 @@ bbbbbb   Spike fit
 ↑───────────────────────────────────────────────────────────────────────────────
 > ☐ 1. C                                                                        
                                                                                 
-no dependencies or dependents                                                   
+needs no task and is needed by none                                             
                                                                                 
 REQUESTS                                                                        
 1. jhf · 4 min ago · resolved · request 1 on aaaaaa                             
@@ -61,7 +61,7 @@ cccccc   Feature quiet
 ▸ ACCEPTANCE ○1 · j/k scroll · Space ticks · - strikes out · + adds · m moves   
 > ☐ 1. C                                                                        
                                                                                 
-no dependencies or dependents                                                   
+needs no task and is needed by none                                             
                                                                                 
 REQUESTS                                                                        
 1. jhf · 4 min ago · pending, not sent · request 1 on aaaaaa                    

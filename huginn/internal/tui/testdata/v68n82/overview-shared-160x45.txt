@@ -1,5 +1,5 @@
 HUG · overview   60/60 tasks · ! 2 broken · 35 advice                                                                                                           
-view: overview  list  board  !lint                                                            │ todo 8 · doing 15 (1 depends) · depends 7 · done 15 · dropped 15
+view: overview  list  board  !lint                                                                │ todo 8 · doing 15 (1 needs) · needs 7 · done 15 · dropped 15
 filter: none · sort: rank                                                                                                                                       
 ═══ ASKED · for you  [0] · None ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ═══ IN PROGRESS · assigned to  [14] · all active ───────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -20,17 +20,17 @@ filter: none · sort: rank
   ·000054   ├ #docs · Spike task 54: make the terminal workflow observable                               ◑1/2    spike   medium     bob · main                  
   ·000058   └ #runtime · Chore task 58: make the terminal workflow observable                            ◑1/2    chore   low        carol                       
 ═══ WAITING  [1] ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-  !000026   #terminal #docs · Feature task 26: make the terminal workflow observable           depends   ◑1/2    feature high       carol · feat/terminal-000026
+  !000026   #terminal #docs · Feature task 26: make the terminal workflow observable           needs     ◑1/2    feature high       carol · feat/terminal-000026
 ═══ NEXT UP · rank order  [15] · 1–9 shown ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
    #terminal  [15]                                                                                                                                              
   ·000001   ├ #compiler · Feature task 01: make the terminal workflow observable with a deliberately long title that must t… ready     ○2   ⎘2 feature critical 
-  ·000005   ├ #runtime · Docs task 05: make the terminal workflow observable                                                 depends   ○2      docs    critical 
+  ·000005   ├ #runtime · Docs task 05: make the terminal workflow observable                                                 needs     ○2      docs    critical 
   ·000009   ├ #docs · Spike task 09: make the terminal workflow observable                                                   ready     ○2      spike   high     
-  !000013   ├ #runtime · Chore task 13: make the terminal workflow observable                                                depends   ○2      chore   medium   
+  !000013   ├ #runtime · Chore task 13: make the terminal workflow observable                                                needs     ○2      chore   medium   
   ·000017   ├ #docs · Bug task 17: make the terminal workflow observable                                                     ready     ○2      bug     low      
-  ·000021   ├ #compiler · Feature task 21: make the terminal workflow observable                                             depends   ○2      feature critical 
+  ·000021   ├ #compiler · Feature task 21: make the terminal workflow observable                                             needs     ○2      feature critical 
   ·000025   ├ #docs · Docs task 25: make the terminal workflow observable                                                    ready     ○2      docs    critical 
-  ·000029   ├ #compiler · Spike task 29: make the terminal workflow observable with a deliberately long title that must tru… depends   ○2      spike   high     
+  ·000029   ├ #compiler · Spike task 29: make the terminal workflow observable with a deliberately long title that must tru… needs     ○2      spike   high     
   ·000033   ├ #runtime · Chore task 33: make the terminal workflow observable                                                ready     ○2      chore   medium   
 ↓══ RECENTLY CLOSED · done or dropped  [30] · 1–2 shown ────────────────────────────────────────────────────────────────────────────────────────────────────────
    #terminal  [30]                                                                                                                                              
@@ -38,8 +38,8 @@ filter: none · sort: rank
    000004   ├ #runtime · Spike task 04: make the terminal workflow observable                                                dropped           spike   critical 
 ↓══ LINT · tasks needing attention  [30] · 2 broken · 35 advice · 1–2 shown ────────────────────────────────────────────────────────────────────────────────────
    #terminal  [30]                                                                                                                                              
-  !000013   ├ #runtime · Chore task 13: make the terminal workflow observable                                                depends   ○2      chore   medium   
-  !000026   ├ #docs · Feature task 26: make the terminal workflow observable                                                 depends   ◑1/2    feature high     
+  !000013   ├ #runtime · Chore task 13: make the terminal workflow observable                                                needs     ○2      chore   medium   
+  !000026   ├ #docs · Feature task 26: make the terminal workflow observable                                                 needs     ◑1/2    feature high     
 ↓───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 H/L column · order by priority (▲)                                                                                                                              
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                                                                    

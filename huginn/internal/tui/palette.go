@@ -34,8 +34,8 @@ var commands = []command{
 	{"rebalance", "", "Rekey rank prefixes; order unchanged", false},
 	{"help", "", "All keys and commands", false},
 	{"todo", "", "Filter todo", true}, {"doing", "", "Filter in progress", true}, {"done", "", "Filter completed", true},
-	{"depends", "", "Filter tasks whose dependency is not done", true}, {"dropped", "", "Filter dropped", true},
-	{"state", "state", "todo, doing, done, depends, dropped", true}, {"type", "type", "feature, bug, chore, spike, docs", true},
+	{"needs", "", "Filter tasks that need a task not yet done", true}, {"depends", "", "The word before needs; it still filters", true}, {"dropped", "", "Filter dropped", true},
+	{"state", "state", "todo, doing, done, needs, dropped", true}, {"type", "type", "feature, bug, chore, spike, docs", true},
 	{"priority", "priority", "critical, high, medium, low", true},
 	{"tag", "tag", "One of the board's tags", true}, {"epic", "epic", "An epic and its children", true},
 	{"assignee", "name", "Who is assigned", true},
@@ -99,7 +99,7 @@ func (m model) values(name string) []string {
 	set := map[string]bool{}
 	switch name {
 	case "state":
-		for _, s := range append(append([]string{}, task.StateList...), "depends") {
+		for _, s := range append(append([]string{}, task.StateList...), "needs") {
 			set[s] = true
 		}
 	case "type":
@@ -357,7 +357,7 @@ func (m *model) executeCommand() bool {
 		m.askRun([]string{"rebalance"}, "")
 	case "overview", "list", "board", "lint":
 		m.setView(name)
-	case "todo", "doing", "done", "dropped", "depends":
+	case "todo", "doing", "done", "dropped", "depends", "needs":
 		m.filterHere("state", name) // in the view shown (ht3cdx)
 	case "group":
 		// Groups are tags now (0r39a5).
@@ -373,7 +373,7 @@ func (m *model) executeCommand() bool {
 				base = rows[0].value
 			}
 		}
-		if !contains(m.values(name), base) {
+		if !contains(m.values(name), stateLabel(base, name)) {
 			m.message = "unknown " + name + ": " + arg
 			return false
 		}

@@ -123,7 +123,7 @@ func writeBoard(w io.Writer, cols []BoardColumn, total int) {
 		}
 		fmt.Fprintln(w, strings.TrimRight(b.String(), " "))
 	}
-	fmt.Fprintln(w, "! = blocked by an open dependency or a condition that does not hold")
+	fmt.Fprintln(w, "! = needs another task that is not done, or a condition that does not hold")
 }
 
 // writeBoardWide prints each column as a section with full, unclipped

@@ -1,5 +1,5 @@
 HUG · list   5/5 tasks · ! 0 broken                                                                                     
-view: overview  list  board  !lint                                   │ todo 0 · doing 5 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                     │ todo 0 · doing 5 · needs 0 · done 0 · dropped 0
 filter: [state:!done ×] ⌫ last · F clear · sort: rank                                                                   
 ─── TASKS  [5] · all feature · all high ────────────────────────────────────────────────────────────────────────────────
    ID       TITLE                                                                                        STAGE     ✓    
@@ -26,7 +26,7 @@ filter: [state:!done ×] ⌫ last · F clear · sort: rank
                                                                                                                         
                                                                                                                         
                                                                                                                         
-state=!done · F clears · ! lint finding · depends = a dependency is not done                                            
+state=!done · F clears · ! lint finding · needs = another task must be done first                                       
 j/k move · Enter open · Space mark · / find · : cmd · ? help                                                            
 HUG · list › state:!done                                                                                                
 [doing]  [feature]  [high]  assigned:crab                                                                               
@@ -48,7 +48,7 @@ q
 > ☑ 1. a                                                                                                                
 · ☐ 2. b                                                                                                                
                                                                                                                         
-no dependencies or dependents                                                                                           
+needs no task and is needed by none                                                                                     
                                                                                                                         
                                                                                                                         
                                                                                                                         

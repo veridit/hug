@@ -1,6 +1,6 @@
 == row A (tagged api), : tag
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
-view: overview  list  board  !lint               │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                 │ todo 6 · doing 0 · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                           
 ─── TASKS  [6] · all ready · all feature ───────────────────────────────────────────────────────────
    ID       TITLE                                                                     ✓    PRIORITY 
@@ -31,7 +31,7 @@ Palette · 3 choices, A_____'s first · type to narrow · › has more choices: 
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
 == row A, : tag+ 
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
-view: overview  list  board  !lint               │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                 │ todo 6 · doing 0 · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                           
 ─── TASKS  [6] · all ready · all feature ───────────────────────────────────────────────────────────
    ID       TITLE                                                                     ✓    PRIORITY 
@@ -62,7 +62,7 @@ Palette · 2 choices, A_____'s first · type to narrow · › has more choices: 
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
 == row A, : tag- 
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
-view: overview  list  board  !lint               │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                 │ todo 6 · doing 0 · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                           
 ─── TASKS  [6] · all ready · all feature ───────────────────────────────────────────────────────────
    ID       TITLE                                                                     ✓    PRIORITY 
@@ -93,7 +93,7 @@ Palette · 1 choices, A_____'s first · type to narrow · › has more choices: 
 Tab/Enter complete/run · ↑↓ ^n/^p pick · Esc up/close · ? help                                      
 == A and B marked, : tag+ 
 HUG · list   6/6 tasks · ! 0 broken · 12 advice                                                     
-view: overview  list  board  !lint               │ todo 6 · doing 0 · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                 │ todo 6 · doing 0 · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                           
 ─── TASKS  [6] · 2 marked · all ready · all feature ────────────────────────────────────────────────
    ID       TITLE                                                                     ✓    PRIORITY 
@@ -134,7 +134,7 @@ A_____   A
 ▸ ACCEPTANCE ○1 · j/k scroll · [ ] step · Space ticks · - strikes out · + adds · m moves            
 > ☐ 1. C                                                                                            
                                                                                                     
-no dependencies or dependents                                                                       
+needs no task and is needed by none                                                                 
                                                                                                     
                                                                                                     
                                                                                                     

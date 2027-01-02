@@ -299,7 +299,7 @@ func TestPaletteCompletionAndCommands(t *testing.T) {
 	if m.completion != 0 {
 		t.Fatal(m.completion)
 	}
-	for _, tc := range []struct{ query, want string }{{"type b", "type bug"}, {"state dep", "state depends"}, {"priority h", "priority high"}, {"tag comp", "tag compiler"}, {"tag term", "tag terminal"}, {"assignee al", "assignee alice"}, {"goto 000001", "goto 000001"}} {
+	for _, tc := range []struct{ query, want string }{{"type b", "type bug"}, {"state nee", "state needs"}, {"priority h", "priority high"}, {"tag comp", "tag compiler"}, {"tag term", "tag terminal"}, {"assignee al", "assignee alice"}, {"goto 000001", "goto 000001"}} {
 		m := press(manyModel(t), ":", tc.query, "tab")
 		want := tc.want
 		if !strings.HasPrefix(want, "goto") {
@@ -462,7 +462,7 @@ func TestMarkdownDetailFixedHeaderAndEmptySections(t *testing.T) {
 		t.Fatalf("the id is bare, never in brackets (xxvm6t)\n%s", v)
 	}
 	// A done task is not judged (t01kqm): its detail shows no finding.
-	for _, want := range []string{"[done]", "000003", "compiler-lang", "rendered code", "no acceptance items yet", "no dependencies"} {
+	for _, want := range []string{"[done]", "000003", "compiler-lang", "rendered code", "no acceptance items yet", "needs no task"} {
 		if !strings.Contains(v, want) {
 			t.Fatalf("missing %s\n%s", want, v)
 		}

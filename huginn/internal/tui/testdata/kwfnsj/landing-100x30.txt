@@ -1,6 +1,6 @@
 == overview at 100x30
 HUG · overview   11/11 tasks · ! 2 broken                                                           
-view: overview  list  board  !lint   │ todo 3 · doing 8 (1 depends) · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint       │ todo 3 · doing 8 (1 needs) · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                           
 ═══ ASKED · for you  [0] · None                                                                     
 ═══ IN PROGRESS · assigned to  [4] · all feature · all high · all nautilus ─────────────────────────
@@ -13,7 +13,7 @@ filter: none · sort: rank
 ═══ WAITING  [5] · all feature · all high                                                           
    bbbbbb   Release, then hug setup in seid-lang                   review    ◑1/2   nautilus        
    cccccc   Warm cache under 50 ms                                 waiting   ◑1/2   nautilus        
-   dddddd   One set of variable names                              depends   ◑1/2   nautilus        
+   dddddd   One set of variable names                              needs     ◑1/2   nautilus        
    eeeeee   Tags listed per board                                  design    ◑1/2   unassigned      
    kkkkkk   #bug · Approved work kkkkkk                            waiting   ●1/1   nautilus        
 ═══ NEXT UP · rank order  [2] · all feature · all high                                              

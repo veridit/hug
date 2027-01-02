@@ -1,6 +1,6 @@
 == overview at 80
 HUG · overview   7/7 tasks · ! 0 broken · ? 3 for you                           
-view: overview  list  board  !lint    │ todo 3 · doing 4 (1 depends) · depends 0
+view: overview  list  board  !lint        │ todo 3 · doing 4 (1 needs) · needs 0
 filter: none · sort: rank                                                       
 ═══ ASKED · for you  [3] · all feature · all high ──────────────────────────────
    cccccc   Warm cache under 50 ms             asked     ◑1/2   nautilus        
@@ -31,7 +31,7 @@ All tasks · : filters and commands · ! lint finding
 j/k move · Enter open · Space mark · / find · : cmd · ? help                    
 == overview at 140
 HUG · overview   7/7 tasks · ! 0 broken · ? 3 for you                                                                                       
-view: overview  list  board  !lint                                           │ todo 3 · doing 4 (1 depends) · depends 0 · done 0 · dropped 0
+view: overview  list  board  !lint                                               │ todo 3 · doing 4 (1 needs) · needs 0 · done 0 · dropped 0
 filter: none · sort: rank                                                                                                                   
 ═══ ASKED · for you  [3] · all feature · all high ──────────────────────────────────────────────────────────────────────────────────────────
    cccccc   Warm cache under 50 ms                                                                         asked     ◑1/2   nautilus        

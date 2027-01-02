@@ -112,6 +112,12 @@ func (m model) barHints() []bkey.Binding {
 		hints = []bkey.Binding{hint("↑↓", "pick"), hint("Enter", "results"), hint("Tab", "keep as filter"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
 	case m.boxPrompt():
 		hints = []bkey.Binding{hint("Enter", "send"), hint("Alt-Enter", "new line"), hint("Ctrl-X", "editor"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
+	case m.prompt == "new title" && m.newParent != "" && m.newWaiter != "":
+		// kmrp2g: the small line under the prompt says where the task goes and
+		// what Tab takes away.
+		hints = []bkey.Binding{hint(m.inEpic(), ""), hint("Tab", "without the link"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
+	case m.prompt == "new title" && m.newParent != "" && strings.HasPrefix(m.input.Prompt, "new task: "):
+		hints = []bkey.Binding{hint(m.inEpic(), ""), hint("Tab", "without the epic"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
 	case m.prompt != "":
 		hints = []bkey.Binding{hint("Enter", "submit"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
 	case m.detail:
@@ -203,7 +209,7 @@ func (m model) detailPlan() ([]bkey.Binding, bool) {
 			hints = append(hints, hint("j/k", "scroll"), hint("Space", "tick"))
 		}
 	case focusDeps:
-		hints = append(hints, m.stepHint("dependency"), hint("Enter", "follow"))
+		hints = append(hints, m.stepHint("needs"), hint("Enter", "follow"))
 	case focusLinks:
 		hints = append(hints, m.stepHint("link"), hint("Enter", "follow"))
 	case focusIDs:
