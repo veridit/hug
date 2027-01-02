@@ -4,11 +4,13 @@ title: "Trial by hand: a fork answers aimed questions, old work goes to files"
 state: todo
 type: feature
 priority: "high"
-assignee: []
+assignee: ["heron"]
 labels: ["team", "pig"]
 rank: "zzzzzzzzzzzz"
 created: 2027-01-02
 updated: 2027-01-02
+parent: "gegp1a"
+budget: "9.00"
 ---
 
 ## Goal
