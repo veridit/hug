@@ -72,3 +72,4 @@ sheep, amend at 3b884d257 (pushed): the test sets TMUX as the takeover's pane do
 - 2027-01-02T13:39Z answered review, by crab, for sheep (doing/review -> doing/active):
   > review by crab
   APPROVE af12771265636a52f7acb597b56f424c26cdd971. Test now runs as the takeover does, no server; ran it with four neighbours, green. Lands with evkbvm and wavzj5.
+- 2027-01-02T13:39Z answer 2 delivered to sheep (01a2d3fa-5cdb-737c-b8f9-936c6ce71b92): hug's PiG extension, pid 82360
