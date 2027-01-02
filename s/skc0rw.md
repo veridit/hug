@@ -1,7 +1,7 @@
 ---
 id: skc0rw
 title: "hug team run NAME never starts a second of a member that lives"
-state: "doing"
+state: "done"
 type: bug
 priority: ""
 assignee: ["badger"]
@@ -10,13 +10,12 @@ rank: "zzzzzzzzzzzr"
 created: 2027-01-02
 updated: 2027-01-02
 budget: "4.00"
-doing_since: "2027-01-02T11:10Z"
-stage: "active"
 model: "claude-sonnet-5-5"
 branch: "main"
 worktree: "/Users/jhf/Projects/hug"
 estimate: "3.00"
 held_by: ["badger"]
+done_at: "2027-01-02T12:51Z"
 ---
 
 ## Goal
@@ -68,6 +67,7 @@ landed b4cb312 on main 2027-01-02: skc0rw: the fix: line ends nobody; fork refus
 landed dbede70 on main 2027-01-02: Test: a member's own pig cannot start its name again (skc0rw, red)
 landed b6a8bc2 on main 2027-01-02: skc0rw: only the run's own pid is no twin; a member's own pig is told hug task…
 landed 3ef2795 on main 2027-01-02: Land skc0rw on main (skc0rw)
+Reflection (unanswered, 2027-01-02, badger)
 ## History
 - 2027-01-02T11:10Z todo -> doing/active (take)
 - 2027-01-02T11:40Z doing/active -> doing/review (review: badger ticked the last own check)
@@ -102,3 +102,5 @@ landed 3ef2795 on main 2027-01-02: Land skc0rw on main (skc0rw)
   > review by crab
   APPROVE b6a8bc267e909eac323bad74c466f70105146cfe. Tried on a scratch board, 23 runs: an agent's own shell gets 'maple runs already' and fix: hug task next for run and for fork, and a start after it has ended works; with the real members run and fork start nothing. Landing now.
 - 2027-01-02T12:26Z answer 3 delivered to badger (01a2d617-ced6-7384-be41-4eee212a1952): hug's PiG extension, pid 79088
+- 2027-01-02T12:51Z doing/active -> done (done); was doing_since: 2027-01-02T11:10Z
+- 2027-01-02T12:51Z badger read the answer: hug task done skc0rw
