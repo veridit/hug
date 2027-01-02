@@ -114,6 +114,12 @@ func (m model) barHints() []bkey.Binding {
 		hints = []bkey.Binding{hint("Enter", "send"), hint("Alt-Enter", "new line"), hint("Ctrl-X", "editor"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
 	case m.prompt != "":
 		hints = []bkey.Binding{hint("Enter", "submit"), hint("Esc", "cancel"), hint(m.helpKey(), "help")}
+	case m.teamVisible():
+		back := "Ctrl+Q"
+		if m.opts.Team != nil {
+			back = m.opts.Team.Back()
+		}
+		return m.fitBar([]bkey.Binding{hint("Enter", "open ("+back+" back)"), hint("m", "message"), hint("Space", "peek"), hint("s", "stop")})
 	case m.detail:
 		hints = m.detailHints()
 		if _, planned := m.detailPlan(); planned {

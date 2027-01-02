@@ -1248,6 +1248,8 @@ func (m model) frameView() string {
 		content = m.overviewText()
 	case m.view == "board":
 		content = m.boardText()
+	case m.view == "team":
+		content = m.teamText()
 	default:
 		content = m.listText()
 	}

@@ -13,10 +13,22 @@ import (
 // branch of the key trie; no single key switches views any more.
 var views = []struct{ key, name string }{{"o", "overview"}, {"l", "list"}, {"b", "board"}, {"!", "lint"}}
 
+// teamView is the fifth view (evkbvm), offered only where the TEAM page has
+// a source: v t.
+var teamView = struct{ key, name string }{"t", "team"}
+
+// viewSet is the views this screen offers: the four, and team with a source.
+func (m model) viewSet() []struct{ key, name string } {
+	if m.opts.Team == nil {
+		return views
+	}
+	return append(append([]struct{ key, name string }{}, views...), teamView)
+}
+
 // viewPrefix is the footer while v waits for its second key.
-func viewPrefix() string {
+func (m model) viewPrefix() string {
 	parts := []string{}
-	for _, v := range views {
+	for _, v := range m.viewSet() {
 		parts = append(parts, v.key+" "+v.name)
 	}
 	return "v: " + strings.Join(parts, " · ") + " · Esc cancel"
@@ -33,8 +45,8 @@ func pickViewName(name string) (string, bool) {
 }
 
 // pickView is the view the key after v names, if any.
-func pickView(k string) (string, bool) {
-	for _, v := range views {
+func (m model) pickView(k string) (string, bool) {
+	for _, v := range m.viewSet() {
 		if v.key == k {
 			return v.name, true
 		}
@@ -72,7 +84,7 @@ func (m model) viewLine(summary []string) string {
 		activeKey = choosing
 	}
 	parts := []string{}
-	for _, view := range views {
+	for _, view := range m.viewSet() {
 		style, k := dim, choosing
 		if view.name == m.view && !m.detail {
 			style, k = current, activeKey

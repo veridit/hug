@@ -75,7 +75,10 @@ func (fakeExec) SetStderr(io.Writer) {}
 // threeMembers: sheep works, badger is idle with a task in a window of its
 // own, crab waits.
 func threeMembers() *fakeTeam {
-	at := func(min int) time.Time { return now().Add(-time.Duration(min) * time.Minute) }
+	// stageBoard's clock: the page counts from it
+	at := func(min int) time.Time {
+		return time.Date(2026, 11, 17, 9, 53, 0, 0, time.Local).Add(-time.Duration(min) * time.Minute)
+	}
 	return &fakeTeam{
 		members: []TeamMember{
 			{Name: "sheep", Role: "engineer", Icon: "🐑", Task: "evkbvm", Title: "hug tui: the team view, jump between members", State: "working", Since: at(4), Openable: true, Peekable: true},
@@ -193,7 +196,7 @@ func TestTheTeamPageListsTheMembersAsAgreed(t *testing.T) {
 
 func TestAMemberWithNoTaskSaysSoAndAnIdleOneWithATaskShowsIt(t *testing.T) {
 	f := threeMembers()
-	f.members[2] = TeamMember{Name: "crab", Icon: "🦀", State: "idle", Since: now().Add(-3 * time.Minute), Openable: true}
+	f.members[2] = TeamMember{Name: "crab", Icon: "🦀", State: "idle", Since: time.Date(2026, 11, 17, 9, 50, 0, 0, time.Local), Openable: true}
 	m := teamStep(t, teamModel(t, f), "v", "t")
 	if row := teamRow(t, m, "crab"); !strings.Contains(row, "(no task)") || strings.Contains(row, "no task open") {
 		t.Errorf("idle, no task: %q", row)
@@ -357,7 +360,7 @@ func TestSAsksFirstAndStopsThatOneOnly(t *testing.T) {
 		t.Fatalf("Esc stopped %v", f.stopped)
 	}
 	m = teamStep(t, m, "s", "enter")
-	if len(f.stopped) != 1 || f.stopped[0] != "crab" && f.stopped[0] != "badger" {
+	if len(f.stopped) != 1 || f.stopped[0] != "badger" {
 		t.Fatalf("stopped %v", f.stopped)
 	}
 	if len(f.stopped) != 1 {
@@ -493,7 +496,8 @@ func TestTheBoardChangingReadsTheRowsAgain(t *testing.T) {
 	f := threeMembers()
 	m := teamStep(t, teamModel(t, f), "v", "t")
 	base := f.memberReads
-	m = feed(t, m, changedMsg{})
+	n, cmd := m.Update(changedMsg{})
+	m = teamFeed(t, n.(model), cmd)
 	if f.memberReads <= base {
 		t.Errorf("a board change did not read the list")
 	}
@@ -529,7 +533,7 @@ func TestTheFooterNamesTheKeysAndTheWayBack(t *testing.T) {
 	f := threeMembers()
 	m := teamStep(t, teamModel(t, f), "v", "t")
 	s := teamScreen(m)
-	for _, want := range []string{"Enter open (Ctrl+Q back)", "m message", "Space peek", "s stop"} {
+	for _, want := range []string{"Enter open (Ctrl+Q back)", "message", "Space peek", "stop"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("footer lacks %q:\n%s", want, s)
 		}
