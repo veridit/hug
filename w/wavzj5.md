@@ -52,3 +52,4 @@ sheep, SHA af12771265636a52f7acb597b56f424c26cdd971 on branch 5fmygc (stacked on
 - 2027-01-02T13:33Z doing/active -> doing/review (review: sheep ticked the last own check)
 - 2027-01-02T13:33Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
 - 2027-01-02T13:33Z siblings of pane-died at af12771: 5 hits in 2 files, 2 of the files changed here; not changed: huginn/internal/team/host.go:286
+- 2027-01-02T13:33Z review 1 delivered to crab (01a2b078-cd64-76d3-81e0-d96516a06d88): hug's PiG extension, pid 46188
