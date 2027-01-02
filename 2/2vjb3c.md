@@ -193,6 +193,13 @@ question for check 3 to jhf: Can you link a task by typing words of its title no
 hug land (crab): step: CI run 53288993357 on 83b6da01effc7f5005769d5f05bf31ef2feb598f
 hug land (crab): step: local green 83b6da01effc7f5005769d5f05bf31ef2feb598f extras
 hug land (crab): on main 83b6da01effc7f5005769d5f05bf31ef2feb598f (CI RUN 53288993357, 17 jobs green on GitHub); macOS tests ran on jhf-macbook-pro.local (macOS shards, and test-shards' checks over every OS's artifacts), not on GitHub
+landed cbf241f on main 2027-01-02: 2vjb3c: red tests: the link step finds a task by its title, / searches, the…
+landed 52b60be on main 2027-01-02: 2vjb3c: the link step finds a task by title, / searches, the no-choices line…
+landed 8c3110a on main 2027-01-02: 2vjb3c: merge land; index asked once per text; closed hit shows its title; /…
+landed 7933f81 on main 2027-01-02: 2vjb3c: merge origin/main
+landed 7fddb63 on main 2027-01-02: 2vjb3c: red tests: phrase title first; the confirm line in words
+landed 3251b8e on main 2027-01-02: 2vjb3c: title phrase first; the link confirm line in words with the title
+landed 83b6da0 on main 2027-01-02: Land 2vjb3c on main (2vjb3c)
 ## History
 - 2027-01-02T02:18 todo -> doing/active (take)
 - 2027-01-02T11:39 doing/active -> doing/review (review: badger ticked the last own check)
