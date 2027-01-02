@@ -44,3 +44,5 @@ Jørgen 2026-12-06, the target: teams of different agents with different profile
 Jørgen 2026-12-06: the team lead is called the foreman. Team roles: foreman, architect, engineer, mechanic, operator. Role-specific memory is to be pondered and measured: memory scope today is 'global' or a project (muninn/internal/store/store.go:33, hug mem rescope); a role would be a second dimension, kept only if replayed per-role messages show a blind-judged recall gain (AGENTS.md, muninn/docs/RECALL4.md).
 
 Jørgen 2026-12-06: first version covers Claude Code, PiG, jcode and agy. jcode lead (unverified): ~/.jcode/config.toml:5 hibernation_idle_secs = 1800 equals the 30-min reaping ('idle > 1800s', 2026-11-16 logs); the binary documents JCODE_HIBERNATION_IDLE_SECS as an override and has an 'Idle and budget reaper'. To test on a temporary jcode server, not live config: does raising it keep a spawned swarm worker alive? agy (help only): --input-format stream-json (one turn per line), --conversation ID resume, --model, --effort.
+
+crab: Jørgen's direction of 2 January 2027 is on 7cgfx8: pig is home, others are guests. It settles much of check 1 here (no own harness).
