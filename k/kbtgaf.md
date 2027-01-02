@@ -4,7 +4,7 @@ title: "hug team run with its output thrown away starts an agent nobody sees"
 state: todo
 type: bug
 priority: ""
-assignee: ["badger"]
+assignee: ["sheep"]
 labels: ["team"]
 rank: "zzzzzzzzzzzw"
 created: 2027-01-02
