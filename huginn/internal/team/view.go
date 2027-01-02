@@ -1,12 +1,14 @@
 package team
 
 import (
+	"io"
 	"os"
 	"os/exec"
 	"runtime"
 	"time"
 
 	"github.com/veridit/hug/huginn/piginbox"
+	"github.com/veridit/hug/internal/datadir"
 	"github.com/veridit/hug/internal/shellquote"
 )
 
@@ -151,3 +153,10 @@ func (c Config) OpenCmd(name string) (*exec.Cmd, error) {
 
 // BackWords is the detach key as a person types it.
 func (c Config) BackWords() string { return keyWords(c.detachKey()) }
+
+// ForDir is hug team as the TEAM page needs it: the members of the project
+// that folder is in, with the settings hug team run reads from the environment.
+func ForDir(cwd string) Config {
+	return Config{DataDir: datadir.Dir(nil), Cwd: cwd, Board: boardOf(cwd), Out: io.Discard,
+		HostLabel: os.Getenv("HUG_TEAM_HOST_LABEL"), DetachKey: os.Getenv("HUG_TEAM_DETACH_KEY")}
+}
