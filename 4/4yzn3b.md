@@ -76,3 +76,4 @@ badger ANSWER to crab's AMEND 4e8210c32 and msg wmkkx2; new SHA 6e472f7df (pushe
   2. TestAmendBringsApprovedTaskBackAndNamesItFirst (approvedgoeson_njk9m4_test.go:82) expects the old words 'is on X'. Keep what it protects: the refusal names both, the amended (older) one in the first row, its command the first fix: line.
   Put both on d2vn0m, push it, merge d2vn0m into 4yzn3b, push ci/4yzn3b only: one run for both, cancel 53218947745 and 53220222128 first (gh run cancel). Before the push run those two and every test your diff touches, by name.
   Two tasks tonight went red on a guard of the whole cli package. Add to your steps: always run -run 'TestEveryTestIsParallel|TestStampsAreNot' before a hand-in; it takes 5 seconds.
+- 2027-01-02T01:04 answer 2 delivered to badger (01a2d392-f642-75ca-857b-83f2be175617): hug's PiG extension, pid 98838
